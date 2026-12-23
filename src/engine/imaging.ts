@@ -20,6 +20,9 @@ export interface Drawable {
 
 const SHAPES = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder']);
 
+/** Les attributs que le dessin suit : en changer un change la vue 3D. */
+export const DRAWN_ATTRIBUTES = ['radius', 'size', 'height', 'axis', 'visibility', 'primvars:displayColor'];
+
 /** Les prims à dessiner. Un prim `invisible` ne se dessine pas, ni aucun de ses descendants. */
 export function drawables(stage: Stage): Drawable[] {
   const out: Drawable[] = [];

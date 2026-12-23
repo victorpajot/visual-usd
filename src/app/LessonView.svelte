@@ -4,7 +4,9 @@
    * le menu « Étape » de l'en-tête. Le panneau Réglages reste collé en bas des onglets où il agit.
    */
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
-  import { drawables } from '../engine/imaging';
+  import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
+  import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
+  import { formatValue, type Value } from '../engine/values';
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { uiText, type UiKey } from './i18n.svelte';
@@ -31,7 +33,31 @@
 
   // svelte-ignore state_referenced_locally -- la leçon ne change pas pendant la vie du composant ({#key} dans App).
   let values = $state(defaultValues(lesson));
-  const stage = $derived(lesson.stage(values));
+  /**
+   * Les changements faits dans le tableau du Rendu, dans l'ordre : chacun rejoue un `Set` (ou un `Clear`,
+   * valeur `null`) sur le stage des réglages. Changer un réglage repart du stage de la leçon.
+   */
+  type Edit = { path: string; name: string; value: Value | null; call: string };
+  let edits = $state.raw<Edit[]>([]);
+  $effect(() => {
+    JSON.stringify(values);
+    edits = [];
+  });
+  const stage = $derived.by(() => {
+    const edited = lesson.stage(values);
+    for (const e of edits) {
+      const prim = edited.getPrimAtPath(e.path);
+      if (!prim) continue;
+      if (e.value === null) clearAttribute(prim, e.name);
+      else setAttribute(prim, e.name, e.value);
+    }
+    return edited;
+  });
+  function edit(path: string, name: string, value: Value | null) {
+    const typeName = getAttribute(stage.getPrimAtPath(path)!, name)!.typeName;
+    const call = `stage.GetPrimAtPath("${path}").GetAttribute("${name}").${value === null ? 'Clear()' : `Set(${formatValue(typeName, value)})`}`;
+    edits = [...edits.filter((e) => e.path !== path || e.name !== name), { path, name, value, call }];
+  }
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.
   const defaultStage = $derived(lesson.stage(defaultValues(lesson)));
   const usda = $derived(exportToString(stage));
@@ -121,8 +147,16 @@
       </div>
       {#if lesson.showAttributes}
         <div class="pane">
-          <h4>{t('attributesOf')} {selectedPrim?.path ?? '…'}</h4>
-          {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
+          <div class="attr-head">
+            <h4>{t('attributesOf')} {selectedPrim?.path ?? '…'}</h4>
+            {#if edits.length}<button class="undo" onclick={() => (edits = [])}>{t('usdaReset')}</button>{/if}
+          </div>
+          {#if selectedPrim}
+            <AttributeTable prim={selectedPrim} {locale} header={false} showSource editable={DRAWN_ATTRIBUTES} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+          {:else}
+            <p class="pick">{t('pickPrim')}</p>
+          {/if}
+          {#if edits.length}<p class="call"><span>{t('lastCall')}{t('colon')}</span> <code>{edits.at(-1)!.call}</code></p>{/if}
         </div>
       {/if}
     {:else if tab === 'backstage'}
@@ -176,6 +210,10 @@
   .word.rose { color: var(--rose); }
   .word.lime { color: var(--lime); }
   .pick { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
+  .attr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+  .undo { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }
+  .call { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+  .call code { display: block; margin-top: 4px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: 500 0.82rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
 
   .case { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 55%, transparent); }
   .case h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.1rem; }

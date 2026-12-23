@@ -50,10 +50,11 @@
     {#if parsed.error}<p class="error" role="status">{t('usdaError')} {parsed.error.line}{t('colon')} {parsed.error.message}</p>{/if}
   </div>
   <div class={['pane', { stale: !!parsed.error }]}>
-    <div class="bar"><span class="file">{t('tree')}</span></div>
-    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+    <!-- La vue 3D d'abord : sur téléphone, elle reste juste sous le texte qu'on modifie. -->
     <div class="bar"><span class="file">{t('viewport')}</span></div>
     <div class="view"><Viewport3D drawables={shown ? drawables(shown) : []} {selected} hint={t('viewportHint')} /></div>
+    <div class="bar"><span class="file">{t('tree')}</span></div>
+    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
     {#if showAttributes}
       <div class="bar"><span class="file">{t('attributesOf')} {selectedPrim?.path ?? '…'}</span></div>
       {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}

@@ -8,7 +8,7 @@
    */
   import { getAttribute, getAttributes, type AttributeView } from '../../engine/attributes';
   import type { Prim } from '../../engine/stage';
-  import { pythonText, type Value } from '../../engine/values';
+  import { baseType, colorToHex, hexToColor, isArrayType, pythonText, type Value } from '../../engine/values';
   import type { Locale } from '../../lessons/types';
   import { uiText, type UiKey } from '../i18n.svelte';
 
@@ -23,6 +23,9 @@
     showSource = false,
     sources = false,
     highlight,
+    editable,
+    onset,
+    onclear,
   }: {
     prim: Prim;
     locale: Locale;
@@ -40,11 +43,22 @@
     sources?: boolean;
     /** Le nom de l'attribut mis en avant. */
     highlight?: string;
+    /** Les attributs dont la valeur se change ici (avec `onset`) : nombre, token annoncé par le schéma, couleur. */
+    editable?: string[];
+    /** Comme `attribut.Set(valeur)`. */
+    onset?: (name: string, value: Value) => void;
+    /** Comme `attribut.Clear()` : retire la valeur du fichier. */
+    onclear?: (name: string) => void;
   } = $props();
 
   const t = (k: UiKey) => uiText(locale, k);
   type Row = { name: string; view?: AttributeView };
-  const rows = $derived<Row[]>(names ? names.map((name) => ({ name, view: getAttribute(prim, name) })) : getAttributes(prim).map((view) => ({ name: view.name, view })));
+  const rows = $derived.by<Row[]>(() => {
+    if (names) return names.map((name) => ({ name, view: getAttribute(prim, name) }));
+    const all = getAttributes(prim).map((view) => ({ name: view.name, view }));
+    // Les attributs qui se changent ici passent en tête, près de la vue 3D ; les autres suivent, par ordre alphabétique.
+    return [...all.filter((r) => editor(r.view)), ...all.filter((r) => !editor(r.view))];
+  });
   const SOURCE_KEYS = { authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
 
   /** La couleur à montrer à côté d'une valeur `color3f[]` : son premier élément. */
@@ -52,8 +66,23 @@
     if (!view.typeName.startsWith('color3') || !Array.isArray(value)) return undefined;
     const c = Array.isArray(value[0]) ? value[0] : value;
     if (c.length !== 3 || c.some((x) => typeof x !== 'number')) return undefined;
-    return `rgb(${(c as number[]).map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255)).join(' ')})`;
+    return colorToHex(c as number[]);
   }
+
+  /** Comment la valeur d'un attribut se change ici ; `undefined` s'il reste en lecture seule. */
+  function editor(view: AttributeView): 'number' | 'token' | 'color' | undefined {
+    if (!onset || !editable?.includes(view.name)) return undefined;
+    const base = baseType(view.typeName);
+    if (!isArrayType(view.typeName) && (base === 'double' || base === 'float')) return 'number';
+    if (view.typeName === 'token' && view.allowedTokens) return 'token';
+    if (view.typeName === 'color3f[]') return 'color';
+    return undefined;
+  }
+  // Des pas d'une demi-unité, entre des bornes qui gardent la forme visible et dans le cadre.
+  const STEP = 0.5;
+  const MIN = 0.5;
+  const MAX = 5;
+  const step = (view: AttributeView, direction: number) => onset?.(view.name, Math.min(MAX, Math.max(MIN, Number(view.value ?? 0) + direction * STEP)));
 </script>
 
 {#snippet valueText(view: AttributeView, value: Value | null)}
@@ -90,8 +119,26 @@
           </span>
         {:else if showValue}
           <span class="right">
-            <span class={['val', { empty: r.view.value === null }]}>{@render valueText(r.view, r.view.value)}</span>
+            {#if editor(r.view) === 'number'}
+              <span class="stepper">
+                <button onclick={() => step(r.view!, -1)} disabled={Number(r.view.value) <= MIN} aria-label={`${r.name} − ${STEP}`}>−</button>
+                <output class="val">{pythonText(r.view.typeName, r.view.value)}</output>
+                <button onclick={() => step(r.view!, 1)} disabled={Number(r.view.value) >= MAX} aria-label={`${r.name} + ${STEP}`}>+</button>
+              </span>
+            {:else if editor(r.view) === 'token'}
+              <select class="val" aria-label={r.name} value={r.view.value} onchange={(e) => onset?.(r.name, e.currentTarget.value)}>
+                {#each r.view.allowedTokens ?? [] as token (token)}<option value={token}>{token}</option>{/each}
+              </select>
+            {:else if editor(r.view) === 'color'}
+              <label class="color">
+                <input type="color" aria-label={r.name} value={swatch(r.view, r.view.value) ?? '#a9acc8'} oninput={(e) => onset?.(r.name, [hexToColor(e.currentTarget.value)])} />
+                <span class={['val', { empty: r.view.value === null }]}>{pythonText(r.view.typeName, r.view.value)}</span>
+              </label>
+            {:else}
+              <span class={['val', { empty: r.view.value === null }]}>{@render valueText(r.view, r.view.value)}</span>
+            {/if}
             {#if showSource}<span class={['src', r.view.source]}>{t(SOURCE_KEYS[r.view.source])}</span>{/if}
+            {#if editor(r.view) && onclear && r.view.authored}<button class="clear" onclick={() => onclear?.(r.name)} title={t('clearValue')} aria-label={`${r.name} : ${t('clearValue')}`}>Clear()</button>{/if}
           </span>
         {/if}
       </li>
@@ -114,7 +161,7 @@
   .decl { display: inline-flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
   .vtype { color: var(--lime); }
   .aname { color: var(--orange); font-weight: 600; overflow-wrap: anywhere; }
-  .right { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 8px; margin-left: auto; min-width: 0; }
+  .right { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 8px; margin-left: auto; min-width: 0; }
   .val { color: var(--rose); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
   .val.empty { color: var(--text-dim); font-weight: 500; }
   .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 6px; border-radius: 3px; border: 1px solid var(--trait); vertical-align: -1px; }
@@ -122,6 +169,16 @@
   .src.authored { color: var(--ciel); }
   .src.fallback { color: var(--violet); }
   .src.none { color: var(--text-dim); border-style: dashed; }
+  /* Les valeurs qui se changent ici. */
+  .stepper { display: inline-flex; align-items: center; gap: 2px; }
+  .stepper button { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 700 1.1rem var(--font-mono); cursor: pointer; }
+  .stepper button:disabled { opacity: 0.35; cursor: default; }
+  .stepper output { min-width: 3.2em; text-align: center; }
+  select.val { min-height: 36px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font: 600 0.9rem var(--font-mono); text-align: left; }
+  .color { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .color input { width: 40px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
+  .clear { min-height: 32px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text-dim); font: 600 0.78rem var(--font-mono); cursor: pointer; }
+  .clear:hover { color: var(--text); border-color: var(--text-dim); }
   .hl { background: color-mix(in srgb, var(--orange) 12%, transparent); outline: 1px solid color-mix(in srgb, var(--orange) 55%, transparent); }
   .missing { outline: 1px dashed var(--trait); }
   .missing .aname { opacity: 0.55; }

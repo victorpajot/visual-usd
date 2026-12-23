@@ -5,7 +5,7 @@
    */
   import { getAttribute, setAttribute } from '../../engine/attributes';
   import { exportPrimToString } from '../../engine/usda';
-  import { formatValue, pythonText } from '../../engine/values';
+  import { colorToHex, formatValue, pythonText } from '../../engine/values';
   import type { Locale, ParamValues } from '../../lessons/types';
   import { BALL, CRATE, SET, stageAfter, writes } from '../../lessons/02-attributes';
   import AttributeTable from './AttributeTable.svelte';
@@ -33,7 +33,7 @@
   };
   const radius = $derived(Number(values.radius));
   const fallback = $derived(getAttribute(ballOf(bare), 'radius')!.fallback as number);
-  const colorCss = $derived(`rgb(${(writes(values)[1][2] as number[][])[0].map((x) => x * 255).join(' ')})`);
+  const colorCss = $derived(colorToHex((writes(values)[1][2] as number[][])[0]));
   /** Le message de pxr quand `Set` reçoit un texte pour un double : le mini moteur lève la même erreur. */
   const mismatch = $derived.by(() => {
     try {

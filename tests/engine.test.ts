@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { Stage, parentPath } from '../src/engine/stage';
 import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
-import { getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
+import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
 import { drawables } from '../src/engine/imaging';
-import { formatValue, parseValue } from '../src/engine/values';
+import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -130,5 +130,22 @@ describe('attributs', () => {
     expect(exportToString(stage)).toBe(text);
     expect(() => parseUsda('#usda 1.0\n\ndef Sphere "Ball"\n{\n    double radius = "gros"\n}\n')).toThrow(UsdaError);
     expect(formatValue('float3[]', parseValue('float3[]', '[(-1, -1, -1), (1, 1, 1)]'))).toBe('[(-1, -1, -1), (1, 1, 1)]');
+  });
+});
+
+describe('modifier un attribut', () => {
+  test('Clear retire la valeur et laisse la ligne, comme pxr', () => {
+    const stage = Stage.createInMemory();
+    const ball = stage.definePrim('/Ball', 'Sphere');
+    setAttribute(ball, 'radius', 2.5);
+    clearAttribute(ball, 'radius');
+    expect(getAttribute(ball, 'radius')).toMatchObject({ value: 1, authored: false, source: 'fallback' });
+    expect(exportToString(stage)).toBe('#usda 1.0\n\ndef Sphere "Ball"\n{\n    double radius\n}\n\n');
+    expect(getAttribute(parseUsda(exportToString(stage)).getPrimAtPath('/Ball')!, 'radius')?.authored).toBe(false);
+  });
+  test('couleurs : linéaire vers écran et retour', () => {
+    expect(colorToHex([1, 0, 0])).toBe('#ff0000');
+    expect(hexToColor('#ff0000')).toEqual([1, 0, 0]);
+    expect(hexToColor(colorToHex([0.22, 0.5, 1]))).toEqual([0.22, 0.5, 1]);
   });
 });

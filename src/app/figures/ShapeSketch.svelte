@@ -6,6 +6,7 @@
    */
   import { drawables } from '../../engine/imaging';
   import type { Stage } from '../../engine/stage';
+  import { colorToHex } from '../../engine/values';
   import type { Locale } from '../../lessons/types';
   import { uiText } from '../i18n.svelte';
 
@@ -26,7 +27,7 @@
   const shapes = $derived(drawables(stage));
   const HALF = 3.8;
   const ticks = [-3, -2, -1, 0, 1, 2, 3];
-  const css = (c?: [number, number, number]) => (c ? `rgb(${c.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255)).join(' ')})` : 'var(--sourd)');
+  const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const measured = $derived(shapes.find((s) => s.path === radiusOf && s.shape === 'Sphere'));
   // La valeur telle que Python l'affiche : un double garde sa virgule.
   const num = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
