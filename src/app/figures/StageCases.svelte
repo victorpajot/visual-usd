@@ -43,7 +43,8 @@
       set: 'Le {{or:prim}} désigné',
       written: 'Ce que le {{ciel:fichier}} retient : un nom',
       get: 'Le default prim, relu',
-      nth: (n: number) => `{{or:Prim}} numéro ${n}`,
+      loop: 'La boucle sur le {{turquoise:stage}}',
+      nth: (n: number) => `Tour ${n} : le {{or:prim}} reçu`,
     },
     en: {
       stage: 'The {{turquoise:stage}}, empty',
@@ -59,7 +60,8 @@
       set: 'The {{or:prim}} named',
       written: 'What the {{ciel:file}} keeps: a name',
       get: 'The default prim, read back',
-      nth: (n: number) => `{{or:Prim}} number ${n}`,
+      loop: 'The loop over the {{turquoise:stage}}',
+      nth: (n: number) => `Pass ${n}: the {{or:prim}} received`,
     },
   };
   const l = $derived(L[locale]);
@@ -115,8 +117,11 @@
       <TreeFigure prims={withDefault.rootPrims} {locale} showPath showDefault defaultPrim={groupPath} />
     </WorkedLine>
   {:else}
+    <WorkedLine name={l.loop} value="for prim in stage.Traverse():">
+      <TreeFigure prims={full.rootPrims} {locale} highlight="/" />
+    </WorkedLine>
     {#each order as prim, k (prim.path)}
-      <WorkedLine name={l.nth(k + 1)} value={`{{vert:${prim.path}}} {{violet:${prim.typeName}}}`}>
+      <WorkedLine name={l.nth(k + 1)} value={`prim.GetPath() → {{vert:${prim.path}}}\n\nprim.GetTypeName() → {{violet:${prim.typeName}}}`}>
         <TreeFigure prims={full.rootPrims} {locale} highlight={prim.path} numbers={numbersUpTo(k)} />
       </WorkedLine>
     {/each}
