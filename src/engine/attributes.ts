@@ -80,3 +80,12 @@ export function setAttribute(prim: Prim, name: string, value: Value): void {
   if (written) written.value = text;
   else prim.attributes.push({ name, typeName, value: text, qualifiers: schema?.uniform ? ['uniform'] : [] });
 }
+
+/**
+ * Comme `prim.GetAttribute(name).Clear()` : retire la valeur du fichier. La ligne de l'attribut reste,
+ * sans valeur (`double radius`), et la lecture retombe sur le fallback du schéma.
+ */
+export function clearAttribute(prim: Prim, name: string): void {
+  const written = prim.attributes.find((a) => a.name === name);
+  if (written) written.value = undefined;
+}

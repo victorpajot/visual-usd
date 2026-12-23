@@ -82,6 +82,21 @@ export function pythonText(typeName: string, value: Value | null): string {
   return formatValue(typeName, value);
 }
 
+/**
+ * Une couleur USD (`color3f`, trois nombres linéaires entre 0 et 1) vers la couleur d'écran `#rrggbb`,
+ * et retour. L'écran attend du sRGB : chaque composante passe par la courbe sRGB.
+ */
+export function colorToHex(color: number[]): string {
+  const toScreen = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+  return '#' + color.map((x) => Math.round(Math.min(1, Math.max(0, toScreen(x))) * 255).toString(16).padStart(2, '0')).join('');
+}
+export function hexToColor(hex: string): [number, number, number] {
+  const toLinear = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  // Deux décimales suffisent à l'œil, et gardent des valeurs lisibles dans le fichier.
+  const channel = (k: number) => Math.round(toLinear(parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16) / 255) * 100) / 100;
+  return [channel(0), channel(1), channel(2)];
+}
+
 /** Lit le texte d'une valeur du .usda. Lève une erreur si le texte ne convient pas au type. */
 export function parseValue(typeName: string, text: string): Value {
   let pos = 0;

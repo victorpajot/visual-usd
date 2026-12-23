@@ -53,10 +53,19 @@
       let framed = 0;
 
       const render = () => renderer.render(scene, camera);
-      /** Place la caméra assez loin pour que la scène tienne dans le cadre, dans sa plus petite dimension. */
+      /**
+       * Le cadrage. À la première scène, la caméra se place avec de la marge : un prim qui grossit ensuite
+       * grossit à l'image, au lieu d'être recadré à la même taille. Elle ne recule plus tard que si la
+       * scène sort du cadre.
+       */
+      let placed = false;
       const frame = () => {
+        if (!framed) return;
         const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect));
-        camera.position.setLength(Math.max(HOME_DISTANCE, (framed / Math.sin(half)) * 1.35));
+        const fit = framed / Math.sin(half);
+        if (!placed) camera.position.setLength(Math.max(HOME_DISTANCE, fit * 1.6));
+        else if (fit * 1.05 > camera.position.length()) camera.position.setLength(fit * 1.15);
+        placed = true;
         controls.update();
       };
       const update = (list: Drawable[], sel?: string) => {
@@ -75,9 +84,11 @@
           // Sans `primvars:displayColor`, le prim est gris ; le prim choisi a ses arêtes en or.
           const fill = d.color ? new THREE.Color(...d.color) : new THREE.Color(on ? 0xf2c94c : 0xa9acc8);
           const line = on ? new THREE.Color(0xf2c94c) : fill;
-          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: fill, transparent: true, opacity: d.color ? 0.5 : on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false }));
+          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: fill, transparent: true, opacity: d.color ? 0.45 : on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false }));
           mesh.renderOrder = on ? 1 : 0;
-          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: on ? 1 : 0.7 }));
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: on ? 1 : 0.7, depthTest: false }));
+          // Les arêtes se voient à travers les surfaces : un prim placé dans un autre reste repérable.
+          edges.renderOrder = 2;
           mesh.add(edges);
           group.add(mesh);
         }

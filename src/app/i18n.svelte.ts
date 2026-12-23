@@ -65,6 +65,8 @@ const ui = {
     legendName: 'attribut',
     legendValue: 'valeur',
     frontView: 'Vue de face',
+    clearValue: 'retirer la valeur du fichier',
+    lastCall: 'Appel Python équivalent',
   },
   en: {
     appTitle: 'USD, visually',
@@ -128,6 +130,8 @@ const ui = {
     legendName: 'attribute',
     legendValue: 'value',
     frontView: 'Front view',
+    clearValue: 'remove the value from the file',
+    lastCall: 'Equivalent Python call',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
