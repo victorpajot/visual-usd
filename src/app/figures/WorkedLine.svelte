@@ -20,6 +20,8 @@
   .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .name { color: var(--text-dim); font-size: 0.85rem; }
   .value { font: 600 1.02rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+  /* Une valeur sur plusieurs lignes : un paragraphe par ligne. */
+  .value > :global(span) { display: block; }
   .value :global(code) { background: none; padding: 0; font-size: 1em; }
   .note { color: var(--sourd); font-size: 0.88rem; }
   .draw { min-width: 0; }

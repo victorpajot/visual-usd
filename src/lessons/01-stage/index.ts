@@ -61,7 +61,7 @@ export const lesson: LessonModule = {
         },
         {
           title: 'Parcourir le stage',
-          text: '`Traverse` donne les {{or:prims}} un par un : un parent passe avant ses enfants, et les enfants dans l\'ordre où ils ont été définis.',
+          text: 'Une boucle `for` sur `stage.Traverse()` reçoit les {{or:prims}} un par un, et interroge chacun. Un parent passe avant ses enfants, et les enfants dans l\'ordre où ils ont été définis.',
           worked: 'traverse',
         },
         {
@@ -102,7 +102,7 @@ export const lesson: LessonModule = {
         },
         {
           title: 'Traverse the stage',
-          text: '`Traverse` yields the {{or:prims}} one by one: a parent comes before its children, and children in the order they were defined.',
+          text: 'A `for` loop over `stage.Traverse()` receives the {{or:prims}} one by one, and queries each of them. A parent comes before its children, and children in the order they were defined.',
           worked: 'traverse',
         },
         {
