@@ -26,6 +26,7 @@
   $effect(() => {
     if (parsed.stage) lastGood = parsed.stage;
   });
+  const shown = $derived(parsed.stage ?? lastGood);
   const rows = $derived(Math.max(8, text.split('\n').length + 1));
 </script>
 
@@ -40,7 +41,7 @@
   </div>
   <div class={['pane', { stale: !!parsed.error }]}>
     <div class="bar"><span class="file">{t('tree')}</span></div>
-    <TreeFigure prims={(parsed.stage ?? lastGood)?.rootPrims ?? []} {locale} showType showPath />
+    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} />
   </div>
 </div>
 

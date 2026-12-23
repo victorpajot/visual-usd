@@ -77,3 +77,19 @@ def Xform "Decor" (
     expect(line('#usda 1.0\n}\n')).toBe(2);
   });
 });
+
+describe('default prim', () => {
+  test('écrit dans les métadonnées du layer, relu à la lecture', () => {
+    const stage = Stage.createInMemory();
+    const set = stage.definePrim('/Set', 'Xform');
+    const ball = stage.definePrim('/Set/Ball', 'Sphere');
+    expect(stage.getDefaultPrim()).toBeUndefined();
+    expect(() => stage.setDefaultPrim(ball)).toThrow();
+    stage.setDefaultPrim(set);
+    const text = exportToString(stage);
+    expect(text).toBe('#usda 1.0\n(\n    defaultPrim = "Set"\n)\n\ndef Xform "Set"\n{\n    def Sphere "Ball"\n    {\n    }\n}\n\n');
+    expect(parseUsda(text).getDefaultPrim()?.path).toBe('/Set');
+    // Un nom qui ne correspond à aucun prim : le fichier reste lisible, sans default prim.
+    expect(parseUsda('#usda 1.0\n(\n    defaultPrim = "Absent"\n)\n').getDefaultPrim()).toBeUndefined();
+  });
+});

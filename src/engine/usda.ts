@@ -1,6 +1,6 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
- * (prims imbriqués, attributs à valeur simple, métadonnées gardées telles quelles).
+ * (prims imbriqués, attributs à valeur simple, `defaultPrim` parmi les métadonnées du layer).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
@@ -28,7 +28,8 @@ function writePrim(prim: Prim, depth: number): string {
 
 /** Le texte .usda d'un stage. */
 export function exportToString(stage: Stage): string {
-  return '#usda 1.0\n\n' + stage.rootPrims.map((p) => writePrim(p, 0) + '\n').join('');
+  const metadata = stage.defaultPrimName ? `(\n${INDENT}defaultPrim = "${stage.defaultPrimName}"\n)\n` : '';
+  return '#usda 1.0\n' + metadata + '\n' + stage.rootPrims.map((p) => writePrim(p, 0) + '\n').join('');
 }
 
 /** Une erreur de lecture, avec sa ligne (à partir de 1) pour la montrer dans l'éditeur. */
@@ -177,9 +178,19 @@ export function parseUsda(source: string): Stage {
     return { prims: out, attributes };
   }
 
-  // Les métadonnées du layer, entre parenthèses en tête de fichier, sont lues et ignorées pour l'instant.
-  if (is('(')) group();
+  // Les métadonnées du layer, entre parenthèses en tête de fichier : seul `defaultPrim` est retenu pour l'instant.
   const stage = Stage.createInMemory();
+  if (is('(')) {
+    const start = pos;
+    group();
+    for (let k = start + 1; k < pos - 1; k++) {
+      if (tokens[k].kind === 'word' && tokens[k].text === 'defaultPrim' && tokens[k + 1]?.text === '=') {
+        const name = tokens[k + 2];
+        if (name?.kind !== 'string') throw new UsdaError('defaultPrim attend un nom de prim entre guillemets', tokens[k].line);
+        stage.defaultPrimName = name.text.slice(1, -1);
+      }
+    }
+  }
   stage.rootPrims.push(...prims('/', false).prims);
   return stage;
 }

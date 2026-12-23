@@ -65,8 +65,8 @@ export const lexicon: LexiconEntry[] = [
     api: 'prim.GetPath() → Sdf.Path',
     texts: {
       fr: {
-        term: 'chemin (path)',
-        what: "L'adresse d'un prim dans l'arbre, de la racine jusqu'à lui : `/Set/Ball`. Elle est unique dans le stage.",
+        term: 'path',
+        what: "L'adresse d'un prim dans l'arbre, du root jusqu'à lui : `/Set/Ball`. Elle est unique dans le stage.",
         prod: 'Même rôle que le chemin DAG `|Set|Ball` de Maya.',
       },
       en: {
@@ -90,6 +90,22 @@ export const lexicon: LexiconEntry[] = [
         term: 'type',
         what: 'What the prim is: `Xform`, `Sphere`, `Mesh`… A prim can also have no type.',
         prod: '`Xform` matches the Maya transform node, `Mesh` its mesh shape.',
+      },
+    },
+  },
+  {
+    id: 'defaultPrim',
+    api: 'stage.SetDefaultPrim(prim), stage.GetDefaultPrim()',
+    texts: {
+      fr: {
+        term: 'default prim',
+        what: "Le prim, placé sous le root, qu'un fichier désigne comme sa cible : un autre fichier l'obtient en référençant celui-ci sans donner de path.",
+        prod: "Le node USD ROP de Houdini a un paramètre Default Prim. Dans le fichier, c'est la ligne `defaultPrim = \"Set\"` de l'en-tête.",
+      },
+      en: {
+        term: 'default prim',
+        what: 'The prim, placed under the root, that a file names as its target: another file gets it by referencing this one without giving a path.',
+        prod: 'The USD ROP node in Houdini has a Default Prim parameter. In the file, it is the `defaultPrim = "Set"` line of the header.',
       },
     },
   },

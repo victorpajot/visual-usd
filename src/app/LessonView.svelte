@@ -54,9 +54,9 @@
 {#snippet figure(fig: FigureDef, idea: boolean)}
   <!-- Un schéma de l'idée illustre le texte : il garde le stage par défaut. Un cas pratique suit les réglages. -->
   {#if idea}
-    <div class="idea-fig"><fig.is {locale} values={defaultValues(lesson)} {...fig.tree ? { prims: defaultStage.rootPrims } : {}} {...fig.props} /></div>
+    <div class="idea-fig"><fig.is {locale} values={defaultValues(lesson)} {...fig.tree ? { prims: defaultStage.rootPrims, defaultPrim: defaultStage.getDefaultPrim()?.path } : {}} {...fig.props} /></div>
   {:else}
-    <fig.is {locale} {values} {...fig.tree ? { prims: stage.rootPrims } : {}} {...fig.props} />
+    <fig.is {locale} {values} {...fig.tree ? { prims: stage.rootPrims, defaultPrim: stage.getDefaultPrim()?.path } : {}} {...fig.props} />
   {/if}
 {/snippet}
 
@@ -106,7 +106,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
