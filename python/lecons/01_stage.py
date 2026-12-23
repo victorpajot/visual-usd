@@ -10,12 +10,6 @@ decor = stage.DefinePrim("/Set", "Xform")
 balle = stage.DefinePrim("/Set/Ball", "Sphere")
 caisse = stage.DefinePrim("/Set/Crate", "Cube")
 
-#fr Le default prim : celui qu'un autre fichier obtient en référençant celui-ci.
-#en The default prim: the one another file gets when it references this one.
-stage.SetDefaultPrim(decor)
-default_prim = str(stage.GetDefaultPrim().GetPath())
-print("default prim", default_prim)
-
 #fr Traverse() donne les prims un par un, le parent avant ses enfants.
 #en Traverse() yields the prims one by one, the parent before its children.
 results = []

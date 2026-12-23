@@ -24,7 +24,8 @@ def test_script_identique_au_moteur(lesson_id, capsys):
     ref = LESSONS[lesson_id]
     env = runpy.run_path(str(ROOT / ref["script"]))
     assert env["results"] == ref["default"]["prims"]
-    assert env["default_prim"] == ref["default"]["defaultPrim"]
+    # Une leçon qui ne désigne pas de default prim n'a pas à définir la variable.
+    assert env.get("default_prim", "") == ref["default"]["defaultPrim"]
     assert env["usda"] == ref["default"]["usda"]
 
 
