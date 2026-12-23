@@ -1,0 +1,29 @@
+<script lang="ts">
+  /** Une ligne d'un cas pratique : le nom de la valeur, la valeur, et son dessin à côté (dessous sur téléphone). */
+  import type { Snippet } from 'svelte';
+  import Prose from '../Prose.svelte';
+  let { name, value, note, children }: { name: string; value: string; note?: string; children: Snippet } = $props();
+</script>
+
+<div class="line">
+  <div class="what">
+    <div class="name"><Prose text={name} inline /></div>
+    <div class="value"><Prose text={value} inline /></div>
+    {#if note}<div class="note"><Prose text={note} inline /></div>{/if}
+  </div>
+  <div class="draw">{@render children()}</div>
+</div>
+
+<style>
+  .line { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--trait); }
+  .line:first-child { border-top: 0; padding-top: 0; }
+  .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .name { color: var(--text-dim); font-size: 0.85rem; }
+  .value { font: 600 1.02rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+  .value :global(code) { background: none; padding: 0; font-size: 1em; }
+  .note { color: var(--sourd); font-size: 0.88rem; }
+  .draw { min-width: 0; }
+  @media (max-width: 700px) {
+    .line { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>

@@ -1,0 +1,17 @@
+// Déploiement Cloudflare (Workers Builds, assets statiques) : `npm run build` puis `npx wrangler deploy`.
+// Le site est 100 % statique : pas de script Worker, seulement le dossier dist.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "visual-usd",
+  "compatibility_date": "2026-12-01",
+  // Domaine du site. `custom_domain` fait créer par Cloudflare l'enregistrement DNS et le certificat
+  // dans la zone victorpajot.com à chaque déploiement.
+  "routes": [{ "pattern": "usd.victorpajot.com", "custom_domain": true }],
+  // Dès qu'une route est déclarée, l'adresse *.workers.dev est coupée par défaut : on la garde.
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Une URL par leçon (/fr/<leçon>) : toute route inconnue renvoie index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

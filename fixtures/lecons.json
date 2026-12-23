@@ -1,0 +1,422 @@
+{
+ "lessons": {
+  "stage": {
+   "script": "python/lecons/01_stage.py",
+   "default": {
+    "prims": [
+     [
+      "/Set",
+      "Xform"
+     ],
+     [
+      "/Set/Ball",
+      "Sphere"
+     ],
+     [
+      "/Set/Crate",
+      "Cube"
+     ]
+    ],
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+   },
+   "variants": [
+    {
+     "values": {
+      "count": 1,
+      "rootName": "Set",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 1,
+      "rootName": "Set",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 1,
+      "rootName": "World",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/World/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 1,
+      "rootName": "World",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 1,
+      "rootName": "Shot",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Shot/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 1,
+      "rootName": "Shot",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "Set",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "Set",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "World",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/World/Ball",
+       "Sphere"
+      ],
+      [
+       "/World/Crate",
+       "Cube"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "World",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/World/Crate",
+       "Cube"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "Shot",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Shot/Ball",
+       "Sphere"
+      ],
+      [
+       "/Shot/Crate",
+       "Cube"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 2,
+      "rootName": "Shot",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Shot/Crate",
+       "Cube"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "Set",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pylon",
+       "Cone"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "Set",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pylon",
+       "Cone"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "World",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/World/Ball",
+       "Sphere"
+      ],
+      [
+       "/World/Crate",
+       "Cube"
+      ],
+      [
+       "/World/Pylon",
+       "Cone"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "World",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/World",
+       "Xform"
+      ],
+      [
+       "/World/Crate",
+       "Cube"
+      ],
+      [
+       "/World/Pylon",
+       "Cone"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "Shot",
+      "ballAtRoot": false
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Shot/Ball",
+       "Sphere"
+      ],
+      [
+       "/Shot/Crate",
+       "Cube"
+      ],
+      [
+       "/Shot/Pylon",
+       "Cone"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "count": 3,
+      "rootName": "Shot",
+      "ballAtRoot": true
+     },
+     "prims": [
+      [
+       "/Shot",
+       "Xform"
+      ],
+      [
+       "/Shot/Crate",
+       "Cube"
+      ],
+      [
+       "/Shot/Pylon",
+       "Cone"
+      ],
+      [
+       "/Ball",
+       "Sphere"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    }
+   ]
+  }
+ }
+}

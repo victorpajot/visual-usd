@@ -1,0 +1,101 @@
+<script lang="ts">
+  /**
+   * Les trois cas pratiques de la leçon « stage », rejoués avec les réglages courants par le mini moteur :
+   * définir un prim, construire le chemin d'un enfant, parcourir le stage.
+   */
+  import { Stage, parentPath } from '../../engine/stage';
+  import type { Locale, ParamValues } from '../../lessons/types';
+  import { definitions } from '../../lessons/01-stage';
+  import TreeFigure from './TreeFigure.svelte';
+  import WorkedLine from './WorkedLine.svelte';
+
+  let { which, locale, values }: { which: 'definePrim' | 'childPath' | 'traverse'; locale: Locale; values: ParamValues } = $props();
+
+  const defs = $derived(definitions(values));
+  /** Le stage après les `n` premiers appels à DefinePrim. */
+  function stageAfter(n: number): Stage {
+    const stage = Stage.createInMemory();
+    for (const [path, typeName] of defs.slice(0, n)) stage.definePrim(path, typeName);
+    return stage;
+  }
+  const full = $derived(stageAfter(defs.length));
+  const [groupPath, groupType] = $derived(defs[0]);
+  const [childPath, childType] = $derived(defs[1]);
+  const childName = $derived(childPath.split('/').at(-1)!);
+  const childParent = $derived(parentPath(childPath));
+  const order = $derived(full.traverse());
+
+  const L = {
+    fr: {
+      stage: 'Le {{turquoise:stage}}, vide',
+      empty: 'stage = Usd.Stage.CreateInMemory()',
+      path: 'Le {{vert:chemin}} demandé',
+      type: 'Le {{violet:type}} demandé',
+      define: 'Le {{or:prim}} créé',
+      parent: 'Le {{vert:chemin}} du parent',
+      name: 'Le nom du {{or:prim}}',
+      child: 'Le {{vert:chemin}} du prim',
+      rootNote: 'La racine du stage a pour chemin `/` : la barre oblique est déjà là.',
+      nth: (n: number) => `{{or:Prim}} numéro ${n}`,
+    },
+    en: {
+      stage: 'The {{turquoise:stage}}, empty',
+      empty: 'stage = Usd.Stage.CreateInMemory()',
+      path: 'The requested {{vert:path}}',
+      type: 'The requested {{violet:type}}',
+      define: 'The {{or:prim}} created',
+      parent: "The parent's {{vert:path}}",
+      name: 'The name of the {{or:prim}}',
+      child: "The prim's {{vert:path}}",
+      rootNote: 'The root of the stage has the path `/`: the slash is already there.',
+      nth: (n: number) => `{{or:Prim}} number ${n}`,
+    },
+  };
+  const l = $derived(L[locale]);
+  /** Les prims déjà rendus par le parcours au rang k, numérotés. */
+  const numbersUpTo = (k: number) => Object.fromEntries(order.slice(0, k + 1).map((p, n) => [p.path, n + 1]));
+</script>
+
+<div class="worked">
+  {#if which === 'definePrim'}
+    <WorkedLine name={l.stage} value={l.empty}>
+      <TreeFigure prims={[]} {locale} highlight="/" />
+    </WorkedLine>
+    <WorkedLine name={l.path} value={`{{vert:"${groupPath}"}}`}>
+      <TreeFigure prims={stageAfter(1).rootPrims} {locale} ghost={[groupPath]} showPath />
+    </WorkedLine>
+    <WorkedLine name={l.type} value={`{{violet:"${groupType}"}}`}>
+      <TreeFigure prims={stageAfter(1).rootPrims} {locale} ghost={[groupPath]} showType />
+    </WorkedLine>
+    <WorkedLine name={l.define} value={`stage.DefinePrim({{vert:"${groupPath}"}}, {{violet:"${groupType}"}})`}>
+      <TreeFigure prims={stageAfter(1).rootPrims} {locale} highlight={groupPath} showType showPath />
+    </WorkedLine>
+  {:else if which === 'childPath'}
+    <WorkedLine name={l.parent} value={`{{vert:"${childParent}"}}`}>
+      <TreeFigure prims={stageAfter(1).rootPrims} {locale} highlight={childParent} showPath />
+    </WorkedLine>
+    <WorkedLine name={l.name} value={`{{or:"${childName}"}}`}>
+      <TreeFigure prims={stageAfter(2).rootPrims} {locale} ghost={[childPath]} />
+    </WorkedLine>
+    <WorkedLine
+      name={l.child}
+      value={childParent === '/' ? `{{vert:"/"}} + {{or:"${childName}"}} = {{vert:"${childPath}"}}` : `{{vert:"${childParent}"}} + "/" + {{or:"${childName}"}} = {{vert:"${childPath}"}}`}
+      note={childParent === '/' ? l.rootNote : undefined}
+    >
+      <TreeFigure prims={stageAfter(2).rootPrims} {locale} highlight={childPath} showPath />
+    </WorkedLine>
+    <WorkedLine name={l.define} value={`stage.DefinePrim({{vert:"${childPath}"}}, {{violet:"${childType}"}})`}>
+      <TreeFigure prims={stageAfter(2).rootPrims} {locale} highlight={childPath} showType />
+    </WorkedLine>
+  {:else}
+    {#each order as prim, k (prim.path)}
+      <WorkedLine name={l.nth(k + 1)} value={`{{vert:${prim.path}}} {{violet:${prim.typeName}}}`}>
+        <TreeFigure prims={full.rootPrims} {locale} highlight={prim.path} numbers={numbersUpTo(k)} />
+      </WorkedLine>
+    {/each}
+  {/if}
+</div>
+
+<style>
+  .worked { display: flex; flex-direction: column; }
+</style>
