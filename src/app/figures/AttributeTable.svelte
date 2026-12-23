@@ -10,7 +10,9 @@
   import type { Prim } from '../../engine/stage';
   import { baseType, colorToHex, hexToColor, isArrayType, pythonText, type Value } from '../../engine/values';
   import type { Locale } from '../../lessons/types';
+  import { ATTRIBUTE_DOCS } from '../../lessons/attributeDocs';
   import { uiText, type UiKey } from '../i18n.svelte';
+  import Prose from '../Prose.svelte';
 
   let {
     prim,
@@ -52,6 +54,8 @@
   } = $props();
 
   const t = (k: UiKey) => uiText(locale, k);
+  /** L'attribut dont l'explication est ouverte : un appui sur son nom l'ouvre, un second la referme. */
+  let explained = $state<string | undefined>(undefined);
   type Row = { name: string; view?: AttributeView };
   const rows = $derived.by<Row[]>(() => {
     if (names) return names.map((name) => ({ name, view: getAttribute(prim, name) }));
@@ -99,7 +103,7 @@
   <ul>
     {#each rows as r (r.name)}
       <li class={['row', { hl: highlight === r.name, missing: !r.view, wide: sources }]}>
-        <span class="decl">{#if showType && r.view}<span class="vtype">{r.view.typeName}</span>{/if}<span class="aname">{r.name}</span></span>
+        <span class="decl">{#if showType && r.view}<span class="vtype">{r.view.typeName}</span>{/if}{#if r.view && ATTRIBUTE_DOCS[r.name]}<button class="aname" aria-expanded={explained === r.name} onclick={() => (explained = explained === r.name ? undefined : r.name)}>{r.name}</button>{:else}<span class="aname">{r.name}</span>{/if}</span>
         {#if !r.view}
           <span class="none">{t('attrMissing')}</span>
         {:else if sources}
@@ -141,6 +145,7 @@
             {#if editor(r.view) && onclear && r.view.authored}<button class="clear" onclick={() => onclear?.(r.name)} title={t('clearValue')} aria-label={`${r.name} : ${t('clearValue')}`}>Clear()</button>{/if}
           </span>
         {/if}
+        {#if explained === r.name && r.view}<span class="doc"><Prose text={ATTRIBUTE_DOCS[r.name][locale]} inline /></span>{/if}
       </li>
     {/each}
     {#if !rows.length}<li class="row none">{t('noAttribute')}</li>{/if}
@@ -161,6 +166,10 @@
   .decl { display: inline-flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
   .vtype { color: var(--lime); }
   .aname { color: var(--orange); font-weight: 600; overflow-wrap: anywhere; }
+  /* Un nom d'attribut se touche : son explication s'ouvre sous la ligne. */
+  button.aname { padding: 7px 0; margin: -7px 0; border: 0; background: none; font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline dotted color-mix(in srgb, var(--orange) 60%, transparent); text-underline-offset: 4px; }
+  button.aname[aria-expanded='true'] { text-decoration-style: solid; }
+  .doc { flex-basis: 100%; padding: 6px 10px; border-left: 2px solid var(--orange); background: color-mix(in srgb, var(--orange) 7%, transparent); border-radius: 0 6px 6px 0; color: var(--sourd); font: 400 0.88rem/1.5 var(--font); }
   .right { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 8px; margin-left: auto; min-width: 0; }
   .val { color: var(--rose); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
   .val.empty { color: var(--text-dim); font-weight: 500; }

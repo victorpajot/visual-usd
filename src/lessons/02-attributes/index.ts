@@ -99,14 +99,14 @@ export const lesson: LessonModule = {
         },
         {
           title: 'Ce que le schéma apporte',
-          text: "`GetAttributes` rend tous les {{orange:attributs}} d'un {{or:prim}}. Deux prims de {{violet:types}} différents n'ont pas les mêmes.",
+          text: "`GetAttributes` rend tous les {{orange:attributs}} d'un {{or:prim}}. Deux prims de {{violet:types}} différents n'ont pas les mêmes. Touche un nom pour lire ce que fait l'attribut.",
           worked: 'schemaAttributes',
         },
       ],
       code:
         "`stage.GetPrimAtPath(path)` rend le {{or:prim}} qui se trouve à ce {{vert:path}} du {{turquoise:stage}}.\n\n`prim.GetAttribute(nom)` rend un objet `Usd.Attribute`, par lequel on lit et on écrit l'{{orange:attribut}}.\n\n`attribut.Get()` rend sa {{rose:valeur}} : celle du {{ciel:fichier}} s'il en écrit une, sinon le fallback du {{violet:schéma}}. `attribut.HasAuthoredValue()` dit laquelle des deux.\n\n`attribut.Set(valeur)` écrit la valeur dans le fichier. Elle doit être du {{lime:type de valeur}} de l'attribut, que rend `attribut.GetTypeName()`.\n\n`prim.GetAttributes()` rend tous les attributs du prim.\n\n`UsdGeom.Sphere(prim)` ouvre le prim avec la classe de son schéma : `GetRadiusAttr()` rend le même attribut que `GetAttribute(\"radius\")`, sans faute de frappe possible dans le nom.{{note:Les schémas de géométrie sont rangés dans le module `UsdGeom`. `prim.IsA(UsdGeom.Sphere)` dit si le prim suit ce schéma.}}",
       render:
-        "Touche un {{or:prim}} dans l'arbre, puis change une {{rose:valeur}} dans le tableau : c'est un `Set`, et la vue 3D suit. `Clear()` retire la valeur du {{ciel:fichier}} : le fallback revient.{{note:Simplification provisoire : tous les prims restent à l'origine, faute de transformations.}}",
+        "Touche un {{or:prim}} dans l'arbre, puis change une {{rose:valeur}} dans le tableau : c'est un `Set`, et la vue 3D suit. `Clear()` retire la valeur du {{ciel:fichier}} : le fallback revient. Touche le nom d'un {{orange:attribut}} pour lire ce qu'il fait.{{note:Simplification provisoire : tous les prims restent à l'origine, faute de transformations.}}",
       backstage:
         "Le {{ciel:fichier .usda}} ne contient que les valeurs écrites par `Set`. Change une valeur ou supprime sa ligne : le tableau dit si chaque {{rose:valeur}} vient du fichier ou du fallback du {{violet:schéma}}.",
       params: {
@@ -143,14 +143,14 @@ export const lesson: LessonModule = {
         },
         {
           title: 'What the schema brings',
-          text: '`GetAttributes` returns every {{orange:attribute}} of a {{or:prim}}. Two prims of different {{violet:types}} do not have the same ones.',
+          text: '`GetAttributes` returns every {{orange:attribute}} of a {{or:prim}}. Two prims of different {{violet:types}} do not have the same ones. Tap a name to read what the attribute does.',
           worked: 'schemaAttributes',
         },
       ],
       code:
         '`stage.GetPrimAtPath(path)` returns the {{or:prim}} found at that {{vert:path}} on the {{turquoise:stage}}.\n\n`prim.GetAttribute(name)` returns a `Usd.Attribute` object, used to read and write the {{orange:attribute}}.\n\n`attribute.Get()` returns its {{rose:value}}: the one in the {{ciel:file}} if it writes one, otherwise the fallback of the {{violet:schema}}. `attribute.HasAuthoredValue()` says which of the two.\n\n`attribute.Set(value)` writes the value into the file. It must be of the attribute\'s {{lime:value type}}, which `attribute.GetTypeName()` returns.\n\n`prim.GetAttributes()` returns every attribute of the prim.\n\n`UsdGeom.Sphere(prim)` opens the prim with the class of its schema: `GetRadiusAttr()` returns the same attribute as `GetAttribute("radius")`, with no room for a typo in the name.{{note:Geometry schemas live in the `UsdGeom` module. `prim.IsA(UsdGeom.Sphere)` says whether the prim follows that schema.}}',
       render:
-        'Tap a {{or:prim}} in the tree, then change a {{rose:value}} in the table: that is a `Set`, and the 3D view follows. `Clear()` removes the value from the {{ciel:file}}: the fallback comes back.{{note:Provisional simplification: every prim stays at the origin, for lack of transforms.}}',
+        'Tap a {{or:prim}} in the tree, then change a {{rose:value}} in the table: that is a `Set`, and the 3D view follows. `Clear()` removes the value from the {{ciel:file}}: the fallback comes back. Tap the name of an {{orange:attribute}} to read what it does.{{note:Provisional simplification: every prim stays at the origin, for lack of transforms.}}',
       backstage:
         'The {{ciel:.usda file}} only holds the values written by `Set`. Change a value or delete its line: the table says whether each {{rose:value}} comes from the file or from the fallback of the {{violet:schema}}.',
       params: {
