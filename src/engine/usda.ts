@@ -1,0 +1,185 @@
+/**
+ * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
+ * (prims imbriqués, attributs à valeur simple, métadonnées gardées telles quelles).
+ *
+ * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
+ * avec usd-core : la CI le vérifie (python/tests).
+ */
+import { Stage, isValidName, type Attribute, type Prim, type Specifier } from './stage';
+
+const INDENT = '    ';
+
+function writeAttribute(a: Attribute, pad: string): string {
+  const head = [...a.qualifiers, a.typeName, a.name].join(' ');
+  return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}\n`;
+}
+
+function writePrim(prim: Prim, depth: number): string {
+  const pad = INDENT.repeat(depth);
+  const head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
+  let body = '';
+  for (const a of prim.attributes) body += writeAttribute(a, pad + INDENT);
+  // Une ligne vide sépare les attributs des prims enfants, et les prims enfants entre eux.
+  const children = prim.children.map((c) => writePrim(c, depth + 1));
+  if (prim.attributes.length && children.length) body += '\n';
+  body += children.join('\n');
+  return `${pad}${head}\n${pad}{\n${body}${pad}}\n`;
+}
+
+/** Le texte .usda d'un stage. */
+export function exportToString(stage: Stage): string {
+  return '#usda 1.0\n\n' + stage.rootPrims.map((p) => writePrim(p, 0) + '\n').join('');
+}
+
+/** Une erreur de lecture, avec sa ligne (à partir de 1) pour la montrer dans l'éditeur. */
+export class UsdaError extends Error {
+  constructor(
+    message: string,
+    readonly line: number,
+  ) {
+    super(message);
+  }
+}
+
+type Token = { kind: 'word' | 'string' | 'punct'; text: string; line: number };
+
+function tokenize(source: string): Token[] {
+  const tokens: Token[] = [];
+  let line = 1;
+  let i = 0;
+  while (i < source.length) {
+    const c = source[i];
+    if (c === '\n') {
+      line++;
+      i++;
+    } else if (/\s/.test(c)) {
+      i++;
+    } else if (c === '#') {
+      while (i < source.length && source[i] !== '\n') i++;
+    } else if (c === '"' || c === "'") {
+      const triple = source.startsWith(c.repeat(3), i);
+      const quote = triple ? c.repeat(3) : c;
+      const start = line;
+      let j = i + quote.length;
+      while (j < source.length && !source.startsWith(quote, j)) {
+        if (source[j] === '\\') j++;
+        if (source[j] === '\n') {
+          if (!triple) throw new UsdaError('Guillemet non fermé', start);
+          line++;
+        }
+        j++;
+      }
+      if (j >= source.length) throw new UsdaError('Guillemet non fermé', start);
+      tokens.push({ kind: 'string', text: source.slice(i, j + quote.length), line: start });
+      i = j + quote.length;
+    } else if ('{}()[]=,;'.includes(c)) {
+      tokens.push({ kind: 'punct', text: c, line });
+      i++;
+    } else {
+      let j = i;
+      while (j < source.length && !/[\s{}()[\]=,;"'#]/.test(source[j])) j++;
+      tokens.push({ kind: 'word', text: source.slice(i, j), line });
+      i = j;
+    }
+  }
+  return tokens;
+}
+
+const SPECIFIERS = new Set<string>(['def', 'over', 'class']);
+const QUALIFIERS = new Set<string>(['custom', 'uniform', 'varying', 'config']);
+const CLOSERS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+
+/** Lit un texte .usda et rend le stage. Lève `UsdaError` (avec la ligne) si le texte n'est pas lisible. */
+export function parseUsda(source: string): Stage {
+  if (!/^#usda \d+\.\d+/.test(source)) throw new UsdaError('La première ligne doit être « #usda 1.0 »', 1);
+  const tokens = tokenize(source);
+  const lastLine = source.split('\n').length;
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const lineHere = () => peek()?.line ?? lastLine;
+  const is = (text: string) => peek()?.text === text && peek()?.kind !== 'string';
+
+  /** Saute un groupe équilibré ( … ), [ … ] ou { … } et rend son texte, tel qu'il s'écrit sur une ligne. */
+  function group(): string {
+    const open = tokens[pos++];
+    const close = CLOSERS[open.text];
+    let text = open.text;
+    while (pos < tokens.length && !is(close)) {
+      const piece = peek().kind === 'punct' && peek().text in CLOSERS ? group() : tokens[pos++].text;
+      text += (piece === ',' || text.endsWith(open.text) ? '' : ' ') + piece;
+      if (piece === ',') text = text.trimEnd();
+    }
+    if (pos >= tokens.length) throw new UsdaError(`« ${open.text} » jamais refermé`, open.line);
+    pos++;
+    return text + close;
+  }
+
+  function value(): string {
+    const t = peek();
+    if (!t) throw new UsdaError('Valeur attendue après « = »', lastLine);
+    if (t.kind === 'punct' && t.text in CLOSERS) return group();
+    if (t.kind === 'punct') throw new UsdaError(`Valeur attendue, « ${t.text} » trouvé`, t.line);
+    pos++;
+    return t.text;
+  }
+
+  function prims(parent: string, closing: boolean): { prims: Prim[]; attributes: Attribute[] } {
+    const out: Prim[] = [];
+    const attributes: Attribute[] = [];
+    while (pos < tokens.length) {
+      const t = peek();
+      if (is('}')) {
+        if (!closing) throw new UsdaError('« } » en trop', t.line);
+        return { prims: out, attributes };
+      }
+      if (is(';')) {
+        pos++;
+      } else if (t.kind === 'word' && SPECIFIERS.has(t.text)) {
+        pos++;
+        let typeName = '';
+        if (peek()?.kind === 'word') typeName = tokens[pos++].text;
+        const nameTok = peek();
+        if (nameTok?.kind !== 'string') throw new UsdaError('Nom du prim attendu, entre guillemets', nameTok?.line ?? t.line);
+        pos++;
+        const name = nameTok.text.slice(1, -1);
+        if (!isValidName(name)) throw new UsdaError(`Nom de prim invalide : « ${name} » (lettres, chiffres et _, sans chiffre en tête)`, nameTok.line);
+        if (out.some((p) => p.name === name)) throw new UsdaError(`Deux prims portent le nom « ${name} » sous le même parent`, nameTok.line);
+        if (is('(')) group();
+        if (!is('{')) throw new UsdaError(`« { » attendu après le prim « ${name} »`, lineHere());
+        const open = tokens[pos++];
+        const path = `${parent === '/' ? '' : parent}/${name}`;
+        const inner = prims(path, true);
+        if (!is('}')) throw new UsdaError(`« { » du prim « ${name} » jamais refermé`, open.line);
+        pos++;
+        out.push({ name, path, typeName, specifier: t.text as Specifier, attributes: inner.attributes, children: inner.prims });
+      } else if (t.kind === 'word' && closing) {
+        // Une propriété : [custom] [uniform] type nom [= valeur] [(métadonnées)]. Les relations (`rel`) se lisent pareil.
+        const qualifiers: string[] = [];
+        while (peek()?.kind === 'word' && QUALIFIERS.has(peek().text)) qualifiers.push(tokens[pos++].text);
+        const typeTok = tokens[pos++];
+        let typeName = typeTok?.text ?? '';
+        if (is('[')) typeName += group();
+        const nameTok = peek();
+        if (typeTok?.kind !== 'word' || nameTok?.kind !== 'word') throw new UsdaError('Attribut attendu : type, nom, puis « = valeur »', t.line);
+        pos++;
+        const attribute: Attribute = { typeName, name: nameTok.text, qualifiers };
+        if (is('=')) {
+          pos++;
+          attribute.value = value();
+        }
+        if (is('(')) group();
+        attributes.push(attribute);
+      } else {
+        throw new UsdaError(`« ${t.text} » inattendu : un prim commence par def, over ou class`, t.line);
+      }
+    }
+    if (closing) return { prims: out, attributes };
+    return { prims: out, attributes };
+  }
+
+  // Les métadonnées du layer, entre parenthèses en tête de fichier, sont lues et ignorées pour l'instant.
+  if (is('(')) group();
+  const stage = Stage.createInMemory();
+  stage.rootPrims.push(...prims('/', false).prims);
+  return stage;
+}

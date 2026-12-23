@@ -1,0 +1,67 @@
+/*
+ * Charte visuelle reprise de victorpajot.com (reprise de visual-raytracing).
+ * Les noms de jetons de l'app sont conservés ; les valeurs viennent de la charte.
+ *
+ * Polices auto-hébergées (public/fonts), toutes sous SIL Open Font License 1.1 :
+ * Lato (titres, étiquettes), Oxygen (texte), JetBrains Mono (code).
+ */
+@font-face { font-family: 'VP Titre'; font-weight: 100 600; font-display: swap; src: url('/fonts/lato-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'VP Titre'; font-weight: 601 900; font-display: swap; src: url('/fonts/lato-latin-700.woff2') format('woff2'); }
+@font-face { font-family: 'VP Texte'; font-weight: 100 500; font-display: swap; src: url('/fonts/oxygen-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'VP Texte'; font-weight: 501 900; font-display: swap; src: url('/fonts/oxygen-latin-700.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 100 900; font-display: swap; src: url('/fonts/jetbrains-mono-500-700.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+
+  /* Palette victorpajot.com */
+  --encre: #0e1020;
+  --encre-2: #151a30;
+  --encre-3: #1d2340;
+  --trait: #2c3358;
+  --texte: #f2ecd8;
+  --sourd: #a9acc8;
+  --pale: #7b7fa0;
+  --or: #f2c94c;
+  --ciel: #8fd3ff;
+  /* Code couleur des notions, le même dans les textes et les schémas (jamais dans le code) :
+     prim = or, layer et fichier USD = ciel, stage = turquoise, chemin = vert, type = violet.
+     Les suivantes sont attribuées au fil des leçons (voir src/lessons/lexicon.ts). */
+  --turquoise: #4fd8cf;
+  --vert: #5ad38a;
+  --violet: #c084fc;
+  --orange: #ffa94d;
+  --rose: #ff8fc8;
+  --rouge: #ff6b6b;
+  --lime: #c8f065;
+
+  /* Le cadre de l'app (en-tête, panneau de réglages, menus) : une teinte pétrole à part, pour qu'on
+     le distingue de la page au premier coup d'œil. */
+  --cadre: #0a1f26;
+  --cadre-2: #123540;
+  --cadre-trait: #1f5566;
+
+  /* Jetons de l'app */
+  --bg: var(--encre);
+  --surface: var(--encre-2);
+  --surface-2: var(--encre-3);
+  --border: var(--trait);
+  --text: var(--texte);
+  --text-dim: var(--sourd);
+  --accent: var(--or);
+  --link: var(--ciel);
+  --danger: #ff6b6b;
+  --radius: 10px;
+  --radius-lg: 18px;
+  --font: 'VP Texte', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'VP Titre', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; line-height: 1.15; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--link); text-underline-offset: 3px; }
+::selection { background: var(--or); color: var(--encre); }
+:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }

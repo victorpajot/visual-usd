@@ -1,0 +1,98 @@
+/**
+ * Contrat d'un module de leçon. Une leçon ne contient que du contenu : son stage, ses réglages, ses
+ * textes, les ids de ses schémas. Le cœur (src/app, src/engine) ne connaît aucune leçon : il les
+ * découvre via le registre (src/lessons/registry.ts).
+ *
+ * Ajouter une leçon = ajouter un dossier src/lessons/<nn>-<id>/index.ts qui exporte `lesson`.
+ */
+import type { Stage } from '../engine/stage';
+
+export type Locale = 'fr' | 'en';
+export const LOCALES: Locale[] = ['fr', 'en'];
+
+/** Les onglets d'une leçon : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses. */
+export type Tab = 'concept' | 'formula' | 'practice' | 'code' | 'render' | 'backstage';
+
+interface ParamBase {
+  id: string;
+  /** Onglets où le réglage est proposé (par défaut, tous sauf Idée et Python). */
+  tabs?: Tab[];
+}
+export interface RangeParam extends ParamBase {
+  kind: 'range';
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+}
+export interface ToggleParam extends ParamBase {
+  kind: 'toggle';
+  default: boolean;
+}
+export interface ChoiceParam extends ParamBase {
+  kind: 'choice';
+  options: string[];
+  default: string;
+}
+export type ParamDef = RangeParam | ToggleParam | ChoiceParam;
+export type ParamValues = Record<string, number | boolean | string>;
+
+/** Ce que la CI compare entre le mini moteur et le script Python de la leçon (fixtures/lecons.json). */
+export interface LessonResult {
+  /** Les prims dans l'ordre de `stage.Traverse()` : [chemin, type]. */
+  prims: [string, string][];
+  /** Le texte .usda du stage. */
+  usda: string;
+}
+
+export interface PracticeCase {
+  /** Titre court. */
+  title: string;
+  /** Une phrase, au plus deux. */
+  text?: string;
+  /** Le pas à pas chiffré (composant de src/app/figures, voir figures/index.ts). */
+  worked: string;
+}
+
+export interface FormulaSection {
+  expr: string;
+  read?: string;
+  terms: { sym: string; name: string; text: string }[];
+}
+
+export interface LessonTexts {
+  title: string;
+  /** L'idée : une info par puce. Première ligne en **gras** (la phrase clé), puis deux phrases au plus, sans chiffre. */
+  ideas: string[];
+  cases: PracticeCase[];
+  formulaSection?: FormulaSection;
+  /** Comment le script Python traduit l'idée : un paragraphe par appel de l'API. */
+  code: string;
+  render: string;
+  backstage: string;
+  /** Libellés des réglages, par id ; `<id>.<option>` pour le libellé d'une option. */
+  params: Record<string, string>;
+}
+
+export interface LessonModule {
+  /** Identifiant stable, utilisé dans l'URL. */
+  id: string;
+  /** Numéro de la leçon dans le parcours (voir plan.ts). */
+  order: number;
+  params: ParamDef[];
+  /** Le stage de la leçon, fonction pure des réglages. */
+  stage: (values: ParamValues) => Stage;
+  /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */
+  ideaFigures: string[];
+  /** Le script Python affiché (python/lecons/*.py, exécuté en CI). Il correspond aux réglages par défaut. */
+  python: { source: string; file: string };
+  /** Les entrées du lexique que la leçon introduit ou emploie (ids de lexicon.ts). */
+  lexicon: string[];
+  /** La page de la documentation OpenUSD qui fait référence pour cette leçon. */
+  reference: { label: string; url: string };
+  texts: Record<Locale, LessonTexts>;
+}
+
+export function defaultValues(lesson: LessonModule): ParamValues {
+  return Object.fromEntries(lesson.params.map((p) => [p.id, p.default]));
+}
