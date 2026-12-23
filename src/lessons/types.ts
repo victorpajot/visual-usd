@@ -39,8 +39,10 @@ export type ParamValues = Record<string, number | boolean | string>;
 
 /** Ce que la CI compare entre le mini moteur et le script Python de la leçon (fixtures/lecons.json). */
 export interface LessonResult {
-  /** Les prims dans l'ordre de `stage.Traverse()` : [chemin, type]. */
+  /** Les prims dans l'ordre de `stage.Traverse()` : [path, type]. */
   prims: [string, string][];
+  /** Le path du default prim ; chaîne vide s'il n'y en a pas. */
+  defaultPrim: string;
   /** Le texte .usda du stage. */
   usda: string;
 }

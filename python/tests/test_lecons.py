@@ -1,7 +1,8 @@
 """Parité entre l'API USD de Pixar (pxr, paquet usd-core) et le mini moteur TypeScript du site.
 
 fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts). Pour chaque leçon :
- - le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims et le même texte .usda ;
+ - le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, le même default prim et le
+   même texte .usda ;
  - chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu
    par pxr et donner les mêmes prims, puis être réécrit par pxr à l'identique.
 """
@@ -23,6 +24,7 @@ def test_script_identique_au_moteur(lesson_id, capsys):
     ref = LESSONS[lesson_id]
     env = runpy.run_path(str(ROOT / ref["script"]))
     assert env["results"] == ref["default"]["prims"]
+    assert env["default_prim"] == ref["default"]["defaultPrim"]
     assert env["usda"] == ref["default"]["usda"]
 
 
@@ -34,4 +36,6 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k):
     stage = Usd.Stage.Open(layer)
     prims = [[str(prim.GetPath()), prim.GetTypeName()] for prim in stage.Traverse()]
     assert prims == variant["prims"], variant["values"]
+    default_prim = stage.GetDefaultPrim()
+    assert (str(default_prim.GetPath()) if default_prim else "") == variant["defaultPrim"], variant["values"]
     assert layer.ExportToString() == variant["usda"], variant["values"]

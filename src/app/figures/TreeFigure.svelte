@@ -3,7 +3,7 @@
    * L'arbre des prims d'un stage, présenté comme le Scene Graph Tree de Solaris : une ligne par prim,
    * les enfants en retrait sous leur parent. Sert de schéma dans toutes les leçons.
    *
-   * Couleurs des notions : prim = or, chemin = vert, type = violet, racine du stage = turquoise.
+   * Couleurs des notions : prim = or, path = vert, type = violet, root du stage = turquoise.
    */
   import type { Prim } from '../../engine/stage';
   import type { Locale } from '../../lessons/types';
@@ -15,22 +15,27 @@
     showRoot = true,
     showPath = false,
     showType = false,
+    showDefault = false,
+    defaultPrim,
     highlight,
     ghost = [],
     numbers,
     selected,
     onselect,
   }: {
-    /** Les prims placés sous la racine. */
+    /** Les prims placés sous le root. */
     prims: Prim[];
     locale: Locale;
-    /** Affiche la racine « / » du stage en première ligne. */
+    /** Affiche le root « / » du stage en première ligne. */
     showRoot?: boolean;
     showPath?: boolean;
     showType?: boolean;
-    /** Chemin du prim mis en avant (« / » pour la racine). */
+    /** Marque le default prim (`defaultPrim`, son path) d'une étiquette. */
+    showDefault?: boolean;
+    defaultPrim?: string;
+    /** Path du prim mis en avant (« / » pour le root). */
     highlight?: string;
-    /** Chemins dessinés en pointillé : des prims qui n'existent pas encore. */
+    /** Paths dessinés en pointillé : des prims qui n'existent pas encore. */
     ghost?: string[];
     /** Un numéro devant certains prims (l'ordre d'un parcours). */
     numbers?: Record<string, number>;
@@ -60,6 +65,7 @@
   <span class="dot" aria-hidden="true"></span>
   <span class="name">{prim.name}</span>
   {#if showType}<span class={['type', { none: !prim.typeName }]}>{prim.typeName || t('noType')}</span>{/if}
+  {#if showDefault && defaultPrim === prim.path}<span class="default">default prim</span>{/if}
   {#if showPath}<span class="path">{prim.path}</span>{/if}
 {/snippet}
 
@@ -97,6 +103,7 @@
   .name { font: 700 1rem var(--font-display); color: var(--or); }
   .type { padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--violet) 55%, transparent); border-radius: 999px; color: var(--violet); font: 500 0.78rem var(--font-mono); }
   .type.none { border-style: dashed; color: var(--text-dim); border-color: var(--trait); font-family: var(--font); }
+  .default { padding: 1px 7px; border-radius: 999px; background: var(--texte); color: var(--encre); font: 700 0.72rem var(--font-display); letter-spacing: 0.03em; white-space: nowrap; }
   .path { margin-left: auto; color: var(--vert); font: 500 0.82rem var(--font-mono); overflow-wrap: anywhere; }
   .n { flex: none; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font: 700 0.78rem var(--font-mono); }
   .root { align-items: center; gap: 8px; padding: 0 6px; }

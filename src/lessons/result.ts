@@ -4,7 +4,7 @@ import type { LessonModule, LessonResult, ParamValues } from './types';
 
 export function lessonResult(lesson: LessonModule, values: ParamValues): LessonResult {
   const stage = lesson.stage(values);
-  return { prims: stage.traverse().map((p) => [p.path, p.typeName]), usda: exportToString(stage) };
+  return { prims: stage.traverse().map((p) => [p.path, p.typeName]), defaultPrim: stage.getDefaultPrim()?.path ?? '', usda: exportToString(stage) };
 }
 
 /** Toutes les combinaisons de réglages d'une leçon (elles restent peu nombreuses : petites plages, peu de choix). */

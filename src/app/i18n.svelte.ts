@@ -47,7 +47,7 @@ const ui = {
     usdaReset: 'Rétablir',
     usdaError: 'Ligne',
     noType: 'sans type',
-    root: 'racine',
+    root: 'root',
     reprise: 'Repris de la leçon',
     lines: 'lignes',
   },

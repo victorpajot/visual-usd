@@ -60,8 +60,24 @@ export function parentPath(path: string): string {
 }
 
 export class Stage {
-  /** Les prims placés directement sous la racine `/`. */
+  /** Les prims placés directement sous le root `/`. */
   readonly rootPrims: Prim[] = [];
+  /**
+   * Le nom du default prim, tel que le fichier l'écrit (`defaultPrim = "Set"`) ; chaîne vide s'il n'y en a pas.
+   * C'est une métadonnée du layer : elle nomme un prim placé sous le root.
+   */
+  defaultPrimName = '';
+
+  /** Comme `stage.SetDefaultPrim(prim)` : le prim doit être placé directement sous le root. */
+  setDefaultPrim(prim: Prim): void {
+    if (parentPath(prim.path) !== '/') throw new Error(`Le default prim doit être sous le root : ${prim.path}`);
+    this.defaultPrimName = prim.name;
+  }
+
+  /** Comme `stage.GetDefaultPrim()` ; `undefined` si le fichier n'en nomme pas, ou nomme un prim absent. */
+  getDefaultPrim(): Prim | undefined {
+    return this.defaultPrimName ? this.rootPrims.find((p) => p.name === this.defaultPrimName && p.specifier === 'def') : undefined;
+  }
 
   /** Comme `Usd.Stage.CreateInMemory()` : un stage vide, sans fichier. */
   static createInMemory(): Stage {

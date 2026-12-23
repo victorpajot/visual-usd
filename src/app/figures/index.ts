@@ -9,7 +9,7 @@ import TreeFigure from './TreeFigure.svelte';
 import StageCases from './StageCases.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims racine du stage. */ tree?: boolean };
+export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims placés sous le root, et `defaultPrim`, le path du default prim. */ tree?: boolean };
 
 export const FIGURES: Record<string, FigureDef> = {
   stageFromFiles: { is: StageFromFiles },
@@ -18,4 +18,6 @@ export const FIGURES: Record<string, FigureDef> = {
   definePrim: { is: StageCases, props: { which: 'definePrim' } },
   childPath: { is: StageCases, props: { which: 'childPath' } },
   traverse: { is: StageCases, props: { which: 'traverse' } },
+  defaultPrimTree: { is: TreeFigure, tree: true, props: { showDefault: true } },
+  defaultPrim: { is: StageCases, props: { which: 'defaultPrim' } },
 };

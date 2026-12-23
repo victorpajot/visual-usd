@@ -33,7 +33,7 @@
       howNote: 'Certaines leçons ajoutent un onglet Formule.',
       tocTitle: 'Sommaire',
       tocSoon: 'Les leçons grisées arrivent bientôt.',
-      lexLead: 'Stage, prim, chemin, type… chaque mot du parcours a une entrée : ce qu’il désigne, où on le rencontre en production et ce qui lui correspond dans l’API. Les leçons y renvoient.',
+      lexLead: 'Stage, prim, path, type… chaque mot du parcours a une entrée : ce qu’il désigne, où on le rencontre en production et ce qui lui correspond dans l’API. Les leçons y renvoient.',
       lexLink: 'Voir le lexique',
       footSite: 'Le site',
       footCode: 'Code sur GitHub',
