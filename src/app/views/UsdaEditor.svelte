@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
    * Les coulisses : le texte .usda du stage, modifiable. Chaque frappe est relue par le mini moteur
-   * (src/engine/usda.ts) ; l'arbre à côté montre le stage obtenu, ou la ligne qui pose problème.
+   * (src/engine/usda.ts) ; l'arbre et la vue 3D à côté montrent le stage obtenu, ou la ligne qui pose problème.
    */
   import type { Stage } from '../../engine/stage';
   import { parseUsda, UsdaError } from '../../engine/usda';
   import type { Locale } from '../../lessons/types';
   import { uiText } from '../i18n.svelte';
   import TreeFigure from '../figures/TreeFigure.svelte';
+  import Viewport3D from './Viewport3D.svelte';
 
   let { source, locale }: { source: string; locale: Locale } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
@@ -27,6 +28,10 @@
     if (parsed.stage) lastGood = parsed.stage;
   });
   const shown = $derived(parsed.stage ?? lastGood);
+  let selected = $state<string | undefined>(undefined);
+  $effect(() => {
+    if (selected && !shown?.getPrimAtPath(selected)) selected = undefined;
+  });
   const rows = $derived(Math.max(8, text.split('\n').length + 1));
 </script>
 
@@ -41,7 +46,9 @@
   </div>
   <div class={['pane', { stale: !!parsed.error }]}>
     <div class="bar"><span class="file">{t('tree')}</span></div>
-    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} />
+    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+    <div class="bar"><span class="file">{t('viewport')}</span></div>
+    <div class="view"><Viewport3D prims={shown?.traverse() ?? []} {selected} hint={t('viewportHint')} /></div>
   </div>
 </div>
 
@@ -56,6 +63,7 @@
   textarea.bad { border-color: var(--rouge); }
   .error { margin: 0; color: var(--rouge); font-size: 0.88rem; }
   .stale { opacity: 0.5; }
+  .view { height: 300px; }
   @media (max-width: 800px) {
     .editor { grid-template-columns: 1fr; }
     /* 16 px au moins : en dessous, iOS zoome sur le champ quand on le touche. */

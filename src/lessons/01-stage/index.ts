@@ -74,7 +74,7 @@ export const lesson: LessonModule = {
         "`from pxr import Usd` charge le module `Usd` de l'API : c'est lui qui contient le stage et les prims.{{note:L'API s'installe avec `pip install usd-core` ; Houdini et Maya la fournissent déjà dans leur Python.}}\n\n`Usd.Stage.CreateInMemory()` rend un {{turquoise:stage}} vide. `Usd.Stage.Open(\"shot.usda\")` rendrait celui d'un fichier.\n\n`stage.DefinePrim(path, type)` crée un {{or:prim}} et rend un objet `Usd.Prim`, par lequel on l'interroge ensuite.\n\n`stage.SetDefaultPrim(prim)` désigne le default prim, `stage.GetDefaultPrim()` le rend.\n\n`prim.GetPath()` rend son {{vert:path}}, `prim.GetTypeName()` son {{violet:type}}.",
       render:
         "L'arbre du {{turquoise:stage}} et ses {{or:prims}} dans l'espace : touche un prim pour le repérer. Aucun prim n'a encore d'attribut, donc chacun garde la taille par défaut de son {{violet:type}}, centré à l'origine.{{note:Simplification provisoire : les attributs et les transformations viennent aux leçons suivantes.}}",
-      backstage: "Le {{ciel:fichier .usda}} de ce {{turquoise:stage}}, c'est-à-dire le format texte d'USD. Modifie le texte : l'arbre suit.",
+      backstage: "Le {{ciel:fichier .usda}} de ce {{turquoise:stage}}, c'est-à-dire le format texte d'USD. Modifie le texte : l'arbre et la vue 3D suivent.",
       params: {
         count: "Nombre d'enfants",
         rootName: 'Nom du parent',
@@ -115,7 +115,7 @@ export const lesson: LessonModule = {
         '`from pxr import Usd` loads the `Usd` module of the API: it holds the stage and the prims.{{note:The API installs with `pip install usd-core`; Houdini and Maya already ship it in their Python.}}\n\n`Usd.Stage.CreateInMemory()` returns an empty {{turquoise:stage}}. `Usd.Stage.Open("shot.usda")` would return the one of a file.\n\n`stage.DefinePrim(path, type)` creates a {{or:prim}} and returns a `Usd.Prim` object, used to query it afterwards.\n\n`stage.SetDefaultPrim(prim)` names the default prim, `stage.GetDefaultPrim()` returns it.\n\n`prim.GetPath()` returns its {{vert:path}}, `prim.GetTypeName()` its {{violet:type}}.',
       render:
         'The tree of the {{turquoise:stage}} and its {{or:prims}} in space: tap a prim to spot it. No prim has an attribute yet, so each keeps the default size of its {{violet:type}}, centred at the origin.{{note:Provisional simplification: attributes and transforms come in the next lessons.}}',
-      backstage: "The {{ciel:.usda file}} of this {{turquoise:stage}}, that is USD's text format. Edit the text: the tree follows.",
+      backstage: "The {{ciel:.usda file}} of this {{turquoise:stage}}, that is USD's text format. Edit the text: the tree and the 3D view follow.",
       params: {
         count: 'Number of children',
         rootName: 'Parent name',
