@@ -2,10 +2,14 @@ from pxr import Usd, UsdGeom
 
 # @reprise 1
 stage = Usd.Stage.CreateInMemory()
-decor = stage.DefinePrim("/Set", "Xform")
-balle = stage.DefinePrim("/Set/Ball", "Sphere")
-caisse = stage.DefinePrim("/Set/Crate", "Cube")
+stage.DefinePrim("/Set", "Xform")
+stage.DefinePrim("/Set/Ball", "Sphere")
+stage.DefinePrim("/Set/Crate", "Cube")
 # @fin
+
+#fr GetPrimAtPath(path) rend le prim qui se trouve à ce path du stage.
+#en GetPrimAtPath(path) returns the prim found at that path on the stage.
+balle = stage.GetPrimAtPath("/Set/Ball")
 
 #fr GetAttribute(nom) rend l'attribut du prim qui porte ce nom.
 #en GetAttribute(name) returns the attribute of the prim that has this name.
@@ -24,6 +28,7 @@ print(rayon.Get(), rayon.HasAuthoredValue())  # 2.0 True
 #en Each attribute has its value type, and Set expects a value of that type.
 couleur = balle.GetAttribute("primvars:displayColor")
 couleur.Set([(1, 0, 0)])
+caisse = stage.GetPrimAtPath("/Set/Crate")
 visibilite = caisse.GetAttribute("visibility")
 visibilite.Set("invisible")
 print(rayon.GetTypeName(), couleur.GetTypeName(), visibilite.GetTypeName())  # double color3f[] token
