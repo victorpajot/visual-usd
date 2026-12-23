@@ -17,8 +17,8 @@
       "Cube"
      ]
     ],
-    "defaultPrim": "/Set",
-    "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+    "defaultPrim": "",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
    },
    "variants": [
     {
@@ -37,8 +37,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -56,8 +56,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -75,8 +75,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -94,8 +94,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -113,8 +113,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -132,8 +132,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -155,8 +155,8 @@
        "Cube"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -178,8 +178,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -201,8 +201,8 @@
        "Cube"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -224,8 +224,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -247,8 +247,8 @@
        "Cube"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -270,8 +270,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -297,8 +297,8 @@
        "Cone"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -324,8 +324,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Set",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Set\"\n)\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -351,8 +351,8 @@
        "Cone"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -378,8 +378,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/World",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"World\"\n)\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -405,8 +405,8 @@
        "Cone"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -432,8 +432,8 @@
        "Sphere"
       ]
      ],
-     "defaultPrim": "/Shot",
-     "usda": "#usda 1.0\n(\n    defaultPrim = \"Shot\"\n)\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "defaultPrim": "",
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     }
    ]
   }

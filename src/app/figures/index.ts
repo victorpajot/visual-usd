@@ -18,6 +18,4 @@ export const FIGURES: Record<string, FigureDef> = {
   definePrim: { is: StageCases, props: { which: 'definePrim' } },
   childPath: { is: StageCases, props: { which: 'childPath' } },
   traverse: { is: StageCases, props: { which: 'traverse' } },
-  defaultPrimTree: { is: TreeFigure, tree: true, props: { showDefault: true } },
-  defaultPrim: { is: StageCases, props: { which: 'defaultPrim' } },
 };

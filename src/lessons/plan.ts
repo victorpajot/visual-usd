@@ -31,7 +31,7 @@ const CHAPTERS: { title: T; lessons: { title: T; teaser: T }[] }[] = [
   {
     title: t('La composition', 'Composition'),
     lessons: [
-      { title: t('References', 'References'), teaser: t('Amener un asset dans un plan.', 'Bringing an asset into a shot.') },
+      { title: t('References', 'References'), teaser: t('Amener un asset dans un plan, et le rôle du default prim.', 'Bringing an asset into a shot, and the role of the default prim.') },
       { title: t('Payloads', 'Payloads'), teaser: t('Une reference que l\'on peut décharger.', 'A reference that can be unloaded.') },
       { title: t('Variant sets', 'Variant sets'), teaser: t('Plusieurs versions dans un même asset.', 'Several versions inside one asset.') },
       { title: t('Inherits', 'Inherits'), teaser: t('Modifier d\'un coup tous les prims d\'une même classe.', 'Editing every prim of one class at once.') },
