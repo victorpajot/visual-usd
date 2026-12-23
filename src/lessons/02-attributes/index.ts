@@ -48,6 +48,27 @@ export const lesson: LessonModule = {
   showAttributes: true,
   focusPrim: BALL,
   ideaFigures: ['primAttributes', 'valueTypes', 'schemaFallback'],
+  ideaCaptures: [
+    {
+      src: '/captures/attributes-properties.png',
+      width: 860,
+      height: 454,
+      caption: {
+        fr: "Le {{or:prim}} `Ball` sélectionné dans usdview : une ligne par {{orange:attribut}}, son nom puis sa {{rose:valeur}}.{{note:La ligne `proxyPrim`, marquée R, n'est pas un attribut : c'est une relationship, un lien vers un autre prim. Devant la couleur, usdview écrit `float3[1]` : la forme de la valeur, un tableau d'un triplet de nombres. Le type de valeur de l'attribut, `color3f[]`, se lit dans l'onglet Meta Data.}}",
+        en: 'The {{or:prim}} `Ball` selected in usdview: one row per {{orange:attribute}}, its name then its {{rose:value}}.{{note:The `proxyPrim` row, marked R, is not an attribute: it is a relationship, a link to another prim. Before the colour, usdview writes `float3[1]`: the shape of the value, an array of one triplet of numbers. The value type of the attribute, `color3f[]`, is shown in the Meta Data tab.}}',
+      },
+    },
+    null,
+    {
+      src: '/captures/attributes-authored-fallback.png',
+      width: 860,
+      height: 120,
+      caption: {
+        fr: 'usdview écrit en bleu la {{rose:valeur}} que le {{ciel:fichier}} contient, et en orange les fallbacks du {{violet:schéma}}.',
+        en: 'usdview writes in blue the {{rose:value}} that the {{ciel:file}} holds, and in orange the fallbacks of the {{violet:schema}}.',
+      },
+    },
+  ],
   python: { source, file: 'python/lecons/02_attributes.py' },
   lexicon: ['attribute', 'valueType', 'token', 'schema', 'fallback', 'authored'],
   reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-attribute' },
@@ -55,7 +76,7 @@ export const lesson: LessonModule = {
     fr: {
       title: 'Attributs et types de valeurs',
       ideas: [
-        "**Un prim porte des {{terme:attributs}}.**\n\nUn {{orange:attribut}} a un nom et une {{rose:valeur}} : le `radius` d'une `Sphere`, sa couleur d'affichage, sa visibilité. Ce sont les lignes du panneau Scene Graph Details de Solaris.",
+        "**Un prim porte des {{terme:attributs}}.**\n\nUn {{orange:attribut}} a un nom et une {{rose:valeur}} : le `radius` d'une `Sphere`, sa couleur d'affichage, sa visibilité. Ce sont les lignes que usdview affiche sous son arbre, pour le prim sélectionné.",
         "**Chaque attribut a un {{terme:type de valeur}}.**\n\nLe {{lime:type de valeur}} dit ce que l'attribut accepte : un nombre (`double`), un mot-clé (`token`), une couleur (`color3f`). Suivi de `[]`, il désigne un tableau de ces valeurs.",
         "**Le {{violet:type}} du prim est le nom d'un {{terme:schéma}}.**\n\nC'est le {{violet:schéma}} qui apporte les attributs, chacun avec une valeur de repli, le {{terme:fallback}}. Tant que le {{ciel:fichier}} n'écrit rien pour un attribut, c'est le fallback qui est lu.",
       ],
@@ -99,7 +120,7 @@ export const lesson: LessonModule = {
     en: {
       title: 'Attributes and value types',
       ideas: [
-        '**A prim carries {{terme:attributes}}.**\n\nAn {{orange:attribute}} has a name and a {{rose:value}}: the `radius` of a `Sphere`, its display colour, its visibility. These are the rows of the Scene Graph Details panel in Solaris.',
+        '**A prim carries {{terme:attributes}}.**\n\nAn {{orange:attribute}} has a name and a {{rose:value}}: the `radius` of a `Sphere`, its display colour, its visibility. These are the rows usdview shows below its tree, for the selected prim.',
         '**Every attribute has a {{terme:value type}}.**\n\nThe {{lime:value type}} says what the attribute accepts: a number (`double`), a keyword (`token`), a colour (`color3f`). Followed by `[]`, it means an array of such values.',
         "**The prim's {{violet:type}} is the name of a {{terme:schema}}.**\n\nThe {{violet:schema}} is what brings the attributes, each with a default value, the {{terme:fallback}}. As long as the {{ciel:file}} writes nothing for an attribute, the fallback is what gets read.",
       ],

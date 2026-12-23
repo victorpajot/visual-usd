@@ -1,0 +1,102 @@
+"""Captures de usdview pour les leçons. Ce fichier est le --testScript de `testusdview` (voir run.sh).
+
+usdview ouvre le fichier .usda d'une leçon, tel que le mini moteur l'écrit (fixtures/lecons.json), et ce
+script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leçon montre :
+ - leçon « stage » : l'arbre des prims ;
+ - leçon « attributes » : les propriétés de /Set/Ball, puis trois lignes où une valeur écrite côtoie
+   deux fallbacks.
+
+Les images sont versionnées dans public/captures : la CI ne lance pas usdview.
+"""
+
+import os
+import time
+
+from pxr.Usdviewq.qt import QtCore, QtWidgets
+
+LESSON = os.environ["CAPTURE_LESSON"]
+OUT = os.environ["CAPTURE_OUT"]
+
+
+def settle(seconds=0.6):
+    """Laisse Qt finir de dessiner."""
+    end = time.time() + seconds
+    while time.time() < end:
+        QtWidgets.QApplication.processEvents()
+        time.sleep(0.02)
+
+
+def save(widget, name, rect=None):
+    pixmap = widget.grab(rect) if rect else widget.grab()
+    path = os.path.join(OUT, name)
+    pixmap.save(path)
+    print("capture", path, pixmap.width(), "x", pixmap.height())
+
+
+def rows_of(view):
+    """Les lignes d'une liste de usdview, dans l'ordre de l'affichage : {texte de la colonne du nom: item}."""
+    rows = {}
+    iterator = QtWidgets.QTreeWidgetItemIterator(view)
+    while iterator.value():
+        item = iterator.value()
+        # Colonne 0 pour l'arbre des prims, colonne 1 pour les propriétés (la 0 porte l'icône du genre).
+        rows[item.text(1) if view.columnCount() == 3 and item.text(0) == "" else item.text(0)] = item
+        iterator += 1
+    return rows
+
+
+def fit_height(view, first, last):
+    """Donne à la liste la hauteur exacte des lignes `first` à `last`, en-tête compris, et la cale sur `first`."""
+    view.verticalScrollBar().setValue(0)
+    settle(0.2)
+    row = view.visualItemRect(first).height()
+    count = (view.visualItemRect(last).top() - view.visualItemRect(first).top()) // row + 1
+    view.setFixedHeight(view.header().height() + count * row + 2 * view.frameWidth())
+    settle(0.2)
+    view.scrollToItem(first, QtWidgets.QAbstractItemView.ScrollHint.PositionAtTop)
+    settle(0.3)
+
+
+def shoot_prim_tree(app):
+    view = app._ui.primView
+    view.expandAll()
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    # Nom, type, visibilité : la colonne des guides ne sert pas ici.
+    view.setColumnHidden(3, True)
+    view.setFixedWidth(380)
+    view.setColumnWidth(0, 230)
+    rows = list(rows_of(view).values())
+    fit_height(view, rows[0], rows[-1])
+    save(view, "stage-prim-tree.png")
+
+
+def shoot_properties(app):
+    view = app._ui.propertyView
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setFixedWidth(430)
+    view.setColumnWidth(0, 34)
+    view.setColumnWidth(1, 176)
+    rows = rows_of(view)
+    # Les premières lignes sont calculées par usdview (boîte englobante, matrice…) : la capture commence
+    # au premier attribut du prim.
+    fit_height(view, rows["doubleSided"], rows["xformOpOrder"])
+    save(view, "attributes-properties.png")
+    # Trois lignes voisines : purpose et visibility gardent leur fallback, radius est écrit dans le fichier.
+    top = view.visualItemRect(rows["purpose"])
+    bottom = view.visualItemRect(rows["visibility"])
+    offset = view.viewport().mapTo(view, QtCore.QPoint(0, 0))
+    rect = QtCore.QRect(0, offset.y() + top.top(), view.width(), bottom.bottom() - top.top() + 1)
+    save(view, "attributes-authored-fallback.png", rect)
+
+
+def testUsdviewInputFunction(appController):
+    appController._mainWindow.resize(1280, 900)
+    settle()
+    if LESSON == "stage":
+        shoot_prim_tree(appController)
+    elif LESSON == "attributes":
+        shoot_properties(appController)
+    else:
+        raise SystemExit(f"Pas de capture prévue pour la leçon {LESSON}")

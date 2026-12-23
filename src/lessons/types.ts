@@ -79,6 +79,17 @@ export interface LessonTexts {
   params: Record<string, string>;
 }
 
+/** Une capture d'écran de usdview, faite sur le fichier de la leçon (tools/captures, public/captures). */
+export interface Capture {
+  /** L'URL de l'image, enregistrée à deux pixels par point. */
+  src: string;
+  /** Sa taille en pixels. */
+  width: number;
+  height: number;
+  /** Ce qu'il faut y regarder, en une phrase. */
+  caption: Record<Locale, string>;
+}
+
 export interface LessonModule {
   /** Identifiant stable, utilisé dans l'URL. */
   id: string;
@@ -98,6 +109,8 @@ export interface LessonModule {
   focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */
   ideaFigures: string[];
+  /** La capture de usdview de chaque puce de l'idée, dans le même ordre ; `null` pour une puce sans capture. */
+  ideaCaptures?: (Capture | null)[];
   /** Le script Python affiché (python/lecons/*.py, exécuté en CI). Il correspond aux réglages par défaut. */
   python: { source: string; file: string };
   /** Les entrées du lexique que la leçon introduit ou emploie (ids de lexicon.ts). */

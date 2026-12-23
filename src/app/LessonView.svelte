@@ -13,6 +13,7 @@
   import { tabsOf, TAB_KEYS } from './tabs';
   import { FIGURES, type FigureDef } from './figures';
   import Prose from './Prose.svelte';
+  import CaptureFigure from './Capture.svelte';
   import CodeView from './CodeView.svelte';
   import AttributeTable from './figures/AttributeTable.svelte';
   import TreeFigure from './figures/TreeFigure.svelte';
@@ -73,6 +74,7 @@
             <div class="idea-title"><Prose text={idea.head} /></div>
             {#if idea.body}<div class="idea-body"><Prose text={idea.body} /></div>{/if}
             {#if ideaFigs[n]}{@render figure(ideaFigs[n], true)}{/if}
+            {#if lesson.ideaCaptures?.[n]}<CaptureFigure capture={lesson.ideaCaptures[n]} {locale} />{/if}
           </li>
         {/each}
       </ul>
