@@ -4,6 +4,8 @@ import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
 import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
 import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
+import { SCHEMAS } from '../src/engine/schemas';
+import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -148,4 +150,12 @@ describe('modifier un attribut', () => {
     expect(hexToColor('#ff0000')).toEqual([1, 0, 0]);
     expect(hexToColor(colorToHex([0.22, 0.5, 1]))).toEqual([0.22, 0.5, 1]);
   });
+});
+
+test('chaque attribut des schémas a son explication, dans les deux langues', () => {
+  const names = new Set(Object.values(SCHEMAS).flatMap((attributes) => attributes.map((a) => a.name)));
+  for (const name of names) {
+    expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
+    expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
+  }
 });
