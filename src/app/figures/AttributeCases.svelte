@@ -95,7 +95,7 @@
 
 <div class="worked">
   {#if which === 'readFallback'}
-    <WorkedLine name={l.prim} value={`balle = stage.DefinePrim({{vert:"${BALL}"}}, {{violet:"Sphere"}})`}>
+    <WorkedLine name={l.prim} value={`balle = stage.GetPrimAtPath({{vert:"${BALL}"}})`}>
       <TreeFigure prims={bare.rootPrims} {locale} highlight={BALL} showType />
     </WorkedLine>
     <WorkedLine name={l.fileSays} value={l.noLine}>
@@ -134,7 +134,7 @@
     >
       <AttrLine typeName="color3f[]" name="primvars:displayColor" value={typed(BALL, 'primvars:displayColor')} swatch={colorCss} {locale} />
     </WorkedLine>
-    <WorkedLine name={l.typeOf('visibility')} value={`visibilite = caisse.GetAttribute({{orange:"visibility"}})\n\nvisibilite.GetTypeName() → {{lime:token}}\n\nvisibilite.Set({{rose:${typed(CRATE, 'visibility')}}})`} note={l.token}>
+    <WorkedLine name={l.typeOf('visibility')} value={`caisse = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\nvisibilite = caisse.GetAttribute({{orange:"visibility"}})\n\nvisibilite.GetTypeName() → {{lime:token}}\n\nvisibilite.Set({{rose:${typed(CRATE, 'visibility')}}})`} note={l.token}>
       <AttrLine typeName="token" name="visibility" value={typed(CRATE, 'visibility')} {locale} />
     </WorkedLine>
     <WorkedLine name={l.wrong} value={`rayon.Set({{rose:"gros"}})`} note={`${l.refused} \`${mismatch}\``}>
@@ -144,7 +144,7 @@
     <WorkedLine name={l.attrsOf('Ball', 'Sphere')} value="balle.GetAttributes()">
       <AttributeTable prim={ballOf(full)} {locale} showSource />
     </WorkedLine>
-    <WorkedLine name={l.attrsOf('Set', 'Xform')} value="decor.GetAttributes()">
+    <WorkedLine name={l.attrsOf('Set', 'Xform')} value={`decor = stage.GetPrimAtPath({{vert:"${SET}"}})\n\ndecor.GetAttributes()`}>
       <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} showSource />
     </WorkedLine>
     <WorkedLine name={l.notBrought} value={`decor.GetAttribute({{orange:"radius"}}).IsValid() → False`}>
