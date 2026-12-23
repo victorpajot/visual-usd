@@ -1,10 +1,11 @@
 """Parité entre l'API USD de Pixar (pxr, paquet usd-core) et le mini moteur TypeScript du site.
 
-fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts). Pour chaque leçon :
- - le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, le même default prim et le
-   même texte .usda ;
- - chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu
-   par pxr et donner les mêmes prims, puis être réécrit par pxr à l'identique.
+fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
+ - La table des schémas du mini moteur (attributs, types de valeurs, fallbacks) doit être celle de pxr.
+ - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
+   valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
+ - Chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu par
+   pxr et donner les mêmes prims et les mêmes valeurs, puis être réécrit par pxr à l'identique.
 """
 
 import json
@@ -15,17 +16,70 @@ import pytest
 from pxr import Sdf, Usd
 
 ROOT = Path(__file__).resolve().parents[2]
-LESSONS = json.loads((ROOT / "fixtures" / "lecons.json").read_text())["lessons"]
+FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
+LESSONS = FIXTURES["lessons"]
+SCHEMAS = FIXTURES["schemas"]
 VARIANTS = [(lesson_id, k) for lesson_id, ref in sorted(LESSONS.items()) for k in range(len(ref["variants"]))]
+
+
+def plain(value):
+    """Une valeur de pxr ou du JSON, ramenée à des types Python simples et comparables.
+
+    Les nombres deviennent des float (le JSON écrit 2 là où pxr rend 2.0), les booléens restent à part
+    (sinon False == 0), les vecteurs et les tableaux deviennent des listes.
+    """
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return ("bool", value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    return [plain(item) for item in value]
+
+
+def prims_of(stage):
+    return [[str(prim.GetPath()), prim.GetTypeName()] for prim in stage.Traverse()]
+
+
+def authored_of(stage):
+    return [
+        [str(attribute.GetPath()), str(attribute.GetTypeName()), plain(attribute.Get())]
+        for prim in stage.Traverse()
+        for attribute in prim.GetAuthoredAttributes()
+    ]
+
+
+def default_prim_of(stage):
+    prim = stage.GetDefaultPrim()
+    return str(prim.GetPath()) if prim else ""
+
+
+@pytest.mark.parametrize("type_name", sorted(SCHEMAS))
+def test_schema_identique_a_pxr(type_name):
+    stage = Usd.Stage.CreateInMemory()
+    prim = stage.DefinePrim("/Prim", type_name)
+    found = [
+        [
+            attribute.GetName(),
+            str(attribute.GetTypeName()),
+            attribute.Get(),
+            attribute.GetVariability() == Sdf.VariabilityUniform,
+            attribute.GetMetadata("allowedTokens"),
+        ]
+        for attribute in prim.GetAttributes()
+    ]
+    assert plain(found) == plain(SCHEMAS[type_name])
 
 
 @pytest.mark.parametrize("lesson_id", sorted(LESSONS))
 def test_script_identique_au_moteur(lesson_id, capsys):
     ref = LESSONS[lesson_id]
     env = runpy.run_path(str(ROOT / ref["script"]))
-    assert env["results"] == ref["default"]["prims"]
-    # Une leçon qui ne désigne pas de default prim n'a pas à définir la variable.
-    assert env.get("default_prim", "") == ref["default"]["defaultPrim"]
+    stage = env["stage"]
+    assert prims_of(stage) == ref["default"]["prims"]
+    assert authored_of(stage) == plain(ref["default"]["authored"])
+    assert default_prim_of(stage) == ref["default"]["defaultPrim"]
+    assert plain(env["results"]) == plain(ref["default"]["results"])
     assert env["usda"] == ref["default"]["usda"]
 
 
@@ -35,8 +89,7 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k):
     layer = Sdf.Layer.CreateAnonymous(".usda")
     assert layer.ImportFromString(variant["usda"]), variant["values"]
     stage = Usd.Stage.Open(layer)
-    prims = [[str(prim.GetPath()), prim.GetTypeName()] for prim in stage.Traverse()]
-    assert prims == variant["prims"], variant["values"]
-    default_prim = stage.GetDefaultPrim()
-    assert (str(default_prim.GetPath()) if default_prim else "") == variant["defaultPrim"], variant["values"]
+    assert prims_of(stage) == variant["prims"], variant["values"]
+    assert authored_of(stage) == plain(variant["authored"]), variant["values"]
+    assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]
     assert layer.ExportToString() == variant["usda"], variant["values"]

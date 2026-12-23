@@ -1,0 +1,154 @@
+<script lang="ts">
+  /**
+   * Les attributs d'un prim, présentés comme le Scene Graph Details de Solaris : une ligne par attribut.
+   * Chaque ligne se lit comme dans le fichier : type de valeur, nom, valeur.
+   *
+   * Couleurs des notions : attribut = orange, type de valeur = lime, valeur = rose, schéma = violet,
+   * fichier = ciel.
+   */
+  import { getAttribute, getAttributes, type AttributeView } from '../../engine/attributes';
+  import type { Prim } from '../../engine/stage';
+  import { pythonText, type Value } from '../../engine/values';
+  import type { Locale } from '../../lessons/types';
+  import { uiText, type UiKey } from '../i18n.svelte';
+
+  let {
+    prim,
+    locale,
+    names,
+    header = true,
+    legend = false,
+    showType = true,
+    showValue = true,
+    showSource = false,
+    sources = false,
+    highlight,
+  }: {
+    prim: Prim;
+    locale: Locale;
+    /** Les attributs à montrer, dans cet ordre ; par défaut, tous ceux du prim. Un nom que le prim n'a pas donne une ligne en pointillé. */
+    names?: string[];
+    /** Rappelle le prim en tête : son nom et son type. */
+    header?: boolean;
+    /** Une ligne de légende : type de valeur, attribut, valeur. */
+    legend?: boolean;
+    showType?: boolean;
+    showValue?: boolean;
+    /** Une étiquette par valeur : écrite dans le fichier, ou fallback du schéma. */
+    showSource?: boolean;
+    /** Trois cases par attribut : le fallback du schéma, ce que le fichier écrit, la valeur lue. */
+    sources?: boolean;
+    /** Le nom de l'attribut mis en avant. */
+    highlight?: string;
+  } = $props();
+
+  const t = (k: UiKey) => uiText(locale, k);
+  type Row = { name: string; view?: AttributeView };
+  const rows = $derived<Row[]>(names ? names.map((name) => ({ name, view: getAttribute(prim, name) })) : getAttributes(prim).map((view) => ({ name: view.name, view })));
+  const SOURCE_KEYS = { authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
+
+  /** La couleur à montrer à côté d'une valeur `color3f[]` : son premier élément. */
+  function swatch(view: AttributeView, value: Value | null | undefined): string | undefined {
+    if (!view.typeName.startsWith('color3') || !Array.isArray(value)) return undefined;
+    const c = Array.isArray(value[0]) ? value[0] : value;
+    if (c.length !== 3 || c.some((x) => typeof x !== 'number')) return undefined;
+    return `rgb(${(c as number[]).map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255)).join(' ')})`;
+  }
+</script>
+
+{#snippet valueText(view: AttributeView, value: Value | null)}
+  {#if swatch(view, value)}<span class="swatch" style:background={swatch(view, value)}></span>{/if}{pythonText(view.typeName, value)}
+{/snippet}
+
+<div class="attrs">
+  {#if header}
+    <div class="head"><span class="dot" aria-hidden="true"></span><span class="pname">{prim.name}</span>{#if prim.typeName}<span class="ptype">{prim.typeName}</span>{/if}</div>
+  {/if}
+  {#if legend}
+    <div class="legend">{#if showType}<span class="vtype">{t('legendType')}</span>{/if}<span class="aname">{t('legendName')}</span>{#if showValue}<span class="val">{t('legendValue')}</span>{/if}</div>
+  {/if}
+  <ul>
+    {#each rows as r (r.name)}
+      <li class={['row', { hl: highlight === r.name, missing: !r.view, wide: sources }]}>
+        <span class="decl">{#if showType && r.view}<span class="vtype">{r.view.typeName}</span>{/if}<span class="aname">{r.name}</span></span>
+        {#if !r.view}
+          <span class="none">{t('attrMissing')}</span>
+        {:else if sources}
+          <span class="cells">
+            <span class={['cell schema', { lost: r.view.authored && r.view.fallback !== undefined, empty: r.view.fallback === undefined }]}>
+              <small>{t('colFallback')}</small>
+              <b>{#if r.view.fallback !== undefined}{@render valueText(r.view, r.view.fallback)}{:else}{t('nothing')}{/if}</b>
+            </span>
+            <span class={['cell file', { empty: !r.view.authored }]}>
+              <small>{t('colFile')}</small>
+              <b>{#if r.view.authored}{@render valueText(r.view, r.view.value)}{:else}{t('nothing')}{/if}</b>
+            </span>
+            <span class={['cell read', { empty: r.view.value === null }]}>
+              <small>{t('colRead')}</small>
+              <b>{@render valueText(r.view, r.view.value)}</b>
+            </span>
+          </span>
+        {:else if showValue}
+          <span class="right">
+            <span class={['val', { empty: r.view.value === null }]}>{@render valueText(r.view, r.view.value)}</span>
+            {#if showSource}<span class={['src', r.view.source]}>{t(SOURCE_KEYS[r.view.source])}</span>{/if}
+          </span>
+        {/if}
+      </li>
+    {/each}
+    {#if !rows.length}<li class="row none">{t('noAttribute')}</li>{/if}
+  </ul>
+</div>
+
+<style>
+  .attrs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; min-width: 0; font-size: 0.9rem; }
+  .head { display: flex; align-items: center; gap: 8px; padding: 2px 0 8px; border-bottom: 1px solid var(--trait); }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--or); }
+  .pname { font: 700 1rem var(--font-display); color: var(--or); }
+  .ptype { padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--violet) 55%, transparent); border-radius: 999px; color: var(--violet); font: 500 0.78rem var(--font-mono); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0 2px; font-size: 0.78rem; font-weight: 600; }
+  .legend .val { margin-left: auto; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 7px 6px; margin: 0 -6px; border-top: 1px solid var(--trait); border-radius: 6px; font-family: var(--font-mono); }
+  .row:first-child { border-top: 0; }
+  .decl { display: inline-flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+  .vtype { color: var(--lime); }
+  .aname { color: var(--orange); font-weight: 600; overflow-wrap: anywhere; }
+  .right { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 8px; margin-left: auto; min-width: 0; }
+  .val { color: var(--rose); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+  .val.empty { color: var(--text-dim); font-weight: 500; }
+  .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 6px; border-radius: 3px; border: 1px solid var(--trait); vertical-align: -1px; }
+  .src { padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; font: 600 0.72rem var(--font); white-space: nowrap; }
+  .src.authored { color: var(--ciel); }
+  .src.fallback { color: var(--violet); }
+  .src.none { color: var(--text-dim); border-style: dashed; }
+  .hl { background: color-mix(in srgb, var(--orange) 12%, transparent); outline: 1px solid color-mix(in srgb, var(--orange) 55%, transparent); }
+  .missing { outline: 1px dashed var(--trait); }
+  .missing .aname { opacity: 0.55; }
+  .none { color: var(--text-dim); font: 500 0.85rem var(--font); }
+
+  /* D'où vient la valeur : trois cases sous le nom de l'attribut. */
+  .row.wide { flex-direction: column; align-items: stretch; gap: 6px; }
+  .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .cell { display: flex; flex-direction: column; gap: 2px; padding: 5px 7px; border: 1px solid var(--trait); border-radius: 6px; min-width: 0; }
+  .cell small { font: 600 0.68rem/1.2 var(--font); }
+  .cell b { font-weight: 600; overflow-wrap: anywhere; color: var(--text); }
+  .cell.schema small { color: var(--violet); }
+  .cell.file small { color: var(--ciel); }
+  .cell.read small { color: var(--rose); }
+  .cell.schema { border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+  .cell.file { border-color: color-mix(in srgb, var(--ciel) 45%, transparent); }
+  .cell.read { border-color: color-mix(in srgb, var(--rose) 55%, transparent); background: color-mix(in srgb, var(--rose) 9%, transparent); }
+  .cell.read b { color: var(--rose); }
+  /* Le fallback que la valeur écrite remplace, et les cases vides. */
+  .cell.lost b { text-decoration: line-through; color: var(--text-dim); font-weight: 500; }
+  .cell.empty { border-style: dashed; }
+  .cell.empty b { color: var(--text-dim); font: 500 0.85rem var(--font); }
+  /* Sur téléphone, une case par ligne : son nom à gauche, sa valeur à droite. */
+  @media (max-width: 700px) {
+    .cells { grid-template-columns: 1fr; gap: 4px; }
+    .cell { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .cell small { font-size: 0.74rem; }
+    .cell b { text-align: right; }
+  }
+</style>

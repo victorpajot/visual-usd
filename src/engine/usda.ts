@@ -1,11 +1,12 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
- * (prims imbriqués, attributs à valeur simple, `defaultPrim` parmi les métadonnées du layer).
+ * (prims imbriqués, attributs typés, `defaultPrim` parmi les métadonnées du layer).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
  */
 import { Stage, isValidName, type Attribute, type Prim, type Specifier } from './stage';
+import { isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
 
@@ -18,12 +19,19 @@ function writePrim(prim: Prim, depth: number): string {
   const pad = INDENT.repeat(depth);
   const head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
   let body = '';
-  for (const a of prim.attributes) body += writeAttribute(a, pad + INDENT);
+  // USD écrit les attributs d'un prim par ordre alphabétique, quel que soit l'ordre où ils ont été créés.
+  const attributes = [...prim.attributes].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const a of attributes) body += writeAttribute(a, pad + INDENT);
   // Une ligne vide sépare les attributs des prims enfants, et les prims enfants entre eux.
   const children = prim.children.map((c) => writePrim(c, depth + 1));
   if (prim.attributes.length && children.length) body += '\n';
   body += children.join('\n');
   return `${pad}${head}\n${pad}{\n${body}${pad}}\n`;
+}
+
+/** Le texte .usda d'un prim seul, avec ses attributs et sans ses enfants : de quoi montrer ce que le fichier écrit pour lui. */
+export function exportPrimToString(prim: Prim): string {
+  return writePrim({ ...prim, children: [] }, 0);
 }
 
 /** Le texte .usda d'un stage. */
@@ -167,6 +175,14 @@ export function parseUsda(source: string): Stage {
         if (is('=')) {
           pos++;
           attribute.value = value();
+          // Une valeur qui ne convient pas à son type est signalée tout de suite, avec sa ligne.
+          if (isKnownType(typeName)) {
+            try {
+              parseValue(typeName, attribute.value);
+            } catch (e) {
+              throw new UsdaError((e as Error).message, nameTok.line);
+            }
+          }
         }
         if (is('(')) group();
         attributes.push(attribute);

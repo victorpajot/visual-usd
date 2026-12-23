@@ -1,4 +1,421 @@
 {
+ "schemas": {
+  "Xform": [
+   [
+    "purpose",
+    "token",
+    "default",
+    true,
+    [
+     "default",
+     "render",
+     "proxy",
+     "guide"
+    ]
+   ],
+   [
+    "visibility",
+    "token",
+    "inherited",
+    false,
+    [
+     "inherited",
+     "invisible"
+    ]
+   ],
+   [
+    "xformOpOrder",
+    "token[]",
+    null,
+    true,
+    null
+   ]
+  ],
+  "Sphere": [
+   [
+    "doubleSided",
+    "bool",
+    false,
+    true,
+    null
+   ],
+   [
+    "extent",
+    "float3[]",
+    [
+     [
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    false,
+    null
+   ],
+   [
+    "orientation",
+    "token",
+    "rightHanded",
+    true,
+    [
+     "rightHanded",
+     "leftHanded"
+    ]
+   ],
+   [
+    "primvars:displayColor",
+    "color3f[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "primvars:displayOpacity",
+    "float[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "purpose",
+    "token",
+    "default",
+    true,
+    [
+     "default",
+     "render",
+     "proxy",
+     "guide"
+    ]
+   ],
+   [
+    "radius",
+    "double",
+    1,
+    false,
+    null
+   ],
+   [
+    "visibility",
+    "token",
+    "inherited",
+    false,
+    [
+     "inherited",
+     "invisible"
+    ]
+   ],
+   [
+    "xformOpOrder",
+    "token[]",
+    null,
+    true,
+    null
+   ]
+  ],
+  "Cube": [
+   [
+    "doubleSided",
+    "bool",
+    false,
+    true,
+    null
+   ],
+   [
+    "extent",
+    "float3[]",
+    [
+     [
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    false,
+    null
+   ],
+   [
+    "orientation",
+    "token",
+    "rightHanded",
+    true,
+    [
+     "rightHanded",
+     "leftHanded"
+    ]
+   ],
+   [
+    "primvars:displayColor",
+    "color3f[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "primvars:displayOpacity",
+    "float[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "purpose",
+    "token",
+    "default",
+    true,
+    [
+     "default",
+     "render",
+     "proxy",
+     "guide"
+    ]
+   ],
+   [
+    "size",
+    "double",
+    2,
+    false,
+    null
+   ],
+   [
+    "visibility",
+    "token",
+    "inherited",
+    false,
+    [
+     "inherited",
+     "invisible"
+    ]
+   ],
+   [
+    "xformOpOrder",
+    "token[]",
+    null,
+    true,
+    null
+   ]
+  ],
+  "Cone": [
+   [
+    "axis",
+    "token",
+    "Z",
+    true,
+    [
+     "X",
+     "Y",
+     "Z"
+    ]
+   ],
+   [
+    "doubleSided",
+    "bool",
+    false,
+    true,
+    null
+   ],
+   [
+    "extent",
+    "float3[]",
+    [
+     [
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    false,
+    null
+   ],
+   [
+    "height",
+    "double",
+    2,
+    false,
+    null
+   ],
+   [
+    "orientation",
+    "token",
+    "rightHanded",
+    true,
+    [
+     "rightHanded",
+     "leftHanded"
+    ]
+   ],
+   [
+    "primvars:displayColor",
+    "color3f[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "primvars:displayOpacity",
+    "float[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "purpose",
+    "token",
+    "default",
+    true,
+    [
+     "default",
+     "render",
+     "proxy",
+     "guide"
+    ]
+   ],
+   [
+    "radius",
+    "double",
+    1,
+    false,
+    null
+   ],
+   [
+    "visibility",
+    "token",
+    "inherited",
+    false,
+    [
+     "inherited",
+     "invisible"
+    ]
+   ],
+   [
+    "xformOpOrder",
+    "token[]",
+    null,
+    true,
+    null
+   ]
+  ],
+  "Cylinder": [
+   [
+    "axis",
+    "token",
+    "Z",
+    true,
+    [
+     "X",
+     "Y",
+     "Z"
+    ]
+   ],
+   [
+    "doubleSided",
+    "bool",
+    false,
+    true,
+    null
+   ],
+   [
+    "extent",
+    "float3[]",
+    [
+     [
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    false,
+    null
+   ],
+   [
+    "height",
+    "double",
+    2,
+    false,
+    null
+   ],
+   [
+    "orientation",
+    "token",
+    "rightHanded",
+    true,
+    [
+     "rightHanded",
+     "leftHanded"
+    ]
+   ],
+   [
+    "primvars:displayColor",
+    "color3f[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "primvars:displayOpacity",
+    "float[]",
+    null,
+    false,
+    null
+   ],
+   [
+    "purpose",
+    "token",
+    "default",
+    true,
+    [
+     "default",
+     "render",
+     "proxy",
+     "guide"
+    ]
+   ],
+   [
+    "radius",
+    "double",
+    1,
+    false,
+    null
+   ],
+   [
+    "visibility",
+    "token",
+    "inherited",
+    false,
+    [
+     "inherited",
+     "invisible"
+    ]
+   ],
+   [
+    "xformOpOrder",
+    "token[]",
+    null,
+    true,
+    null
+   ]
+  ]
+ },
  "lessons": {
   "stage": {
    "script": "python/lecons/01_stage.py",
@@ -18,7 +435,22 @@
      ]
     ],
     "defaultPrim": "",
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+    "authored": [],
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n",
+    "results": [
+     [
+      "/Set",
+      "Xform"
+     ],
+     [
+      "/Set/Ball",
+      "Sphere"
+     ],
+     [
+      "/Set/Crate",
+      "Cube"
+     ]
+    ]
    },
    "variants": [
     {
@@ -38,6 +470,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
@@ -57,6 +490,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -76,6 +510,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
@@ -95,6 +530,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -114,6 +550,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
     },
     {
@@ -133,6 +570,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -156,6 +594,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
@@ -179,6 +618,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -202,6 +642,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
@@ -225,6 +666,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -248,6 +690,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
     },
     {
@@ -271,6 +714,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -298,6 +742,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
@@ -325,6 +770,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -352,6 +798,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
@@ -379,6 +826,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
@@ -406,6 +854,7 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
     },
     {
@@ -433,7 +882,955 @@
       ]
      ],
      "defaultPrim": "",
+     "authored": [],
      "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+    }
+   ]
+  },
+  "attributes": {
+   "script": "python/lecons/02_attributes.py",
+   "default": {
+    "prims": [
+     [
+      "/Set",
+      "Xform"
+     ],
+     [
+      "/Set/Ball",
+      "Sphere"
+     ],
+     [
+      "/Set/Crate",
+      "Cube"
+     ]
+    ],
+    "defaultPrim": "",
+    "authored": [
+     [
+      "/Set/Ball.primvars:displayColor",
+      "color3f[]",
+      [
+       [
+        1,
+        0,
+        0
+       ]
+      ]
+     ],
+     [
+      "/Set/Ball.radius",
+      "double",
+      2
+     ],
+     [
+      "/Set/Crate.visibility",
+      "token",
+      "invisible"
+     ]
+    ],
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n",
+    "results": [
+     [
+      "doubleSided",
+      "bool",
+      false,
+      false
+     ],
+     [
+      "extent",
+      "float3[]",
+      [
+       [
+        -1,
+        -1,
+        -1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ],
+      false
+     ],
+     [
+      "orientation",
+      "token",
+      "rightHanded",
+      false
+     ],
+     [
+      "primvars:displayColor",
+      "color3f[]",
+      [
+       [
+        1,
+        0,
+        0
+       ]
+      ],
+      true
+     ],
+     [
+      "primvars:displayOpacity",
+      "float[]",
+      null,
+      false
+     ],
+     [
+      "purpose",
+      "token",
+      "default",
+      false
+     ],
+     [
+      "radius",
+      "double",
+      2,
+      true
+     ],
+     [
+      "visibility",
+      "token",
+      "inherited",
+      false
+     ],
+     [
+      "xformOpOrder",
+      "token[]",
+      null,
+      false
+     ]
+    ]
+   },
+   "variants": [
+    {
+     "values": {
+      "radius": 1,
+      "color": "red",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 1,
+      "color": "red",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 1,
+      "color": "green",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 1,
+      "color": "green",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 1,
+      "color": "blue",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 1,
+      "color": "blue",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       1
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "red",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "red",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "green",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "green",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "blue",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 2,
+      "color": "blue",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       2
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "red",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "red",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "green",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "green",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "blue",
+      "crateVisibility": "invisible"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "invisible"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "radius": 3,
+      "color": "blue",
+      "crateVisibility": "inherited"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Crate",
+       "Cube"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Ball.radius",
+       "double",
+       3
+      ],
+      [
+       "/Set/Crate.visibility",
+       "token",
+       "inherited"
+      ]
+     ],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
     }
    ]
   }

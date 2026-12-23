@@ -4,6 +4,7 @@
    * le menu « Étape » de l'en-tête. Le panneau Réglages reste collé en bas des onglets où il agit.
    */
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
+  import { drawables } from '../engine/imaging';
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { uiText, type UiKey } from './i18n.svelte';
@@ -13,6 +14,7 @@
   import { FIGURES, type FigureDef } from './figures';
   import Prose from './Prose.svelte';
   import CodeView from './CodeView.svelte';
+  import AttributeTable from './figures/AttributeTable.svelte';
   import TreeFigure from './figures/TreeFigure.svelte';
   import Viewport3D from './views/Viewport3D.svelte';
   import UsdaEditor from './views/UsdaEditor.svelte';
@@ -32,10 +34,12 @@
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.
   const defaultStage = $derived(lesson.stage(defaultValues(lesson)));
   const usda = $derived(exportToString(stage));
-  let selected = $state<string | undefined>(undefined);
+  // svelte-ignore state_referenced_locally
+  let selected = $state<string | undefined>(lesson.focusPrim);
   $effect(() => {
     if (selected && !stage.getPrimAtPath(selected)) selected = undefined;
   });
+  const selectedPrim = $derived(selected ? stage.getPrimAtPath(selected) : undefined);
 
   /** Une puce de l'idée : la phrase clé (premier paragraphe), puis le reste. */
   const ideas = $derived(tx.ideas.map((idea) => {
@@ -110,12 +114,18 @@
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
-          <Viewport3D prims={stage.traverse()} {selected} hint={t('viewportHint')} />
+          <Viewport3D drawables={drawables(stage)} {selected} hint={t('viewportHint')} />
         </div>
       </div>
+      {#if lesson.showAttributes}
+        <div class="pane">
+          <h4>{t('attributesOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
+        </div>
+      {/if}
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
-      <UsdaEditor source={usda} {locale} />
+      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} focusPrim={lesson.focusPrim} />
     {/if}
 
     <!-- Pied de page, rangé par nature de lien : 1. les onglets de la leçon, 2. les leçons voisines, 3. la documentation. -->
@@ -160,6 +170,10 @@
   .word.turquoise { color: var(--turquoise); }
   .word.vert { color: var(--vert); }
   .word.violet { color: var(--violet); }
+  .word.orange { color: var(--orange); }
+  .word.rose { color: var(--rose); }
+  .word.lime { color: var(--lime); }
+  .pick { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
 
   .case { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 55%, transparent); }
   .case h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.1rem; }

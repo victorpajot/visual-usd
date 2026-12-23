@@ -42,7 +42,7 @@ export const lesson: LessonModule = {
       ideas: [
         "**Un {{terme:stage}} est la scène telle qu'un logiciel la présente.**\n\nHoudini, Maya ou usdview lisent des {{ciel:fichiers USD}} et en tirent un {{turquoise:stage}}. C'est le stage que le viewport affiche et que le moteur de rendu reçoit.",
         "**Le stage contient des {{terme:prims}}, rangés en arbre.**\n\nUn {{or:prim}} peut en contenir d'autres, qui sont ses enfants. C'est l'arbre qu'affiche le Scene Graph Tree de Solaris.",
-        "**Chaque prim a un {{terme:path}} et un {{terme:type}}.**\n\nLe {{vert:path}} est son adresse dans l'arbre : aucun autre prim du stage n'a la même. Le {{violet:type}} dit ce qu'il est : une transformation (`Xform`, le node transform de Maya), une sphère (`Sphere`), un maillage (`Mesh`).",
+        "**Chaque prim a un {{terme:path}} et un {{terme:type}}.**\n\nLe {{vert:path}} est son adresse dans l'arbre : aucun autre prim du stage n'a la même. Le {{violet:type}} dit ce qu'il est, par le nom d'un schéma USD : `Xform` (le node transform de Maya), `Sphere`, `Mesh`.",
       ],
       cases: [
         {
@@ -64,7 +64,7 @@ export const lesson: LessonModule = {
       code:
         "`from pxr import Usd` charge le module `Usd` de l'API : c'est lui qui contient le stage et les prims.{{note:L'API s'installe avec `pip install usd-core` ; Houdini et Maya la fournissent déjà dans leur Python.}}\n\n`Usd.Stage.CreateInMemory()` rend un {{turquoise:stage}} vide. `Usd.Stage.Open(\"shot.usda\")` rendrait celui d'un fichier.\n\n`stage.DefinePrim(path, type)` crée un {{or:prim}} et rend un objet `Usd.Prim`, par lequel on l'interroge ensuite.\n\n`prim.GetPath()` rend son {{vert:path}}, `prim.GetTypeName()` son {{violet:type}}.",
       render:
-        "L'arbre du {{turquoise:stage}} et ses {{or:prims}} dans l'espace : touche un prim pour le repérer. Aucun prim n'a encore d'attribut, donc chacun garde la taille par défaut de son {{violet:type}}, centré à l'origine.{{note:Simplification provisoire : les attributs et les transformations viennent aux leçons suivantes.}}",
+        "L'arbre du {{turquoise:stage}} et ses {{or:prims}} dans l'espace : touche un prim pour le repérer. Le fichier n'écrit encore aucun attribut, donc chaque prim garde la taille par défaut de son {{violet:type}}, centré à l'origine.",
       backstage: "Le {{ciel:fichier .usda}} de ce {{turquoise:stage}}, c'est-à-dire le format texte d'USD. Modifie le texte : l'arbre et la vue 3D suivent.",
       params: {
         count: "Nombre d'enfants",
@@ -77,7 +77,7 @@ export const lesson: LessonModule = {
       ideas: [
         '**A {{terme:stage}} is the scene as an application presents it.**\n\nHoudini, Maya or usdview read {{ciel:USD files}} and build a {{turquoise:stage}} from them. The stage is what the viewport displays and what the renderer receives.',
         '**The stage holds {{terme:prims}}, arranged as a tree.**\n\nA {{or:prim}} can hold other prims, its children. This is the tree shown by the Scene Graph Tree in Solaris.',
-        '**Every prim has a {{terme:path}} and a {{terme:type}}.**\n\nThe {{vert:path}} is its address in the tree: no other prim on the stage has the same one. The {{violet:type}} says what it is: a transform (`Xform`, the Maya transform node), a sphere (`Sphere`), a mesh (`Mesh`).',
+        '**Every prim has a {{terme:path}} and a {{terme:type}}.**\n\nThe {{vert:path}} is its address in the tree: no other prim on the stage has the same one. The {{violet:type}} says what it is, by the name of a USD schema: `Xform` (the Maya transform node), `Sphere`, `Mesh`.',
       ],
       cases: [
         {
@@ -99,7 +99,7 @@ export const lesson: LessonModule = {
       code:
         '`from pxr import Usd` loads the `Usd` module of the API: it holds the stage and the prims.{{note:The API installs with `pip install usd-core`; Houdini and Maya already ship it in their Python.}}\n\n`Usd.Stage.CreateInMemory()` returns an empty {{turquoise:stage}}. `Usd.Stage.Open("shot.usda")` would return the one of a file.\n\n`stage.DefinePrim(path, type)` creates a {{or:prim}} and returns a `Usd.Prim` object, used to query it afterwards.\n\n`prim.GetPath()` returns its {{vert:path}}, `prim.GetTypeName()` its {{violet:type}}.',
       render:
-        'The tree of the {{turquoise:stage}} and its {{or:prims}} in space: tap a prim to spot it. No prim has an attribute yet, so each keeps the default size of its {{violet:type}}, centred at the origin.{{note:Provisional simplification: attributes and transforms come in the next lessons.}}',
+        'The tree of the {{turquoise:stage}} and its {{or:prims}} in space: tap a prim to spot it. The file writes no attribute yet, so each prim keeps the default size of its {{violet:type}}, centred at the origin.',
       backstage: "The {{ciel:.usda file}} of this {{turquoise:stage}}, that is USD's text format. Edit the text: the tree and the 3D view follow.",
       params: {
         count: 'Number of children',
