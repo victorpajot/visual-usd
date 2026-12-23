@@ -1,16 +1,16 @@
 <script lang="ts">
   /**
-   * Aperçu 3D du stage (Three.js, chargé à la demande) : chaque prim géométrique est dessiné avec les
-   * valeurs par défaut de son type, telles que les donne le schéma USD (Sphere : rayon 1 ; Cube : côté 2 ;
-   * Cone et Cylinder : hauteur 2, rayon 1, axe Z). Un Xform ne se voit pas : il n'a pas de géométrie.
+   * Aperçu 3D du stage (Three.js, chargé à la demande) : chaque prim géométrique visible est dessiné avec
+   * les valeurs de ses attributs (src/engine/imaging.ts) : `radius`, `size`, `height`, `axis`,
+   * `primvars:displayColor`. Un Xform ne se voit pas : il n'a pas de géométrie.
    * Ce n'est pas un rendu Hydra : seulement de quoi situer les prims.
    */
   import { onMount } from 'svelte';
-  import type { Prim } from '../../engine/stage';
+  import type { Drawable } from '../../engine/imaging';
 
-  let { prims, selected, hint }: { prims: Prim[]; selected?: string; hint: string } = $props();
+  let { drawables, selected, hint }: { drawables: Drawable[]; selected?: string; hint: string } = $props();
   let host: HTMLDivElement;
-  let api = $state<{ update: (prims: Prim[], selected?: string) => void } | null>(null);
+  let api = $state<{ update: (drawables: Drawable[], selected?: string) => void } | null>(null);
 
   onMount(() => {
     let dispose = () => {};
@@ -28,7 +28,7 @@
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enablePan = false;
       controls.minDistance = 3;
-      controls.maxDistance = 20;
+      controls.maxDistance = 40;
       scene.add(new THREE.HemisphereLight(0xffffff, 0x30365c, 2.2));
       const key = new THREE.DirectionalLight(0xffffff, 1.6);
       key.position.set(3, 6, 4);
@@ -39,17 +39,27 @@
       const group = new THREE.Group();
       scene.add(group);
 
-      const geometryOf = (typeName: string) => {
-        if (typeName === 'Sphere') return new THREE.SphereGeometry(1, 32, 16);
-        if (typeName === 'Cube') return new THREE.BoxGeometry(2, 2, 2);
-        // Three.js dresse cônes et cylindres le long de Y ; USD les dresse le long de Z par défaut.
-        if (typeName === 'Cone') return new THREE.ConeGeometry(1, 2, 32).rotateX(Math.PI / 2);
-        if (typeName === 'Cylinder') return new THREE.CylinderGeometry(1, 1, 2, 32).rotateX(Math.PI / 2);
-        return null;
+      const geometryOf = (d: Drawable) => {
+        if (d.shape === 'Sphere') return d.radius > 0 ? new THREE.SphereGeometry(d.radius, 32, 16) : null;
+        if (d.shape === 'Cube') return d.size > 0 ? new THREE.BoxGeometry(d.size, d.size, d.size) : null;
+        if (d.radius <= 0 || d.height <= 0) return null;
+        const g = d.shape === 'Cone' ? new THREE.ConeGeometry(d.radius, d.height, 32) : new THREE.CylinderGeometry(d.radius, d.radius, d.height, 32);
+        // Three.js dresse cônes et cylindres le long de Y ; l'attribut `axis` d'USD vaut Z par défaut.
+        return d.axis === 'Z' ? g.rotateX(Math.PI / 2) : d.axis === 'X' ? g.rotateZ(-Math.PI / 2) : g;
       };
+      /** Le rayon de la sphère qui englobe un prim, pour cadrer la caméra. */
+      const reach = (d: Drawable) => (d.shape === 'Sphere' ? d.radius : d.shape === 'Cube' ? (d.size * Math.sqrt(3)) / 2 : Math.hypot(d.radius, d.height / 2));
+      const HOME_DISTANCE = camera.position.length();
+      let framed = 0;
 
       const render = () => renderer.render(scene, camera);
-      const update = (list: Prim[], sel?: string) => {
+      /** Place la caméra assez loin pour que la scène tienne dans le cadre, dans sa plus petite dimension. */
+      const frame = () => {
+        const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect));
+        camera.position.setLength(Math.max(HOME_DISTANCE, (framed / Math.sin(half)) * 1.35));
+        controls.update();
+      };
+      const update = (list: Drawable[], sel?: string) => {
         for (const o of [...group.children]) {
           group.remove(o);
           o.traverse((c) => {
@@ -58,16 +68,24 @@
             m.material?.dispose();
           });
         }
-        for (const prim of list) {
-          const geometry = geometryOf(prim.typeName);
+        for (const d of list) {
+          const geometry = geometryOf(d);
           if (!geometry) continue;
-          const on = prim.path === sel;
-          const color = on ? 0xf2c94c : 0xa9acc8;
-          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, transparent: true, opacity: on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false }));
+          const on = d.path === sel;
+          // Sans `primvars:displayColor`, le prim est gris ; le prim choisi a ses arêtes en or.
+          const fill = d.color ? new THREE.Color(...d.color) : new THREE.Color(on ? 0xf2c94c : 0xa9acc8);
+          const line = on ? new THREE.Color(0xf2c94c) : fill;
+          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: fill, transparent: true, opacity: d.color ? 0.5 : on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false }));
           mesh.renderOrder = on ? 1 : 0;
-          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color, transparent: true, opacity: on ? 1 : 0.7 }));
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: on ? 1 : 0.7 }));
           mesh.add(edges);
           group.add(mesh);
+        }
+        // Quand la taille de la scène change, la caméra recule ou revient pour tout garder dans le cadre.
+        const size = Math.max(0, ...list.map(reach));
+        if (size !== framed) {
+          framed = size;
+          frame();
         }
         render();
       };
@@ -78,6 +96,7 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        frame();
         render();
       };
       const observer = new ResizeObserver(resize);
@@ -99,7 +118,7 @@
     };
   });
 
-  $effect(() => api?.update(prims, selected));
+  $effect(() => api?.update(drawables, selected));
 </script>
 
 <div class="viewport" bind:this={host}><span class="hint">{hint}</span></div>

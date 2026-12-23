@@ -2,15 +2,18 @@
   /**
    * Les coulisses : le texte .usda du stage, modifiable. Chaque frappe est relue par le mini moteur
    * (src/engine/usda.ts) ; l'arbre et la vue 3D à côté montrent le stage obtenu, ou la ligne qui pose problème.
+   * Avec `showAttributes`, un tableau dit d'où vient chaque valeur du prim choisi : du fichier ou du schéma.
    */
+  import { drawables } from '../../engine/imaging';
   import type { Stage } from '../../engine/stage';
   import { parseUsda, UsdaError } from '../../engine/usda';
   import type { Locale } from '../../lessons/types';
   import { uiText } from '../i18n.svelte';
+  import AttributeTable from '../figures/AttributeTable.svelte';
   import TreeFigure from '../figures/TreeFigure.svelte';
   import Viewport3D from './Viewport3D.svelte';
 
-  let { source, locale }: { source: string; locale: Locale } = $props();
+  let { source, locale, showAttributes = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Le texte repart de celui du stage à chaque changement de réglage.
   let text = $derived(source);
@@ -28,10 +31,12 @@
     if (parsed.stage) lastGood = parsed.stage;
   });
   const shown = $derived(parsed.stage ?? lastGood);
-  let selected = $state<string | undefined>(undefined);
+  // svelte-ignore state_referenced_locally -- le prim d'ouverture ne sert qu'une fois.
+  let selected = $state<string | undefined>(focusPrim);
   $effect(() => {
-    if (selected && !shown?.getPrimAtPath(selected)) selected = undefined;
+    if (selected && shown && !shown.getPrimAtPath(selected)) selected = undefined;
   });
+  const selectedPrim = $derived(selected ? shown?.getPrimAtPath(selected) : undefined);
   const rows = $derived(Math.max(8, text.split('\n').length + 1));
 </script>
 
@@ -48,7 +53,11 @@
     <div class="bar"><span class="file">{t('tree')}</span></div>
     <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
     <div class="bar"><span class="file">{t('viewport')}</span></div>
-    <div class="view"><Viewport3D prims={shown?.traverse() ?? []} {selected} hint={t('viewportHint')} /></div>
+    <div class="view"><Viewport3D drawables={shown ? drawables(shown) : []} {selected} hint={t('viewportHint')} /></div>
+    {#if showAttributes}
+      <div class="bar"><span class="file">{t('attributesOf')} {selectedPrim?.path ?? '…'}</span></div>
+      {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
+    {/if}
   </div>
 </div>
 
@@ -64,6 +73,7 @@
   .error { margin: 0; color: var(--rouge); font-size: 0.88rem; }
   .stale { opacity: 0.5; }
   .view { height: 300px; }
+  .pick { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
   @media (max-width: 800px) {
     .editor { grid-template-columns: 1fr; }
     /* 16 px au moins : en dessous, iOS zoome sur le champ quand on le touche. */

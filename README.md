@@ -45,8 +45,9 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript
 Les schémas sont dessinés par le mini moteur, pas par USD. Pour qu'ils montrent ce que USD fait vraiment,
 la CI vérifie à chaque modification que :
 
-1. le script Python de la leçon donne les mêmes prims et le même texte `.usda` que le mini moteur ;
-2. chaque `.usda` écrit par le mini moteur est relu par `pxr`, donne les mêmes prims, et se réécrit à l'identique.
+1. la table des schémas du mini moteur (attributs, types de valeurs, fallbacks) est celle de `pxr` ;
+2. le script Python de la leçon donne les mêmes prims, les mêmes valeurs écrites et le même texte `.usda` que le mini moteur ;
+3. chaque `.usda` écrit par le mini moteur est relu par `pxr`, donne les mêmes prims et les mêmes valeurs, et se réécrit à l'identique.
 
 ## Écrire une leçon
 

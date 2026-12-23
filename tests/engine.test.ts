@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { Stage, parentPath } from '../src/engine/stage';
 import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
+import { getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
+import { drawables } from '../src/engine/imaging';
+import { formatValue, parseValue } from '../src/engine/values';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -91,5 +94,41 @@ describe('default prim', () => {
     expect(parseUsda(text).getDefaultPrim()?.path).toBe('/Set');
     // Un nom qui ne correspond à aucun prim : le fichier reste lisible, sans default prim.
     expect(parseUsda('#usda 1.0\n(\n    defaultPrim = "Absent"\n)\n').getDefaultPrim()).toBeUndefined();
+  });
+});
+
+describe('attributs', () => {
+  test('fallback du schéma, puis valeur écrite', () => {
+    const stage = Stage.createInMemory();
+    const ball = stage.definePrim('/Set/Ball', 'Sphere');
+    expect(getAttribute(ball, 'radius')).toMatchObject({ typeName: 'double', value: 1, authored: false, source: 'fallback' });
+    expect(getAttribute(ball, 'primvars:displayColor')).toMatchObject({ typeName: 'color3f[]', value: null, source: 'none' });
+    setAttribute(ball, 'radius', 2);
+    setAttribute(ball, 'primvars:displayColor', [[1, 0, 0]]);
+    expect(getAttribute(ball, 'radius')).toMatchObject({ value: 2, authored: true, source: 'authored', fallback: 1 });
+    expect(exportToString(stage)).toContain('        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n');
+    expect(getAttributes(ball).map((a) => a.name)).toEqual(['doubleSided', 'extent', 'orientation', 'primvars:displayColor', 'primvars:displayOpacity', 'purpose', 'radius', 'visibility', 'xformOpOrder']);
+    expect(getAttribute(stage.getPrimAtPath('/Set')!, 'radius')).toBeUndefined();
+  });
+  test("Set refuse une valeur d'un autre type, avec le message de pxr", () => {
+    const ball = Stage.createInMemory().definePrim('/Set/Ball', 'Sphere');
+    expect(() => setAttribute(ball, 'radius', 'gros')).toThrow("Type mismatch for </Set/Ball.radius>: expected 'double', got 'string'");
+    expect(ball.attributes).toEqual([]);
+  });
+  test('valeurs relues depuis le .usda', () => {
+    const text = '#usda 1.0\n\ndef Sphere "Ball"\n{\n    uniform bool doubleSided = 1\n    color3f[] primvars:displayColor = [(0, 0.5, 1), (1, 1, 1)]\n    double radius = 0.5\n    token visibility = "invisible"\n}\n\n';
+    const stage = parseUsda(text);
+    const ball = stage.getPrimAtPath('/Ball')!;
+    expect(getAttribute(ball, 'doubleSided')?.value).toBe(true);
+    expect(getAttribute(ball, 'primvars:displayColor')?.value).toEqual([
+      [0, 0.5, 1],
+      [1, 1, 1],
+    ]);
+    expect(getAttribute(ball, 'radius')?.value).toBe(0.5);
+    // Un prim invisible ne se dessine pas.
+    expect(drawables(stage)).toEqual([]);
+    expect(exportToString(stage)).toBe(text);
+    expect(() => parseUsda('#usda 1.0\n\ndef Sphere "Ball"\n{\n    double radius = "gros"\n}\n')).toThrow(UsdaError);
+    expect(formatValue('float3[]', parseValue('float3[]', '[(-1, -1, -1), (1, 1, 1)]'))).toBe('[(-1, -1, -1), (1, 1, 1)]');
   });
 });

@@ -70,6 +70,9 @@
   h2.turquoise { color: var(--turquoise); }
   h2.vert { color: var(--vert); }
   h2.violet { color: var(--violet); }
+  h2.orange { color: var(--orange); }
+  h2.rose { color: var(--rose); }
+  h2.lime { color: var(--lime); }
   .what { font-size: 1.02rem; }
   .what :global(p), dd :global(p) { margin: 0; }
   dl { margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }

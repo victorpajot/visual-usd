@@ -18,7 +18,7 @@ export interface LexiconText {
 export interface LexiconEntry {
   id: string;
   /** La couleur de la notion dans les textes et les schémas ; absente si le mot n'en a pas. */
-  color?: 'or' | 'ciel' | 'turquoise' | 'vert' | 'violet';
+  color?: 'or' | 'ciel' | 'turquoise' | 'vert' | 'violet' | 'orange' | 'rose' | 'lime';
   /** Ce qui lui correspond dans l'API Python. */
   api: string;
   texts: Record<Locale, LexiconText>;
@@ -83,12 +83,12 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: 'type',
-        what: 'Ce que le prim est : `Xform`, `Sphere`, `Mesh`… Un prim peut aussi ne pas avoir de type.',
+        what: "Ce que le prim est : `Xform`, `Sphere`, `Mesh`… C'est le nom d'un schéma. Un prim peut aussi ne pas avoir de type.",
         prod: '`Xform` correspond au node transform de Maya, `Mesh` à sa shape mesh.',
       },
       en: {
         term: 'type',
-        what: 'What the prim is: `Xform`, `Sphere`, `Mesh`… A prim can also have no type.',
+        what: 'What the prim is: `Xform`, `Sphere`, `Mesh`… It is the name of a schema. A prim can also have no type.',
         prod: '`Xform` matches the Maya transform node, `Mesh` its mesh shape.',
       },
     },
@@ -107,6 +107,106 @@ export const lexicon: LexiconEntry[] = [
         term: '.usda',
         what: "USD's text format, readable in an editor. `.usdc` is its binary equivalent, and a `.usd` can be either.",
         prod: 'The command `usdcat file.usd` prints any USD file in this form.',
+      },
+    },
+  },
+  {
+    id: 'attribute',
+    color: 'orange',
+    api: 'prim.GetAttribute("radius") → Usd.Attribute',
+    texts: {
+      fr: {
+        term: 'attribut',
+        what: "Une donnée portée par un prim : un nom, un type de valeur et une valeur. `radius` sur une `Sphere`.",
+        prod: 'Une ligne du panneau Scene Graph Details de Solaris. Même rôle qu\'un attribut de node dans Maya.',
+      },
+      en: {
+        term: 'attribute',
+        what: 'A piece of data carried by a prim: a name, a value type and a value. `radius` on a `Sphere`.',
+        prod: 'One row of the Scene Graph Details panel in Solaris. Same role as a node attribute in Maya.',
+      },
+    },
+  },
+  {
+    id: 'valueType',
+    color: 'lime',
+    api: 'attribut.GetTypeName()',
+    texts: {
+      fr: {
+        term: 'type de valeur',
+        what: "Ce qu'un attribut accepte comme valeur : `double`, `token`, `color3f`… Suivi de `[]`, c'est un tableau.",
+        prod: 'Même rôle que le type d\'un attribut Maya (`double`, `float3`, `enum`). Le fichier .usda l\'écrit devant le nom de l\'attribut.',
+      },
+      en: {
+        term: 'value type',
+        what: 'What an attribute accepts as a value: `double`, `token`, `color3f`… Followed by `[]`, it is an array.',
+        prod: 'Same role as the type of a Maya attribute (`double`, `float3`, `enum`). The .usda file writes it before the attribute name.',
+      },
+    },
+  },
+  {
+    id: 'token',
+    api: 'attribut.Set("invisible")',
+    texts: {
+      fr: {
+        term: 'token',
+        what: "Un type de valeur : un mot-clé. Le schéma annonce souvent ceux qu'il attend, comme `inherited` et `invisible` pour `visibility`.",
+        prod: 'Quand le schéma annonce une liste de mots, le token joue le rôle d\'un attribut enum de Maya ou d\'un menu de paramètre Houdini.',
+      },
+      en: {
+        term: 'token',
+        what: 'A value type: a keyword. The schema often announces the ones it expects, such as `inherited` and `invisible` for `visibility`.',
+        prod: 'When the schema announces a list of words, the token plays the role of a Maya enum attribute or a Houdini parameter menu.',
+      },
+    },
+  },
+  {
+    id: 'schema',
+    color: 'violet',
+    api: 'UsdGeom.Sphere(prim), prim.IsA(UsdGeom.Sphere)',
+    texts: {
+      fr: {
+        term: 'schéma',
+        what: "La définition d'un type de prim : la liste de ses attributs, avec leur type de valeur et leur fallback. Le type `Sphere` nomme le schéma `Sphere`.",
+        prod: '`UsdGeom` rassemble les schémas de géométrie, `UsdLux` ceux des lumières, `UsdShade` ceux des materials.',
+      },
+      en: {
+        term: 'schema',
+        what: 'The definition of a prim type: the list of its attributes, with their value type and fallback. The type `Sphere` names the `Sphere` schema.',
+        prod: '`UsdGeom` gathers the geometry schemas, `UsdLux` the light schemas, `UsdShade` the material schemas.',
+      },
+    },
+  },
+  {
+    id: 'fallback',
+    api: 'attribut.Get()',
+    texts: {
+      fr: {
+        term: 'fallback',
+        what: "La valeur de repli qu'un schéma donne à un attribut : celle qu'on lit tant qu'aucun fichier n'en écrit une.",
+        prod: 'Même rôle que la valeur par défaut d\'un paramètre Houdini ou d\'un attribut Maya. Un fallback n\'apparaît dans aucun fichier.',
+      },
+      en: {
+        term: 'fallback',
+        what: 'The default value a schema gives an attribute: the one read as long as no file writes one.',
+        prod: 'Same role as the default value of a Houdini parameter or a Maya attribute. A fallback appears in no file.',
+      },
+    },
+  },
+  {
+    id: 'authored',
+    color: 'ciel',
+    api: 'attribut.HasAuthoredValue()',
+    texts: {
+      fr: {
+        term: 'valeur écrite (authored)',
+        what: "Une valeur qu'un fichier contient, par opposition au fallback du schéma. `Set` en écrit une.",
+        prod: '`usdcat fichier.usd` ne montre que les valeurs écrites.',
+      },
+      en: {
+        term: 'authored value',
+        what: 'A value that a file holds, as opposed to the fallback of the schema. `Set` writes one.',
+        prod: '`usdcat file.usd` only shows authored values.',
       },
     },
   },

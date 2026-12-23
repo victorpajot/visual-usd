@@ -6,6 +6,7 @@
  * Ajouter une leçon = ajouter un dossier src/lessons/<nn>-<id>/index.ts qui exporte `lesson`.
  */
 import type { Stage } from '../engine/stage';
+import type { Value } from '../engine/values';
 
 export type Locale = 'fr' | 'en';
 export const LOCALES: Locale[] = ['fr', 'en'];
@@ -43,6 +44,8 @@ export interface LessonResult {
   prims: [string, string][];
   /** Le path du default prim ; chaîne vide s'il n'y en a pas. */
   defaultPrim: string;
+  /** Les valeurs écrites dans le fichier, prim par prim : [path de l'attribut, type de valeur, valeur]. */
+  authored: [string, string, Value][];
   /** Le texte .usda du stage. */
   usda: string;
 }
@@ -84,6 +87,15 @@ export interface LessonModule {
   params: ParamDef[];
   /** Le stage de la leçon, fonction pure des réglages. */
   stage: (values: ParamValues) => Stage;
+  /**
+   * Ce que le script Python range dans sa variable `results`, pour les réglages par défaut.
+   * Par défaut : les prims du parcours, [path, type].
+   */
+  results?: (stage: Stage) => unknown;
+  /** La leçon montre les attributs : tableau sous la vue 3D (Rendu) et sous le fichier (Coulisses). */
+  showAttributes?: boolean;
+  /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
+  focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */
   ideaFigures: string[];
   /** Le script Python affiché (python/lecons/*.py, exécuté en CI). Il correspond aux réglages par défaut. */
