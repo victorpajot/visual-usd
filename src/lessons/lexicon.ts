@@ -19,8 +19,8 @@ export interface LexiconEntry {
   id: string;
   /** La couleur de la notion dans les textes et les schémas ; absente si le mot n'en a pas. */
   color?: 'or' | 'ciel' | 'turquoise' | 'vert' | 'violet' | 'orange' | 'rose' | 'lime';
-  /** Ce qui lui correspond dans l'API Python. */
-  api: string;
+  /** Ce qui lui correspond dans l'API Python ; absent si le mot n'est pas une notion de l'API. */
+  api?: string;
   texts: Record<Locale, LexiconText>;
 }
 
@@ -111,6 +111,21 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'usdview',
+    texts: {
+      fr: {
+        term: 'usdview',
+        what: "Le visualiseur livré avec OpenUSD. Il ouvre un fichier USD et montre son stage : l'arbre des prims, la vue 3D, et les propriétés du prim sélectionné.",
+        prod: 'Houdini le fournit dans ses outils en ligne de commande : `usdview fichier.usd`.',
+      },
+      en: {
+        term: 'usdview',
+        what: 'The viewer that ships with OpenUSD. It opens a USD file and shows its stage: the prim tree, the 3D view, and the properties of the selected prim.',
+        prod: 'Houdini ships it among its command-line tools: `usdview file.usd`.',
+      },
+    },
+  },
+  {
     id: 'attribute',
     color: 'orange',
     api: 'prim.GetAttribute("radius") → Usd.Attribute',
@@ -118,12 +133,12 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: 'attribut',
         what: "Une donnée portée par un prim : un nom, un type de valeur et une valeur. `radius` sur une `Sphere`.",
-        prod: 'Une ligne du panneau Scene Graph Details de Solaris. Même rôle qu\'un attribut de node dans Maya.',
+        prod: 'Une ligne de la liste des propriétés de usdview, ou du panneau Scene Graph Details de Solaris. Même rôle qu\'un attribut de node dans Maya.',
       },
       en: {
         term: 'attribute',
         what: 'A piece of data carried by a prim: a name, a value type and a value. `radius` on a `Sphere`.',
-        prod: 'One row of the Scene Graph Details panel in Solaris. Same role as a node attribute in Maya.',
+        prod: 'One row of the property list in usdview, or of the Scene Graph Details panel in Solaris. Same role as a node attribute in Maya.',
       },
     },
   },
@@ -184,12 +199,12 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: 'fallback',
         what: "La valeur de repli qu'un schéma donne à un attribut : celle qu'on lit tant qu'aucun fichier n'en écrit une.",
-        prod: 'Même rôle que la valeur par défaut d\'un paramètre Houdini ou d\'un attribut Maya. Un fallback n\'apparaît dans aucun fichier.',
+        prod: 'Même rôle que la valeur par défaut d\'un paramètre Houdini ou d\'un attribut Maya. Un fallback n\'apparaît dans aucun fichier ; usdview l\'écrit en orange.',
       },
       en: {
         term: 'fallback',
         what: 'The default value a schema gives an attribute: the one read as long as no file writes one.',
-        prod: 'Same role as the default value of a Houdini parameter or a Maya attribute. A fallback appears in no file.',
+        prod: 'Same role as the default value of a Houdini parameter or a Maya attribute. A fallback appears in no file; usdview writes it in orange.',
       },
     },
   },
@@ -201,12 +216,12 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: 'valeur écrite (authored)',
         what: "Une valeur qu'un fichier contient, par opposition au fallback du schéma. `Set` en écrit une.",
-        prod: '`usdcat fichier.usd` ne montre que les valeurs écrites.',
+        prod: 'usdview l\'écrit en bleu. `usdcat fichier.usd` ne montre que les valeurs écrites.',
       },
       en: {
         term: 'authored value',
         what: 'A value that a file holds, as opposed to the fallback of the schema. `Set` writes one.',
-        prod: '`usdcat file.usd` only shows authored values.',
+        prod: 'usdview writes it in blue. `usdcat file.usd` only shows authored values.',
       },
     },
   },

@@ -33,15 +33,28 @@ export const lesson: LessonModule = {
     return stage;
   },
   ideaFigures: ['stageFromFiles', 'primTree', 'pathAndType'],
+  ideaCaptures: [
+    null,
+    {
+      src: '/captures/stage-prim-tree.png',
+      width: 760,
+      height: 198,
+      caption: {
+        fr: 'Le fichier de cette leçon, ouvert dans usdview : une ligne par {{or:prim}}, les enfants en retrait sous leur parent.',
+        en: "This lesson's file, opened in usdview: one row per {{or:prim}}, children indented under their parent.",
+      },
+    },
+    null,
+  ],
   python: { source, file: 'python/lecons/01_stage.py' },
-  lexicon: ['stage', 'prim', 'path', 'type', 'usda'],
+  lexicon: ['stage', 'prim', 'path', 'type', 'usda', 'usdview'],
   reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-stage' },
   texts: {
     fr: {
       title: 'Le stage et ses prims',
       ideas: [
         "**Un {{terme:stage}} est la scène telle qu'un logiciel la présente.**\n\nHoudini, Maya ou usdview lisent des {{ciel:fichiers USD}} et en tirent un {{turquoise:stage}}. C'est le stage que le viewport affiche et que le moteur de rendu reçoit.",
-        "**Le stage contient des {{terme:prims}}, rangés en arbre.**\n\nUn {{or:prim}} peut en contenir d'autres, qui sont ses enfants. C'est l'arbre qu'affiche le Scene Graph Tree de Solaris.",
+        "**Le stage contient des {{terme:prims}}, rangés en arbre.**\n\nUn {{or:prim}} peut en contenir d'autres, qui sont ses enfants. C'est l'arbre qu'affiche usdview, à gauche de sa fenêtre.",
         "**Chaque prim a un {{terme:path}} et un {{terme:type}}.**\n\nLe {{vert:path}} est son adresse dans l'arbre : aucun autre prim du stage n'a la même. Le {{violet:type}} dit ce qu'il est, par le nom d'un schéma USD : `Xform` (le node transform de Maya), `Sphere`, `Mesh`.",
       ],
       cases: [
@@ -76,7 +89,7 @@ export const lesson: LessonModule = {
       title: 'The stage and its prims',
       ideas: [
         '**A {{terme:stage}} is the scene as an application presents it.**\n\nHoudini, Maya or usdview read {{ciel:USD files}} and build a {{turquoise:stage}} from them. The stage is what the viewport displays and what the renderer receives.',
-        '**The stage holds {{terme:prims}}, arranged as a tree.**\n\nA {{or:prim}} can hold other prims, its children. This is the tree shown by the Scene Graph Tree in Solaris.',
+        '**The stage holds {{terme:prims}}, arranged as a tree.**\n\nA {{or:prim}} can hold other prims, its children. This is the tree usdview shows, on the left of its window.',
         '**Every prim has a {{terme:path}} and a {{terme:type}}.**\n\nThe {{vert:path}} is its address in the tree: no other prim on the stage has the same one. The {{violet:type}} says what it is, by the name of a USD schema: `Xform` (the Maya transform node), `Sphere`, `Mesh`.',
       ],
       cases: [

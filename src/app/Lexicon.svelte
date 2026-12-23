@@ -40,7 +40,7 @@
         <div class="what"><Prose text={e.texts[locale].what} /></div>
         <dl>
           <div><dt>{t('lexProd')}</dt><dd><Prose text={e.texts[locale].prod} /></dd></div>
-          <div><dt>{t('lexApi')}</dt><dd><code>{e.api}</code></dd></div>
+          {#if e.api}<div><dt>{t('lexApi')}</dt><dd><code>{e.api}</code></dd></div>{/if}
           {#if usedBy(e).length}
             <div>
               <dt>{t('lexUsedIn')}</dt>

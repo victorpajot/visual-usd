@@ -49,6 +49,12 @@ la CI vérifie à chaque modification que :
 2. le script Python de la leçon donne les mêmes prims, les mêmes valeurs écrites et le même texte `.usda` que le mini moteur ;
 3. chaque `.usda` écrit par le mini moteur est relu par `pxr`, donne les mêmes prims et les mêmes valeurs, et se réécrit à l'identique.
 
+## Captures de usdview
+
+Quand une leçon cite un panneau de logiciel, elle en montre une capture faite dans usdview, sur son propre
+fichier `.usda`. `tools/captures/run.sh` les refait toutes dans `public/captures` (la marche à suivre est en
+tête du script). Les images sont versionnées : la CI ne lance pas usdview.
+
 ## Écrire une leçon
 
 Onglets : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses.
