@@ -1,6 +1,6 @@
 /**
  * Routage minimal : /<langue>/<leçon>, ex. /fr/stage ; /<langue> seul = page d'accueil ;
- * /fr/lexique et /en/glossary = le lexique (ancres #lex-<id>). Une URL par leçon pour partager un lien direct.
+ * /fr/lexique et /en/glossary = le lexique (ancres #lex-<id>) ; /fr/quiz et /en/quiz = la page du quiz. Une URL par leçon pour partager un lien direct.
  * Cloudflare renvoie toutes les routes vers index.html (wrangler.jsonc).
  */
 import { LOCALES, type Locale } from '../lessons/types';
@@ -14,10 +14,13 @@ export interface Route {
 }
 
 export const HOME = '';
+/** La page du quiz : la séance du jour, les compétences, le mur de révision. */
+export const QUIZ = 'quiz';
 /** Le lexique (src/lessons/lexicon.ts) : un « lessonId » réservé, qui n'est pas une leçon, avec une adresse par langue. */
 export const LEXICON = 'lexique';
 const SLUGS: Record<string, Record<Locale, string>> = {
   [LEXICON]: { fr: 'lexique', en: 'glossary' },
+  [QUIZ]: { fr: 'quiz', en: 'quiz' },
 };
 
 export function routeUrl(locale: Locale, lessonId: string): string {

@@ -2,7 +2,12 @@
   import type { Locale } from '../lessons/types';
   import { typo, typoDeep } from './typo';
   import { plan, planEntries, type PlanEntry } from '../lessons/plan';
-  import { navigate, routeUrl, LEXICON } from './router.svelte';
+  import { navigate, routeUrl, LEXICON, QUIZ } from './router.svelte';
+  import { agenda, isRead } from '../quiz';
+  import { today } from './quiz/clock';
+  import { quizzes } from './quiz/content';
+  import { progress } from './quiz/progress.svelte';
+  import { quizTexts } from './quiz/texts';
   import { uiText } from './i18n.svelte';
 
   let { locale }: { locale: Locale } = $props();
@@ -30,7 +35,7 @@
         ['Rendu', 'Le stage obtenu : son arbre de prims et sa vue 3D.'],
         ['Coulisses', 'Ce qui est écrit dans les fichiers, et d’où vient chaque valeur.'],
       ],
-      howNote: 'Certaines leçons ajoutent un onglet Formule.',
+      howNote: 'Certaines leçons ajoutent un onglet Formule. Chaque leçon finit par un onglet Quiz, optionnel.',
       tocTitle: 'Sommaire',
       tocSoon: 'Les leçons grisées arrivent bientôt.',
       lexLead: 'Stage, prim, path, type… chaque mot du parcours a une entrée : ce qu’il désigne, où on le rencontre en production et ce qui lui correspond dans l’API. Les leçons y renvoient.',
@@ -60,7 +65,7 @@
         ['Render', 'The resulting stage: its tree of prims and its 3D view.'],
         ['Backstage', 'What is written in the files, and where each value comes from.'],
       ],
-      howNote: 'Some lessons add a Formula tab.',
+      howNote: 'Some lessons add a Formula tab. Each lesson ends with an optional Quiz tab.',
       tocTitle: 'Contents',
       tocSoon: 'Greyed-out lessons are coming soon.',
       lexLead: 'Stage, prim, path, type… every word of the course has an entry: what it refers to, where you meet it in production and what matches it in the API. The lessons link to it.',
@@ -82,6 +87,24 @@
     if (!e.lesson) return;
     ev.preventDefault();
     navigate({ lessonId: e.lesson.id });
+  }
+  // Le quiz : ce qu'il y a à faire aujourd'hui, en une ligne.
+  const qx = $derived(quizTexts(locale));
+  const todo = $derived(agenda(quizzes, progress.save, today()));
+  const quizLine = $derived.by(() => {
+    const parts = [
+      todo.recalls.length ? qx.todoRecalls(todo.recalls.length) : '',
+      todo.wallDue ? qx.todoWall(todo.wallDue) : '',
+      todo.lost.length ? qx.todoLost(todo.lost.length) : '',
+      todo.toAcquire.length ? qx.todoAcquire(todo.toAcquire.length) : '',
+    ].filter(Boolean);
+    if (parts.length) return parts.join(' · ');
+    return quizzes.some((quiz) => isRead(progress.save, quiz.lesson) || !!progress.save.skills[quiz.lesson]) ? qx.homeNothing : qx.homeUnread;
+  });
+  const quizDue = $derived(todo.recalls.length + todo.wallDue + todo.lost.length + todo.toAcquire.length);
+  function openQuiz(ev: MouseEvent) {
+    ev.preventDefault();
+    navigate({ lessonId: QUIZ });
   }
   function openLexicon(ev: MouseEvent) {
     ev.preventDefault();
@@ -136,6 +159,12 @@
   </section>
 
   <section>
+    <h2>{qx.homeTitle}</h2>
+    <p class="dim">{qx.homeLead}</p>
+    <p class="quiz-line"><a class={{ btn: true, primary: quizDue > 0 }} href={routeUrl(locale, QUIZ)} onclick={openQuiz}>{qx.homeOpen} →</a><span class={{ due: quizDue > 0 }}>{quizLine}</span></p>
+  </section>
+
+  <section>
     <h2>{t('lexiconTitle')}</h2>
     <p class="dim">{tx.lexLead}</p>
     <p><a class="btn" href={routeUrl(locale, LEXICON)} onclick={openLexicon}>{tx.lexLink} →</a></p>
@@ -177,6 +206,8 @@
   .btn:hover { border-color: var(--accent); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--encre); }
   .btn.primary:hover { filter: brightness(1.08); }
+  .quiz-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0; color: var(--text-dim); }
+  .quiz-line .due { color: var(--text); font-weight: 600; }
 
   .how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .how li { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); font-size: 0.9rem; color: var(--text-dim); }

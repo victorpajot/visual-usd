@@ -17,6 +17,12 @@ import re
 
 PRINT_WITH_RESULT = re.compile(r"^print\(.*\)\s+# (.+)$")
 
+#: Les formulations d'une question d'API : `fr=dict(**API["fr"], card=..., explanation=...)`.
+API = {
+    "fr": {"prompts": ["Qu'affiche ce script ?", "Quelle est la sortie de ce script ?"], "reverse": "Après ce script, laquelle de ces comparaisons est fausse ?"},
+    "en": {"prompts": ["What does this script print?", "What is the output of this script?"], "reverse": "After this script, which of these comparisons is false?"},
+}
+
 
 def execute(code):
     """Exécute un script avec usd-core. Rend ses variables et les lignes qu'il affiche."""
