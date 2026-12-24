@@ -33,6 +33,8 @@ LOCALES = ("fr", "en")
 
 MIN_QUESTIONS, MAX_QUESTIONS = 8, 15
 MIN_PER_LEVEL = 2
+#: Le mot que l'interface met en rouge dans une formulation à l'envers (src/app/quiz/reverse.ts).
+REVERSE_WORD = {"fr": "fausse", "en": "false"}
 MIN_PROMPTS, MIN_DECOYS, MIN_TRUTHS, MIN_FALSEHOODS, MIN_WHY_DECOYS = 2, 6, 3, 2, 3
 MIN_EXPLANATION = 100
 #: Longueur d'un choix, rapportée à la moyenne des bonnes réponses ; un écart de LENGTH_SLACK caractères est toujours admis.
@@ -245,6 +247,8 @@ def audit_question(question, lesson, errors, rates):
             errors.append(f"{where} : au moins {MIN_PROMPTS} formulations différentes")
         if not reverse["prompts"]:
             errors.append(f"{where} : pas de formulation à l'envers")
+        if any(not re.search(rf"\b{REVERSE_WORD[locale]}\b", prompt) for prompt in reverse["prompts"]):
+            errors.append(f"{where} : une formulation à l'envers doit contenir le mot « {REVERSE_WORD[locale]} », que l'interface met en rouge")
         if not texts["answers"]:
             errors.append(f"{where} : pas de bonne réponse")
         if len(texts["decoys"]) < MIN_DECOYS:

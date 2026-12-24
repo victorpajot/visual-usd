@@ -208,6 +208,12 @@ def test_une_valeur_chiffree_ne_se_devine_pas_a_son_rang(exemple):
     assert audit.median_rate(draws) == pytest.approx(0.25)
 
 
+def test_une_formulation_a_l_envers_sans_le_mot_fausse_est_reperee(exemple):
+    def change(q):
+        q["texts"]["fr"]["reverse"]["prompts"] = ["Laquelle de ces phrases ne décrit pas ce script ?"]
+    assert_flagged(errors_of(broken(exemple, "exemple-compter", change)), "le mot « fausse »")
+
+
 def test_deux_choix_chiffres_de_meme_valeur_sont_reperes(exemple):
     def change(q):
         for locale in ("fr", "en"):

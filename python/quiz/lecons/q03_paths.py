@@ -521,9 +521,9 @@ QUESTIONS = [
             falsehoods=[
                 "Le fallback de visibility est invisible.",
                 "Pour revoir Ball il faut un Clear sur sa visibility.",
-                "Ball reste caché tant que le fichier n'est pas rechargé.",
+                "Recharger le fichier suffit pour rendre Ball visible.",
                 "Le Set sur Ball est refusé car une valeur est déjà écrite.",
-                "Ball reste caché car son type Sphere n'a pas de visibility.",
+                "Le type Sphere de Ball n'apporte pas d'attribut visibility.",
                 "ComputeVisibility lit l'attribut de Ball sans regarder Props.",
                 "La valeur inherited veut dire la même que celle de mes enfants.",
                 "Le Set sur Ball a rendu son parent Props invisible une seconde fois.",
@@ -544,9 +544,9 @@ QUESTIONS = [
             falsehoods=[
                 "The fallback of visibility is invisible.",
                 "To see Ball again its visibility needs a call to Clear.",
-                "Ball stays hidden until the file is loaded once again.",
+                "Loading the file again is enough to make Ball visible.",
                 "The Set on Ball is refused because a value is already written.",
-                "Ball stays hidden because its Sphere type has no visibility.",
+                "The Sphere type of Ball brings no attribute named visibility.",
                 "ComputeVisibility reads the attribute of Ball without looking at Props.",
                 "The value inherited means the same as that of my children.",
                 "The Set on Ball made its parent Props invisible a second time.",

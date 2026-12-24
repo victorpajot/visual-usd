@@ -12,6 +12,7 @@ import { ACQUIRE_COUNT, planLesson } from '../../src/quiz/session';
 import { emptySave } from '../../src/quiz/store';
 import type { LessonQuiz, QuestionMemory, QuizLocale } from '../../src/quiz/types';
 import { checkQuiz } from '../../src/quiz/validate';
+import { FALSE_WORD } from '../../src/app/quiz/reverse';
 
 const dir = resolve(import.meta.dirname, '../../src/quiz/content');
 const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -24,6 +25,13 @@ describe('questions des leçons', () => {
   test('chaque leçon en ligne a son quiz', () => {
     expect(quizzes.map((q) => q.lesson).sort()).toEqual(lessons.map((l) => l.id).sort());
     expect(files.sort()).toEqual(lessons.map((l) => `${l.id}.json`).sort());
+  });
+
+  test('une formulation à l’envers dit le mot que l’interface met en rouge', () => {
+    for (const quiz of quizzes)
+      for (const question of quiz.questions)
+        for (const locale of ['fr', 'en'] as const)
+          for (const prompt of question.texts[locale].reverse.prompts) expect(prompt, question.id).toMatch(FALSE_WORD);
   });
 
   test.each(quizzes.map((q) => [q.lesson, q] as const))('%s : forme, schémas et sources', (id, quiz) => {

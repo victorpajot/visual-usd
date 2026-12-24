@@ -14,6 +14,7 @@
   import PyCode from './PyCode.svelte';
   import type { Given } from './QuizRunner.svelte';
   import { quizTexts } from './texts';
+  import { stressFalse } from './reverse';
 
   let {
     question,
@@ -42,6 +43,11 @@
   const entry = $derived(planEntries.find((e) => e.lesson?.id === lessonId));
   const text = (c: Choice) => choiceText(question, c, locale, tx.nota);
   const mark = (c: Choice, picked: boolean) => (c.correct ? 'right' : picked ? 'wrong' : '');
+  const reverse = $derived(presentation.form === 'reverse');
+  const prompt = $derived(reverse ? stressFalse(promptText(question, presentation, locale)) : promptText(question, presentation, locale));
+  /** À l'envers, chaque phrase dit ce qu'elle est : un ✓ devant une phrase fausse se lirait de travers. */
+  const truthTag = (c: Choice) => (c.kind === 'truth' ? tx.tagTrue : c.kind === 'falsehood' ? tx.tagFalse : '');
+  const pickedMain = $derived(typeof given?.main === 'number' ? presentation.choices[given.main] : undefined);
   const sourceTab = $derived((question.source in TAB_KEYS ? question.source : 'concept') as keyof typeof TAB_KEYS);
 </script>
 
@@ -49,10 +55,14 @@
   <ul class="choices">
     {#each choices as c, n (n)}
       <li class={mark(c, picked === n)}>
-        <span class="mark" aria-hidden="true">{c.correct ? '✓' : picked === n ? '✗' : ''}</span>
+        {#if truthTag(c)}
+          <span class={{ truth: true, isFalse: c.kind === 'falsehood' }}>{truthTag(c)}</span>
+        {:else}
+          <span class="mark" aria-hidden="true">{c.correct ? '✓' : picked === n ? '✗' : ''}</span>
+        {/if}
         <span class="text"><Prose text={text(c)} inline /></span>
-        {#if picked === n}<span class="tag">{tx.yourAnswer}</span>{/if}
-        {#if c.correct && picked !== n}<span class="tag">{tx.rightAnswer}</span>{/if}
+        {#if picked === n}<span class="tag">{picked === n && truthTag(c) ? (c.correct ? '✓ ' : '✗ ') : ''}{tx.yourAnswer}</span>{/if}
+        {#if c.correct && picked !== n}<span class="tag">{truthTag(c) ? tx.toFind : tx.rightAnswer}</span>{/if}
       </li>
     {/each}
   </ul>
@@ -61,7 +71,7 @@
 <div class="review">
   {#if texts.context}<div class="context"><Prose text={texts.context} /></div>{/if}
   {#if question.code}<PyCode source={question.code} />{/if}
-  <div class="prompt"><Prose text={promptText(question, presentation, locale)} /></div>
+  <div class="prompt"><Prose text={prompt} /></div>
 
   {#if presentation.form === 'typed'}
     <dl class="typed">
@@ -70,8 +80,9 @@
     </dl>
   {:else}
     {@render choiceList(presentation.choices, typeof given?.main === 'number' ? given.main : undefined)}
+    {#if reverse && pickedMain?.kind === 'truth'}<p class="but">{tx.reverseMissed}</p>{/if}
     {#if presentation.nota === 'right'}
-      <p class="absent"><span>{tx.absentAnswer}{uiText(locale, 'colon')}</span> <Prose text={texts.answers[0]} inline /></p>
+      <p class="absent"><span>{reverse ? tx.absentFalse : tx.absentAnswer}{uiText(locale, 'colon')}</span> <Prose text={reverse ? texts.reverse.falsehoods[0] : texts.answers[0]} inline /></p>
     {/if}
   {/if}
 
@@ -115,6 +126,9 @@
   .choices li.right { border-color: var(--or); color: var(--text); background: color-mix(in srgb, var(--or) 10%, transparent); }
   .choices li.wrong { border-color: var(--rouge); color: var(--text); background: color-mix(in srgb, var(--rouge) 10%, transparent); }
   .mark { flex: none; width: 1.1em; font-weight: 700; }
+  .truth { flex: none; align-self: flex-start; margin-top: 3px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font: 700 0.66rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+  .truth.isFalse { border-color: var(--text-dim); color: var(--text); }
+  .prompt :global(.k.rouge) { text-decoration: underline; text-underline-offset: 4px; }
   .right .mark { color: var(--or); }
   .wrong .mark { color: var(--rouge); }
   .text { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }

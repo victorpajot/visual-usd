@@ -797,9 +797,9 @@
             "Les deux Ball ont le même path et le second remplace le premier.",
             "Le second Ball devient un enfant du premier qui a le même nom.",
             "Deux prims du même stage ne portent pas le même nom.",
-            "Le script affiche 3 car Traverse compte aussi le root du stage.",
+            "Traverse compte aussi le root du stage en plus des trois prims définis.",
             "Le second Ball est ignoré car son type est déjà pris par le premier.",
-            "Le nom Ball désigne les deux prims parce que leur path est le même."
+            "Le path `/Ball` désigne les deux prims parce qu'ils ont le même nom."
           ],
           "reverse": {
             "prompts": [
@@ -815,9 +815,9 @@
               "Les deux Ball ont le même path et le second remplace le premier.",
               "Le second Ball devient un enfant du premier qui a le même nom.",
               "Deux prims du même stage ne portent pas le même nom.",
-              "Le script affiche 3 car Traverse compte aussi le root du stage.",
+              "Traverse compte aussi le root du stage en plus des trois prims définis.",
               "Le second Ball est ignoré car son type est déjà pris par le premier.",
-              "Le nom Ball désigne les deux prims parce que leur path est le même."
+              "Le path `/Ball` désigne les deux prims parce qu'ils ont le même nom."
             ]
           },
           "card": "Deux {{or:prims}} peuvent porter le même nom s'ils n'ont pas le même parent : leurs {{vert:paths}} diffèrent.",
@@ -836,12 +836,12 @@
             "The path `/Ball` points to a prim placed right under the root."
           ],
           "decoys": [
-            "The two Balls have the same path and the second replaces the first.",
-            "The second Ball becomes a child of the first which has the same name.",
+            "Both Balls have the same path and the second replaces the first.",
+            "The second Ball becomes a child of the first with the same name.",
             "Two prims on the same stage do not have the same name.",
-            "The script prints 3 because Traverse also counts the stage root.",
-            "The second Ball is ignored as its type is taken by the first.",
-            "The name Ball points to both prims because their path is the same."
+            "Traverse also counts the stage root on top of the three defined prims.",
+            "The second Ball is ignored because its type is already taken by the first.",
+            "The path `/Ball` points to both prims because they share one name."
           ],
           "reverse": {
             "prompts": [
@@ -854,12 +854,12 @@
               "The path `/Ball` points to a prim placed right under the root."
             ],
             "falsehoods": [
-              "The two Balls have the same path and the second replaces the first.",
-              "The second Ball becomes a child of the first which has the same name.",
+              "Both Balls have the same path and the second replaces the first.",
+              "The second Ball becomes a child of the first with the same name.",
               "Two prims on the same stage do not have the same name.",
-              "The script prints 3 because Traverse also counts the stage root.",
-              "The second Ball is ignored as its type is taken by the first.",
-              "The name Ball points to both prims because their path is the same."
+              "Traverse also counts the stage root on top of the three defined prims.",
+              "The second Ball is ignored because its type is already taken by the first.",
+              "The path `/Ball` points to both prims because they share one name."
             ]
           },
           "card": "Two {{or:prims}} can have the same name if they have different parents: their {{vert:paths}} differ.",

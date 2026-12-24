@@ -3,7 +3,7 @@
   import { typo, typoDeep } from './typo';
   import { plan, planEntries, type PlanEntry } from '../lessons/plan';
   import { navigate, routeUrl, LEXICON, QUIZ } from './router.svelte';
-  import { agenda, isRead } from '../quiz';
+  import { agenda } from '../quiz';
   import { today } from './quiz/clock';
   import { quizzes } from './quiz/content';
   import { progress } from './quiz/progress.svelte';
@@ -99,7 +99,7 @@
       todo.toAcquire.length ? qx.todoAcquire(todo.toAcquire.length) : '',
     ].filter(Boolean);
     if (parts.length) return parts.join(' · ');
-    return quizzes.some((quiz) => isRead(progress.save, quiz.lesson) || !!progress.save.skills[quiz.lesson]) ? qx.homeNothing : qx.homeUnread;
+    return qx.homeNothing;
   });
   const quizDue = $derived(todo.recalls.length + todo.wallDue + todo.lost.length + todo.toAcquire.length);
   function openQuiz(ev: MouseEvent) {

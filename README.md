@@ -99,13 +99,16 @@ l'envers (« laquelle est fausse ? »), au moins six leurres plausibles tirés d
 même longueur et de même forme que la bonne réponse, une fiche d'une phrase et une explication longue.
 De 8 à 15 questions par leçon, sur trois niveaux : reconnaître, prédire, diagnostiquer.
 
-- **L'interface** (`src/app/quiz/`) : l'onglet Quiz de chaque leçon, la page `/fr/quiz` (compétences, mur
-  de révision, séance qui mélange les leçons lues) et le bilan avec la courbe de l'oubli. Une leçon
-  compte comme lue quand ses onglets Idée et Cas pratiques ont été ouverts, ou son quiz lancé.
+- **L'interface** (`src/app/quiz/`) : l'onglet Quiz de chaque leçon, la page `/fr/quiz` (séance sur les
+  thèmes que le lecteur coche, lus ou non, compétences, mur de révision), la correction après chaque
+  réponse et le bilan avec la courbe de l'oubli. Une question à l'envers s'annonce en rouge, et sa
+  correction étiquette chaque phrase « vraie » ou « fausse ».
 - **Essayer les rappels sans attendre** : `?jour=N` dans l'URL avance la date de N jours (`/fr/quiz?jour=1`
   pour le premier rappel). La sauvegarde n'est pas modifiée par ce réglage, seulement par les réponses.
 
 Une nouvelle leçon arrive avec son quiz : un test échoue si une leçon en ligne n'a pas son fichier de
 questions. Pour l'écrire, viser des affirmations vraies et fausses de longueurs entremêlées dans les deux
 langues, sans virgule ni mot absolu d'un seul côté ; les mauvaises raisons d'un « pourquoi ? » doivent
-être fausses, pas seulement hors sujet.
+être fausses, pas seulement hors sujet. Une affirmation fausse l'est dès son début : pas de fait vrai
+suivi d'une raison fausse (« le script affiche 3 car… »), le lecteur y reconnaît le fait et la croit
+vraie. Une formulation à l'envers contient le mot « fausse » (« false »), que l'interface souligne.
