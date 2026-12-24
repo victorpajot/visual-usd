@@ -65,3 +65,10 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--link); text-underline-offset: 3px; }
 ::selection { background: var(--or); color: var(--encre); }
 :focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+
+/* Les boutons du quiz, communs à ses composants (src/app/quiz). */
+.qz-btn { display: inline-block; min-height: 44px; padding: 10px 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; text-align: center; font-weight: 700; cursor: pointer; }
+.qz-btn:hover:not(:disabled) { border-color: var(--accent); }
+.qz-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--encre); }
+.qz-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.qz-btn:disabled { opacity: 0.45; cursor: default; }

@@ -2,7 +2,7 @@
   import { lessons, findLesson } from '../lessons/registry';
   import { LOCALES, type Tab } from '../lessons/types';
   import { plan } from '../lessons/plan';
-  import { route, navigate, routeUrl, HOME, LEXICON } from './router.svelte';
+  import { route, navigate, routeUrl, HOME, LEXICON, QUIZ } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { lessonUi } from './ui.svelte';
@@ -11,9 +11,12 @@
   import LessonView from './LessonView.svelte';
   import Home from './Home.svelte';
   import Lexicon from './Lexicon.svelte';
+  import QuizPage from './quiz/QuizPage.svelte';
+  import { quizTexts } from './quiz/texts';
 
   const lesson = $derived(findLesson(route.lessonId));
   const lexiconPage = $derived(route.lessonId === LEXICON);
+  const quizPage = $derived(route.lessonId === QUIZ);
   const index = $derived(lesson ? lessons.indexOf(lesson) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   let mainEl: HTMLElement;
@@ -47,6 +50,7 @@
       })),
     ]),
     { id: 'extra', label: t('reference'), heading: true },
+    { id: QUIZ, label: `✓ ${t('tabQuiz')}`, hint: t('quizHint') },
     { id: LEXICON, label: `Aa ${t('lexicon')}`, hint: t('lexiconHint') },
   ]);
   const tabItems = $derived<MenuItem[]>(tabs.map((k, n) => ({ id: k, label: `${n + 1}. ${t(TAB_KEYS[k])}` })));
@@ -58,7 +62,8 @@
     const k = tabs.indexOf(tab) + d;
     if (k >= 0 && k < tabs.length) goTab(tabs[k]);
     else if (d > 0 && index < lessons.length - 1) goLesson(lessons[index + 1].id);
-    else if (d < 0 && index > 0) goLesson(lessons[index - 1].id, tabsOf(lessons[index - 1]).at(-1));
+    // En revenant à la leçon précédente, on arrive sur son dernier onglet de lecture : le quiz est optionnel.
+    else if (d < 0 && index > 0) goLesson(lessons[index - 1].id, tabsOf(lessons[index - 1]).filter((k) => k !== 'quiz').at(-1));
   }
 
   // La page défile dans <main> : nouvelle page = retour en haut.
@@ -67,7 +72,7 @@
     mainEl?.scrollTo({ top: 0 });
   });
   $effect(() => {
-    document.title = lesson ? `${lesson.texts[route.locale].title} · ${t('appTitle')}` : lexiconPage ? `${t('lexiconTitle')} · ${t('appTitle')}` : t('appTitle');
+    document.title = lesson ? `${lesson.texts[route.locale].title} · ${t('appTitle')}` : lexiconPage ? `${t('lexiconTitle')} · ${t('appTitle')}` : quizPage ? `${quizTexts(route.locale).title} · ${t('appTitle')}` : t('appTitle');
   });
 </script>
 
@@ -81,12 +86,12 @@
 {/snippet}
 
 <div class="shell">
-  {#if lesson || lexiconPage}
+  {#if lesson || lexiconPage || quizPage}
     <!-- En-tête d'une leçon : le chapitre et l'étape, cliquables ; rien d'autre. -->
     <header class="lesson" {@attach (node) => swipe(node, { left: () => swipeBy(1), right: () => swipeBy(-1) }).destroy}>
       <a class="home" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')} title={t('home')}>{@render logo()}</a>
       <div class="crumb">
-        <Menu kicker={t('chapterMenu')} label={lesson ? lesson.texts[route.locale].title : t('lexicon')} items={chapterItems} current={route.lessonId} onpick={(id) => goLesson(id)} />
+        <Menu kicker={t('chapterMenu')} label={lesson ? lesson.texts[route.locale].title : quizPage ? t('tabQuiz') : t('lexicon')} items={chapterItems} current={route.lessonId} onpick={(id) => goLesson(id)} />
       </div>
       {#if lesson}
         <span class="sep" aria-hidden="true">›</span>
@@ -126,6 +131,8 @@
           onTab={goTab}
         />
       {/key}
+    {:else if quizPage}
+      <QuizPage locale={route.locale} />
     {:else if lexiconPage}
       {#key route.locale}<Lexicon locale={route.locale} />{/key}
     {:else}

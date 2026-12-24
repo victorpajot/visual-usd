@@ -92,7 +92,9 @@ def norm(text):
 # --- Stratégies de devinette -------------------------------------------------------------------------------
 
 def _has_any(words):
-    return lambda text: any(w in f" {norm(text)} " for w in words)
+    """Vrai si la phrase, hors code, contient un des mots ; « tous » suivi d'une espace ne retient que le mot entier."""
+    patterns = [re.compile(r"(?<!\w)" + re.escape(w.strip()) + (r"(?!\w)" if w.endswith(" ") else "")) for w in words]
+    return lambda text: any(p.search(prose(text).lower()) for p in patterns)
 
 
 def strategies(locale, numeric):

@@ -24,6 +24,8 @@
   import HierarchyPanel from './views/HierarchyPanel.svelte';
   import { visibilityMarks } from './figures/visibility';
   import SettingsDrawer, { visibleParams } from './SettingsDrawer.svelte';
+  import QuizTab from './quiz/QuizTab.svelte';
+  import { noteTab } from './quiz/progress.svelte';
 
   let { lesson, locale, onNext, onPrev, onTab }: { lesson: LessonModule; locale: Locale; onNext?: () => void; onPrev?: () => void; onTab: (tab: Tab) => void } = $props();
   const t = (k: UiKey) => uiText(locale, k);
@@ -32,6 +34,8 @@
   const tab = $derived(tabs.includes(lessonUi.tab) ? lessonUi.tab : 'concept');
   const prevTab = $derived(tabs[tabs.indexOf(tab) - 1]);
   const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
+  // Le quiz retient les onglets ouverts : Idée et Cas pratiques font de la leçon une leçon lue.
+  $effect(() => noteTab(lesson.id, tab));
 
   // svelte-ignore state_referenced_locally -- la leçon ne change pas pendant la vie du composant ({#key} dans App).
   let values = $state(defaultValues(lesson));
@@ -176,6 +180,8 @@
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
       <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} focusPrim={lesson.focusPrim} />
+    {:else if tab === 'quiz'}
+      <QuizTab lessonId={lesson.id} {locale} />
     {/if}
 
     <!-- Pied de page, rangé par nature de lien : 1. les onglets de la leçon, 2. les leçons voisines, 3. la documentation. -->

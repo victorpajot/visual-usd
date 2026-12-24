@@ -11,8 +11,8 @@ import type { Value } from '../engine/values';
 export type Locale = 'fr' | 'en';
 export const LOCALES: Locale[] = ['fr', 'en'];
 
-/** Les onglets d'une leçon : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses. */
-export type Tab = 'concept' | 'formula' | 'practice' | 'code' | 'render' | 'backstage';
+/** Les onglets d'une leçon : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses, puis Quiz (optionnel). */
+export type Tab = 'concept' | 'formula' | 'practice' | 'code' | 'render' | 'backstage' | 'quiz';
 
 interface ParamBase {
   id: string;

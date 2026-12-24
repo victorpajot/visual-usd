@@ -248,3 +248,12 @@ def test_le_devineur_au_hasard_reussit_une_fois_sur_quatre():
     assert audit.guess_rate(lambda text: 0, draws) == 0.25
     assert audit.guess_rate(lambda text: text == "a", draws) == 1
     assert audit.guess_rate(lambda text: text != "a", draws) == 0
+
+
+def test_absolute_words_are_whole_words_outside_code():
+    """« /Ball » ou « Usd.Stage.Open(all) » ne sont pas le mot « all » : le code et les morceaux de mots ne comptent pas."""
+    absolute = audit.strategies("en", False)["celui avec un mot absolu"]
+    assert absolute("`/Ball`") == 0
+    assert absolute("The prim `all` is small.") == 0
+    assert absolute("All prims are shown.") == 1
+    assert audit.strategies("fr", False)["celui avec un mot absolu"]("Aucune valeur n'est écrite.") == 1
