@@ -45,7 +45,7 @@
     sources?: boolean;
     /** Le nom de l'attribut mis en avant. */
     highlight?: string;
-    /** Les attributs dont la valeur se change ici (avec `onset`) : nombre, token annoncé par le schéma, couleur. */
+    /** Les attributs dont la valeur se change ici (avec `onset`), dans l'ordre où ils s'affichent : nombre, token annoncé par le schéma, couleur. */
     editable?: string[];
     /** Comme `attribut.Set(valeur)`. */
     onset?: (name: string, value: Value) => void;
@@ -61,7 +61,8 @@
     if (names) return names.map((name) => ({ name, view: getAttribute(prim, name) }));
     const all = getAttributes(prim).map((view) => ({ name: view.name, view }));
     // Les attributs qui se changent ici passent en tête, près de la vue 3D ; les autres suivent, par ordre alphabétique.
-    return [...all.filter((r) => editor(r.view)), ...all.filter((r) => !editor(r.view))];
+    const order = (r: { name: string }) => editable?.indexOf(r.name) ?? 0;
+    return [...all.filter((r) => editor(r.view)).sort((a, b) => order(a) - order(b)), ...all.filter((r) => !editor(r.view))];
   });
   const SOURCE_KEYS = { authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
 

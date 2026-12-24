@@ -27,5 +27,7 @@
   .draw { min-width: 0; }
   @media (max-width: 700px) {
     .line { grid-template-columns: 1fr; gap: 8px; }
+    /* Un appel court tient sur une ligne de téléphone, sans coupure au milieu d'un nom. */
+    .value { font-size: 0.9rem; }
   }
 </style>

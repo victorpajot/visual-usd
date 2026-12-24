@@ -11,9 +11,10 @@
   import { uiText } from '../i18n.svelte';
   import AttributeTable from '../figures/AttributeTable.svelte';
   import TreeFigure from '../figures/TreeFigure.svelte';
+  import { visibilityMarks } from '../figures/visibility';
   import Viewport3D from './Viewport3D.svelte';
 
-  let { source, locale, showAttributes = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
+  let { source, locale, showAttributes = false, showVisibility = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** L'arbre signale les prims cachés par un ancêtre. */ showVisibility?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Le texte repart de celui du stage à chaque changement de réglage.
   let text = $derived(source);
@@ -37,6 +38,7 @@
     if (selected && shown && !shown.getPrimAtPath(selected)) selected = undefined;
   });
   const selectedPrim = $derived(selected ? shown?.getPrimAtPath(selected) : undefined);
+  const marks = $derived(showVisibility && shown ? visibilityMarks(shown, locale) : undefined);
   const rows = $derived(Math.max(8, text.split('\n').length + 1));
 </script>
 
@@ -54,7 +56,7 @@
     <div class="bar"><span class="file">{t('viewport')}</span></div>
     <div class="view"><Viewport3D drawables={shown ? drawables(shown) : []} {selected} hint={t('viewportHint')} /></div>
     <div class="bar"><span class="file">{t('tree')}</span></div>
-    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+    <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} badges={marks?.badges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
     {#if showAttributes}
       <div class="bar"><span class="file">{t('attributesOf')} {selectedPrim?.path ?? '…'}</span></div>
       {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}

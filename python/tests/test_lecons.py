@@ -2,6 +2,7 @@
 
 fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
  - La table des schémas du mini moteur (attributs, types de valeurs, fallbacks) doit être celle de pxr.
+ - Les fonctions de path du mini moteur doivent rendre ce que rend `Sdf.Path`.
  - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
    valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
  - Chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu par
@@ -69,6 +70,31 @@ def test_schema_identique_a_pxr(type_name):
         for attribute in prim.GetAttributes()
     ]
     assert plain(found) == plain(SCHEMAS[type_name])
+
+
+@pytest.mark.parametrize("row", FIXTURES["paths"], ids=lambda row: row[0])
+def test_path_identique_a_sdf_path(row):
+    path = Sdf.Path(row[0])
+    found = [
+        str(path),
+        path.name,
+        str(path.GetParentPath()),
+        str(path.GetPrimPath()),
+        path.pathElementCount,
+        path.IsPrimPath(),
+        path.IsPropertyPath(),
+        [str(prefix) for prefix in path.GetPrefixes()],
+    ]
+    assert found == row
+
+
+def test_operations_sur_les_paths():
+    for path, name, result in FIXTURES["appendChild"]:
+        assert str(Sdf.Path(path).AppendChild(name)) == result
+    for path, name, result in FIXTURES["appendProperty"]:
+        assert str(Sdf.Path(path).AppendProperty(name)) == result
+    for path, prefix, result in FIXTURES["hasPrefix"]:
+        assert Sdf.Path(path).HasPrefix(prefix) == result, (path, prefix)
 
 
 @pytest.mark.parametrize("lesson_id", sorted(LESSONS))

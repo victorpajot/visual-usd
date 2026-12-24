@@ -6,6 +6,9 @@ import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
 import { SCHEMAS } from '../src/engine/schemas';
 import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
+import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
+import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
+import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -158,4 +161,54 @@ test('chaque attribut des schémas a son explication, dans les deux langues', ()
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
   }
+});
+
+describe('paths', () => {
+  test('lire et construire un path', () => {
+    expect(pathName(BALL)).toBe('Ball');
+    expect(getParentPath(BALL)).toBe(PROPS);
+    expect(getParentPath(SET)).toBe('/');
+    expect(pathElementCount(BALL)).toBe(3);
+    const radius = appendProperty(appendChild(appendChild(SET, 'Props'), 'Ball'), 'radius');
+    expect(radius).toBe('/Set/Props/Ball.radius');
+    expect([isPrimPath(radius), isPropertyPath(radius), isPrimPath('/')]).toEqual([false, true, false]);
+    expect(getParentPath(radius)).toBe(BALL);
+    expect(hasPrefix('/Set/PropsB', PROPS)).toBe(false);
+  });
+  test('ce qui n\'est pas un path', () => {
+    expect(isValidPath('/Set/My Ball')).toBe(false);
+    expect(isValidPath('Set/Ball')).toBe(false);
+    expect(isValidPath('/Set/Ball.primvars:displayColor')).toBe(true);
+    expect(() => appendChild('/Set/Ball.radius', 'X')).toThrow();
+    expect(() => appendChild(SET, 'My Ball')).toThrow();
+    expect(() => appendProperty('/', 'radius')).toThrow();
+  });
+});
+
+describe('hiérarchie', () => {
+  test('parent, enfants, sous-arbre', () => {
+    const stage = buildStage();
+    const ball = stage.getPrimAtPath(BALL)!;
+    const props = getParent(stage, ball)!;
+    expect(props.path).toBe(PROPS);
+    expect(getChildren(props).map((p) => p.name)).toEqual(['Ball', 'Crate']);
+    expect(getChild(props, 'Crate')?.path).toBe(CRATE);
+    expect(getChild(props, 'Pole')).toBeUndefined();
+    expect(getParent(stage, stage.getPrimAtPath(SET)!)).toBeUndefined();
+    expect(primRange(props).map((p) => p.path)).toEqual([PROPS, BALL, CRATE]);
+    expect(getAttributeAtPath(stage, `${BALL}.radius`)?.value).toBe(1);
+    expect(getAttributeAtPath(stage, `${BALL}.absent`)).toBeUndefined();
+    expect(getAttributeAtPath(stage, BALL)).toBeUndefined();
+  });
+  test('un groupe invisible cache ses descendants, pas les autres prims', () => {
+    const stage = buildStage(PROPS);
+    const ball = stage.getPrimAtPath(BALL)!;
+    expect(getAttribute(ball, 'visibility')?.value).toBe('inherited');
+    expect(computeVisibility(stage, ball)).toBe('invisible');
+    expect(hiddenBy(stage, ball)?.path).toBe(PROPS);
+    expect(computeVisibility(stage, stage.getPrimAtPath(POLE)!)).toBe('inherited');
+    expect(computeVisibility(stage, stage.getPrimAtPath(SET)!)).toBe('inherited');
+    expect(drawables(stage).map((d) => d.path)).toEqual([POLE]);
+    expect(drawables(buildStage(PROPS, 'inherited')).map((d) => d.path)).toEqual([BALL, CRATE, POLE]);
+  });
 });

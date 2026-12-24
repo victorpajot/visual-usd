@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  /** Une étiquette de l'arbre : `role` (parent, enfant), `value` (une valeur écrite), `quiet` (une remarque). */
+  export type TreeBadge = { text: string; tone: 'role' | 'value' | 'quiet' };
+</script>
+
 <script lang="ts">
   /**
    * L'arbre des prims d'un stage, présenté comme le Scene Graph Tree de Solaris : une ligne par prim,
@@ -17,7 +22,10 @@
     showType = false,
     showDefault = false,
     defaultPrim,
+    compact = false,
     highlight,
+    badges,
+    dim = [],
     ghost = [],
     numbers,
     selected,
@@ -33,8 +41,14 @@
     /** Marque le default prim (`defaultPrim`, son path) d'une étiquette. */
     showDefault?: boolean;
     defaultPrim?: string;
-    /** Path du prim mis en avant (« / » pour le root). */
-    highlight?: string;
+    /** Des lignes plus serrées, pour un arbre qui se répète d'une ligne à l'autre d'un cas pratique. */
+    compact?: boolean;
+    /** Path du prim mis en avant (« / » pour le root), ou de plusieurs. */
+    highlight?: string | string[];
+    /** Une étiquette après certains prims : un rôle (parent, enfant), une valeur écrite, ou une remarque discrète. */
+    badges?: Record<string, TreeBadge>;
+    /** Paths des prims estompés : ceux qu'un ancêtre cache. */
+    dim?: string[];
     /** Paths dessinés en pointillé : des prims qui n'existent pas encore. */
     ghost?: string[];
     /** Un numéro devant certains prims (l'ordre d'un parcours). */
@@ -44,6 +58,7 @@
     onselect?: (path: string) => void;
   } = $props();
 
+  const lit = (path: string) => (Array.isArray(highlight) ? highlight.includes(path) : highlight === path);
   type Row = { prim: Prim; depth: number; guides: boolean[]; last: boolean };
   const rows = $derived.by(() => {
     const out: Row[] = [];
@@ -66,17 +81,18 @@
   <span class="name">{prim.name}</span>
   {#if showType}<span class={['type', { none: !prim.typeName }]}>{prim.typeName || t('noType')}</span>{/if}
   {#if showDefault && defaultPrim === prim.path}<span class="default">default prim</span>{/if}
+  {#if badges?.[prim.path]}<span class={['badge', badges[prim.path].tone]}>{badges[prim.path].text}</span>{/if}
   {#if showPath}<span class="path">{prim.path}</span>{/if}
 {/snippet}
 
-<ul class="tree">
+<ul class={['tree', { compact }]}>
   {#if showRoot}
-    <li class={['row root', { hl: highlight === '/' }]}>
+    <li class={['row root', { hl: lit('/') }]}>
       <span class="slash">/</span><span class="root-name">{t('root')}</span>
     </li>
   {/if}
   {#each rows as r (r.prim.path)}
-    <li class={['row', { hl: highlight === r.prim.path, ghost: ghost.includes(r.prim.path), sel: selected === r.prim.path }]}>
+    <li class={['row', { hl: lit(r.prim.path), dim: dim.includes(r.prim.path), ghost: ghost.includes(r.prim.path), sel: selected === r.prim.path }]}>
       {#each r.guides as g, k (k)}<span class={['guide', { on: g }]}></span>{/each}
       {#if r.depth > 0}<span class={['elbow', { last: r.last }]}></span>{/if}
       {#if onselect}
@@ -92,6 +108,10 @@
 <style>
   .tree { list-style: none; margin: 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.95rem; min-width: 0; }
   .row { display: flex; align-items: stretch; min-height: 34px; border-radius: 6px; }
+  .compact { padding: 6px 10px; font-size: 0.9rem; }
+  .compact .row { min-height: 26px; }
+  .compact .cell { padding: 1px 6px; }
+  .compact .name { font-size: 0.92rem; }
   .guide, .elbow { flex: none; width: 20px; position: relative; }
   .guide.on::before, .elbow::before { content: ''; position: absolute; left: 9px; top: 0; bottom: 0; border-left: 1.5px solid var(--trait); }
   .elbow.last::before { bottom: 50%; }
@@ -112,6 +132,11 @@
   .hl { background: color-mix(in srgb, var(--or) 13%, transparent); outline: 1px solid color-mix(in srgb, var(--or) 55%, transparent); }
   .root.hl { background: color-mix(in srgb, var(--turquoise) 13%, transparent); outline-color: color-mix(in srgb, var(--turquoise) 55%, transparent); }
   .sel .cell { background: color-mix(in srgb, var(--or) 16%, transparent); outline: 1px solid var(--or); }
+  .badge { padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; font: 600 0.72rem var(--font); white-space: nowrap; }
+  .badge.role { color: var(--text); }
+  .badge.value { color: var(--rose); font-family: var(--font-mono); }
+  .badge.quiet { color: var(--text-dim); border-style: dashed; }
+  .dim .dot, .dim .name, .dim .type { opacity: 0.45; }
   .ghost .dot { background: none; border: 1.5px dashed var(--or); }
   .ghost .name { opacity: 0.55; }
   .ghost .cell { outline: 1px dashed var(--trait); }
