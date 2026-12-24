@@ -21,9 +21,12 @@ npm run dev        # app sur http://localhost:5173
 npm test           # tests unitaires (Vitest), dont « fixtures à jour »
 npm run fixtures   # régénère fixtures/lecons.json après avoir modifié une leçon ou le moteur
 
+npm run test:quiz  # les tests du moteur du quiz seuls (lancés avant chaque commit, voir .githooks)
+npm run quiz       # régénère le JSON des questions du quiz, puis lance l'audit des QCM
+
 cd python
 pip install -r requirements.txt
-pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript
+pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript, contenu et audit du quiz
 ```
 
 ## Organisation
@@ -38,6 +41,8 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript
 - `src/app/` : le shell (Svelte 5) : routes `/fr` et `/en`, en-tête « Chapitre › Étape », onglets, panneau de réglages.
   - `figures/` : les schémas et les cas pratiques, cités par id depuis les leçons (`figures/index.ts`).
   - `views/` : la vue 3D (Three.js, chargée à la demande) et l'éditeur `.usda` des coulisses.
+- `src/quiz/` : le moteur du quiz (tirage, rappels, séances, sauvegarde), sans dépendance à l'interface.
+- `python/quiz/` : les questions du quiz, écrites en Python, et l'audit des QCM (voir « Le quiz »).
 - `python/lecons/` : le script Python de chaque leçon (API `pxr`, paquet `usd-core`), affiché dans l'app.
 - `fixtures/lecons.json` : ce que le mini moteur trouve pour chaque leçon et chaque combinaison de réglages.
 
@@ -64,3 +69,30 @@ Onglets : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses.
 - Cas pratiques : pas à pas, une ligne nommée par valeur, un dessin par ligne, petites valeurs entières.
 - Une couleur par notion, la même dans les textes et les schémas (`src/app/theme.css`), jamais dans le code.
 - Vocabulaire de production, analogies exactes ou rien, une simplification provisoire s'annonce comme telle.
+
+## Le quiz
+
+Chaque leçon a un quiz optionnel, un QCM à répétition espacée : une leçon est une compétence, qui se
+gagne (8 questions, 6 bonnes réponses), s'entretient par des rappels à J+1, 3, 7, 14, 30, 90 puis 180
+jours (4 questions, 3 bonnes réponses) et se perd sur un rappel raté ou trop en retard. Les questions
+ratées vont sur un mur de révision et reviennent dès le lendemain. La progression est gardée dans le
+navigateur du lecteur (`localStorage`), sans compte ni serveur.
+
+- **Le moteur** (`src/quiz/`) ne connaît ni Svelte ni le navigateur : le jour courant, le hasard et le
+  stockage lui sont passés en argument. `draw.ts` tire un passage (formulation, leurres, ordre, « Aucune
+  de ces réponses », « pourquoi ? », réponse au clavier), `schedule.ts` programme les rappels,
+  `session.ts` compose une séance et applique ses réponses, `store.ts` lit et écrit la sauvegarde.
+- **La sauvegarde** est versionnée. Changer son format, c'est ajouter une migration dans `store.ts` et
+  incrémenter `SAVE_VERSION` ; `tests/quiz/sauvegarde-v1.json` est une sauvegarde figée qui doit toujours se relire.
+- **Les questions** s'écrivent en Python, dans `python/quiz/lecons/qNN_<id>.py`, avec les fonctions de
+  `python/quiz/model.py`. `npm run quiz` en fait `src/quiz/content/<id>.json`. La bonne réponse d'une
+  question sur l'API est la sortie du script exécuté avec `usd-core`, jamais une valeur recopiée.
+- **L'audit** (`python/quiz/audit.py`) refuse un QCM qui se devine à sa forme : bonne réponse la plus
+  longue, choix de formes différentes, « toutes ces réponses », valeur chiffrée isolée. Il joue aussi des
+  stratégies de devinette (« le plus long », « celui qui nuance », « la valeur du milieu »…) sur tous les
+  tirages possibles : chacune doit rester près du hasard. `python -m quiz.audit --longueurs` aide à équilibrer.
+
+Écrire une question : un énoncé avec son contexte, au moins deux formulations à l'endroit et une à
+l'envers (« laquelle est fausse ? »), au moins six leurres plausibles tirés des erreurs fréquentes, de
+même longueur et de même forme que la bonne réponse, une fiche d'une phrase et une explication longue.
+De 8 à 15 questions par leçon, sur trois niveaux : reconnaître, prédire, diagnostiquer.
