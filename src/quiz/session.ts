@@ -2,7 +2,7 @@
  * Une séance de quiz : les questions à poser, puis ce que les réponses changent dans la sauvegarde.
  *
  * Depuis une leçon, la séance porte sur cette leçon : obtenir la compétence, passer son rappel, ou
- * s'entraîner. Depuis l'accueil, elle mélange les leçons lues, par ordre de priorité.
+ * s'entraîner. Depuis la page du quiz, elle mélange les thèmes que le lecteur a cochés, par ordre de priorité.
  */
 import { draw, remember, type Presentation } from './draw';
 import { shuffle, type Rng } from './rng';
@@ -15,8 +15,6 @@ export const ACQUIRE_COUNT = 8;
 export const RECALL_COUNT = 4;
 /** La part de bonnes réponses qui valide une série : 6 sur 8, 3 sur 4. */
 export const PASS_SHARE = 0.75;
-/** Une séance lancée depuis l'accueil ne dépasse pas ce nombre de questions. */
-export const HOME_MAX = 16;
 /** Une séance lancée depuis une leçon ajoute au plus ce nombre de questions du mur. */
 export const LESSON_WALL_MAX = 4;
 
@@ -62,7 +60,10 @@ export function seriesSize(purpose: Purpose, available: number): number {
   return Math.min(purpose === 'acquire' ? ACQUIRE_COUNT : RECALL_COUNT, available);
 }
 
-/** Une leçon est lue quand ses onglets Idée et Cas pratiques ont été ouverts, ou son quiz lancé depuis la leçon. */
+/**
+ * Une leçon est lue quand ses onglets Idée et Cas pratiques ont été ouverts, ou son quiz lancé depuis la
+ * leçon. Ce n'est qu'une indication pour le lecteur : un thème pas encore lu peut être coché quand même.
+ */
 export function isRead(save: Save, lesson: string): boolean {
   const seen = save.lessons[lesson];
   return !!seen && (!!seen.quiz || (seen.tabs.includes('concept') && seen.tabs.includes('practice')));
@@ -138,48 +139,38 @@ export function planLesson(content: LessonQuiz[], saved: Save, lesson: string, t
 }
 
 /**
- * La séance lancée depuis l'accueil, sur les leçons lues. Par ordre de priorité : les rappels en retard
- * de deux jours ou plus, le mur, les rappels du jour, puis les compétences à obtenir (perdues, ou leçons
- * lues jamais passées). Une série n'entre que si elle tient en entier. S'il n'y a rien à faire, la séance
- * est un entraînement sur les compétences détenues.
+ * La séance lancée depuis la page du quiz, sur les thèmes cochés (`lessons` ; absent : tous), lus ou non.
+ * Les rappels en retard de deux jours ou plus passent d'abord. Suivent, mélangés : les rappels du jour,
+ * les compétences à obtenir (perdues ou jamais passées), un entraînement sur celles détenues, et les
+ * questions du mur qui reviennent aujourd'hui et que ces séries ne posent pas déjà.
  */
-export function planHome(content: LessonQuiz[], saved: Save, today: number, rng: Rng, max: number = HOME_MAX): Session {
+export function planHome(content: LessonQuiz[], saved: Save, today: number, rng: Rng, lessons?: string[]): Session {
   const save = settle(saved, today);
-  const read = content.filter((quiz) => isRead(save, quiz.lesson) || !!save.skills[quiz.lesson]);
+  const chosen = content.filter((quiz) => !lessons || lessons.includes(quiz.lesson));
   const status = (quiz: LessonQuiz) => skillStatus(save.skills[quiz.lesson], today);
   const taken = new Set<string>();
   const first: SessionItem[] = [];
   const rest: SessionItem[] = [];
-  const total = () => first.length + rest.length;
 
-  const addSeries = (quiz: LessonQuiz, purpose: 'acquire' | 'recall' | 'train', into: SessionItem[], count?: number) => {
-    const size = count ?? seriesSize(purpose, quiz.questions.length);
-    if (total() > 0 && total() + size > max) return;
-    const series = pickQuestions(quiz, size, save, rng, taken);
+  const addSeries = (quiz: LessonQuiz, purpose: 'acquire' | 'recall' | 'train', into: SessionItem[]) => {
+    const series = pickQuestions(quiz, seriesSize(purpose, quiz.questions.length), save, rng, taken);
     series.forEach((q) => taken.add(q.id));
     into.push(...toItems(series, quiz.lesson, purpose, save, rng));
   };
 
-  const late = read.filter((quiz) => status(quiz) === 'late').sort((a, b) => lateness(save.skills[b.lesson], today) - lateness(save.skills[a.lesson], today));
+  const late = chosen.filter((quiz) => status(quiz) === 'late').sort((a, b) => lateness(save.skills[b.lesson], today) - lateness(save.skills[a.lesson], today));
   for (const quiz of late) addSeries(quiz, 'recall', first);
 
+  for (const quiz of chosen.filter((q) => status(q) === 'due')) addSeries(quiz, 'recall', rest);
+  for (const quiz of chosen.filter((q) => status(q) === 'lost' || status(q) === 'none')) addSeries(quiz, 'acquire', rest);
+  for (const quiz of chosen.filter((q) => status(q) === 'held')) addSeries(quiz, 'train', rest);
   for (const id of wallDue(save, today)) {
-    if (total() >= max) break;
-    const found = findQuestion(content, id);
+    const found = findQuestion(chosen, id);
     if (!found || taken.has(id)) continue;
     taken.add(id);
     rest.push(...toItems([found.question], found.quiz.lesson, 'wall', save, rng));
   }
-  for (const quiz of read.filter((q) => status(q) === 'due')) addSeries(quiz, 'recall', rest);
-  for (const quiz of read.filter((q) => status(q) === 'lost')) addSeries(quiz, 'acquire', rest);
-  for (const quiz of read.filter((q) => status(q) === 'none')) addSeries(quiz, 'acquire', rest);
-
-  if (total() === 0) {
-    const held = read.filter((q) => status(q) === 'held');
-    const each = held.length ? Math.max(1, Math.floor((2 * RECALL_COUNT) / held.length)) : 0;
-    for (const quiz of held) addSeries(quiz, 'train', rest, Math.min(each, quiz.questions.length));
-  }
-  // Les rappels en retard passent avant tout le reste ; le reste est mélangé, toutes leçons confondues.
+  // Les rappels en retard passent avant tout le reste ; le reste est mélangé, tous thèmes confondus.
   return { origin: 'home', day: today, items: [...shuffle(first, rng), ...shuffle(rest, rng)] };
 }
 
@@ -292,7 +283,7 @@ export function agenda(content: LessonQuiz[], saved: Save, today: number): Agend
     recalls: of(['late', 'due']).sort((a, b) => lateness(save.skills[b], today) - lateness(save.skills[a], today)),
     late: of(['late']),
     lost: of(['lost']),
-    toAcquire: of(['none']).filter((lesson) => isRead(save, lesson)),
+    toAcquire: of(['none']),
     held: of(['held']),
     wallDue: wallDue(save, today).filter((id) => known.has(id)).length,
     wallTotal: Object.keys(save.wall).filter((id) => known.has(id)).length,

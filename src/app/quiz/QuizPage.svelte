@@ -1,12 +1,13 @@
 <script lang="ts">
   /**
-   * La page du quiz : la séance du jour, qui mélange toutes les leçons lues, puis les compétences une par
-   * une (état, palier, prochain rappel, courbe de l'oubli) et le mur de révision.
+   * La page du quiz : une séance sur les thèmes que le lecteur coche (lus ou non), puis les compétences
+   * une par une (état, palier, prochain rappel, courbe de l'oubli) et le mur de révision.
    */
-  import { INTERVALS, agenda, isRead, lastChanceDay, planHome, skillStatus, type Report, type Session } from '../../quiz';
+  import { INTERVALS, agenda, lastChanceDay, planHome, skillStatus, type Report, type Session } from '../../quiz';
   import type { Locale } from '../../lessons/types';
   import { planEntries } from '../../lessons/plan';
   import { lessons } from '../../lessons/registry';
+  import { uiText } from '../i18n.svelte';
   import { navigate, routeUrl } from '../router.svelte';
   import { lessonUi } from '../ui.svelte';
   import Bilan from './Bilan.svelte';
@@ -24,21 +25,30 @@
   const tx = $derived(quizTexts(locale));
   const today = currentDay();
   const todo = $derived(agenda(quizzes, progress.save, today));
-  const read = (lesson: string) => isRead(progress.save, lesson) || !!progress.save.skills[lesson];
-  const anyRead = $derived(quizzes.some((quiz) => read(quiz.lesson)));
-  const due = $derived(todo.recalls.length + todo.lost.length + todo.toAcquire.length + todo.wallDue);
+  /** Les thèmes cochés. Au départ : ceux qui ont quelque chose à faire aujourd'hui (rappel, compétence perdue, mur). */
+  let selected = $state<string[]>(dueLessons());
+  function dueLessons(): string[] {
+    const agendaNow = agenda(quizzes, progress.save, today);
+    const wall = Object.values(progress.save.wall).filter((entry) => entry.dueDay <= today).map((entry) => entry.lesson);
+    return quizzes.map((quiz) => quiz.lesson).filter((lesson) => agendaNow.recalls.includes(lesson) || agendaNow.lost.includes(lesson) || wall.includes(lesson));
+  }
+  const all = $derived(selected.length === quizzes.length);
+  function toggle(lesson: string) {
+    selected = selected.includes(lesson) ? selected.filter((l) => l !== lesson) : [...selected, lesson];
+  }
+  function toggleAll() {
+    selected = all ? [] : quizzes.map((quiz) => quiz.lesson);
+  }
   /** Le nombre de questions de la séance qui serait lancée maintenant. */
-  const size = $derived(planHome(quizzes, progress.save, today, Math.random).items.length);
+  const size = $derived(planHome(quizzes, progress.save, today, Math.random, selected).items.length);
   const lines = $derived(
     [
       todo.late.length ? tx.todoLate(todo.late.length) : '',
       todo.recalls.length - todo.late.length ? tx.todoRecalls(todo.recalls.length - todo.late.length) : '',
       todo.wallDue ? tx.todoWall(todo.wallDue) : '',
       todo.lost.length ? tx.todoLost(todo.lost.length) : '',
-      todo.toAcquire.length ? tx.todoAcquire(todo.toAcquire.length) : '',
     ].filter(Boolean),
   );
-  const nextRecall = $derived(Math.min(...todo.held.map((lesson) => progress.save.skills[lesson].dueDay)));
   const rows = $derived(quizzes.map((quiz) => ({ quiz, lesson: lessons.find((l) => l.id === quiz.lesson)!, n: planEntries.find((e) => e.lesson?.id === quiz.lesson)?.n ?? 0, skill: progress.save.skills[quiz.lesson] })));
 
   let view = $state<'home' | 'run' | 'bilan'>('home');
@@ -47,7 +57,7 @@
   let given = $state.raw<(Given | undefined)[]>([]);
 
   function start() {
-    session = planHome(quizzes, progress.save, today, Math.random);
+    session = planHome(quizzes, progress.save, today, Math.random, selected);
     if (session.items.length) view = 'run';
   }
   function open(ev: MouseEvent, lessonId: string, quiz = false) {
@@ -67,17 +77,26 @@
     <p class="lead">{tx.lead}</p>
 
     <section class="today">
-      <h2>{tx.todayTitle}</h2>
-      {#if !anyRead}
-        <p>{tx.nothingRead}</p>
-        {#if lessons[0]}<a class="qz-btn primary" href={routeUrl(locale, lessons[0].id)} onclick={(ev) => open(ev, lessons[0].id)}>{tx.firstLesson}&nbsp;→</a>{/if}
-      {:else if due}
-        <ul class="todo">{#each lines as line (line)}<li>{line}</li>{/each}</ul>
-        <button class="qz-btn primary" onclick={start}>{tx.startSession(size)}&nbsp;→</button>
-      {:else}
-        <p>{tx.nothingDue} {#if todo.held.length}{tx.nextRecall(dayPhrase(nextRecall, today, locale))}.{/if}</p>
-        {#if size}<button class="qz-btn" onclick={start}>{tx.trainAll(size)}&nbsp;→</button>{/if}
-      {/if}
+      <h2>{tx.sessionTitle}</h2>
+      <p class="quiet">{tx.pickLead}</p>
+      {#if lines.length}<p class="due"><strong>{tx.dueToday}{uiText(locale, 'colon')}</strong> {lines.join(', ')}.</p>{/if}
+      <ul class="themes">
+        <li>
+          <label class="pick all"><input type="checkbox" checked={all} indeterminate={selected.length > 0 && !all} onchange={toggleAll} /><span class="name">{tx.selectAll}</span></label>
+        </li>
+        {#each rows as r (r.quiz.lesson)}
+          <li>
+            <label class="pick">
+              <input type="checkbox" checked={selected.includes(r.quiz.lesson)} onchange={() => toggle(r.quiz.lesson)} />
+              <span class="num">{r.n}</span>
+              <span class="name">{r.lesson.texts[locale].title}</span>
+              <SkillLine skill={r.skill} {today} {locale} />
+            </label>
+          </li>
+        {/each}
+      </ul>
+      <button class="qz-btn primary" onclick={start} disabled={!size}>{tx.startSession(size)}&nbsp;→</button>
+      {#if !selected.length}<p class="quiet small">{tx.pickOne}</p>{/if}
       <p class="quiet small">{progress.stored ? tx.saved : tx.notStored} {#if dayOffset}{tx.simulated(dayOffset)}{/if}</p>
     </section>
 
@@ -90,7 +109,7 @@
             <div class="skill-head">
               <span class="num">{r.n}</span>
               <span class="name">{r.lesson.texts[locale].title}</span>
-              <SkillLine skill={r.skill} {today} {locale} unread={!read(r.quiz.lesson)} />
+              <SkillLine skill={r.skill} {today} {locale} />
             </div>
             {#if r.skill && skillStatus(r.skill, today) !== 'lost'}
               <p class="quiet">
@@ -103,11 +122,8 @@
               </details>
             {/if}
             <p class="links">
-              {#if read(r.quiz.lesson)}
-                <a href={routeUrl(locale, r.quiz.lesson)} onclick={(ev) => open(ev, r.quiz.lesson, true)}>{tx.openLessonQuiz}&nbsp;→</a>
-              {:else}
-                <a href={routeUrl(locale, r.quiz.lesson)} onclick={(ev) => open(ev, r.quiz.lesson)}>{tx.readLesson}&nbsp;→</a>
-              {/if}
+              <a href={routeUrl(locale, r.quiz.lesson)} onclick={(ev) => open(ev, r.quiz.lesson)}>{tx.readLesson}&nbsp;→</a>
+              <a href={routeUrl(locale, r.quiz.lesson)} onclick={(ev) => open(ev, r.quiz.lesson, true)}>{tx.openLessonQuiz}&nbsp;→</a>
             </p>
           </li>
         {/each}
@@ -136,7 +152,12 @@
   section p { margin: 0; }
   .today { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); margin-top: 8px; }
   .today :global(.qz-btn) { align-self: flex-start; }
-  .todo { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; font-size: 1.05rem; }
+  .themes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+  .pick:has(input:checked) { border-color: var(--or); background: color-mix(in srgb, var(--or) 8%, transparent); }
+  .pick.all { border-style: dashed; }
+  .pick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--or); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .quiet { color: var(--text-dim); }
   .small { font-size: 0.85rem; }
   .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }

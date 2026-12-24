@@ -2,10 +2,10 @@
 import { describe, expect, test } from 'vitest';
 import { seeded } from '../../src/quiz/rng';
 import { acquire, promote, skillStatus } from '../../src/quiz/schedule';
-import { ACQUIRE_COUNT, HOME_MAX, RECALL_COUNT, agenda, applySession, counts, isRead, markQuizOpened, markTab, passMark, pickQuestions, planHome, planLesson, wallDue, type ItemResult, type Session } from '../../src/quiz/session';
+import { ACQUIRE_COUNT, RECALL_COUNT, agenda, applySession, counts, isRead, markQuizOpened, markTab, passMark, pickQuestions, planHome, planLesson, wallDue, type ItemResult, type Session } from '../../src/quiz/session';
 import { emptySave } from '../../src/quiz/store';
 import type { Save } from '../../src/quiz/types';
-import { makeLesson, readSave } from './factory';
+import { makeLesson } from './factory';
 
 const J = 20_000;
 const content = [makeLesson('stage'), makeLesson('attributes'), makeLesson('paths')];
@@ -173,50 +173,59 @@ describe('mur de révision', () => {
   });
 });
 
-describe('séance lancée depuis l’accueil', () => {
-  test('aucune leçon lue : rien à poser', () => {
-    expect(planHome(content, emptySave(), J, seeded(1)).items).toEqual([]);
+describe('séance lancée depuis la page du quiz', () => {
+  test('aucun thème coché : rien à poser', () => {
+    expect(planHome(content, emptySave(), J, seeded(1), []).items).toEqual([]);
   });
 
-  test('elle ne porte que sur les leçons lues, et mélange les leçons', () => {
-    const session = planHome(content, readSave('stage', 'attributes'), J, seeded(2));
+  test('elle porte sur les thèmes cochés, lus ou non, et les mélange', () => {
+    const session = planHome(content, emptySave(), J, seeded(2), ['stage', 'attributes']);
     expect(session.items).toHaveLength(2 * ACQUIRE_COUNT);
     expect(new Set(session.items.map((i) => i.lesson))).toEqual(new Set(['stage', 'attributes']));
     const order = session.items.map((i) => i.lesson).join(' ');
     expect(order).not.toBe([...session.items].map((i) => i.lesson).sort().join(' '));
   });
 
-  test('elle ne dépasse pas seize questions, et une série n’entre qu’en entier', () => {
-    const session = planHome(content, readSave('stage', 'attributes', 'paths'), J, seeded(3));
-    expect(session.items).toHaveLength(HOME_MAX);
-    expect(new Set(session.items.map((i) => i.lesson)).size).toBe(2);
+  test('tout sélectionner : une série par thème, sans question en double', () => {
+    const session = planHome(content, emptySave(), J, seeded(3));
+    expect(session.items).toHaveLength(content.length * ACQUIRE_COUNT);
+    expect(new Set(session.items.map((i) => i.questionId)).size).toBe(session.items.length);
   });
 
   test('les rappels en retard de deux jours ou plus passent avant tout le reste', () => {
-    const save = readSave('paths');
+    const save = emptySave();
     save.skills = { stage: acquire(undefined, J), attributes: acquire(undefined, J + 3) };
     const session = planHome(content, save, J + 4, seeded(4));
     const purposes = session.items.map((i) => `${i.lesson}:${i.purpose}`);
     expect(purposes.slice(0, 4)).toEqual(Array(4).fill('stage:recall'));
     expect(purposes.slice(4).sort()).toEqual([...Array(4).fill('attributes:recall'), ...Array(8).fill('paths:acquire')].sort());
-    expect(session.items).toHaveLength(HOME_MAX);
-    expect(new Set(session.items.map((i) => i.questionId)).size).toBe(HOME_MAX);
+    expect(new Set(session.items.map((i) => i.questionId)).size).toBe(16);
   });
 
-  test('le mur passe avant les rappels du jour et les compétences à obtenir', () => {
-    const save = readSave('paths');
+  test('un thème décoché n’apporte ni rappel ni question du mur', () => {
+    const save = emptySave();
+    save.skills = { stage: acquire(undefined, J) };
+    save.wall = { [content[0].questions[0].id]: { lesson: 'stage', addedDay: J, dueDay: J + 1, misses: 1 } };
+    const session = planHome(content, save, J + 1, seeded(8), ['paths']);
+    expect(session.items.map((i) => `${i.lesson}:${i.purpose}`)).toEqual(Array(8).fill('paths:acquire'));
+  });
+
+  test('le mur des thèmes cochés revient, sans poser deux fois une question', () => {
+    const save = emptySave();
     save.skills = { attributes: acquire(undefined, J) };
     save.wall = Object.fromEntries(content[0].questions.map((q) => [q.id, { lesson: 'stage', addedDay: J, dueDay: J + 1, misses: 1 }]));
-    const session = planHome(content, save, J + 1, seeded(5));
-    const purposes = session.items.map((i) => i.purpose);
-    expect(purposes.filter((p) => p === 'wall')).toHaveLength(10);
-    expect(purposes.filter((p) => p === 'recall')).toHaveLength(4);
-    expect(purposes.filter((p) => p === 'acquire')).toHaveLength(0);
+    const session = planHome(content, save, J + 1, seeded(5), ['stage', 'attributes']);
+    const count = (lesson: string, purpose: string) => session.items.filter((i) => i.lesson === lesson && i.purpose === purpose).length;
+    expect(count('attributes', 'recall')).toBe(RECALL_COUNT);
+    // La série de la leçon reste entière ; le mur n'ajoute que les questions qu'elle ne pose pas déjà.
+    expect(count('stage', 'acquire')).toBe(ACQUIRE_COUNT);
+    expect(count('stage', 'wall')).toBe(content[0].questions.length - ACQUIRE_COUNT);
+    expect(new Set(session.items.map((i) => i.questionId)).size).toBe(session.items.length);
   });
 
-  test('rien à faire : entraînement sur les compétences détenues, sans changer les paliers', () => {
+  test('thèmes déjà acquis : entraînement, sans changer les paliers', () => {
     const save: Save = { ...emptySave(), skills: { stage: acquire(undefined, J), attributes: acquire(undefined, J) } };
-    const session = planHome(content, save, J, seeded(6));
+    const session = planHome(content, save, J, seeded(6), ['stage', 'attributes']);
     expect(session.items).toHaveLength(8);
     expect(session.items.every((i) => i.purpose === 'train')).toBe(true);
     expect(new Set(session.items.map((i) => i.lesson)).size).toBe(2);
@@ -225,7 +234,7 @@ describe('séance lancée depuis l’accueil', () => {
 
   test('chaque série est jugée à part', () => {
     const save: Save = { ...emptySave(), skills: { stage: acquire(undefined, J), attributes: acquire(undefined, J) } };
-    const session = planHome(content, save, J + 1, seeded(7));
+    const session = planHome(content, save, J + 1, seeded(7), ['stage', 'attributes']);
     const report = applySession(save, session, answer(session, 2, 'stage'));
     const verdicts = Object.fromEntries(report.outcomes.map((o) => [o.lesson, o.verdict]));
     expect(verdicts).toEqual({ stage: 'lost', attributes: 'kept' });
@@ -233,12 +242,12 @@ describe('séance lancée depuis l’accueil', () => {
 });
 
 describe('ce qu’il y a à faire aujourd’hui', () => {
-  test('rappels, retards, compétences perdues, leçons lues à passer, mur', () => {
-    const save = readSave('paths');
+  test('rappels, retards, compétences perdues, compétences à obtenir, mur', () => {
+    const save = emptySave();
     save.skills = { stage: acquire(undefined, J), attributes: acquire(undefined, J + 4) };
     save.wall = { 'paths-q0': { lesson: 'paths', addedDay: J, dueDay: J + 1, misses: 1 }, 'paths-q1': { lesson: 'paths', addedDay: J + 5, dueDay: J + 6, misses: 1 }, disparue: { lesson: 'paths', addedDay: J, dueDay: J + 1, misses: 1 } };
     expect(agenda(content, save, J + 5)).toEqual({ recalls: ['stage', 'attributes'], late: ['stage'], lost: [], toAcquire: ['paths'], held: [], wallDue: 1, wallTotal: 2 });
     expect(agenda(content, save, J + 9)).toMatchObject({ recalls: ['attributes'], late: ['attributes'], lost: ['stage'] });
-    expect(agenda(content, emptySave(), J)).toEqual({ recalls: [], late: [], lost: [], toAcquire: [], held: [], wallDue: 0, wallTotal: 0 });
+    expect(agenda(content, emptySave(), J)).toEqual({ recalls: [], late: [], lost: [], toAcquire: ['stage', 'attributes', 'paths'], held: [], wallDue: 0, wallTotal: 0 });
   });
 });

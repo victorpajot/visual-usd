@@ -1,6 +1,5 @@
 /** Un contenu de quiz fabriqué pour les tests du moteur : des leçons, des questions sur trois niveaux. */
-import { emptySave } from '../../src/quiz/store';
-import type { LessonQuiz, Level, Question, QuestionTexts, Save } from '../../src/quiz/types';
+import type { LessonQuiz, Level, Question, QuestionTexts } from '../../src/quiz/types';
 
 function texts(id: string, numeric: boolean, why: boolean): QuestionTexts {
   return {
@@ -27,11 +26,4 @@ export function makeQuestion(id: string, level: Level, options: { numeric?: bool
 /** Une leçon de `count` questions : les niveaux 1, 2, 3 tour à tour. */
 export function makeLesson(lesson: string, count = 10): LessonQuiz {
   return { format: 1, lesson, questions: Array.from({ length: count }, (_, k) => makeQuestion(`${lesson}-q${k}`, ((k % 3) + 1) as Level, { why: k % 2 === 0 })) };
-}
-
-/** Une sauvegarde où les leçons citées sont lues. */
-export function readSave(...lessons: string[]): Save {
-  const save = emptySave();
-  for (const lesson of lessons) save.lessons[lesson] = { tabs: ['concept', 'practice'] };
-  return save;
 }

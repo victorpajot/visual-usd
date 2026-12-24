@@ -8,6 +8,7 @@
   import Prose from '../Prose.svelte';
   import PyCode from './PyCode.svelte';
   import { quizTexts } from './texts';
+  import { stressFalse } from './reverse';
 
   let {
     question,
@@ -20,6 +21,8 @@
   const texts = $derived(question.texts[locale]);
   const choices = $derived(why ? (presentation.why ?? []) : presentation.choices);
   const typed = $derived(!why && presentation.form === 'typed');
+  const reverse = $derived(!why && presentation.form === 'reverse');
+  const prompt = $derived(reverse ? stressFalse(promptText(question, presentation, locale)) : promptText(question, presentation, locale));
   let selected = $state<number | null>(null);
   let value = $state('');
   const ready = $derived(typed ? value.trim() !== '' : selected !== null);
@@ -39,7 +42,8 @@
   {:else}
     {#if texts.context}<div class="context"><Prose text={texts.context} /></div>{/if}
     {#if question.code}<PyCode source={question.code} />{/if}
-    <div class="prompt"><Prose text={promptText(question, presentation, locale)} /></div>
+    {#if reverse}<p class="kicker reverse">{tx.reverseKicker}</p>{/if}
+    <div class="prompt"><Prose text={prompt} /></div>
   {/if}
 
   {#if typed}
@@ -65,6 +69,8 @@
 <style>
   .question { display: flex; flex-direction: column; gap: 16px; }
   .kicker { margin: 0; color: var(--or); font: 700 0.8rem/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+  .kicker.reverse { color: var(--rouge); margin-bottom: -8px; }
+  .prompt :global(.k.rouge) { text-decoration: underline; text-underline-offset: 4px; }
   .context { color: var(--sourd); }
   .context :global(p), .prompt :global(p) { margin: 0; }
   .prompt :global(p) { font: 700 1.15rem/1.35 var(--font-display); }

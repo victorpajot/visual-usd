@@ -4,12 +4,18 @@
 </script>
 
 <script lang="ts">
-  /** Une séance : les questions l'une après l'autre, sans correction entre deux. La sauvegarde est écrite à la fin. */
-  import { applySession, isRight, type ItemResult, type Report, type Session } from '../../quiz';
+  /**
+   * Une séance : les questions l'une après l'autre, chacune suivie de sa correction (ta réponse, la bonne,
+   * l'explication, la source). La sauvegarde est écrite à la fin, avec le bilan.
+   */
+  import { applySession, counts, isRight, type ItemResult, type Report, type Session } from '../../quiz';
   import type { Locale } from '../../lessons/types';
   import { findLesson } from '../../lessons/registry';
   import { findQuestion } from './content';
   import { commit, progress } from './progress.svelte';
+  import { today } from './clock';
+  import { dayPhrase } from './dates';
+  import QuestionReview from './QuestionReview.svelte';
   import QuestionView from './QuestionView.svelte';
   import { quizTexts } from './texts';
 
@@ -17,6 +23,10 @@
   const tx = $derived(quizTexts(locale));
   let n = $state(0);
   let why = $state(false);
+  /** La réponse est donnée : la correction de la question est à l'écran. */
+  let reviewing = $state(false);
+  /** Le résultat de la question qu'on corrige. */
+  let last = $state.raw<ItemResult>({ right: false });
   const results: (ItemResult | undefined)[] = [];
   const given: (Given | undefined)[] = [];
   const item = $derived(session.items[n]);
@@ -29,8 +39,16 @@
     commit(report.save);
     onfinish(report, given);
   }
-  function next() {
+  /** La réponse est complète : on la corrige tout de suite. */
+  function correct(result: ItemResult) {
+    results[n] = result;
+    last = result;
     why = false;
+    reviewing = true;
+    top?.scrollIntoView({ block: 'start' });
+  }
+  function next() {
+    reviewing = false;
     if (n + 1 < session.items.length) {
       n++;
       top?.scrollIntoView({ block: 'start' });
@@ -38,9 +56,8 @@
   }
   function answer(value: number | string) {
     if (why) {
-      results[n] = { right: true, whyRight: !!item.presentation.why?.[value as number]?.correct };
       given[n] = { ...given[n]!, why: value as number };
-      next();
+      correct({ right: true, whyRight: !!item.presentation.why?.[value as number]?.correct });
       return;
     }
     const right = isRight(question, item.presentation, value);
@@ -49,10 +66,7 @@
     if (right && item.presentation.why) {
       why = true;
       top?.scrollIntoView({ block: 'start' });
-    } else {
-      results[n] = { right };
-      next();
-    }
+    } else correct({ right });
   }
 </script>
 
@@ -62,10 +76,16 @@
     {#if lesson && session.origin === 'home'}<span class="from">{lesson.texts[locale].title}</span>{/if}
     <button class="stop" onclick={finish}>{tx.stop}</button>
   </div>
-  <div class="bar" role="progressbar" aria-valuemin={0} aria-valuemax={session.items.length} aria-valuenow={n}><span style:width={`${(n / session.items.length) * 100}%`}></span></div>
-  {#key `${n}:${why}`}
-    <QuestionView {question} presentation={item.presentation} {locale} {why} onanswer={answer} />
-  {/key}
+  <div class="bar" role="progressbar" aria-valuemin={0} aria-valuemax={session.items.length} aria-valuenow={n + Number(reviewing)}><span style:width={`${((n + Number(reviewing)) / session.items.length) * 100}%`}></span></div>
+  {#if reviewing}
+    <p class={{ result: true, good: counts(last) }}>{counts(last) ? tx.resultRight : last.right ? tx.resultWrongReason : tx.resultWrong}</p>
+    <QuestionReview {question} presentation={item.presentation} given={given[n]} result={last} lessonId={item.lesson} {locale} wallNote={counts(last) ? undefined : tx.onWall(dayPhrase(today() + 1, today(), locale))} />
+    <button class="qz-btn primary next" onclick={next}>{n + 1 < session.items.length ? tx.nextQuestion : tx.seeResults}&nbsp;→</button>
+  {:else}
+    {#key `${n}:${why}`}
+      <QuestionView {question} presentation={item.presentation} {locale} {why} onanswer={answer} />
+    {/key}
+  {/if}
 </div>
 
 <style>
@@ -77,4 +97,10 @@
   .stop:hover { color: var(--text); }
   .bar { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--or); transition: width 0.2s; }
+  .result { margin: 0; padding: 10px 14px; border-left: 4px solid var(--rouge); border-radius: var(--radius); background: color-mix(in srgb, var(--rouge) 10%, transparent); font: 700 1.2rem/1.25 var(--font-display); }
+  .result.good { border-left-color: var(--or); background: color-mix(in srgb, var(--or) 10%, transparent); }
+  .next { align-self: flex-start; }
+  @media (max-width: 800px) {
+    .next { align-self: stretch; }
+  }
 </style>
