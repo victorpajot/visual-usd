@@ -3,6 +3,8 @@
 fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
  - La table des schémas du mini moteur (attributs, types de valeurs, fallbacks) doit être celle de pxr.
  - Les fonctions de path du mini moteur doivent rendre ce que rend `Sdf.Path`.
+ - Les matrices du mini moteur (xformOps, ordre, ancêtres) doivent être celles de `UsdGeom.Xformable`,
+   à l'arrondi du calcul près.
  - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
    valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
  - Chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu par
@@ -14,7 +16,7 @@ import runpy
 from pathlib import Path
 
 import pytest
-from pxr import Sdf, Usd
+from pxr import Sdf, Usd, UsdGeom
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
@@ -36,6 +38,32 @@ def plain(value):
     if isinstance(value, (int, float)):
         return float(value)
     return [plain(item) for item in value]
+
+
+def close(found, expected, tolerance=1e-9):
+    """Comme ==, à l'arrondi près pour les nombres : un sinus de 90 degrés ne tombe pas sur 1 au même bit partout."""
+    if isinstance(found, float) and isinstance(expected, float):
+        return abs(found - expected) <= tolerance
+    if isinstance(found, list) and isinstance(expected, list):
+        return len(found) == len(expected) and all(close(a, b, tolerance) for a, b in zip(found, expected))
+    return found == expected
+
+
+def matrix_of(matrix):
+    """Les seize nombres d'un Gf.Matrix4d, ligne par ligne."""
+    return [matrix[row][column] for row in range(4) for column in range(4)]
+
+
+def xforms_of(stage):
+    """[path, matrice locale, matrice monde] pour chaque prim d'un stage qui porte des xformOps."""
+    xformables = [UsdGeom.Xformable(prim) for prim in stage.Traverse()]
+    if not any(prim.GetAttribute("xformOpOrder").HasAuthoredValue() for prim in stage.Traverse()):
+        return []
+    time = Usd.TimeCode.Default()
+    return [
+        [str(x.GetPrim().GetPath()), matrix_of(x.GetLocalTransformation()), matrix_of(x.ComputeLocalToWorldTransform(time))]
+        for x in xformables
+    ]
 
 
 def prims_of(stage):
@@ -97,6 +125,23 @@ def test_operations_sur_les_paths():
         assert Sdf.Path(path).HasPrefix(prefix) == result, (path, prefix)
 
 
+ADD_OP = {"translate": "AddTranslateOp", "rotateXYZ": "AddRotateXYZOp", "scale": "AddScaleOp"}
+
+
+@pytest.mark.parametrize("ops,expected", FIXTURES["xformCases"], ids=lambda value: None)
+def test_matrice_locale_identique_a_xformable(ops, expected):
+    stage = Usd.Stage.CreateInMemory()
+    xform = UsdGeom.Xformable(stage.DefinePrim("/Prim", "Xform"))
+    ordered = []
+    for type_name, value, in_order in ops:
+        op = getattr(xform, ADD_OP[type_name])()
+        op.Set(tuple(value))
+        if in_order:
+            ordered.append(op)
+    xform.SetXformOpOrder(ordered)
+    assert close(matrix_of(xform.GetLocalTransformation()), plain(expected))
+
+
 @pytest.mark.parametrize("lesson_id", sorted(LESSONS))
 def test_script_identique_au_moteur(lesson_id, capsys):
     ref = LESSONS[lesson_id]
@@ -105,7 +150,8 @@ def test_script_identique_au_moteur(lesson_id, capsys):
     assert prims_of(stage) == ref["default"]["prims"]
     assert authored_of(stage) == plain(ref["default"]["authored"])
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
-    assert plain(env["results"]) == plain(ref["default"]["results"])
+    assert close(plain(env["results"]), plain(ref["default"]["results"]))
+    assert close(plain(xforms_of(stage)), plain(ref["default"]["xforms"]))
     assert env["usda"] == ref["default"]["usda"]
 
 
@@ -118,4 +164,5 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k):
     assert prims_of(stage) == variant["prims"], variant["values"]
     assert authored_of(stage) == plain(variant["authored"]), variant["values"]
     assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]
+    assert close(plain(xforms_of(stage)), plain(variant["xforms"])), variant["values"]
     assert layer.ExportToString() == variant["usda"], variant["values"]

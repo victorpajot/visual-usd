@@ -34,6 +34,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
 - `src/engine/` : le mini moteur USD en TypeScript, limité à ce que les leçons enseignent.
   - `stage.ts` : le stage et ses prims (`definePrim`, `traverse`, `getPrimAtPath`), nommés comme l'API Python.
   - `path.ts` : les paths, fonction par fonction comme `Sdf.Path` ; `hierarchy.ts` : parent, enfants, sous-arbre, visibility calculée.
+  - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (translate, rotateXYZ, scale).
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -52,8 +53,9 @@ Les schémas sont dessinés par le mini moteur, pas par USD. Pour qu'ils montren
 la CI vérifie à chaque modification que :
 
 1. la table des schémas du mini moteur (attributs, types de valeurs, fallbacks) est celle de `pxr`, et ses fonctions de path rendent ce que rend `Sdf.Path` ;
-2. le script Python de la leçon donne les mêmes prims, les mêmes valeurs écrites et le même texte `.usda` que le mini moteur ;
-3. chaque `.usda` écrit par le mini moteur est relu par `pxr`, donne les mêmes prims et les mêmes valeurs, et se réécrit à l'identique.
+2. les matrices du mini moteur (chaque op, leur ordre, les ancêtres) sont celles de `UsdGeom.Xformable`, à l'arrondi du calcul près ;
+3. le script Python de la leçon donne les mêmes prims, les mêmes valeurs écrites et le même texte `.usda` que le mini moteur ;
+4. chaque `.usda` écrit par le mini moteur est relu par `pxr`, donne les mêmes prims et les mêmes valeurs, et se réécrit à l'identique.
 
 ## Captures de usdview
 

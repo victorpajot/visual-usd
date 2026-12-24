@@ -15,7 +15,7 @@ export CAPTURE_OUT="$root/public/captures"
 export QT_SCALE_FACTOR=2
 mkdir -p "$CAPTURE_OUT"
 
-for lesson in stage attributes paths; do
+for lesson in stage attributes paths transforms; do
   # Le fichier de la leçon, tel que le mini moteur l'écrit pour les réglages par défaut.
   python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson.usda" <<'PY'
 import json, sys
@@ -25,6 +25,7 @@ PY
   # Le prim sélectionné à l'ouverture : la balle, à sa place dans le fichier de la leçon.
   select=/Set/Ball
   [ "$lesson" = paths ] && select=/Set/Props/Ball
+  [ "$lesson" = transforms ] && select=/Set/Pole
   CAPTURE_LESSON="$lesson" testusdview --defaultsettings --complexity high --select "$select" \
     --testScript "$root/tools/captures/shots.py" "$work/$lesson.usda"
 done

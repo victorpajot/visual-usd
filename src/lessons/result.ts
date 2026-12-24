@@ -2,6 +2,7 @@
 import { getAttributes } from '../engine/attributes';
 import { exportToString } from '../engine/usda';
 import type { Value } from '../engine/values';
+import { computeLocalToWorldTransform, getLocalTransformation, getXformOps } from '../engine/xform';
 import { defaultValues, type LessonModule, type LessonResult, type ParamValues } from './types';
 
 export function lessonResult(lesson: LessonModule, values: ParamValues): LessonResult {
@@ -14,6 +15,7 @@ export function lessonResult(lesson: LessonModule, values: ParamValues): LessonR
         .filter((a) => a.authored)
         .map((a): [string, string, Value] => [`${p.path}.${a.name}`, a.typeName, a.value!]),
     ),
+    xforms: stage.traverse().some((p) => getXformOps(p).length) ? stage.traverse().map((p) => [p.path, getLocalTransformation(p), computeLocalToWorldTransform(stage, p)]) : [],
     usda: exportToString(stage),
   };
 }

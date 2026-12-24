@@ -5,6 +5,7 @@
  */
 import { getAttribute } from './attributes';
 import type { Prim, Stage } from './stage';
+import { computeLocalToWorldTransform, type Matrix4 } from './xform';
 
 export interface Drawable {
   path: string;
@@ -14,6 +15,8 @@ export interface Drawable {
   size: number;
   height: number;
   axis: 'X' | 'Y' | 'Z';
+  /** La matrice du prim dans le monde (seize nombres, comme `Gf.Matrix4d`) : ses xformOps et ceux de ses ancêtres. */
+  matrix: Matrix4;
   /** `primvars:displayColor` (son premier élément) ; absent si l'attribut n'a pas de valeur. */
   color?: [number, number, number];
 }
@@ -41,6 +44,7 @@ export function drawables(stage: Stage): Drawable[] {
           size: num(prim, 'size'),
           height: num(prim, 'height'),
           axis: (getAttribute(prim, 'axis')?.value as Drawable['axis']) ?? 'Z',
+          matrix: computeLocalToWorldTransform(stage, prim),
           color: first,
         });
       }

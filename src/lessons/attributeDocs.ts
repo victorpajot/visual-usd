@@ -52,7 +52,19 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     en: '`invisible` hides the prim and all its descendants. `inherited` follows the parent: the prim shows as long as none of its ancestors is invisible.',
   },
   xformOpOrder: {
-    fr: "La liste ordonnée des transformations du prim : translation, rotation, échelle. Sans valeur, le prim n'est pas transformé.",
-    en: 'The ordered list of the transforms of the prim: translation, rotation, scale. With no value, the prim is not transformed.',
+    fr: "La liste des xformOps à appliquer, dans l'ordre. Sans valeur, le prim n'est pas transformé ; un op écrit sur le prim mais absent de la liste est ignoré.",
+    en: 'The list of the xformOps to apply, in order. With no value, the prim is not transformed; an op written on the prim but missing from the list is ignored.',
+  },
+  'xformOp:translate': {
+    fr: 'Une translation : le déplacement en X, Y et Z, en unités de la scène. Elle agit si `xformOpOrder` la cite.',
+    en: 'A translation: the move along X, Y and Z, in scene units. It acts if `xformOpOrder` lists it.',
+  },
+  'xformOp:rotateXYZ': {
+    fr: "Une rotation, en degrés : autour de X, puis de Y, puis de Z. Elle agit si `xformOpOrder` la cite.",
+    en: 'A rotation, in degrees: around X, then Y, then Z. It acts if `xformOpOrder` lists it.',
+  },
+  'xformOp:scale': {
+    fr: 'Une échelle : le facteur en X, Y et Z, 1 laissant la taille telle quelle. Elle agit si `xformOpOrder` la cite.',
+    en: 'A scale: the factor along X, Y and Z, 1 leaving the size as it is. It acts if `xformOpOrder` lists it.',
   },
 };

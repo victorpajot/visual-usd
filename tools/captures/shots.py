@@ -6,7 +6,9 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « attributes » : les propriétés de /Set/Ball, puis trois lignes où une valeur écrite côtoie
    deux fallbacks ;
  - leçon « paths » : le champ qui affiche le path du prim sélectionné, avec l'arbre placé dessous, puis
-   l'arbre seul, pour sa colonne Vis.
+   l'arbre seul, pour sa colonne Vis ;
+ - leçon « transforms » : les lignes xformOp de /Set/Pole et sa liste xformOpOrder, puis la ligne
+   « Local to World Xform » de /Set/Props/Ball, que usdview calcule.
 
 Les images sont versionnées dans public/captures : la CI ne lance pas usdview.
 """
@@ -119,6 +121,35 @@ def shoot_prim_path(app):
     save(view, "paths-visibility.png")
 
 
+def rows_rect(view, first, last):
+    """Le rectangle des lignes `first` à `last` d'une liste, dans les coordonnées de la liste."""
+    top = view.visualItemRect(first)
+    bottom = view.visualItemRect(last)
+    offset = view.viewport().mapTo(view, QtCore.QPoint(0, 0))
+    return QtCore.QRect(0, offset.y() + top.top(), view.width(), bottom.bottom() - top.top() + 1)
+
+
+def shoot_transforms(app):
+    view = app._ui.propertyView
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setFixedWidth(510)
+    view.setColumnWidth(0, 34)
+    view.setColumnWidth(1, 156)
+    # Les trois ops de Pole et sa liste : scale est écrit, la liste ne le nomme pas.
+    rows = rows_of(view)
+    view.scrollToItem(rows["xformOpOrder"])
+    settle(0.3)
+    save(view, "transforms-xformops.png", rows_rect(view, rows["xformOp:rotateXYZ"], rows["xformOpOrder"]))
+    # Ball : la matrice que usdview calcule, ancêtres compris. Sa dernière ligne porte la position dans le monde.
+    app._dataModel.selection.setPrimPath("/Set/Props/Ball")
+    settle(0.8)
+    rows = rows_of(view)
+    view.scrollToItem(rows["Local to World Xform"])
+    settle(0.3)
+    save(view, "transforms-local-to-world.png", rows_rect(view, rows["Local to World Xform"], rows["Local to World Xform"]))
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -128,5 +159,7 @@ def testUsdviewInputFunction(appController):
         shoot_properties(appController)
     elif LESSON == "paths":
         shoot_prim_path(appController)
+    elif LESSON == "transforms":
+        shoot_transforms(appController)
     else:
         raise SystemExit(f"Pas de capture prévue pour la leçon {LESSON}")

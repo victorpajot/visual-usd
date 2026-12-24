@@ -22,6 +22,8 @@
   import Viewport3D from './views/Viewport3D.svelte';
   import UsdaEditor from './views/UsdaEditor.svelte';
   import HierarchyPanel from './views/HierarchyPanel.svelte';
+  import XformPanel from './views/XformPanel.svelte';
+  import { addXformOp, getXformOpOrder, opName, XFORM_OPS, type XformOpType } from '../engine/xform';
   import { visibilityMarks } from './figures/visibility';
   import SettingsDrawer, { visibleParams } from './SettingsDrawer.svelte';
   import QuizTab from './quiz/QuizTab.svelte';
@@ -40,10 +42,10 @@
   // svelte-ignore state_referenced_locally -- la leçon ne change pas pendant la vie du composant ({#key} dans App).
   let values = $state(defaultValues(lesson));
   /**
-   * Les changements faits dans le tableau du Rendu, dans l'ordre : chacun rejoue un `Set` (ou un `Clear`,
-   * valeur `null`) sur le stage des réglages. Changer un réglage repart du stage de la leçon.
+   * Les changements faits dans le Rendu, dans l'ordre : chacun rejoue un `Set` (ou un `Clear`, valeur `null`)
+   * sur le stage des réglages, ou l'ajout d'un xformOp (`add`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: XformOpType };
   let edits = $state.raw<Edit[]>([]);
   $effect(() => {
     JSON.stringify(values);
@@ -54,7 +56,9 @@
     for (const e of edits) {
       const prim = edited.getPrimAtPath(e.path);
       if (!prim) continue;
-      if (e.value === null) clearAttribute(prim, e.name);
+      if (e.add) {
+        if (!getXformOpOrder(prim).includes(opName(e.add))) addXformOp(prim, e.add);
+      } else if (e.value === null) clearAttribute(prim, e.name);
       else setAttribute(prim, e.name, e.value);
     }
     return edited;
@@ -63,6 +67,10 @@
     const typeName = getAttribute(stage.getPrimAtPath(path)!, name)!.typeName;
     const call = `stage.GetPrimAtPath("${path}").GetAttribute("${name}").${value === null ? 'Clear()' : `Set(${formatValue(typeName, value)})`}`;
     edits = [...edits.filter((e) => e.path !== path || e.name !== name), { path, name, value, call }];
+  }
+  function addOp(path: string, type: XformOpType) {
+    const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${XFORM_OPS[type].add}()`;
+    edits = [...edits, { path, name: `+${type}`, value: null, call, add: type }];
   }
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.
   const defaultStage = $derived(lesson.stage(defaultValues(lesson)));
@@ -84,6 +92,7 @@
   }));
   const ideaFigs = $derived(lesson.ideaFigures.map((id) => FIGURES[id]));
   const caseFigs = $derived(tx.cases.map((c) => FIGURES[c.worked]));
+  const formulaFig = $derived(lesson.formulaFigure ? FIGURES[lesson.formulaFigure] : undefined);
   const words = $derived(lesson.lexicon.map(findEntry).filter((e) => !!e));
   function openLexicon(ev: MouseEvent, id: string) {
     ev.preventDefault();
@@ -125,6 +134,7 @@
       <section class="formula">
         <div class="expr"><Prose text={tx.formulaSection.expr} /></div>
         {#if tx.formulaSection.read}<div class="prose"><Prose text={tx.formulaSection.read} /></div>{/if}
+        {#if formulaFig}{@render figure(formulaFig, true)}{/if}
         <dl>
           {#each tx.formulaSection.terms as term (term.sym)}
             <div class="term"><dt><span class="sym"><Prose text={term.sym} inline /></span><span class="tname">{term.name}</span></dt><dd><Prose text={term.text} /></dd></div>
@@ -163,6 +173,17 @@
           <Viewport3D drawables={drawables(stage)} {selected} hint={t('viewportHint')} />
         </div>
       </div>
+      {#if lesson.showXform}
+        <!-- Sous la vue 3D : les ops du prim choisi, à changer en la regardant. -->
+        <div class="pane xform">
+          <h4>{t('xformOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim}
+            <XformPanel {stage} prim={selectedPrim} {locale} onset={(name, value) => edit(selectedPrim.path, name, value)} onadd={(type) => addOp(selectedPrim.path, type)} />
+          {:else}
+            <p class="pick">{t('pickPrimXform')}</p>
+          {/if}
+        </div>
+      {/if}
       {#if lesson.showAttributes}
         <div class="pane">
           <div class="attr-head">
