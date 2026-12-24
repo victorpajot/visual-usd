@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "lessons": {
+    "stage": { "tabs": ["concept", "practice", "code"], "quiz": true },
+    "attributes": { "tabs": ["concept", "practice"] },
+    "paths": { "tabs": ["concept"] }
+  },
+  "skills": {
+    "stage": { "stage": 2, "passedDay": 20454, "dueDay": 20461, "firstDay": 20450 },
+    "attributes": { "stage": 0, "passedDay": 20451, "dueDay": 20452, "firstDay": 20451, "lost": { "day": 20452, "reason": "failed" } }
+  },
+  "wall": {
+    "attributes-fallback": { "lesson": "attributes", "addedDay": 20452, "dueDay": 20453, "misses": 2 }
+  },
+  "questions": {
+    "stage-traverse-order": { "asked": 3, "lastDay": 20454, "variant": "direct:1", "shown": ["decoy:4", "answer:0", "decoy:1", "decoy:5"] },
+    "attributes-fallback": { "asked": 2, "lastDay": 20452, "variant": "reverse:0", "shown": ["truth:0", "falsehood:1", "truth:2", "truth:1"] }
+  }
+}

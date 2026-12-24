@@ -1,0 +1,8 @@
+#!/bin/sh
+# Avant chaque commit : les tests du moteur du quiz (programmation des rappels, perte de compétence,
+# mélange des choix, variantes), puis l'audit des QCM si Python est là.
+# Le hook est branché par `npm install` (script "prepare" : git config core.hooksPath .githooks).
+npm run --silent test:quiz || exit 1
+if command -v python3 >/dev/null 2>&1; then
+  (cd python && python3 -m quiz.audit) || exit 1
+fi

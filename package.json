@@ -10,6 +10,9 @@
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
+    "test:quiz": "vitest run tests/quiz",
+    "quiz": "cd python && python -m quiz.build && python -m quiz.audit",
+    "prepare": "git config core.hooksPath .githooks || true",
     "fixtures": "UPDATE_FIXTURES=1 vitest run tests/fixtures.test.ts"
   },
   "devDependencies": {
