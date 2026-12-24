@@ -105,6 +105,13 @@ export interface LessonModule {
   results?: (stage: Stage) => unknown;
   /** La leçon montre les attributs : tableau sous la vue 3D (Rendu) et sous le fichier (Coulisses). */
   showAttributes?: boolean;
+  /**
+   * La leçon montre la hiérarchie : dans le Rendu, le path du prim choisi, son parent, ses enfants et sa
+   * visibility calculée ; dans l'arbre, les prims cachés par un ancêtre.
+   */
+  showHierarchy?: boolean;
+  /** Les attributs qui se changent dans le tableau du Rendu, dans l'ordre où ils s'affichent ; par défaut, ceux que la vue 3D suit. */
+  editableAttributes?: string[];
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */

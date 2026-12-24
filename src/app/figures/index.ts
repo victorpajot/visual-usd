@@ -8,6 +8,8 @@ import TreeFigure from './TreeFigure.svelte';
 import StageCases from './StageCases.svelte';
 import AttributeIdeas from './AttributeIdeas.svelte';
 import AttributeCases from './AttributeCases.svelte';
+import PathIdeas from './PathIdeas.svelte';
+import PathCases from './PathCases.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims placés sous le root, et `defaultPrim`, le path du default prim. */ tree?: boolean };
@@ -26,4 +28,12 @@ export const FIGURES: Record<string, FigureDef> = {
   writeValue: { is: AttributeCases, props: { which: 'writeValue' } },
   valueTypeCases: { is: AttributeCases, props: { which: 'valueTypes' } },
   schemaAttributes: { is: AttributeCases, props: { which: 'schemaAttributes' } },
+  pathAddress: { is: PathIdeas, props: { which: 'address' } },
+  attributePath: { is: PathIdeas, props: { which: 'attribute' } },
+  parentChildren: { is: PathIdeas, props: { which: 'family' } },
+  inheritedVisibility: { is: PathIdeas, props: { which: 'inherited' } },
+  readPath: { is: PathCases, props: { which: 'readPath' } },
+  buildPath: { is: PathCases, props: { which: 'buildPath' } },
+  walkHierarchy: { is: PathCases, props: { which: 'walkHierarchy' } },
+  subtree: { is: PathCases, props: { which: 'subtree' } },
 };

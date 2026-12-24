@@ -10,6 +10,10 @@ import { lessons } from '../src/lessons/registry';
 import { defaultValues } from '../src/lessons/types';
 import { allValues, lessonResult, scriptResults } from '../src/lessons/result';
 import { SCHEMAS } from '../src/engine/schemas';
+import { appendChild, appendProperty, getParentPath, getPrefixes, getPrimPath, hasPrefix, isPrimPath, isPropertyPath, pathElementCount, pathName } from '../src/engine/path';
+
+/** Les paths que la CI passe aux fonctions du mini moteur et à `Sdf.Path`. */
+const PATHS = ['/', '/Set', '/Set/Props', '/Set/Props/Ball', '/Set/Props/Ball.radius', '/Set/Props/Ball.primvars:displayColor', '/Set/Pole.axis'];
 
 const FILE = resolve(import.meta.dirname, '../fixtures/lecons.json');
 
@@ -17,6 +21,12 @@ test('fixtures/lecons.json est à jour', () => {
   const data = {
     // La table des schémas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés].
     schemas: Object.fromEntries(Object.entries(SCHEMAS).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    // Les fonctions de path, une ligne par path : [path, name, GetParentPath, GetPrimPath, pathElementCount, IsPrimPath, IsPropertyPath, GetPrefixes].
+    paths: PATHS.map((p) => [p, pathName(p), getParentPath(p), getPrimPath(p), pathElementCount(p), isPrimPath(p), isPropertyPath(p), getPrefixes(p)]),
+    // [path, nom, AppendChild(nom)] puis [path, nom, AppendProperty(nom)] et [path, préfixe, HasPrefix(préfixe)].
+    appendChild: [['/', 'Set'], ['/Set', 'Props'], ['/Set/Props', 'Ball']].map(([p, name]) => [p, name, appendChild(p, name)]),
+    appendProperty: [['/Set', 'visibility'], ['/Set/Props/Ball', 'radius'], ['/Set/Props/Ball', 'primvars:displayColor']].map(([p, name]) => [p, name, appendProperty(p, name)]),
+    hasPrefix: [['/Set/Props/Ball', '/Set/Props'], ['/Set/Props/Ball', '/Set/Pole'], ['/Set/PropsB', '/Set/Props'], ['/Set/Props/Ball.radius', '/Set/Props'], ['/Set', '/Set'], ['/Set', '/'], ['/Set', '/Set/Props']].map(([p, prefix]) => [p, prefix, hasPrefix(p, prefix)]),
     lessons: Object.fromEntries(
       lessons.map((l) => [
         l.id,

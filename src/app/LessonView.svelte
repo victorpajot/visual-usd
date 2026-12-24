@@ -21,6 +21,8 @@
   import TreeFigure from './figures/TreeFigure.svelte';
   import Viewport3D from './views/Viewport3D.svelte';
   import UsdaEditor from './views/UsdaEditor.svelte';
+  import HierarchyPanel from './views/HierarchyPanel.svelte';
+  import { visibilityMarks } from './figures/visibility';
   import SettingsDrawer, { visibleParams } from './SettingsDrawer.svelte';
 
   let { lesson, locale, onNext, onPrev, onTab }: { lesson: LessonModule; locale: Locale; onNext?: () => void; onPrev?: () => void; onTab: (tab: Tab) => void } = $props();
@@ -67,6 +69,9 @@
     if (selected && !stage.getPrimAtPath(selected)) selected = undefined;
   });
   const selectedPrim = $derived(selected ? stage.getPrimAtPath(selected) : undefined);
+  // Les attributs qui se changent dans le tableau du Rendu, et ce que l'arbre dit des prims cachés.
+  const editable = $derived(lesson.editableAttributes ?? [...DRAWN_ATTRIBUTES].sort());
+  const marks = $derived(lesson.showHierarchy ? visibilityMarks(stage, locale) : undefined);
 
   /** Une puce de l'idée : la phrase clé (premier paragraphe), puis le reste. */
   const ideas = $derived(tx.ideas.map((idea) => {
@@ -138,7 +143,16 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          {#if lesson.showHierarchy}
+            <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
+            <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>
+            {#if selectedPrim}
+              <HierarchyPanel {stage} prim={selectedPrim} {locale} onselect={(p) => (selected = p)} />
+            {:else}
+              <p class="pick">{t('pickPrimHier')}</p>
+            {/if}
+          {/if}
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
@@ -152,7 +166,7 @@
             {#if edits.length}<button class="undo" onclick={() => (edits = [])}>{t('usdaReset')}</button>{/if}
           </div>
           {#if selectedPrim}
-            <AttributeTable prim={selectedPrim} {locale} header={false} showSource editable={DRAWN_ATTRIBUTES} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else}
             <p class="pick">{t('pickPrim')}</p>
           {/if}
@@ -161,7 +175,7 @@
       {/if}
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
-      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} focusPrim={lesson.focusPrim} />
+      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} focusPrim={lesson.focusPrim} />
     {/if}
 
     <!-- Pied de page, rangé par nature de lien : 1. les onglets de la leçon, 2. les leçons voisines, 3. la documentation. -->
@@ -223,6 +237,7 @@
   .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: stretch; }
   .pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .pane.view { min-height: 340px; }
+  h4.sub { margin-top: 10px; }
   h4 { margin: 0; color: var(--text-dim); font: 700 0.8rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
 
   .formula { display: flex; flex-direction: column; gap: 14px; max-width: 72ch; }

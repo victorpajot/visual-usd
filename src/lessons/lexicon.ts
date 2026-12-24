@@ -225,6 +225,71 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'propertyPath',
+    color: 'vert',
+    api: 'path.AppendProperty(nom) · stage.GetAttributeAtPath(path)',
+    texts: {
+      fr: {
+        term: "path d'attribut",
+        what: "Le path d'un prim, un point, puis le nom d'un de ses attributs : `/Set/Props/Ball.radius`. USD dit « property path ».",
+        prod: "C'est ainsi que les messages d'erreur de USD nomment un attribut : `</Set/Props/Ball.radius>`.",
+      },
+      en: {
+        term: 'attribute path',
+        what: 'The path of a prim, a dot, then the name of one of its attributes: `/Set/Props/Ball.radius`. USD calls it a "property path".',
+        prod: 'This is how USD error messages name an attribute: `</Set/Props/Ball.radius>`.',
+      },
+    },
+  },
+  {
+    id: 'parent',
+    api: 'prim.GetParent()',
+    texts: {
+      fr: {
+        term: 'parent',
+        what: 'Le prim qui en contient directement un autre. Chaque prim a un seul parent ; celui des prims les plus hauts est le root du stage, de path `/`.',
+        prod: "Le parent d'un node dans l'Outliner de Maya.",
+      },
+      en: {
+        term: 'parent',
+        what: 'The prim that directly contains another one. Every prim has a single parent; for the topmost prims it is the root of the stage, of path `/`.',
+        prod: 'The parent of a node in the Maya Outliner.',
+      },
+    },
+  },
+  {
+    id: 'children',
+    api: 'prim.GetChildren()',
+    texts: {
+      fr: {
+        term: 'enfants',
+        what: 'Les prims placés directement sous un prim. Leurs noms sont tous différents.',
+        prod: "Les lignes en retrait d'un cran sous un prim, dans l'arbre de usdview.",
+      },
+      en: {
+        term: 'children',
+        what: 'The prims placed directly under a prim. Their names are all different.',
+        prod: 'The rows indented one step under a prim, in the usdview tree.',
+      },
+    },
+  },
+  {
+    id: 'descendants',
+    api: 'Usd.PrimRange(prim)',
+    texts: {
+      fr: {
+        term: 'descendants',
+        what: "Tous les prims placés sous un prim, à n'importe quelle profondeur : ses enfants, leurs enfants, et ainsi de suite.",
+        prod: 'Rendre un groupe invisible cache tous ses descendants.',
+      },
+      en: {
+        term: 'descendants',
+        what: 'All the prims placed under a prim, at any depth: its children, their children, and so on.',
+        prod: 'Making a group invisible hides all of its descendants.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {

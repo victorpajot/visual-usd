@@ -4,7 +4,9 @@ usdview ouvre le fichier .usda d'une leçon, tel que le mini moteur l'écrit (fi
 script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leçon montre :
  - leçon « stage » : l'arbre des prims ;
  - leçon « attributes » : les propriétés de /Set/Ball, puis trois lignes où une valeur écrite côtoie
-   deux fallbacks.
+   deux fallbacks ;
+ - leçon « paths » : le champ qui affiche le path du prim sélectionné, avec l'arbre placé dessous, puis
+   l'arbre seul, pour sa colonne Vis.
 
 Les images sont versionnées dans public/captures : la CI ne lance pas usdview.
 """
@@ -91,6 +93,32 @@ def shoot_properties(app):
     save(view, "attributes-authored-fallback.png", rect)
 
 
+def shoot_prim_path(app):
+    view = app._ui.primView
+    field = app._ui.currentPathWidget
+    view.expandAll()
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setColumnHidden(3, True)
+    view.setFixedWidth(380)
+    view.setColumnWidth(0, 230)
+    rows = list(rows_of(view).values())
+    settle(0.3)
+    # Le champ du path occupe toute la largeur de la fenêtre : la capture le prend sur la largeur de l'arbre,
+    # du haut du champ au bas de la dernière ligne de l'arbre. L'arbre garde ici sa hauteur, pour rester
+    # collé sous son menu.
+    window = app._mainWindow
+    top = field.mapTo(window, QtCore.QPoint(0, 0))
+    last = view.viewport().mapTo(window, QtCore.QPoint(0, view.visualItemRect(rows[-1]).bottom() + 1))
+    right = view.mapTo(window, QtCore.QPoint(view.width(), 0))
+    save(window, "paths-prim-path.png", QtCore.QRect(top.x(), top.y(), right.x() - top.x(), last.y() - top.y()))
+    # Sans sélection, la colonne Vis se lit seule : I pour Props, V en italique estompé pour ses enfants.
+    app._dataModel.selection.clearPrims()
+    fit_height(view, rows[0], rows[-1])
+    settle(0.4)
+    save(view, "paths-visibility.png")
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -98,5 +126,7 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController)
     elif LESSON == "attributes":
         shoot_properties(appController)
+    elif LESSON == "paths":
+        shoot_prim_path(appController)
     else:
         raise SystemExit(f"Pas de capture prévue pour la leçon {LESSON}")
