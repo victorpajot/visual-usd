@@ -10,6 +10,8 @@ import AttributeIdeas from './AttributeIdeas.svelte';
 import AttributeCases from './AttributeCases.svelte';
 import PathIdeas from './PathIdeas.svelte';
 import PathCases from './PathCases.svelte';
+import XformIdeas from './XformIdeas.svelte';
+import XformCases from './XformCases.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims placés sous le root, et `defaultPrim`, le path du default prim. */ tree?: boolean };
@@ -36,4 +38,13 @@ export const FIGURES: Record<string, FigureDef> = {
   buildPath: { is: PathCases, props: { which: 'buildPath' } },
   walkHierarchy: { is: PathCases, props: { which: 'walkHierarchy' } },
   subtree: { is: PathCases, props: { which: 'subtree' } },
+  xformOps: { is: XformIdeas, props: { which: 'ops' } },
+  opOrder: { is: XformIdeas, props: { which: 'order' } },
+  orderMatters: { is: XformIdeas, props: { which: 'matters' } },
+  localWorld: { is: XformIdeas, props: { which: 'localWorld' } },
+  localWorldFormula: { is: XformIdeas, props: { which: 'formula' } },
+  translatePrim: { is: XformCases, props: { which: 'translatePrim' } },
+  stackOps: { is: XformCases, props: { which: 'stackOps' } },
+  opOrderCases: { is: XformCases, props: { which: 'opOrderCases' } },
+  localWorldCases: { is: XformCases, props: { which: 'localWorldCases' } },
 };

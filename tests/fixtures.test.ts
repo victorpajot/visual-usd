@@ -10,10 +10,36 @@ import { lessons } from '../src/lessons/registry';
 import { defaultValues } from '../src/lessons/types';
 import { allValues, lessonResult, scriptResults } from '../src/lessons/result';
 import { SCHEMAS } from '../src/engine/schemas';
+import { addXformOp, getLocalTransformation, setXformOpOrder, opName, type Vec3, type XformOpType } from '../src/engine/xform';
+import { Stage } from '../src/engine/stage';
 import { appendChild, appendProperty, getParentPath, getPrefixes, getPrimPath, hasPrefix, isPrimPath, isPropertyPath, pathElementCount, pathName } from '../src/engine/path';
 
 /** Les paths que la CI passe aux fonctions du mini moteur et à `Sdf.Path`. */
 const PATHS = ['/', '/Set', '/Set/Props', '/Set/Props/Ball', '/Set/Props/Ball.radius', '/Set/Props/Ball.primvars:displayColor', '/Set/Pole.axis'];
+
+/**
+ * Les listes d'ops que la CI donne au mini moteur et à `UsdGeom.Xformable` : chaque op avec sa valeur, dans
+ * l'ordre de `xformOpOrder`. Un op suivi de `false` est écrit sur le prim, mais retiré de la liste.
+ */
+const XFORM_CASES: [XformOpType, Vec3, boolean?][][] = [
+  [['translate', [2, 0, 0]]],
+  [['rotateXYZ', [90, 0, 0]]],
+  [['rotateXYZ', [0, 90, 0]]],
+  [['rotateXYZ', [0, 0, 90]]],
+  [['rotateXYZ', [30, 45, 60]]],
+  [['scale', [2, 1, 3]]],
+  [['translate', [4, 0, 0]], ['rotateXYZ', [0, 0, 90]]],
+  [['rotateXYZ', [0, 0, 90]], ['translate', [4, 0, 0]]],
+  [['translate', [4, 0, 0]], ['rotateXYZ', [0, 0, 45]], ['scale', [2, 1, 2]]],
+  [['scale', [2, 1, 2]], ['rotateXYZ', [10, 20, 30]], ['translate', [1, 2, 3]]],
+  [['translate', [4, 0, 0]], ['rotateXYZ', [0, 0, 90]], ['scale', [2, 1, 2], false]],
+];
+function localMatrix(ops: [XformOpType, Vec3, boolean?][]): number[] {
+  const prim = Stage.createInMemory().definePrim('/Prim', 'Xform');
+  for (const [type, value] of ops) addXformOp(prim, type, value);
+  setXformOpOrder(prim, ops.filter(([, , ordered]) => ordered !== false).map(([type]) => opName(type)));
+  return getLocalTransformation(prim);
+}
 
 const FILE = resolve(import.meta.dirname, '../fixtures/lecons.json');
 
@@ -27,6 +53,8 @@ test('fixtures/lecons.json est à jour', () => {
     appendChild: [['/', 'Set'], ['/Set', 'Props'], ['/Set/Props', 'Ball']].map(([p, name]) => [p, name, appendChild(p, name)]),
     appendProperty: [['/Set', 'visibility'], ['/Set/Props/Ball', 'radius'], ['/Set/Props/Ball', 'primvars:displayColor']].map(([p, name]) => [p, name, appendProperty(p, name)]),
     hasPrefix: [['/Set/Props/Ball', '/Set/Props'], ['/Set/Props/Ball', '/Set/Pole'], ['/Set/PropsB', '/Set/Props'], ['/Set/Props/Ball.radius', '/Set/Props'], ['/Set', '/Set'], ['/Set', '/'], ['/Set', '/Set/Props']].map(([p, prefix]) => [p, prefix, hasPrefix(p, prefix)]),
+    // [liste d'ops, matrice locale] : `GetLocalTransformation()` pour chaque liste.
+    xformCases: XFORM_CASES.map((ops) => [ops.map(([type, value, ordered]) => [type, value, ordered !== false]), localMatrix(ops)]),
     lessons: Object.fromEntries(
       lessons.map((l) => [
         l.id,

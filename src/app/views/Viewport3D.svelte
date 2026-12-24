@@ -2,7 +2,7 @@
   /**
    * Aperçu 3D du stage (Three.js, chargé à la demande) : chaque prim géométrique visible est dessiné avec
    * les valeurs de ses attributs (src/engine/imaging.ts) : `radius`, `size`, `height`, `axis`,
-   * `primvars:displayColor`. Un Xform ne se voit pas : il n'a pas de géométrie.
+   * `primvars:displayColor`, placé par sa matrice dans le monde. Un Xform ne se voit pas : il n'a pas de géométrie.
    * Ce n'est pas un rendu Hydra : seulement de quoi situer les prims.
    */
   import { onMount } from 'svelte';
@@ -34,7 +34,9 @@
       key.position.set(3, 6, 4);
       scene.add(key);
       // Le sol du repère (y = 0, USD est Y vers le haut par défaut) et les trois axes à l'origine.
-      const grid = new THREE.GridHelper(8, 8, 0x2c3358, 0x1d2340);
+      // Un carreau par unité. Le sol s'étend quand un prim est placé hors de lui.
+      let ground = 8;
+      let grid = new THREE.GridHelper(ground, ground, 0x2c3358, 0x1d2340);
       scene.add(grid, new THREE.AxesHelper(1.6));
       const group = new THREE.Group();
       scene.add(group);
@@ -47,8 +49,13 @@
         // Three.js dresse cônes et cylindres le long de Y ; l'attribut `axis` d'USD vaut Z par défaut.
         return d.axis === 'Z' ? g.rotateX(Math.PI / 2) : d.axis === 'X' ? g.rotateZ(-Math.PI / 2) : g;
       };
-      /** Le rayon de la sphère qui englobe un prim, pour cadrer la caméra. */
-      const reach = (d: Drawable) => (d.shape === 'Sphere' ? d.radius : d.shape === 'Cube' ? (d.size * Math.sqrt(3)) / 2 : Math.hypot(d.radius, d.height / 2));
+      /** La distance de l'origine au point le plus éloigné d'un prim, pour cadrer la caméra : sa position dans le monde, plus son rayon une fois mis à l'échelle. */
+      const reach = (d: Drawable) => {
+        const m = d.matrix;
+        const local = d.shape === 'Sphere' ? d.radius : d.shape === 'Cube' ? (d.size * Math.sqrt(3)) / 2 : Math.hypot(d.radius, d.height / 2);
+        const scale = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]));
+        return Math.hypot(m[12], m[13], m[14]) + local * scale;
+      };
       const HOME_DISTANCE = camera.position.length();
       let framed = 0;
 
@@ -90,7 +97,19 @@
           // Les arêtes se voient à travers les surfaces : un prim placé dans un autre reste repérable.
           edges.renderOrder = 2;
           mesh.add(edges);
+          // `Gf.Matrix4d` range ses lignes pour des vecteurs ligne, Three.js ses colonnes pour des vecteurs colonne :
+          // les seize nombres sont dans le même ordre.
+          mesh.matrixAutoUpdate = false;
+          mesh.matrix.fromArray(d.matrix);
           group.add(mesh);
+        }
+        const far = Math.max(0, ...list.map((d) => Math.hypot(d.matrix[12], d.matrix[14])));
+        if (2 * Math.ceil(far + 1) > ground) {
+          scene.remove(grid);
+          grid.dispose();
+          ground = 2 * Math.ceil(far + 1);
+          grid = new THREE.GridHelper(ground, ground, 0x2c3358, 0x1d2340);
+          scene.add(grid);
         }
         // Quand la taille de la scène change, la caméra recule ou revient pour tout garder dans le cadre.
         const size = Math.max(0, ...list.map(reach));

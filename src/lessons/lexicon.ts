@@ -290,6 +290,72 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'xformOp',
+    color: 'orange',
+    api: 'UsdGeom.Xformable(prim).AddTranslateOp()',
+    texts: {
+      fr: {
+        term: 'xformOp',
+        what: "Un attribut qui porte une opération de transformation : `xformOp:translate`, `xformOp:rotateXYZ`, `xformOp:scale`. USD en connaît d'autres, dont `xformOp:transform`, qui porte une matrice entière.",
+        prod: "Les lignes `xformOp:…` d'un prim, dans les propriétés de usdview.",
+      },
+      en: {
+        term: 'xformOp',
+        what: 'An attribute that holds one transform operation: `xformOp:translate`, `xformOp:rotateXYZ`, `xformOp:scale`. USD knows others, among them `xformOp:transform`, which holds a whole matrix.',
+        prod: 'The `xformOp:…` rows of a prim, in the usdview properties.',
+      },
+    },
+  },
+  {
+    id: 'xformOpOrder',
+    color: 'orange',
+    api: 'UsdGeom.Xformable(prim).GetOrderedXformOps()',
+    texts: {
+      fr: {
+        term: 'xformOpOrder',
+        what: "L'attribut qui liste les xformOps à appliquer, dans l'ordre. Un op écrit sur le prim mais absent de la liste est ignoré.",
+        prod: "`UsdGeom.XformCommonAPI` lit et écrit une liste fixe (translate, pivot, rotate, scale), pensée pour l'échange entre logiciels.",
+      },
+      en: {
+        term: 'xformOpOrder',
+        what: 'The attribute that lists the xformOps to apply, in order. An op written on the prim but missing from the list is ignored.',
+        prod: '`UsdGeom.XformCommonAPI` reads and writes a fixed list (translate, pivot, rotate, scale), meant for interchange between applications.',
+      },
+    },
+  },
+  {
+    id: 'localTransform',
+    api: 'UsdGeom.Xformable(prim).GetLocalTransformation()',
+    texts: {
+      fr: {
+        term: 'transformation locale',
+        what: 'La transformation que le prim écrit lui-même, par rapport au repère de son parent : ses xformOps, réunis en une matrice.',
+        prod: 'Les valeurs translate, rotate et scale de la Channel Box de Maya sont locales, elles aussi.',
+      },
+      en: {
+        term: 'local transform',
+        what: 'The transform the prim writes itself, relative to the frame of its parent: its xformOps, gathered into one matrix.',
+        prod: 'The translate, rotate and scale values of the Maya Channel Box are local as well.',
+      },
+    },
+  },
+  {
+    id: 'worldTransform',
+    api: 'UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(time)',
+    texts: {
+      fr: {
+        term: 'transformation monde',
+        what: 'La place du prim dans le monde : sa transformation locale, puis celles de tous ses ancêtres. Aucun fichier ne l\'écrit, elle se calcule.',
+        prod: 'La ligne « Local to World Xform » des propriétés de usdview.',
+      },
+      en: {
+        term: 'world transform',
+        what: 'The place of the prim in the world: its local transform, then those of all its ancestors. No file writes it, it is computed.',
+        prod: 'The “Local to World Xform” row of the usdview properties.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {

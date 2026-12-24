@@ -46,6 +46,11 @@ export interface LessonResult {
   defaultPrim: string;
   /** Les valeurs écrites dans le fichier, prim par prim : [path de l'attribut, type de valeur, valeur]. */
   authored: [string, string, Value][];
+  /**
+   * Les matrices des prims d'un stage qui porte des xformOps : [path, matrice locale, matrice monde],
+   * seize nombres chacune, comme `Gf.Matrix4d`. Liste vide pour un stage sans transformation.
+   */
+  xforms: [string, number[], number[]][];
   /** Le texte .usda du stage. */
   usda: string;
 }
@@ -112,10 +117,17 @@ export interface LessonModule {
   showHierarchy?: boolean;
   /** Les attributs qui se changent dans le tableau du Rendu, dans l'ordre où ils s'affichent ; par défaut, ceux que la vue 3D suit. */
   editableAttributes?: string[];
+  /**
+   * La leçon montre les transformations : dans le Rendu, les xformOps du prim choisi, leur ordre et sa
+   * position dans le monde, modifiables.
+   */
+  showXform?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */
   ideaFigures: string[];
+  /** Le schéma de l'onglet Formule, sous sa lecture (id de src/app/figures). */
+  formulaFigure?: string;
   /** La capture de usdview de chaque puce de l'idée, dans le même ordre ; `null` pour une puce sans capture. */
   ideaCaptures?: (Capture | null)[];
   /** Le script Python affiché (python/lecons/*.py, exécuté en CI). Il correspond aux réglages par défaut. */

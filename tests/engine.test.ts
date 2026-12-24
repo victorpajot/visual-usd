@@ -9,6 +9,8 @@ import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
 import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
+import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalTransformation, getOrderedXformOps, getXformOpOrder, getXformOps, IDENTITY, opName, setXformOpOrder, transformPoint } from '../src/engine/xform';
+import * as transforms from '../src/lessons/04-transforms';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -210,5 +212,47 @@ describe('hiérarchie', () => {
     expect(computeVisibility(stage, stage.getPrimAtPath(SET)!)).toBe('inherited');
     expect(drawables(stage).map((d) => d.path)).toEqual([POLE]);
     expect(drawables(buildStage(PROPS, 'inherited')).map((d) => d.path)).toEqual([BALL, CRATE, POLE]);
+  });
+});
+
+describe('transformations', () => {
+  const near = (found: number[], expected: number[]) => found.forEach((x, k) => expect(x).toBeCloseTo(expected[k], 9));
+  test('un op se déclare, s\'inscrit dans xformOpOrder, puis reçoit sa valeur', () => {
+    const stage = Stage.createInMemory();
+    const ball = stage.definePrim('/Ball', 'Sphere');
+    expect(getLocalTransformation(ball)).toEqual(IDENTITY);
+    addXformOp(ball, 'translate');
+    expect(exportToString(stage)).toContain('    double3 xformOp:translate\n    uniform token[] xformOpOrder = ["xformOp:translate"]\n');
+    expect(getLocalTransformation(ball)).toEqual(IDENTITY);
+    setAttribute(ball, opName('translate'), [0, 2, 0]);
+    expect(extractTranslation(getLocalTransformation(ball))).toEqual([0, 2, 0]);
+    expect(() => addXformOp(ball, 'translate')).toThrow(/already exists in xformOpOrder/);
+    expect(drawables(stage)[0].matrix.slice(12, 15)).toEqual([0, 2, 0]);
+  });
+  test('l\'ordre de la liste change le résultat, un op hors de la liste est ignoré', () => {
+    const stage = transforms.buildStage(2);
+    const pole = stage.getPrimAtPath(transforms.POLE)!;
+    expect(getOrderedXformOps(pole).map((op) => op.name)).toEqual(['xformOp:translate', 'xformOp:rotateXYZ', 'xformOp:scale']);
+    // Translate, rotate, scale : l'origine reste où la translation l'a mise, un point sur l'axe X local est doublé puis tourné.
+    near(transformPoint(getLocalTransformation(pole), [1, 0, 0]), [4, 2, 0]);
+    setXformOpOrder(pole, [opName('translate'), opName('rotateXYZ')]);
+    near(transformPoint(getLocalTransformation(pole), [1, 0, 0]), [4, 1, 0]);
+    expect(getXformOps(pole).map((op) => [op.type, op.ordered])).toEqual([['translate', true], ['rotateXYZ', true], ['scale', false]]);
+    expect(getAttribute(pole, 'xformOp:scale')?.value).toEqual([2, 1, 2]);
+    setXformOpOrder(pole, [opName('rotateXYZ'), opName('translate')]);
+    near(extractTranslation(getLocalTransformation(pole)), [0, 4, 0]);
+    setXformOpOrder(pole, []);
+    expect(getXformOpOrder(pole)).toEqual([]);
+    expect(getLocalTransformation(pole)).toEqual(IDENTITY);
+  });
+  test('la matrice monde cumule les ancêtres ; le fichier relu donne les mêmes matrices', () => {
+    const stage = transforms.buildStage();
+    const world = (path: string) => extractTranslation(computeLocalToWorldTransform(stage, stage.getPrimAtPath(path)!));
+    expect(world(transforms.BALL)).toEqual([-2, 2, 0]);
+    expect(world(transforms.CRATE)).toEqual([-2, 0, 0]);
+    expect(world(transforms.POLE)).toEqual([4, 0, 0]);
+    const again = parseUsda(exportToString(stage));
+    expect(exportToString(again)).toBe(exportToString(stage));
+    expect(drawables(again).map((d) => d.matrix)).toEqual(drawables(stage).map((d) => d.matrix));
   });
 });
