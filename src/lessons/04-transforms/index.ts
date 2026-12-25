@@ -108,7 +108,7 @@ export const lesson: LessonModule = {
     fr: {
       title: 'Transformations',
       ideas: [
-        "**Une transformation s'écrit avec des attributs : les {{terme:xformOps}}.**\n\nChaque {{orange:xformOp}} porte une opération : une translation, une rotation, une échelle. Un {{or:prim}} sans xformOp reste à la place de son parent.",
+        "**Une transformation s'écrit avec des attributs : les {{terme:xformOps}}.**\n\nChaque {{orange:xformOp}} porte une opération : une translation, une rotation, une échelle, ou une matrice entière. Un {{or:prim}} sans xformOp reste à la place de son parent.",
         "**`xformOpOrder` liste les ops à appliquer, dans l'ordre.**\n\nUn op que la liste ne cite pas reste dans le {{ciel:fichier}}, sans effet. Dans Maya, un transform a toujours les mêmes opérations, dans le même ordre : ici, chaque prim a sa propre liste.",
         "**Les mêmes ops, dans un autre ordre, donnent un autre résultat.**\n\nChaque op agit dans le repère que lui laissent ceux qui le précèdent dans la liste. Translate puis rotate fait tourner le prim sur place, rotate puis translate le fait tourner autour de l'origine.",
         "**La transformation d'un prim est {{terme:locale}} : elle part du repère de son parent.**\n\nSa place {{terme:dans le monde}} cumule les transformations de tous ses ancêtres. Déplacer un groupe déplace ce qu'il contient, sans rien écrire sur ses enfants.",
@@ -150,13 +150,13 @@ export const lesson: LessonModule = {
       render:
         "Touche un {{or:prim}}, puis change ses {{orange:xformOps}} : leurs {{rose:valeurs}}, leur ordre, leur présence dans `xformOpOrder`. Sur Pole, échange translate et rotateXYZ : il quitte sa place. Déplace Props : Ball et Crate suivent.",
       backstage:
-        "Le {{ciel:fichier .usda}} écrit un {{orange:attribut}} par op, et `xformOpOrder`. Retire un nom de la liste : l'op n'est plus appliqué, sa ligne reste. Sors le bloc de `Ball` de celui de `Props` : il ne suit plus le groupe.",
+        "Le {{ciel:fichier .usda}} écrit un {{orange:attribut}} par op, et `xformOpOrder`. Retire un nom de la liste : l'op n'est plus appliqué, sa ligne reste. Sors le bloc de `Ball` de celui de `Props` : il ne suit plus le groupe. Les autres types d'ops se lisent aussi : `float xformOp:rotateZ = 45`, une fois nommé dans la liste.",
       params: {},
     },
     en: {
       title: 'Transforms',
       ideas: [
-        '**A transform is written with attributes: the {{terme:xformOps}}.**\n\nEach {{orange:xformOp}} holds one operation: a translation, a rotation, a scale. A {{or:prim}} with no xformOp stays where its parent is.',
+        '**A transform is written with attributes: the {{terme:xformOps}}.**\n\nEach {{orange:xformOp}} holds one operation: a translation, a rotation, a scale, or a whole matrix. A {{or:prim}} with no xformOp stays where its parent is.',
         '**`xformOpOrder` lists the ops to apply, in order.**\n\nAn op the list does not name stays in the {{ciel:file}}, with no effect. In Maya, a transform always has the same operations, in the same order: here, each prim has its own list.',
         '**The same ops, in another order, give another result.**\n\nEach op acts in the frame left by the ones before it in the list. Translate then rotate turns the prim in place, rotate then translate turns it around the origin.',
         '**The transform of a prim is {{terme:local}}: it starts from the frame of its parent.**\n\nIts place {{terme:in the world}} accumulates the transforms of all its ancestors. Moving a group moves what it contains, with nothing written on its children.',
@@ -198,7 +198,7 @@ export const lesson: LessonModule = {
       render:
         'Tap a {{or:prim}}, then change its {{orange:xformOps}}: their {{rose:values}}, their order, their presence in `xformOpOrder`. On Pole, swap translate and rotateXYZ: it leaves its place. Move Props: Ball and Crate follow.',
       backstage:
-        'The {{ciel:.usda file}} writes one {{orange:attribute}} per op, and `xformOpOrder`. Remove a name from the list: the op is no longer applied, its line stays. Take the block of `Ball` out of the block of `Props`: it no longer follows the group.',
+        'The {{ciel:.usda file}} writes one {{orange:attribute}} per op, and `xformOpOrder`. Remove a name from the list: the op is no longer applied, its line stays. Take the block of `Ball` out of the block of `Props`: it no longer follows the group. The other types of ops are read too: `float xformOp:rotateZ = 45`, once the list names it.',
       params: {},
     },
   },

@@ -23,7 +23,7 @@
   import UsdaEditor from './views/UsdaEditor.svelte';
   import HierarchyPanel from './views/HierarchyPanel.svelte';
   import XformPanel from './views/XformPanel.svelte';
-  import { addXformOp, getXformOpOrder, opName, XFORM_OPS, type XformOpType } from '../engine/xform';
+  import { addOpName, addXformOp, getXformOpOrder, opName, type EditableOpType } from '../engine/xform';
   import { visibilityMarks } from './figures/visibility';
   import SettingsDrawer, { visibleParams } from './SettingsDrawer.svelte';
   import QuizTab from './quiz/QuizTab.svelte';
@@ -45,7 +45,7 @@
    * Les changements faits dans le Rendu, dans l'ordre : chacun rejoue un `Set` (ou un `Clear`, valeur `null`)
    * sur le stage des réglages, ou l'ajout d'un xformOp (`add`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: XformOpType };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType };
   let edits = $state.raw<Edit[]>([]);
   $effect(() => {
     JSON.stringify(values);
@@ -68,8 +68,8 @@
     const call = `stage.GetPrimAtPath("${path}").GetAttribute("${name}").${value === null ? 'Clear()' : `Set(${formatValue(typeName, value)})`}`;
     edits = [...edits.filter((e) => e.path !== path || e.name !== name), { path, name, value, call }];
   }
-  function addOp(path: string, type: XformOpType) {
-    const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${XFORM_OPS[type].add}()`;
+  function addOp(path: string, type: EditableOpType) {
+    const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${addOpName(type)}()`;
     edits = [...edits, { path, name: `+${type}`, value: null, call, add: type }];
   }
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.

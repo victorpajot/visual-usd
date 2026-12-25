@@ -9,6 +9,7 @@
   import { BALL, CRATE, DEFAULTS, POLE, PROPS, buildStage } from '../../lessons/04-transforms';
   import AttributeTable from './AttributeTable.svelte';
   import OpOrderFigure from './OpOrderFigure.svelte';
+  import OpTypesFigure from './OpTypesFigure.svelte';
   import XformSketch from './XformSketch.svelte';
 
   let { which, locale }: { which: 'ops' | 'order' | 'matters' | 'localWorld' | 'formula'; locale: Locale } = $props();
@@ -31,6 +32,7 @@
   {#if which === 'ops'}
     <XformSketch stage={moved} ghost={origin} {locale} mark={[BALL, CRATE]} arrows={[{ from: [0, 0, 0], to: at(moved, BALL) }]} bounds={[-3, -2.5, 3, 3.5]} />
     <AttributeTable prim={moved.getPrimAtPath(BALL)!} {locale} names={[opName('translate')]} highlight={opName('translate')} />
+    <OpTypesFigure {locale} />
   {:else if which === 'order'}
     <OpOrderFigure prim={placed.getPrimAtPath(POLE)!} {locale} />
   {:else if which === 'matters'}

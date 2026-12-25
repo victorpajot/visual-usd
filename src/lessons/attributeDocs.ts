@@ -68,3 +68,34 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     en: 'A scale: the factor along X, Y and Z, 1 leaving the size as it is. It acts if `xformOpOrder` lists it.',
   },
 };
+
+// Les autres types de xformOps : un axe seul, les autres ordres de rotation, le quaternion, la matrice.
+const LISTED = { fr: 'Elle agit si `xformOpOrder` la cite.', en: 'It acts if `xformOpOrder` lists it.' };
+for (const axis of ['X', 'Y', 'Z']) {
+  ATTRIBUTE_DOCS[`xformOp:translate${axis}`] = {
+    fr: `Une translation le long de ${axis} seul : un nombre, en unités de la scène. ${LISTED.fr}`,
+    en: `A translation along ${axis} alone: one number, in scene units. ${LISTED.en}`,
+  };
+  ATTRIBUTE_DOCS[`xformOp:rotate${axis}`] = {
+    fr: `Une rotation autour de ${axis} seul : un angle, en degrés. ${LISTED.fr}`,
+    en: `A rotation around ${axis} alone: one angle, in degrees. ${LISTED.en}`,
+  };
+  ATTRIBUTE_DOCS[`xformOp:scale${axis}`] = {
+    fr: `Une échelle le long de ${axis} seul : un facteur, 1 laissant la taille telle quelle. ${LISTED.fr}`,
+    en: `A scale along ${axis} alone: one factor, 1 leaving the size as it is. ${LISTED.en}`,
+  };
+}
+for (const [a, b, c] of ['XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX']) {
+  ATTRIBUTE_DOCS[`xformOp:rotate${a}${b}${c}`] = {
+    fr: `Une rotation, en degrés : autour de ${a}, puis de ${b}, puis de ${c}. La valeur reste rangée en (x, y, z). ${LISTED.fr}`,
+    en: `A rotation, in degrees: around ${a}, then ${b}, then ${c}. The value is still stored as (x, y, z). ${LISTED.en}`,
+  };
+}
+ATTRIBUTE_DOCS['xformOp:orient'] = {
+  fr: `Une rotation écrite en quaternion : la partie réelle, puis les trois imaginaires. ${LISTED.fr}`,
+  en: `A rotation written as a quaternion: the real part, then the three imaginary ones. ${LISTED.en}`,
+};
+ATTRIBUTE_DOCS['xformOp:transform'] = {
+  fr: `Une matrice entière, quatre lignes de quatre nombres : translation, rotation et échelle en une seule valeur. La translation est dans la dernière ligne. ${LISTED.fr}`,
+  en: `A whole matrix, four rows of four numbers: translation, rotation and scale in a single value. The translation is in the last row. ${LISTED.en}`,
+};

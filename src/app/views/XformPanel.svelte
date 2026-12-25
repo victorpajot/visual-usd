@@ -6,7 +6,7 @@
    */
   import type { Prim, Stage } from '../../engine/stage';
   import type { Value } from '../../engine/values';
-  import { computeLocalToWorldTransform, extractTranslation, getXformOpOrder, getXformOps, ORDER, XFORM_OPS, type Vec3, type XformOp, type XformOpType } from '../../engine/xform';
+  import { addOpName, computeLocalToWorldTransform, extractTranslation, getXformOpOrder, getXformOps, ORDER, XFORM_OPS, type EditableOpType, type Vec3, type XformOp } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
   import { uiText, type UiKey } from '../i18n.svelte';
   import { num, vecText } from '../figures/frontView';
@@ -24,21 +24,23 @@
     /** Comme `prim.GetAttribute(name).Set(value)`, pour la valeur d'un op ou pour `xformOpOrder`. */
     onset: (name: string, value: Value) => void;
     /** Comme `UsdGeom.Xformable(prim).AddTranslateOp()` et ses voisins. */
-    onadd: (type: XformOpType) => void;
+    onadd: (type: EditableOpType) => void;
   } = $props();
   const t = (k: UiKey) => uiText(locale, k);
   const ops = $derived(getXformOps(prim));
   const order = $derived(getXformOpOrder(prim));
-  const missing = $derived((Object.keys(XFORM_OPS) as XformOpType[]).filter((type) => !ops.some((op) => op.type === type)));
+  const missing = $derived((Object.keys(XFORM_OPS) as EditableOpType[]).filter((type) => !ops.some((op) => op.type === type)));
   const position = $derived(extractTranslation(computeLocalToWorldTransform(stage, prim)));
 
   // Des pas d'une unité, de 45 degrés pour une rotation, entre des bornes qui gardent le prim dans le cadre.
-  const RANGE: Record<XformOpType, { step: number; min: number; max: number }> = {
+  const RANGE: Record<EditableOpType, { step: number; min: number; max: number }> = {
     translate: { step: 1, min: -6, max: 6 },
     rotateXYZ: { step: 45, min: -180, max: 180 },
     scale: { step: 1, min: 1, max: 4 },
   };
   const AXES = ['x', 'y', 'z'];
+  /** Les bornes d'un op qui se change ici ; `undefined` pour les autres types d'ops, montrés en lecture seule. */
+  const rangeOf = (op: XformOp) => (op.type in RANGE ? RANGE[op.type as EditableOpType] : undefined);
   function setAxis(op: XformOp, axis: number, value: number) {
     const next = [...op.value] as Vec3;
     next[axis] = value;
@@ -55,6 +57,20 @@
   }
 </script>
 
+{#snippet axes(op: XformOp, range: { step: number; min: number; max: number })}
+  <div class="xyz">
+    {#each AXES as axis, a (axis)}
+      <span class="axis">
+        <span class="read"><span class="letter">{axis}</span><output class="val" aria-label={`${op.name} ${axis}`}>{num(op.value[a])}</output></span>
+        <span class="steps">
+          <button onclick={() => setAxis(op, a, Math.max(range.min, op.value[a] - range.step))} disabled={op.value[a] <= range.min} aria-label={`${op.name} ${axis} − ${range.step}`}>−</button>
+          <button onclick={() => setAxis(op, a, Math.min(range.max, op.value[a] + range.step))} disabled={op.value[a] >= range.max} aria-label={`${op.name} ${axis} + ${range.step}`}>+</button>
+        </span>
+      </span>
+    {/each}
+  </div>
+{/snippet}
+
 <div class="xf">
   <ol>
     {#each ops as op, k (op.name)}
@@ -70,17 +86,11 @@
             <button onclick={() => move(op, 1)} disabled={!op.ordered || k >= order.length - 1} aria-label={`${op.name} : ${t('xformLater')}`}>↓</button>
           </span>
         </div>
-        <div class="xyz">
-          {#each AXES as axis, a (axis)}
-            <span class="axis">
-              <span class="read"><span class="letter">{axis}</span><output class="val" aria-label={`${op.name} ${axis}`}>{num(op.value[a])}</output></span>
-              <span class="steps">
-                <button onclick={() => setAxis(op, a, Math.max(RANGE[op.type].min, op.value[a] - RANGE[op.type].step))} disabled={op.value[a] <= RANGE[op.type].min} aria-label={`${op.name} ${axis} − ${RANGE[op.type].step}`}>−</button>
-                <button onclick={() => setAxis(op, a, Math.min(RANGE[op.type].max, op.value[a] + RANGE[op.type].step))} disabled={op.value[a] >= RANGE[op.type].max} aria-label={`${op.name} ${axis} + ${RANGE[op.type].step}`}>+</button>
-              </span>
-            </span>
-          {/each}
-        </div>
+        {#if rangeOf(op)}
+          {@render axes(op, rangeOf(op)!)}
+        {:else}
+          <output class="val">{op.text}</output>
+        {/if}
         {#if !op.ordered}<p class="why">{t('xformUnlisted')}</p>{/if}
       </li>
     {/each}
@@ -89,7 +99,7 @@
   {#if missing.length}
     <div class="add">
       <span>{t('xformAdd')}{t('colon')}</span>
-      {#each missing as type (type)}<button onclick={() => onadd(type)}>{XFORM_OPS[type].add}()</button>{/each}
+      {#each missing as type (type)}<button onclick={() => onadd(type)}>{addOpName(type)}()</button>{/each}
     </div>
   {/if}
   <div class="world">

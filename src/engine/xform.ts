@@ -9,24 +9,41 @@
  * vecteurs ligne (`point × matrice`), la translation dans la dernière ligne. La CI compare les matrices
  * locale et monde de chaque prim à celles de pxr.
  *
- * Limité à ce que la leçon enseigne : translate, rotateXYZ et scale, sans suffixe, sans op inversé,
- * sans animation.
+ * Tous les types d'ops de `UsdGeom.XformOp` sont lus. Hors périmètre : les ops suffixés (`xformOp:translate:pivot`),
+ * les ops inversés (`!invert!`), `!resetXformStack!` et l'animation.
  */
 import { getAttribute, setAttribute } from './attributes';
 import { ancestors } from './hierarchy';
 import type { Prim, Stage } from './stage';
-import type { Value } from './values';
+import { pythonText, type Value } from './values';
 
 export type Matrix4 = number[];
 export type Vec3 = [number, number, number];
 
-/** Les opérations que le mini moteur connaît, avec le type de valeur que pxr leur donne par défaut. */
-export const XFORM_OPS = {
-  translate: { typeName: 'double3', identity: [0, 0, 0] as Vec3, add: 'AddTranslateOp' },
-  rotateXYZ: { typeName: 'float3', identity: [0, 0, 0] as Vec3, add: 'AddRotateXYZOp' },
-  scale: { typeName: 'float3', identity: [1, 1, 1] as Vec3, add: 'AddScaleOp' },
+/**
+ * Les types d'ops de `UsdGeom.XformOp`, par famille, avec le type de valeur que `Add…Op()` leur donne.
+ * Un op à un axe porte un nombre ; `rotateXYZ` et ses cinq voisins portent trois angles, que leur nom
+ * range dans l'ordre où ils s'appliquent ; `orient` porte un quaternion, `transform` une matrice entière.
+ */
+export const OP_FAMILIES = {
+  translation: { translate: 'double3', translateX: 'double', translateY: 'double', translateZ: 'double' },
+  rotation: { rotateX: 'float', rotateY: 'float', rotateZ: 'float', rotateXYZ: 'float3', rotateXZY: 'float3', rotateYXZ: 'float3', rotateYZX: 'float3', rotateZXY: 'float3', rotateZYX: 'float3', orient: 'quatf' },
+  scale: { scale: 'float3', scaleX: 'float', scaleY: 'float', scaleZ: 'float' },
+  matrix: { transform: 'matrix4d' },
 } as const;
-export type XformOpType = keyof typeof XFORM_OPS;
+export type OpFamily = keyof typeof OP_FAMILIES;
+type Names<T> = T extends unknown ? keyof T : never;
+export type XformOpType = Names<(typeof OP_FAMILIES)[OpFamily]>;
+/** Le type de valeur de chaque type d'op : `translate` → `double3`. */
+export const OP_VALUE_TYPES = Object.assign({}, ...Object.values(OP_FAMILIES)) as Record<XformOpType, string>;
+
+/** Les trois ops que les leçons ajoutent et changent, avec la valeur qui ne transforme rien. */
+export const XFORM_OPS = {
+  translate: { identity: [0, 0, 0] as Vec3 },
+  rotateXYZ: { identity: [0, 0, 0] as Vec3 },
+  scale: { identity: [1, 1, 1] as Vec3 },
+} as const;
+export type EditableOpType = keyof typeof XFORM_OPS;
 
 const PREFIX = 'xformOp:';
 export const ORDER = 'xformOpOrder';
@@ -35,10 +52,14 @@ export const ORDER = 'xformOpOrder';
 export function opName(type: XformOpType): string {
   return PREFIX + type;
 }
-/** Le type d'opération d'un attribut `xformOp:…` ; `undefined` pour un op que le mini moteur ne connaît pas. */
+/** Comme le nom de la méthode de `UsdGeom.Xformable` qui crée l'op : `translate` → `AddTranslateOp`. */
+export function addOpName(type: XformOpType): string {
+  return `Add${type[0].toUpperCase()}${type.slice(1)}Op`;
+}
+/** Le type d'opération d'un attribut `xformOp:…` ; `undefined` pour un nom qui n'en est pas un (op suffixé compris). */
 export function opType(name: string): XformOpType | undefined {
   const type = name.startsWith(PREFIX) ? name.slice(PREFIX.length) : '';
-  return type in XFORM_OPS ? (type as XformOpType) : undefined;
+  return type in OP_VALUE_TYPES ? (type as XformOpType) : undefined;
 }
 
 export const IDENTITY: Matrix4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -73,19 +94,51 @@ function rotation(axis: 0 | 1 | 2, degrees: number): Matrix4 {
   return m;
 }
 
-/** La matrice d'un seul op. `rotateXYZ` tourne autour de X, puis de Y, puis de Z. */
-export function opMatrix(type: XformOpType, [x, y, z]: Vec3): Matrix4 {
-  if (type === 'translate') return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
-  if (type === 'scale') return [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
-  return multiply(multiply(rotation(0, x), rotation(1, y)), rotation(2, z));
+const AXES = { X: 0, Y: 1, Z: 2 } as const;
+const axisOf = (letter: string) => AXES[letter as keyof typeof AXES];
+
+/** La rotation d'un quaternion (partie réelle, puis les trois imaginaires), ramené à la longueur 1. */
+function quaternionMatrix([w, x, y, z]: number[]): Matrix4 {
+  const length = Math.hypot(w, x, y, z) || 1;
+  [w, x, y, z] = [w / length, x / length, y / length, z / length];
+  return [
+    1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0,
+    2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0,
+    2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0,
+    0, 0, 0, 1,
+  ];
+}
+
+/**
+ * La matrice d'un seul op, à partir des nombres de sa valeur, lus à la suite : un pour un op à un axe,
+ * trois pour un triplet, quatre pour un quaternion, seize pour une matrice.
+ * `rotateXYZ` tourne autour de X, puis de Y, puis de Z ; `rotateZYX` dans l'ordre inverse.
+ */
+export function opMatrix(type: XformOpType, numbers: number[]): Matrix4 {
+  if (type === 'transform') return numbers.length === 16 ? [...numbers] : IDENTITY;
+  if (type === 'orient') return numbers.length === 4 ? quaternionMatrix(numbers) : IDENTITY;
+  const family = type.startsWith('translate') ? 'translate' : type.startsWith('scale') ? 'scale' : 'rotate';
+  const letters = type.slice(family.length);
+  // Un op à un axe se ramène à un triplet : sa valeur sur son axe, et ce qui ne change rien sur les deux autres.
+  const triple: number[] = family === 'scale' ? [1, 1, 1] : [0, 0, 0];
+  if (letters.length === 1) triple[axisOf(letters)] = numbers[0] ?? triple[0];
+  else numbers.slice(0, 3).forEach((x, k) => (triple[k] = x));
+  const [x, y, z] = triple;
+  if (family === 'translate') return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  if (family === 'scale') return [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
+  return [...letters].reduce((m, letter) => multiply(m, rotation(axisOf(letter), triple[axisOf(letter)])), IDENTITY);
 }
 
 export interface XformOp {
   /** Le nom de l'attribut : `xformOp:translate`. */
   name: string;
   type: XformOpType;
-  /** La valeur lue ; celle qui ne change rien (translation nulle, échelle de 1) si l'attribut n'en a pas. */
+  /** La valeur lue, en triplet, pour `translate`, `rotateXYZ` et `scale` ; celle qui ne change rien si l'attribut n'en a pas. */
   value: Vec3;
+  /** La valeur telle que Python l'affiche : `(4, 0, 0)`, `90.0` ; `None` si l'attribut n'en a pas. */
+  text: string;
+  /** La matrice de l'op seul. */
+  matrix: Matrix4;
   /** Vrai si `xformOpOrder` cite l'op : lui seul s'applique alors. */
   ordered: boolean;
 }
@@ -100,8 +153,11 @@ function readOp(prim: Prim, name: string, ordered: boolean): XformOp | undefined
   const type = opType(name);
   const view = getAttribute(prim, name);
   if (!type || !view) return undefined;
-  const value = Array.isArray(view.value) && view.value.length === 3 && view.value.every((c) => typeof c === 'number') ? (view.value as Vec3) : XFORM_OPS[type].identity;
-  return { name, type, value, ordered };
+  // Les nombres de la valeur, à la suite : une matrice se lit ligne par ligne.
+  const numbers = view.value === null ? [] : [view.value].flat(2).filter((c): c is number => typeof c === 'number');
+  const identity = type in XFORM_OPS ? XFORM_OPS[type as EditableOpType].identity : ([0, 0, 0] as Vec3);
+  const value = numbers.length === 3 ? (numbers as Vec3) : identity;
+  return { name, type, value, text: pythonText(view.typeName, view.value), matrix: numbers.length ? opMatrix(type, numbers) : IDENTITY, ordered };
 }
 
 /** Comme `xformable.GetOrderedXformOps()` : les ops que cite `xformOpOrder`, dans cet ordre. */
@@ -125,17 +181,17 @@ export function setXformOpOrder(prim: Prim, names: string[]): void {
 }
 
 /**
- * Comme `xformable.AddTranslateOp()` (ou `AddRotateXYZOp`, `AddScaleOp`) : déclare l'attribut de l'op,
- * encore sans valeur, et ajoute son nom à la fin de `xformOpOrder`. Rend le nom de l'attribut.
+ * Comme `xformable.AddTranslateOp()` et ses voisins (`AddRotateXOp`, `AddOrientOp`…) : déclare l'attribut
+ * de l'op, encore sans valeur, et ajoute son nom à la fin de `xformOpOrder`. Rend le nom de l'attribut.
  * Lève une erreur, comme pxr, si la liste cite déjà cet op.
  */
-export function addXformOp(prim: Prim, type: XformOpType, value?: Vec3): string {
+export function addXformOp(prim: Prim, type: XformOpType, value?: Value): string {
   const name = opName(type);
   const order = getXformOpOrder(prim);
   if (order.includes(name)) throw new Error(`The xformOp '${name}' already exists in xformOpOrder [${order.join(', ')}]`);
-  if (!prim.attributes.some((a) => a.name === name)) prim.attributes.push({ name, typeName: XFORM_OPS[type].typeName, qualifiers: [] });
+  if (!prim.attributes.some((a) => a.name === name)) prim.attributes.push({ name, typeName: OP_VALUE_TYPES[type], qualifiers: [] });
   setXformOpOrder(prim, [...order, name]);
-  if (value) setAttribute(prim, name, value as Value);
+  if (value !== undefined) setAttribute(prim, name, value);
   return name;
 }
 
@@ -144,13 +200,13 @@ export function addXformOp(prim: Prim, type: XformOpType, value?: Vec3): string 
  * Le premier op de la liste est le plus extérieur : il déplace le repère dans lequel les suivants agissent.
  */
 export function getLocalTransformation(prim: Prim): Matrix4 {
-  return getOrderedXformOps(prim).reduce((m, op) => multiply(opMatrix(op.type, op.value), m), IDENTITY);
+  return getOrderedXformOps(prim).reduce((m, op) => multiply(op.matrix, m), IDENTITY);
 }
 
 /** Les matrices après chaque op de la liste : le repère du prim, op après op. */
 export function localSteps(prim: Prim): Matrix4[] {
   let m = IDENTITY;
-  return getOrderedXformOps(prim).map((op) => (m = multiply(opMatrix(op.type, op.value), m)));
+  return getOrderedXformOps(prim).map((op) => (m = multiply(op.matrix, m)));
 }
 
 /** Comme `xformable.ComputeLocalToWorldTransform(time)` : la matrice locale, puis celles de tous les ancêtres. */

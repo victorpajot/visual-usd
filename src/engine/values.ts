@@ -3,7 +3,8 @@
  *
  * Un type de valeur se lit en deux morceaux : sa base (`double`, `token`, `color3f`) et, s'il finit par
  * `[]`, le fait que c'est un tableau. Une base à trois composantes (`color3f`, `float3`) s'écrit entre
- * parenthèses, un tableau entre crochets : `[(1, 0, 0), (0, 1, 0)]`.
+ * parenthèses, un tableau entre crochets : `[(1, 0, 0), (0, 1, 0)]`. Un quaternion (`quatf`) a quatre
+ * composantes, une matrice (`matrix4d`) quatre lignes de quatre nombres.
  */
 
 /** Une valeur lue ou écrite : un nombre, un booléen, un texte, ou une liste de valeurs (triplet, tableau). */
@@ -13,6 +14,9 @@ const NUMBERS = new Set(['double', 'float', 'half', 'int']);
 const TEXTS = new Set(['token', 'string']);
 /** Les bases à trois composantes. */
 const TRIPLETS = new Set(['color3f', 'color3d', 'float3', 'double3', 'point3f', 'normal3f', 'vector3f']);
+/** Les quaternions : la partie réelle, puis les trois imaginaires. */
+const QUATERNIONS = new Set(['quatf', 'quatd', 'quath']);
+const MATRIX = 'matrix4d';
 
 export function isArrayType(typeName: string): boolean {
   return typeName.endsWith('[]');
@@ -23,7 +27,7 @@ export function baseType(typeName: string): string {
 }
 export function isKnownType(typeName: string): boolean {
   const base = baseType(typeName);
-  return NUMBERS.has(base) || TEXTS.has(base) || TRIPLETS.has(base) || base === 'bool';
+  return NUMBERS.has(base) || TEXTS.has(base) || TRIPLETS.has(base) || QUATERNIONS.has(base) || base === MATRIX || base === 'bool';
 }
 
 /** Le nom du type d'une valeur, tel que pxr le donne dans ses messages d'erreur. */
@@ -38,7 +42,9 @@ function checkBase(base: string, value: Value): boolean {
   if (NUMBERS.has(base)) return typeof value === 'number' && (base !== 'int' || Number.isInteger(value));
   if (TEXTS.has(base)) return typeof value === 'string';
   if (base === 'bool') return typeof value === 'boolean';
-  return Array.isArray(value) && value.length === 3 && value.every((c) => typeof c === 'number');
+  const numbers = (v: Value, count: number) => Array.isArray(v) && v.length === count && v.every((c) => typeof c === 'number');
+  if (base === MATRIX) return Array.isArray(value) && value.length === 4 && value.every((row) => numbers(row, 4));
+  return numbers(value, QUATERNIONS.has(base) ? 4 : 3);
 }
 
 /** Vrai si la valeur convient au type : `2` pour `double`, `[[1, 0, 0]]` pour `color3f[]`. */
@@ -58,6 +64,8 @@ function formatBase(base: string, value: Value): string {
   // Dans un .usda, un booléen s'écrit 1 ou 0.
   if (typeof value === 'boolean') return value ? '1' : '0';
   if (typeof value === 'number') return String(value);
+  // Une matrice s'écrit avec une espace à l'intérieur de ses parenthèses : `( (1, 0, 0, 0), … )`.
+  if (base === MATRIX && Array.isArray(value[0])) return `( ${value.map((row) => formatBase(base, row)).join(', ')} )`;
   return `(${value.map((c) => formatBase(base, c)).join(', ')})`;
 }
 

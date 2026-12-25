@@ -297,12 +297,12 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: 'xformOp',
-        what: "Un attribut qui porte une opération de transformation : `xformOp:translate`, `xformOp:rotateXYZ`, `xformOp:scale`. USD en connaît d'autres, dont `xformOp:transform`, qui porte une matrice entière.",
+        what: "Un attribut qui porte une opération de transformation. Son nom dit laquelle : une translation (`xformOp:translate`, `translateX`…), une rotation (`rotateX`, `rotateXYZ` et ses autres ordres, `orient`), une échelle (`scale`, `scaleX`…) ou une matrice entière (`transform`).",
         prod: "Les lignes `xformOp:…` d'un prim, dans les propriétés de usdview.",
       },
       en: {
         term: 'xformOp',
-        what: 'An attribute that holds one transform operation: `xformOp:translate`, `xformOp:rotateXYZ`, `xformOp:scale`. USD knows others, among them `xformOp:transform`, which holds a whole matrix.',
+        what: 'An attribute that holds one transform operation. Its name says which: a translation (`xformOp:translate`, `translateX`…), a rotation (`rotateX`, `rotateXYZ` and its other orders, `orient`), a scale (`scale`, `scaleX`…) or a whole matrix (`transform`).',
         prod: 'The `xformOp:…` rows of a prim, in the usdview properties.',
       },
     },

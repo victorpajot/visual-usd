@@ -16,7 +16,7 @@ import runpy
 from pathlib import Path
 
 import pytest
-from pxr import Sdf, Usd, UsdGeom
+from pxr import Gf, Sdf, Usd, UsdGeom
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
@@ -125,7 +125,24 @@ def test_operations_sur_les_paths():
         assert Sdf.Path(path).HasPrefix(prefix) == result, (path, prefix)
 
 
-ADD_OP = {"translate": "AddTranslateOp", "rotateXYZ": "AddRotateXYZOp", "scale": "AddScaleOp"}
+def op_value(type_name, value):
+    """La valeur du JSON, dans le type que l'op attend : un nombre, un triplet, un quaternion, une matrice."""
+    if type_name == "orient":
+        return Gf.Quatf(*value)
+    if type_name == "transform":
+        return Gf.Matrix4d(*[number for row in value for number in row])
+    return tuple(value) if isinstance(value, list) else value
+
+
+def test_types_d_ops_identiques_a_pxr():
+    """Tous les types d'ops de UsdGeom.XformOp, et le type de valeur que leur donne Add…Op()."""
+    found = []
+    for name in dir(UsdGeom.XformOp):
+        if name.startswith("Type") and name not in ("Type", "TypeInvalid"):
+            stage = Usd.Stage.CreateInMemory()
+            op = getattr(UsdGeom.Xformable(stage.DefinePrim("/Prim", "Xform")), f"Add{name[4:]}Op")()
+            found.append([str(op.GetOpName()).removeprefix("xformOp:"), str(op.GetAttr().GetTypeName())])
+    assert sorted(found) == FIXTURES["opTypes"]
 
 
 @pytest.mark.parametrize("ops,expected", FIXTURES["xformCases"], ids=lambda value: None)
@@ -134,8 +151,9 @@ def test_matrice_locale_identique_a_xformable(ops, expected):
     xform = UsdGeom.Xformable(stage.DefinePrim("/Prim", "Xform"))
     ordered = []
     for type_name, value, in_order in ops:
-        op = getattr(xform, ADD_OP[type_name])()
-        op.Set(tuple(value))
+        # translate → AddTranslateOp, rotateX → AddRotateXOp.
+        op = getattr(xform, f"Add{type_name[0].upper()}{type_name[1:]}Op")()
+        assert op.Set(op_value(type_name, value))
         if in_order:
             ordered.append(op)
     xform.SetXformOpOrder(ordered)

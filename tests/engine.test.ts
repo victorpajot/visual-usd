@@ -245,6 +245,26 @@ describe('transformations', () => {
     expect(getXformOpOrder(pole)).toEqual([]);
     expect(getLocalTransformation(pole)).toEqual(IDENTITY);
   });
+  test('les autres types d\'ops se lisent dans un fichier : un axe seul, un quaternion, une matrice', () => {
+    const stage = parseUsda(`#usda 1.0
+def Cube "Crate"
+{
+    quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+    float xformOp:rotateZ = 90
+    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 5, 1) )
+    double xformOp:translateX = 2
+    uniform token[] xformOpOrder = ["xformOp:translateX", "xformOp:rotateZ", "xformOp:transform", "xformOp:orient"]
+}
+`);
+    const crate = stage.getPrimAtPath('/Crate')!;
+    expect(getOrderedXformOps(crate).map((op) => op.text)).toEqual(['2.0', '90.0', '( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 5, 1) )', '(0.5, 0.5, 0.5, 0.5)']);
+    near(extractTranslation(getLocalTransformation(crate)), [2, 0, 5]);
+    // Le quaternion (0.5, 0.5, 0.5, 0.5) envoie X sur Y, puis rotateZ tourne Y vers -X.
+    near(transformPoint(getLocalTransformation(crate), [1, 0, 0]), [1, 0, 5]);
+    expect(exportToString(stage)).toContain('matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 5, 1) )');
+    // Un op suffixé n'est pas lu par le mini moteur : il reste écrit, sans effet.
+    expect(getXformOps(parseUsda('#usda 1.0\ndef Cube "Crate"\n{\n    double3 xformOp:translate:pivot = (1, 0, 0)\n}\n').getPrimAtPath('/Crate')!)).toEqual([]);
+  });
   test('la matrice monde cumule les ancêtres ; le fichier relu donne les mêmes matrices', () => {
     const stage = transforms.buildStage();
     const world = (path: string) => extractTranslation(computeLocalToWorldTransform(stage, stage.getPrimAtPath(path)!));

@@ -4,7 +4,7 @@
    * puis ceux que le fichier écrit sans que la liste les cite.
    */
   import type { Prim } from '../../engine/stage';
-  import { getXformOps } from '../../engine/xform';
+  import { getXformOps, XFORM_OPS } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
   import { vecText } from './frontView';
 
@@ -20,7 +20,7 @@
       <li class={{ out: !op.ordered, hl: highlight === op.name }}>
         <span class="rank">{op.ordered ? k + 1 : '–'}</span>
         <span class="aname">{op.name}</span>
-        {#if values}<span class="val">{vecText(op.value)}</span>{/if}
+        {#if values}<span class="val">{op.type in XFORM_OPS ? vecText(op.value) : op.text}</span>{/if}
         {#if !op.ordered}<span class="why">{L[locale].ignored}</span>{/if}
       </li>
     {/each}
