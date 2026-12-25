@@ -213,8 +213,10 @@ def test_matrice_locale_identique_a_xformable(ops, expected):
 
 
 @pytest.mark.parametrize("lesson_id", sorted(LESSONS))
-def test_script_identique_au_moteur(lesson_id, capsys):
+def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     ref = LESSONS[lesson_id]
+    # Le script écrit ou ouvre shot.usda dans le dossier courant : chaque test a le sien.
+    monkeypatch.chdir(tmp_path)
     env = runpy.run_path(str(ROOT / ref["script"]))
     stage = env["stage"]
     assert prims_of(stage) == ref["default"]["prims"]

@@ -1819,30 +1819,46 @@
       "Xform"
      ],
      [
-      "/Set/Ball",
+      "/Set/Props",
+      "Xform"
+     ],
+     [
+      "/Set/Props/Ball",
       "Sphere"
      ],
      [
-      "/Set/Crate",
+      "/Set/Props/Crate",
       "Cube"
+     ],
+     [
+      "/Set/Pole",
+      "Cylinder"
      ]
     ],
     "defaultPrim": "",
     "authored": [],
     "xforms": [],
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
     "results": [
      [
       "/Set",
       "Xform"
      ],
      [
-      "/Set/Ball",
+      "/Set/Props",
+      "Xform"
+     ],
+     [
+      "/Set/Props/Ball",
       "Sphere"
      ],
      [
-      "/Set/Crate",
+      "/Set/Props/Crate",
       "Cube"
+     ],
+     [
+      "/Set/Pole",
+      "Cylinder"
      ]
     ]
    },
@@ -1859,14 +1875,18 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -1880,6 +1900,10 @@
        "Xform"
       ],
       [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
        "/Ball",
        "Sphere"
       ]
@@ -1887,7 +1911,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -1901,14 +1925,18 @@
        "Xform"
       ],
       [
-       "/World/Ball",
+       "/World/Props",
+       "Xform"
+      ],
+      [
+       "/World/Props/Ball",
        "Sphere"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -1922,6 +1950,10 @@
        "Xform"
       ],
       [
+       "/World/Props",
+       "Xform"
+      ],
+      [
        "/Ball",
        "Sphere"
       ]
@@ -1929,7 +1961,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -1943,14 +1975,18 @@
        "Xform"
       ],
       [
-       "/Shot/Ball",
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
+       "/Shot/Props/Ball",
        "Sphere"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -1964,6 +2000,10 @@
        "Xform"
       ],
       [
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
        "/Ball",
        "Sphere"
       ]
@@ -1971,7 +2011,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -1985,18 +2025,22 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2010,7 +2054,11 @@
        "Xform"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Crate",
        "Cube"
       ],
       [
@@ -2021,7 +2069,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -2035,18 +2083,22 @@
        "Xform"
       ],
       [
-       "/World/Ball",
+       "/World/Props",
+       "Xform"
+      ],
+      [
+       "/World/Props/Ball",
        "Sphere"
       ],
       [
-       "/World/Crate",
+       "/World/Props/Crate",
        "Cube"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2060,7 +2112,11 @@
        "Xform"
       ],
       [
-       "/World/Crate",
+       "/World/Props",
+       "Xform"
+      ],
+      [
+       "/World/Props/Crate",
        "Cube"
       ],
       [
@@ -2071,7 +2127,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -2085,18 +2141,22 @@
        "Xform"
       ],
       [
-       "/Shot/Ball",
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
+       "/Shot/Props/Ball",
        "Sphere"
       ],
       [
-       "/Shot/Crate",
+       "/Shot/Props/Crate",
        "Cube"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2110,7 +2170,11 @@
        "Xform"
       ],
       [
-       "/Shot/Crate",
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
+       "/Shot/Props/Crate",
        "Cube"
       ],
       [
@@ -2121,7 +2185,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -2135,22 +2199,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
       ],
       [
-       "/Set/Pylon",
-       "Cone"
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2164,12 +2232,16 @@
        "Xform"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Crate",
        "Cube"
       ],
       [
-       "/Set/Pylon",
-       "Cone"
+       "/Set/Pole",
+       "Cylinder"
       ],
       [
        "/Ball",
@@ -2179,7 +2251,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -2193,22 +2265,26 @@
        "Xform"
       ],
       [
-       "/World/Ball",
+       "/World/Props",
+       "Xform"
+      ],
+      [
+       "/World/Props/Ball",
        "Sphere"
       ],
       [
-       "/World/Crate",
+       "/World/Props/Crate",
        "Cube"
       ],
       [
-       "/World/Pylon",
-       "Cone"
+       "/World/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2222,12 +2298,16 @@
        "Xform"
       ],
       [
-       "/World/Crate",
+       "/World/Props",
+       "Xform"
+      ],
+      [
+       "/World/Props/Crate",
        "Cube"
       ],
       [
-       "/World/Pylon",
-       "Cone"
+       "/World/Pole",
+       "Cylinder"
       ],
       [
        "/Ball",
@@ -2237,7 +2317,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     },
     {
      "values": {
@@ -2251,22 +2331,26 @@
        "Xform"
       ],
       [
-       "/Shot/Ball",
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
+       "/Shot/Props/Ball",
        "Sphere"
       ],
       [
-       "/Shot/Crate",
+       "/Shot/Props/Crate",
        "Cube"
       ],
       [
-       "/Shot/Pylon",
-       "Cone"
+       "/Shot/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
     },
     {
      "values": {
@@ -2280,12 +2364,16 @@
        "Xform"
       ],
       [
-       "/Shot/Crate",
+       "/Shot/Props",
+       "Xform"
+      ],
+      [
+       "/Shot/Props/Crate",
        "Cube"
       ],
       [
-       "/Shot/Pylon",
-       "Cone"
+       "/Shot/Pole",
+       "Cylinder"
       ],
       [
        "/Ball",
@@ -2295,7 +2383,7 @@
      "defaultPrim": "",
      "authored": [],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Cube \"Crate\"\n    {\n    }\n\n    def Cone \"Pylon\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
     }
    ]
   },

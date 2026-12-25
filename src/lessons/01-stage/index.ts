@@ -2,19 +2,26 @@ import { Stage } from '../../engine/stage';
 import type { LessonModule, ParamValues } from '../types';
 import source from '../../../python/lecons/01_stage.py?raw';
 
-/** Les enfants du prim parent, dans l'ordre où le script les définit. Le réglage `count` garde les premiers. */
-export const CHILDREN = [
-  { name: 'Ball', typeName: 'Sphere' },
-  { name: 'Crate', typeName: 'Cube' },
-  { name: 'Pylon', typeName: 'Cone' },
+/**
+ * La scène fil rouge du site, `shot.usda` : cette leçon crée ses cinq prims, les suivantes ouvrent le fichier
+ * et le complètent. Les géométries, dans l'ordre où le script les définit, avec le groupe qui les range ;
+ * le réglage `count` garde les premières.
+ */
+export const SHAPES = [
+  { group: '/Props', name: 'Ball', typeName: 'Sphere' },
+  { group: '/Props', name: 'Crate', typeName: 'Cube' },
+  { group: '', name: 'Pole', typeName: 'Cylinder' },
 ] as const;
+
+/** Le nombre de groupes définis avant les géométries : le parent, puis `Props`. */
+export const GROUPS = 2;
 
 /** Les appels à `DefinePrim` de la leçon, dans l'ordre : [path, type]. Les cas pratiques les rejouent un par un. */
 export function definitions(values: ParamValues): [string, string][] {
   const root = `/${values.rootName}`;
-  const out: [string, string][] = [[root, 'Xform']];
-  CHILDREN.slice(0, Number(values.count)).forEach((c, k) => {
-    out.push([k === 0 && values.ballAtRoot ? `/${c.name}` : `${root}/${c.name}`, c.typeName]);
+  const out: [string, string][] = [[root, 'Xform'], [`${root}/Props`, 'Xform']];
+  SHAPES.slice(0, Number(values.count)).forEach((s, k) => {
+    out.push([k === 0 && values.ballAtRoot ? `/${s.name}` : `${root}${s.group}/${s.name}`, s.typeName]);
   });
   return out;
 }
@@ -23,7 +30,7 @@ export const lesson: LessonModule = {
   id: 'stage',
   order: 1,
   params: [
-    { id: 'count', kind: 'range', min: 1, max: 3, step: 1, default: 2 },
+    { id: 'count', kind: 'range', min: 1, max: 3, step: 1, default: 3 },
     { id: 'rootName', kind: 'choice', options: ['Set', 'World', 'Shot'], default: 'Set' },
     { id: 'ballAtRoot', kind: 'toggle', default: false },
   ],
@@ -38,7 +45,7 @@ export const lesson: LessonModule = {
     {
       src: '/captures/stage-prim-tree.png',
       width: 760,
-      height: 198,
+      height: 270,
       caption: {
         fr: 'Le fichier de cette leçon, ouvert dans usdview : une ligne par {{or:prim}}, les enfants en retrait sous leur parent.',
         en: "This lesson's file, opened in usdview: one row per {{or:prim}}, children indented under their parent.",
@@ -75,12 +82,12 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        "`from pxr import Usd` charge le module `Usd` de l'API : c'est lui qui contient le stage et les prims.{{note:L'API s'installe avec `pip install usd-core` ; Houdini et Maya la fournissent déjà dans leur Python.}}\n\n`Usd.Stage.CreateInMemory()` rend un {{turquoise:stage}} vide. `Usd.Stage.Open(\"shot.usda\")` rendrait celui d'un fichier.\n\n`stage.DefinePrim(path, type)` crée un {{or:prim}} et rend un objet `Usd.Prim`, par lequel on l'interroge ensuite.\n\n`prim.GetPath()` rend son {{vert:path}}, `prim.GetTypeName()` son {{violet:type}}.",
+        "`from pxr import Usd` charge le module `Usd` de l'API : c'est lui qui contient le stage et les prims.{{note:L'API s'installe avec `pip install usd-core` ; Houdini et Maya la fournissent déjà dans leur Python.}}\n\n`Usd.Stage.CreateNew(\"shot.usda\")` rend un {{turquoise:stage}} vide et crée son {{ciel:fichier}}. `Usd.Stage.Open(\"shot.usda\")` rend le stage d'un fichier qui existe déjà : c'est par là que commencent les leçons suivantes.\n\n`stage.DefinePrim(path, type)` crée un {{or:prim}} et rend un objet `Usd.Prim`, par lequel on l'interroge ensuite.\n\n`prim.GetPath()` rend son {{vert:path}}, `prim.GetTypeName()` son {{violet:type}}.\n\n`stage.Save()` écrit le {{ciel:fichier}}. Avant cet appel, les prims existent dans le stage, pas encore sur le disque.",
       render:
         "L'arbre du {{turquoise:stage}} et ses {{or:prims}} dans l'espace : touche un prim pour le repérer. Le fichier n'écrit encore aucun attribut, donc chaque prim garde la taille par défaut de son {{violet:type}}, centré à l'origine.",
       backstage: "Le {{ciel:fichier .usda}} de ce {{turquoise:stage}}, c'est-à-dire le format texte d'USD. Modifie le texte : l'arbre et la vue 3D suivent.",
       params: {
-        count: "Nombre d'enfants",
+        count: 'Nombre de géométries',
         rootName: 'Nom du parent',
         ballAtRoot: 'Ball sous le root',
       },
@@ -110,12 +117,12 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        '`from pxr import Usd` loads the `Usd` module of the API: it holds the stage and the prims.{{note:The API installs with `pip install usd-core`; Houdini and Maya already ship it in their Python.}}\n\n`Usd.Stage.CreateInMemory()` returns an empty {{turquoise:stage}}. `Usd.Stage.Open("shot.usda")` would return the one of a file.\n\n`stage.DefinePrim(path, type)` creates a {{or:prim}} and returns a `Usd.Prim` object, used to query it afterwards.\n\n`prim.GetPath()` returns its {{vert:path}}, `prim.GetTypeName()` its {{violet:type}}.',
+        '`from pxr import Usd` loads the `Usd` module of the API: it holds the stage and the prims.{{note:The API installs with `pip install usd-core`; Houdini and Maya already ship it in their Python.}}\n\n`Usd.Stage.CreateNew("shot.usda")` returns an empty {{turquoise:stage}} and creates its {{ciel:file}}. `Usd.Stage.Open("shot.usda")` returns the stage of a file that already exists: this is how the next lessons start.\n\n`stage.DefinePrim(path, type)` creates a {{or:prim}} and returns a `Usd.Prim` object, used to query it afterwards.\n\n`prim.GetPath()` returns its {{vert:path}}, `prim.GetTypeName()` its {{violet:type}}.\n\n`stage.Save()` writes the {{ciel:file}}. Before that call, the prims exist on the stage, not yet on disk.',
       render:
         'The tree of the {{turquoise:stage}} and its {{or:prims}} in space: tap a prim to spot it. The file writes no attribute yet, so each prim keeps the default size of its {{violet:type}}, centred at the origin.',
       backstage: "The {{ciel:.usda file}} of this {{turquoise:stage}}, that is USD's text format. Edit the text: the tree and the 3D view follow.",
       params: {
-        count: 'Number of children',
+        count: 'Number of shapes',
         rootName: 'Parent name',
         ballAtRoot: 'Ball under the root',
       },
