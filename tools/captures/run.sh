@@ -15,9 +15,12 @@ export CAPTURE_OUT="$root/public/captures"
 export QT_SCALE_FACTOR=2
 mkdir -p "$CAPTURE_OUT"
 
-for lesson in stage attributes paths schemas transforms animation; do
+# CAPTURE_ONLY="layer" ne refait que les captures des leçons nommées.
+for lesson in ${CAPTURE_ONLY:-stage attributes paths schemas transforms animation layer}; do
   # Le fichier de la leçon, tel que le mini moteur l'écrit pour les réglages par défaut.
-  python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson.usda" <<'PY'
+  # Il s'appelle shot.usda, comme dans les leçons : usdview affiche le nom du layer.
+  mkdir -p "$work/$lesson"
+  python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson/shot.usda" <<'PY'
 import json, sys
 fixtures, lesson, target = sys.argv[1:]
 open(target, "w").write(json.load(open(fixtures))["lessons"][lesson]["default"]["usda"])
@@ -26,6 +29,7 @@ PY
   select=/Set/Props/Ball
   [ "$lesson" = schemas ] && select=/Set/Props/Crate
   [ "$lesson" = transforms ] && select=/Set/Pole
+  [ "$lesson" = layer ] && select=/Set/Props/Crate
   CAPTURE_LESSON="$lesson" testusdview --defaultsettings --complexity high --select "$select" \
-    --testScript "$root/tools/captures/shots.py" "$work/$lesson.usda"
+    --testScript "$root/tools/captures/shots.py" "$work/$lesson/shot.usda"
 done

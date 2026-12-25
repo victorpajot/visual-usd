@@ -40,6 +40,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
+  - `blocks.ts` : les schémas qu'une leçon déclare dans son module (`figures`, `worked`, `controls`) : extraits de fichier, tableaux, pile de layers, vue de face, réglages. `src/app/figures/Blocks.svelte` les dessine.
   - `lexicon.ts` : le lexique, source unique des définitions ; les leçons citent ses entrées par id.
 - `src/app/` : le shell (Svelte 5) : routes `/fr` et `/en`, en-tête « Chapitre › Étape », onglets, panneau de réglages.
   - `figures/` : les schémas et les cas pratiques, cités par id depuis les leçons (`figures/index.ts`).
@@ -80,6 +81,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 4. Schémas et classes Python | `size` de Crate réécrit par `UsdGeom.Cube`, le Scope `/Set/Lights`, `apiSchemas` sur Ball |
 | 5. Transformations | les xformOps de Ball, Pole et Props |
 | 6. Valeurs animées | trois time samples sur `xformOp:translate` de Ball, `startTimeCode` et `endTimeCode` |
+| 7. Un layer, des opinions | `primvars:displayColor` de Crate |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

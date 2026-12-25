@@ -7,6 +7,7 @@
  */
 import type { Stage } from '../engine/stage';
 import type { Value } from '../engine/values';
+import type { Block, Env, Line } from './blocks';
 
 export type Locale = 'fr' | 'en';
 export const LOCALES: Locale[] = ['fr', 'en'];
@@ -149,8 +150,21 @@ export interface LessonModule {
    * l'interpolation ; la vue 3D et le tableau des attributs lisent les valeurs à ce time code.
    */
   showTime?: boolean;
+  /**
+   * La leçon montre les layers : dans le Rendu, ce que chaque layer écrit pour le prim choisi (son prim spec).
+   */
+  showLayers?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
+  /**
+   * Les schémas que la leçon déclare elle-même (src/lessons/blocks.ts), par id : `ideaFigures` et
+   * `formulaFigure` les citent comme ceux de src/app/figures.
+   */
+  figures?: Record<string, (env: Env) => Block[]>;
+  /** Les lignes des cas pratiques que la leçon déclare elle-même, par id (`cases[].worked`). */
+  worked?: Record<string, (env: Env) => Line[]>;
+  /** Les réglages que le lecteur change sur place dans ces schémas, avec leur valeur de départ. */
+  controls?: Record<string, number | string>;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */
   ideaFigures: string[];
   /** Le schéma de l'onglet Formule, sous sa lecture (id de src/app/figures). */

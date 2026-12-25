@@ -3,6 +3,8 @@
  * composant et ses propriétés sont déclarés ici. Tous reçoivent `locale` et `values` (les réglages).
  */
 import type { Component } from 'svelte';
+import type { LessonModule } from '../../lessons/types';
+import Declared from './Declared.svelte';
 import StageFromFiles from './StageFromFiles.svelte';
 import TreeFigure from './TreeFigure.svelte';
 import StageCases from './StageCases.svelte';
@@ -69,3 +71,10 @@ export const FIGURES: Record<string, FigureDef> = {
   defaultValueCases: { is: AnimCases, props: { which: 'defaultValueCases' } },
   timeRangeCases: { is: AnimCases, props: { which: 'timeRangeCases' } },
 };
+
+/** Le schéma d'un id : un composant du registre, ou un schéma que la leçon déclare elle-même. */
+export function figureOf(lesson: LessonModule, id: string | undefined): FigureDef | undefined {
+  if (!id) return undefined;
+  if (FIGURES[id]) return FIGURES[id];
+  return lesson.figures?.[id] || lesson.worked?.[id] ? { is: Declared, props: { lesson, id } } : undefined;
+}

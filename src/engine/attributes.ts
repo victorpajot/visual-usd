@@ -124,3 +124,11 @@ export function clearAttribute(prim: Prim, name: string): void {
   written.value = undefined;
   delete written.timeSamples;
 }
+
+/**
+ * Comme `attr.GetResolveInfo(time).GetSource()`, tel que Python l'affiche : d'où le stage tire la valeur.
+ * Une valeur par défaut ou des time samples écrits dans un layer, le fallback du schéma, ou rien.
+ */
+export function resolveInfoSource(view: AttributeView): string {
+  return `Usd.ResolveInfoSource${{ samples: 'TimeSamples', authored: 'Default', fallback: 'Fallback', none: 'None' }[view.source]}`;
+}

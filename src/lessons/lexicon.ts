@@ -626,6 +626,87 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'layer',
+    color: 'ciel',
+    api: 'stage.GetRootLayer()',
+    texts: {
+      fr: {
+        term: 'layer',
+        what: 'Un fichier de scène USD et ce qu\'il contient : les prims, les attributs et les métadonnées que quelqu\'un y a écrits.',
+        prod: 'Dans usdview, l\'onglet Layer Stack liste les layers qui parlent du prim choisi.',
+      },
+      en: {
+        term: 'layer',
+        what: 'A USD scene file and what it contains: the prims, attributes and metadata someone wrote in it.',
+        prod: 'In usdview, the Layer Stack tab lists the layers that talk about the selected prim.',
+      },
+    },
+  },
+  {
+    id: 'rootLayer',
+    color: 'ciel',
+    api: 'stage.GetRootLayer()',
+    texts: {
+      fr: {
+        term: 'root layer',
+        what: 'Le layer passé à `Usd.Stage.Open` : celui par lequel le stage commence sa lecture.',
+        prod: 'Le fichier donné à usdview sur la ligne de commande : `usdview shot.usda`.',
+      },
+      en: {
+        term: 'root layer',
+        what: 'The layer passed to `Usd.Stage.Open`: the one the stage starts reading from.',
+        prod: 'The file given to usdview on the command line: `usdview shot.usda`.',
+      },
+    },
+  },
+  {
+    id: 'opinion',
+    texts: {
+      fr: {
+        term: 'opinion',
+        what: 'Ce qu\'un layer écrit sur un prim ou un attribut : son existence, son type, une valeur.',
+        prod: 'La ligne `double size = 2` de `shot.usda` est une opinion sur la taille de Crate.',
+      },
+      en: {
+        term: 'opinion',
+        what: 'What a layer writes about a prim or an attribute: its existence, its type, a value.',
+        prod: 'The line `double size = 2` of `shot.usda` is an opinion about the size of Crate.',
+      },
+    },
+  },
+  {
+    id: 'primSpec',
+    api: 'layer.GetPrimAtPath(path)',
+    texts: {
+      fr: {
+        term: 'prim spec',
+        what: 'Ce qu\'un layer écrit pour un prim : son genre (`def`), son type et ses attributs écrits. Un objet `Sdf.PrimSpec`.',
+        prod: '`prim.GetPrimStack()` rend les prim specs dont un prim est fait, un par layer qui parle de lui.',
+      },
+      en: {
+        term: 'prim spec',
+        what: 'What a layer writes for a prim: its specifier (`def`), its type and its written attributes. An `Sdf.PrimSpec` object.',
+        prod: '`prim.GetPrimStack()` returns the prim specs a prim is made of, one per layer that talks about it.',
+      },
+    },
+  },
+  {
+    id: 'sdf',
+    api: 'from pxr import Sdf',
+    texts: {
+      fr: {
+        term: 'Sdf',
+        what: 'Le module Python qui lit et écrit les layers : `Sdf.Layer`, `Sdf.PrimSpec`, `Sdf.Path`. Le module `Usd` s\'appuie sur lui.',
+        prod: '`Sdf.Path`, vu dans la leçon Paths et hiérarchie, vient de ce module.',
+      },
+      en: {
+        term: 'Sdf',
+        what: 'The Python module that reads and writes layers: `Sdf.Layer`, `Sdf.PrimSpec`, `Sdf.Path`. The `Usd` module builds on it.',
+        prod: '`Sdf.Path`, seen in the Paths and hierarchy lesson, comes from this module.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {
