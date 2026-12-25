@@ -19,6 +19,10 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "La boîte englobante de la géométrie dans son espace local, donnée par deux coins. Les logiciels s'en servent pour cadrer et pour écarter ce qui est hors champ, sans lire la géométrie. `Set` sur `radius` ne la recalcule pas.",
     en: 'The bounding box of the geometry in its local space, given by two corners. Applications use it to frame and to cull what is out of view, without reading the geometry. `Set` on `radius` does not recompute it.',
   },
+  guideVisibility: {
+    fr: "Dit si la géométrie de `purpose` `guide`, sur ce prim et dessous, est visible : `inherited`, `invisible` ou `visible`. Son fallback est `invisible`. Apporté par l'API schema `VisibilityAPI`.",
+    en: 'Tells whether geometry of `purpose` `guide`, on this prim and below, is visible: `inherited`, `invisible` or `visible`. Its fallback is `invisible`. Brought by the `VisibilityAPI` API schema.',
+  },
   height: {
     fr: 'La longueur de la forme le long de son axe.',
     en: 'The length of the shape along its axis.',
@@ -35,6 +39,10 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "L'opacité du prim dans un viewport, de 0 (transparent) à 1 (opaque). Comme la couleur, c'est un tableau.",
     en: 'The opacity of the prim in a viewport, from 0 (transparent) to 1 (opaque). Like the colour, it is an array.',
   },
+  proxyVisibility: {
+    fr: "Dit si la géométrie de `purpose` `proxy`, sur ce prim et dessous, est visible. `inherited` : comme pour son parent. Apporté par l'API schema `VisibilityAPI`.",
+    en: 'Tells whether geometry of `purpose` `proxy`, on this prim and below, is visible. `inherited`: same as for its parent. Brought by the `VisibilityAPI` API schema.',
+  },
   purpose: {
     fr: 'À quoi sert le prim : `render` pour la géométrie du rendu final, `proxy` pour sa version légère de viewport, `guide` pour les aides visuelles, `default` pour tout le reste. Le viewport et le moteur de rendu choisissent chacun les purposes qu\'ils montrent.',
     en: 'What the prim is for: `render` for final-render geometry, `proxy` for its lightweight viewport version, `guide` for visual helpers, `default` for everything else. The viewport and the renderer each choose which purposes they show.',
@@ -42,6 +50,10 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
   radius: {
     fr: 'Le rayon de la forme, dans son espace local.',
     en: 'The radius of the shape, in its local space.',
+  },
+  renderVisibility: {
+    fr: "Dit si la géométrie de `purpose` `render`, sur ce prim et dessous, est visible. `inherited` : comme pour son parent. Apporté par l'API schema `VisibilityAPI`.",
+    en: 'Tells whether geometry of `purpose` `render`, on this prim and below, is visible. `inherited`: same as for its parent. Brought by the `VisibilityAPI` API schema.',
   },
   size: {
     fr: "La longueur d'un côté du cube.",

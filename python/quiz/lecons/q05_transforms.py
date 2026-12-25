@@ -1,4 +1,4 @@
-"""Quiz de la leçon 4, « Transformations ».
+"""Quiz de la leçon 5, « Transformations ».
 
 Niveau 1 : reconnaître un xformOp, le rôle de xformOpOrder, l'effet de l'ordre, local et monde.
 Niveau 2 : prédire ce qu'affiche un script (Add…Op, SetXformOpOrder, GetLocalTransformation,

@@ -23,6 +23,9 @@
   import UsdaEditor from './views/UsdaEditor.svelte';
   import HierarchyPanel from './views/HierarchyPanel.svelte';
   import XformPanel from './views/XformPanel.svelte';
+  import SchemaPanel from './views/SchemaPanel.svelte';
+  import AttributesByOwner from './figures/AttributesByOwner.svelte';
+  import { API_MODULES, applyAPI, setTypeName } from '../engine/schemas';
   import { addOpName, addXformOp, getXformOpOrder, opName, type EditableOpType } from '../engine/xform';
   import { visibilityMarks } from './figures/visibility';
   import SettingsDrawer, { visibleParams } from './SettingsDrawer.svelte';
@@ -43,9 +46,10 @@
   let values = $state(defaultValues(lesson));
   /**
    * Les changements faits dans le Rendu, dans l'ordre : chacun rejoue un `Set` (ou un `Clear`, valeur `null`)
-   * sur le stage des réglages, ou l'ajout d'un xformOp (`add`). Changer un réglage repart du stage de la leçon.
+   * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
+   * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string };
   let edits = $state.raw<Edit[]>([]);
   $effect(() => {
     JSON.stringify(values);
@@ -56,9 +60,12 @@
     for (const e of edits) {
       const prim = edited.getPrimAtPath(e.path);
       if (!prim) continue;
-      if (e.add) {
+      if (e.typeName !== undefined) setTypeName(prim, e.typeName);
+      else if (e.api) applyAPI(prim, e.api);
+      else if (e.add) {
         if (!getXformOpOrder(prim).includes(opName(e.add))) addXformOp(prim, e.add);
-      } else if (e.value === null) clearAttribute(prim, e.name);
+      } else if (!getAttribute(prim, e.name)) continue;
+      else if (e.value === null) clearAttribute(prim, e.name);
       else setAttribute(prim, e.name, e.value);
     }
     return edited;
@@ -67,6 +74,14 @@
     const typeName = getAttribute(stage.getPrimAtPath(path)!, name)!.typeName;
     const call = `stage.GetPrimAtPath("${path}").GetAttribute("${name}").${value === null ? 'Clear()' : `Set(${formatValue(typeName, value)})`}`;
     edits = [...edits.filter((e) => e.path !== path || e.name !== name), { path, name, value, call }];
+  }
+  function setType(path: string, typeName: string) {
+    const call = `stage.GetPrimAtPath("${path}").SetTypeName("${typeName}")`;
+    edits = [...edits.filter((e) => e.path !== path || e.typeName === undefined), { path, name: '=type', value: null, call, typeName }];
+  }
+  function applyApi(path: string, api: string) {
+    const call = `${API_MODULES[api]}.${api}.Apply(stage.GetPrimAtPath("${path}"))`;
+    edits = [...edits, { path, name: `+${api}`, value: null, call, api }];
   }
   function addOp(path: string, type: EditableOpType) {
     const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${addOpName(type)}()`;
@@ -184,13 +199,26 @@
           {/if}
         </div>
       {/if}
+      {#if lesson.showSchemas}
+        <!-- Sous la vue 3D : le type du prim choisi, sa lignée et ses API schemas. -->
+        <div class="pane xform">
+          <h4>{t('schemaOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim}
+            <SchemaPanel prim={selectedPrim} {locale} ontype={(typeName) => setType(selectedPrim.path, typeName)} onapply={(api) => applyApi(selectedPrim.path, api)} />
+          {:else}
+            <p class="pick">{t('pickPrimSchema')}</p>
+          {/if}
+        </div>
+      {/if}
       {#if lesson.showAttributes}
         <div class="pane">
           <div class="attr-head">
             <h4>{t('attributesOf')} {selectedPrim?.path ?? '…'}</h4>
             {#if edits.length}<button class="undo" onclick={() => (edits = [])}>{t('usdaReset')}</button>{/if}
           </div>
-          {#if selectedPrim}
+          {#if selectedPrim && lesson.showSchemas}
+            <AttributesByOwner prim={selectedPrim} {locale} {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+          {:else if selectedPrim}
             <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else}
             <p class="pick">{t('pickPrim')}</p>
@@ -200,7 +228,7 @@
       {/if}
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
-      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} focusPrim={lesson.focusPrim} />
+      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} showSchemas={lesson.showSchemas} focusPrim={lesson.focusPrim} />
     {:else if tab === 'quiz'}
       <QuizTab lessonId={lesson.id} {locale} />
     {/if}

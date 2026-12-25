@@ -293,6 +293,174 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'schemaClass',
+    color: 'violet',
+    api: "UsdGeom.Cube(prim)",
+    texts: {
+      fr: {
+        term: "classe de schéma",
+        what: "La classe Python d'un schéma, rangée dans un module de la librairie : `UsdGeom.Cube`. `Classe(prim)` construit un objet qui pointe vers le prim et porte les fonctions du schéma. Rien n'est écrit dans le fichier.",
+        prod: "`UsdGeom` porte les classes de géométrie, `UsdLux` celles des lights, `UsdShade` celles des materials.",
+      },
+      en: {
+        term: "schema class",
+        what: "The Python class of a schema, kept in a module of the library: `UsdGeom.Cube`. `Class(prim)` builds an object that points to the prim and carries the functions of the schema. Nothing is written to the file.",
+        prod: "`UsdGeom` holds the geometry classes, `UsdLux` those of lights, `UsdShade` those of materials.",
+      },
+    },
+  },
+  {
+    id: 'isA',
+    api: "prim.IsA(UsdGeom.Xformable)",
+    texts: {
+      fr: {
+        term: "IsA",
+        what: "La question posée à un prim : ton type est-il cette classe, ou en hérite-t-il ? Les schémas forment un arbre : une `Sphere` est aussi un `Gprim`, un `Boundable`, un `Xformable`, un `Imageable`.",
+        prod: "Trier les prims d'un stage : tout ce qui se transforme avec `Xformable`, toute la géométrie avec `Gprim`.",
+      },
+      en: {
+        term: "IsA",
+        what: "The question asked of a prim: is your type this class, or does it inherit from it? Schemas form a tree: a `Sphere` is also a `Gprim`, a `Boundable`, an `Xformable`, an `Imageable`.",
+        prod: "Sorting the prims of a stage: everything that can be transformed with `Xformable`, all geometry with `Gprim`.",
+      },
+    },
+  },
+  {
+    id: 'typed',
+    color: 'violet',
+    api: "Usd.Typed",
+    texts: {
+      fr: {
+        term: "Typed",
+        what: "La classe de base de tous les schémas qui donnent un type à un prim. Elle n'apporte aucun attribut.",
+        prod: "`prim.IsA(Usd.Typed)` est vrai pour tout prim dont le type est connu.",
+      },
+      en: {
+        term: "Typed",
+        what: "The base class of every schema that gives a prim its type. It brings no attribute.",
+        prod: "`prim.IsA(Usd.Typed)` is true for any prim whose type is known.",
+      },
+    },
+  },
+  {
+    id: 'imageable',
+    color: 'violet',
+    api: "UsdGeom.Imageable(prim)",
+    texts: {
+      fr: {
+        term: "Imageable",
+        what: "La classe de base de tout ce qui peut se dessiner ou se rendre. Elle apporte `visibility` et `purpose`.",
+        prod: "`UsdGeom.Imageable(prim).ComputeVisibility()` rend la visibilité d'un prim, ancêtres compris.",
+      },
+      en: {
+        term: "Imageable",
+        what: "The base class of everything that can be drawn or rendered. It brings `visibility` and `purpose`.",
+        prod: "`UsdGeom.Imageable(prim).ComputeVisibility()` returns the visibility of a prim, ancestors included.",
+      },
+    },
+  },
+  {
+    id: 'xformable',
+    color: 'violet',
+    api: "UsdGeom.Xformable(prim)",
+    texts: {
+      fr: {
+        term: "Xformable",
+        what: "La classe de base de tout ce qui peut porter une transformation. Elle apporte `xformOpOrder` et les fonctions qui ajoutent des xformOps.",
+        prod: "Les groupes `Xform`, la géométrie, les caméras et les lights en héritent. Un `Scope` et un `Material`, non.",
+      },
+      en: {
+        term: "Xformable",
+        what: "The base class of everything that can carry a transform. It brings `xformOpOrder` and the functions that add xformOps.",
+        prod: "`Xform` groups, geometry, cameras and lights inherit from it. A `Scope` and a `Material` do not.",
+      },
+    },
+  },
+  {
+    id: 'boundable',
+    color: 'violet',
+    api: "UsdGeom.Boundable(prim)",
+    texts: {
+      fr: {
+        term: "Boundable",
+        what: "La classe de base de tout ce qui occupe un volume. Elle apporte `extent`, la boîte englobante.",
+        prod: "La géométrie en hérite, et une light qui a une forme, comme `SphereLight`. Une caméra ou une `DistantLight`, non.",
+      },
+      en: {
+        term: "Boundable",
+        what: "The base class of everything that occupies a volume. It brings `extent`, the bounding box.",
+        prod: "Geometry inherits from it, and so does a light with a shape, such as `SphereLight`. A camera or a `DistantLight` does not.",
+      },
+    },
+  },
+  {
+    id: 'gprim',
+    color: 'violet',
+    api: "UsdGeom.Gprim(prim)",
+    texts: {
+      fr: {
+        term: "Gprim",
+        what: "La classe de base de toute géométrie qui se rend. Elle apporte `primvars:displayColor`, `primvars:displayOpacity`, `doubleSided` et `orientation`.",
+        prod: "`Mesh`, `Sphere`, `Cube`, les courbes et les points en héritent.",
+      },
+      en: {
+        term: "Gprim",
+        what: "The base class of all geometry that renders. It brings `primvars:displayColor`, `primvars:displayOpacity`, `doubleSided` and `orientation`.",
+        prod: "`Mesh`, `Sphere`, `Cube`, curves and points inherit from it.",
+      },
+    },
+  },
+  {
+    id: 'scope',
+    color: 'violet',
+    api: "UsdGeom.Scope.Define(stage, path)",
+    texts: {
+      fr: {
+        term: "Scope",
+        what: "Un type de prim qui regroupe d'autres prims sans pouvoir les transformer : il hérite de `Imageable`, pas de `Xformable`. Un `Xform` est un groupe qui se transforme.",
+        prod: "Le prim qui regroupe les materials d'un asset est souvent un Scope : des materials n'ont pas de position.",
+      },
+      en: {
+        term: "Scope",
+        what: "A prim type that groups other prims and cannot transform them: it inherits from `Imageable`, not from `Xformable`. An `Xform` is a group that can be transformed.",
+        prod: "The prim that groups the materials of an asset is often a Scope: materials have no position.",
+      },
+    },
+  },
+  {
+    id: 'apiSchema',
+    color: 'violet',
+    api: "UsdGeom.VisibilityAPI.Apply(prim)",
+    texts: {
+      fr: {
+        term: "API schema",
+        what: "Un schéma qui s'ajoute à un prim à côté de son type, et lui apporte des attributs. Un prim n'a qu'un type, il peut recevoir plusieurs API schemas ; le fichier les liste dans `apiSchemas`.",
+        prod: "`MaterialBindingAPI` relie un material à une géométrie. `MeshLightAPI` fait d'un mesh une light.",
+      },
+      en: {
+        term: "API schema",
+        what: "A schema added to a prim next to its type, which brings it attributes. A prim has a single type, and can receive several API schemas; the file lists them in `apiSchemas`.",
+        prod: "`MaterialBindingAPI` binds a material to geometry. `MeshLightAPI` turns a mesh into a light.",
+      },
+    },
+  },
+  {
+    id: 'hasAPI',
+    api: "prim.HasAPI(UsdGeom.VisibilityAPI)",
+    texts: {
+      fr: {
+        term: "HasAPI",
+        what: "La question posée à un prim : as-tu reçu cet API schema ? `prim.GetAppliedSchemas()` les liste tous.",
+        prod: "Avant de lire l'assignation d'un material : `prim.HasAPI(UsdShade.MaterialBindingAPI)`.",
+      },
+      en: {
+        term: "HasAPI",
+        what: "The question asked of a prim: have you received this API schema? `prim.GetAppliedSchemas()` lists them all.",
+        prod: "Before reading a material assignment: `prim.HasAPI(UsdShade.MaterialBindingAPI)`.",
+      },
+    },
+  },
+  {
     id: 'xformOp',
     reference: 'xformOpTypes',
     color: 'orange',

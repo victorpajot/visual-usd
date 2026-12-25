@@ -122,6 +122,11 @@ export interface LessonModule {
    * position dans le monde, modifiables.
    */
   showXform?: boolean;
+  /**
+   * La leçon montre les schémas : dans le Rendu, le type du prim choisi (qui se change), sa lignée dans
+   * l'arbre d'héritage, ses API schemas, et ses attributs rangés par schéma qui les apporte.
+   */
+  showSchemas?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */

@@ -4,13 +4,13 @@ import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
 import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
 import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
-import { SCHEMAS } from '../src/engine/schemas';
+import { API_SCHEMAS, SCHEMAS, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors } from '../src/engine/schemas';
 import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
 import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
 import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalTransformation, getOrderedXformOps, getXformOpOrder, getXformOps, IDENTITY, opName, setXformOpOrder, transformPoint } from '../src/engine/xform';
-import * as transforms from '../src/lessons/04-transforms';
+import * as transforms from '../src/lessons/05-transforms';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -158,7 +158,7 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set(Object.values(SCHEMAS).flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS)].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
@@ -275,4 +275,40 @@ def Cube "Crate"
     expect(exportToString(again)).toBe(exportToString(stage));
     expect(drawables(again).map((d) => d.matrix)).toEqual(drawables(stage).map((d) => d.matrix));
   });
+});
+
+test("les schémas forment un arbre : lignée, IsA, et l'étage qui apporte chaque attribut", () => {
+  const stage = Stage.createInMemory();
+  const ball = stage.definePrim('/Set/Ball', 'Sphere');
+  const lights = stage.definePrim('/Set/Lights', 'Scope');
+  const group = stage.definePrim('/Set', 'Xform');
+  expect(schemaAncestors('Sphere')).toEqual(['Sphere', 'Gprim', 'Boundable', 'Xformable', 'Imageable', 'Typed']);
+  expect(schemaAncestors('Scope')).toEqual(['Scope', 'Imageable', 'Typed']);
+  expect(schemaAncestors('Inconnu')).toEqual([]);
+  expect([isA(ball, 'Sphere'), isA(ball, 'Gprim'), isA(ball, 'Xformable'), isA(ball, 'Cube')]).toEqual([true, true, true, false]);
+  expect([isA(lights, 'Imageable'), isA(lights, 'Xformable'), isA(group, 'Xformable'), isA(group, 'Boundable')]).toEqual([true, false, true, false]);
+  // Un prim sans type n'est d'aucune classe, pas même Typed.
+  expect(isA(stage.definePrim('/Untyped'), 'Typed')).toBe(false);
+  expect(['visibility', 'xformOpOrder', 'extent', 'primvars:displayColor', 'radius'].map((name) => attributeOwner(ball, name))).toEqual(['Imageable', 'Xformable', 'Boundable', 'Gprim', 'Sphere']);
+  expect(getAttributes(lights).map((a) => a.name)).toEqual(['purpose', 'visibility']);
+  // Un type des leçons à venir : sa lignée est connue, ses propres attributs pas encore.
+  expect(schemaAncestors('DistantLight')).toEqual(['DistantLight', 'NonboundableLightBase', 'Xformable', 'Imageable', 'Typed']);
+});
+
+test("un API schema s'inscrit sur le prim, lui apporte ses attributs, et se relit dans le fichier", () => {
+  const stage = Stage.createInMemory();
+  const ball = stage.definePrim('/Ball', 'Sphere');
+  expect([hasAPI(ball, 'VisibilityAPI'), isValidSchemaObject(ball, 'VisibilityAPI'), getAttribute(ball, 'guideVisibility')]).toEqual([false, false, undefined]);
+  applyAPI(ball, 'VisibilityAPI');
+  applyAPI(ball, 'VisibilityAPI');
+  expect(ball.apiSchemas).toEqual(['VisibilityAPI']);
+  expect([hasAPI(ball, 'VisibilityAPI'), isValidSchemaObject(ball, 'VisibilityAPI'), isValidSchemaObject(ball, 'Sphere'), isValidSchemaObject(ball, 'Cube')]).toEqual([true, true, true, false]);
+  expect(getAttribute(ball, 'guideVisibility')).toMatchObject({ value: 'invisible', source: 'fallback', typeName: 'token' });
+  expect(attributeOwner(ball, 'proxyVisibility')).toBe('VisibilityAPI');
+  const text = exportToString(stage);
+  expect(text).toBe('#usda 1.0\n\ndef Sphere "Ball" (\n    prepend apiSchemas = ["VisibilityAPI"]\n)\n{\n}\n\n');
+  expect(exportToString(parseUsda(text))).toBe(text);
+  // Sans `prepend`, ou avec `delete` : la liste se lit aussi.
+  expect(parseUsda('#usda 1.0\ndef Sphere "Ball" (\n    apiSchemas = ["VisibilityAPI", "MotionAPI"]\n    kind = "component"\n)\n{\n}\n').getPrimAtPath('/Ball')!.apiSchemas).toEqual(['VisibilityAPI', 'MotionAPI']);
+  expect(parseUsda('#usda 1.0\ndef Sphere "Ball" (\n    delete apiSchemas = ["VisibilityAPI"]\n)\n{\n}\n').getPrimAtPath('/Ball')!.apiSchemas).toEqual([]);
 });

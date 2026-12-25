@@ -13,8 +13,10 @@
   import TreeFigure from '../figures/TreeFigure.svelte';
   import { visibilityMarks } from '../figures/visibility';
   import Viewport3D from './Viewport3D.svelte';
+  import SchemaPanel from './SchemaPanel.svelte';
+  import AttributesByOwner from '../figures/AttributesByOwner.svelte';
 
-  let { source, locale, showAttributes = false, showVisibility = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** L'arbre signale les prims cachés par un ancêtre. */ showVisibility?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
+  let { source, locale, showAttributes = false, showVisibility = false, showSchemas = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** Sous l'arbre, le type du prim choisi, sa lignée et ses API schemas ; ses attributs sont rangés par schéma. */ showSchemas?: boolean; /** L'arbre signale les prims cachés par un ancêtre. */ showVisibility?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Le texte repart de celui du stage à chaque changement de réglage.
   let text = $derived(source);
@@ -57,9 +59,13 @@
     <div class="view"><Viewport3D drawables={shown ? drawables(shown) : []} {selected} hint={t('viewportHint')} /></div>
     <div class="bar"><span class="file">{t('tree')}</span></div>
     <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} badges={marks?.badges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+    {#if showSchemas}
+      <div class="bar"><span class="file">{t('schemaOf')} {selectedPrim?.path ?? '…'}</span></div>
+      {#if selectedPrim}<SchemaPanel prim={selectedPrim} {locale} />{:else}<p class="pick">{t('pickPrimSchema')}</p>{/if}
+    {/if}
     {#if showAttributes}
       <div class="bar"><span class="file">{t('attributesOf')} {selectedPrim?.path ?? '…'}</span></div>
-      {#if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
+      {#if selectedPrim && showSchemas}<AttributesByOwner prim={selectedPrim} {locale} />{:else if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
     {/if}
   </div>
 </div>

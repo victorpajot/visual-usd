@@ -33,6 +33,8 @@ export interface Prim {
   /** Le type (schéma) : `Xform`, `Sphere`… Chaîne vide pour un prim sans type. */
   typeName: string;
   specifier: Specifier;
+  /** Les API schemas posés sur le prim, tels que le fichier les liste : `prepend apiSchemas = ["VisibilityAPI"]`. */
+  apiSchemas: string[];
   attributes: Attribute[];
   children: Prim[];
 }
@@ -110,7 +112,7 @@ export class Stage {
       current += '/' + name;
       let next = level.find((p) => p.name === name);
       if (!next) {
-        next = { name, path: current, typeName: '', specifier: 'def', attributes: [], children: [] };
+        next = { name, path: current, typeName: '', specifier: 'def', apiSchemas: [], attributes: [], children: [] };
         level.push(next);
       }
       prim = next;

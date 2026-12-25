@@ -7,6 +7,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
    deux fallbacks ;
  - leçon « paths » : le champ qui affiche le path du prim sélectionné, avec l'arbre placé dessous, puis
    l'arbre seul, pour sa colonne Vis ;
+ - leçon « schemas » : l'arbre des prims, pour sa colonne Type (Xform, Sphere, Cube, Cylinder, Scope) ;
  - leçon « transforms » : les lignes xformOp de /Set/Pole et sa liste xformOpOrder, puis la ligne
    « Local to World Xform » de /Set/Props/Ball, que usdview calcule.
 
@@ -61,7 +62,7 @@ def fit_height(view, first, last):
     settle(0.3)
 
 
-def shoot_prim_tree(app):
+def shoot_prim_tree(app, name="stage-prim-tree.png"):
     view = app._ui.primView
     view.expandAll()
     view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -72,7 +73,7 @@ def shoot_prim_tree(app):
     view.setColumnWidth(0, 230)
     rows = list(rows_of(view).values())
     fit_height(view, rows[0], rows[-1])
-    save(view, "stage-prim-tree.png")
+    save(view, name)
 
 
 def shoot_properties(app):
@@ -159,6 +160,8 @@ def testUsdviewInputFunction(appController):
         shoot_properties(appController)
     elif LESSON == "paths":
         shoot_prim_path(appController)
+    elif LESSON == "schemas":
+        shoot_prim_tree(appController, "schemas-types.png")
     elif LESSON == "transforms":
         shoot_transforms(appController)
     else:

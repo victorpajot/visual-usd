@@ -9,6 +9,7 @@
    */
   import { typo } from './typo';
   import { COLORS } from './proseText';
+  import { lessonUi } from './ui.svelte';
 
   let { text, inline = false }: { text: string; inline?: boolean } = $props();
   type Part =
@@ -18,12 +19,21 @@
     | { kind: 'note'; id: number; parts: Part[] }
     | { kind: 'link'; text: string; href: string };
   const INLINE = new RegExp(
-    '`([^`]+)`|\\[([^\\]]+)\\]\\((https:\\/\\/[^)\\s]+)\\)|\\*\\*((?:[^*]|\\*(?!\\*))+)\\*\\*|\\{\\{(' + COLORS.join('|') + '):([^}]+)\\}\\}|\\{\\{note:((?:[^}]|\\}(?!\\}))+)\\}\\}|\\{\\{terme:([^}]+)\\}\\}',
+    '`([^`]+)`|\\[([^\\]]+)\\]\\(((?:https:\\/\\/|\\/)[^)\\s]+)\\)|\\*\\*((?:[^*]|\\*(?!\\*))+)\\*\\*|\\{\\{(' + COLORS.join('|') + '):([^}]+)\\}\\}|\\{\\{note:((?:[^}]|\\}(?!\\}))+)\\}\\}|\\{\\{terme:([^}]+)\\}\\}',
     'g',
   );
 
   let openNotes = $state<Record<number, boolean>>({});
   let noteCount = 0;
+
+  /** Un lien vers une page du site reste dans l'app : le routeur relit l'adresse. */
+  function follow(event: MouseEvent, href: string) {
+    event.preventDefault();
+    history.pushState(null, '', href);
+    lessonUi.tab = 'concept';
+    dispatchEvent(new PopStateEvent('popstate'));
+    scrollTo(0, 0);
+  }
 
   function parse(p: string): Part[] {
     const out: Part[] = [];
@@ -49,7 +59,7 @@
 </script>
 
 {#snippet run(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => toggle(part.id)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(part.id); } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{@render run(part.parts)}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => toggle(part.id)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(part.id); } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{@render run(part.parts)}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'link'}{#if part.href.startsWith('/')}<a href={part.href} onclick={(e) => follow(e, part.href)}>{part.text}</a>{:else}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{/if}{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}

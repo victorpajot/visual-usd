@@ -9,7 +9,7 @@ import { expect, test } from 'vitest';
 import { lessons } from '../src/lessons/registry';
 import { defaultValues } from '../src/lessons/types';
 import { allValues, lessonResult, scriptResults } from '../src/lessons/result';
-import { SCHEMAS } from '../src/engine/schemas';
+import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES } from '../src/engine/schemas';
 import { addXformOp, getLocalTransformation, setXformOpOrder, opName, OP_VALUE_TYPES, type XformOpType } from '../src/engine/xform';
 import type { Value } from '../src/engine/values';
 import { Stage } from '../src/engine/stage';
@@ -63,6 +63,10 @@ test('fixtures/lecons.json est à jour', () => {
   const data = {
     // La table des schémas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés].
     schemas: Object.fromEntries(Object.entries(SCHEMAS).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    // L'arbre des classes de schémas : [nom, module, parent, concret, attributs de cet étage (pour les classes détaillées)].
+    schemaClasses: SCHEMA_CLASSES.map((c) => [c.name, c.module, c.parent ?? null, c.concrete, c.later ? null : c.attributes.map((a) => a.name).sort()]),
+    // Les API schemas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés] pour chaque attribut.
+    apiSchemas: Object.fromEntries(Object.entries(API_SCHEMAS).map(([name, attributes]) => [name, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
     // Les fonctions de path, une ligne par path : [path, name, GetParentPath, GetPrimPath, pathElementCount, IsPrimPath, IsPropertyPath, GetPrefixes].
     paths: PATHS.map((p) => [p, pathName(p), getParentPath(p), getPrimPath(p), pathElementCount(p), isPrimPath(p), isPropertyPath(p), getPrefixes(p)]),
     // [path, nom, AppendChild(nom)] puis [path, nom, AppendProperty(nom)] et [path, préfixe, HasPrefix(préfixe)].

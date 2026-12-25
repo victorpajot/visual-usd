@@ -6,7 +6,7 @@
    */
   import { computeLocalToWorldTransform, extractTranslation, IDENTITY, localSteps, opName } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
-  import { BALL, CRATE, DEFAULTS, POLE, PROPS, buildStage } from '../../lessons/04-transforms';
+  import { BALL, CRATE, DEFAULTS, POLE, PROPS, buildStage } from '../../lessons/05-transforms';
   import AttributeTable from './AttributeTable.svelte';
   import OpOrderFigure from './OpOrderFigure.svelte';
   import OpTypesFigure from './OpTypesFigure.svelte';
