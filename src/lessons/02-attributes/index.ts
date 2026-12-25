@@ -1,7 +1,8 @@
 import { getAttributes, setAttribute } from '../../engine/attributes';
 import type { Stage } from '../../engine/stage';
 import type { Value } from '../../engine/values';
-import { defaultValues, type LessonModule, type ParamValues } from '../types';
+import type { LessonModule, ParamValues } from '../types';
+import { endStage } from '../result';
 import { lesson as stageLesson } from '../01-stage';
 import source from '../../../python/lecons/02_attributes.py?raw';
 
@@ -34,7 +35,7 @@ export const WRITES = 5;
 
 /** Le stage que le script ouvre : `shot.usda`, tel que la leçon 1 l'a laissé. */
 export function startStage(): Stage {
-  return stageLesson.stage(defaultValues(stageLesson));
+  return endStage(stageLesson);
 }
 
 /** Le stage après les `count` premiers appels à `Set` (0 : le fichier de la leçon 1). Les cas pratiques les rejouent un par un. */

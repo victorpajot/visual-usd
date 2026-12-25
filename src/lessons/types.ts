@@ -106,6 +106,12 @@ export interface LessonModule {
   /** Le stage de la leçon, fonction pure des réglages. */
   stage: (values: ParamValues) => Stage;
   /**
+   * Le stage que le script enregistre dans `shot.usda`, quand il diffère de celui que la leçon montre
+   * (une leçon peut montrer un état que son script défait avant d'enregistrer). Par défaut : `stage`
+   * avec les réglages par défaut.
+   */
+  end?: () => Stage;
+  /**
    * Ce que le script Python range dans sa variable `results`, pour les réglages par défaut.
    * Par défaut : les prims du parcours, [path, type].
    */

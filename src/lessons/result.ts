@@ -1,5 +1,6 @@
 /** Le résultat d'une leçon pour des réglages donnés : ce que la CI compare au script Python. */
 import { getAttributes } from '../engine/attributes';
+import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import type { Value } from '../engine/values';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps } from '../engine/xform';
@@ -18,6 +19,11 @@ export function lessonResult(lesson: LessonModule, values: ParamValues): LessonR
     xforms: stage.traverse().some((p) => getXformOps(p).length) ? stage.traverse().map((p) => [p.path, getLocalTransformation(p), computeLocalToWorldTransform(stage, p)]) : [],
     usda: exportToString(stage),
   };
+}
+
+/** Le stage que le script de la leçon enregistre dans `shot.usda` : celui que la leçon suivante ouvre. */
+export function endStage(lesson: LessonModule): Stage {
+  return lesson.end ? lesson.end() : lesson.stage(defaultValues(lesson));
 }
 
 /** Ce que le script Python de la leçon doit ranger dans `results`, pour les réglages par défaut. */

@@ -9,6 +9,7 @@
   import { formatValue, type Value } from '../engine/values';
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
+  import { endStage } from '../lessons/result';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
   import { lessonUi } from './ui.svelte';
@@ -166,7 +167,7 @@
       {/each}
     {:else if tab === 'code'}
       <div class="prose calls"><Prose text={tx.code} /></div>
-      <CodeView source={lesson.python.source} file={lesson.python.file} {locale} />
+      <CodeView source={lesson.python.source} file={lesson.python.file} {locale} saved={exportToString(endStage(lesson))} />
     {:else if tab === 'render'}
       <div class="prose"><Prose text={tx.render} /></div>
       <div class="split">

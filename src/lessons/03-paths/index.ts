@@ -1,8 +1,10 @@
 import { getAttribute, setAttribute } from '../../engine/attributes';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, primRange } from '../../engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, getPrimPath, pathElementCount, pathName } from '../../engine/path';
-import { Stage } from '../../engine/stage';
+import type { Stage } from '../../engine/stage';
 import type { LessonModule } from '../types';
+import { endStage } from '../result';
+import { lesson as attributesLesson } from '../02-attributes';
 import source from '../../../python/lecons/03_paths.py?raw';
 
 export const SET = '/Set';
@@ -14,23 +16,17 @@ export const POLE = '/Set/Pole';
 /** L'attribut que les cas pratiques désignent sur un prim, selon son type. */
 export const SAMPLE_ATTRIBUTE: Record<string, string> = { Sphere: 'radius', Cube: 'size', Cylinder: 'height', Xform: 'visibility' };
 
+/** Le stage que le script ouvre : `shot.usda`, tel que la leçon 2 l'a laissé. */
+export function startStage(): Stage {
+  return endStage(attributesLesson);
+}
+
 /**
  * Le stage de la leçon : trois niveaux, un groupe (Props) et un prim hors du groupe (Pole).
  * `hidden` est le path du prim que le script rend invisible, s'il y en a un.
  */
 export function buildStage(hidden?: string, visibility: 'inherited' | 'invisible' = 'invisible'): Stage {
-  const stage = Stage.createInMemory();
-  stage.definePrim(SET, 'Xform');
-  stage.definePrim(PROPS, 'Xform');
-  stage.definePrim(BALL, 'Sphere');
-  stage.definePrim(CRATE, 'Cube');
-  stage.definePrim(POLE, 'Cylinder');
-  // Sans transformations, tous les prims sont à l'origine : des tailles différentes les gardent lisibles.
-  setAttribute(stage.getPrimAtPath(BALL)!, 'primvars:displayColor', [[1, 0, 0]]);
-  setAttribute(stage.getPrimAtPath(CRATE)!, 'size', 3);
-  setAttribute(stage.getPrimAtPath(POLE)!, 'axis', 'Y');
-  setAttribute(stage.getPrimAtPath(POLE)!, 'height', 5);
-  setAttribute(stage.getPrimAtPath(POLE)!, 'radius', 0.25);
+  const stage = startStage();
   if (hidden) setAttribute(stage.getPrimAtPath(hidden)!, 'visibility', visibility);
   return stage;
 }
@@ -40,7 +36,10 @@ export const lesson: LessonModule = {
   order: 3,
   // Pas de réglages : le prim se choisit dans les arbres, la visibility se change dans les tableaux.
   params: [],
+  start: startStage,
   stage: () => buildStage(PROPS),
+  // Avant d'enregistrer, le script rend Props de nouveau visible : la leçon suivante retrouve tous les prims.
+  end: () => buildStage(PROPS, 'inherited'),
   // Ce que le script range dans `results` : une ligne par cas pratique.
   results: (stage) => {
     const ball = stage.getPrimAtPath(BALL)!;

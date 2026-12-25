@@ -1862,6 +1862,7 @@
      ]
     ]
    },
+   "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
    "variants": [
     {
      "values": {
@@ -2516,6 +2517,7 @@
      ]
     ]
    },
+   "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
    "variants": [
     {
      "values": {
@@ -4915,7 +4917,7 @@
      [
       "/Set/Pole.height",
       "double",
-      5
+      4
      ],
      [
       "/Set/Pole.radius",
@@ -4924,7 +4926,7 @@
      ]
     ],
     "xforms": [],
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 5\n        double radius = 0.25\n    }\n}\n\n",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
     "results": [
      [
       "/Set/Props/Ball",
@@ -4959,6 +4961,7 @@
      ]
     ]
    },
+   "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
    "variants": [
     {
      "values": {},
@@ -5015,7 +5018,7 @@
       [
        "/Set/Pole.height",
        "double",
-       5
+       4
       ],
       [
        "/Set/Pole.radius",
@@ -5024,7 +5027,7 @@
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 5\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     }
    ]
   },
@@ -5060,6 +5063,11 @@
     "defaultPrim": "",
     "authored": [
      [
+      "/Set/Props.visibility",
+      "token",
+      "inherited"
+     ],
+     [
       "/Set/Props/Ball.primvars:displayColor",
       "color3f[]",
       [
@@ -5083,7 +5091,7 @@
      [
       "/Set/Pole.height",
       "double",
-      5
+      4
      ],
      [
       "/Set/Pole.radius",
@@ -5092,7 +5100,7 @@
      ]
     ],
     "xforms": [],
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 5\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
     "results": [
      [
       "Prim",
@@ -5127,6 +5135,7 @@
      ]
     ]
    },
+   "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
    "variants": [
     {
      "values": {},
@@ -5159,6 +5168,11 @@
      "defaultPrim": "",
      "authored": [
       [
+       "/Set/Props.visibility",
+       "token",
+       "inherited"
+      ],
+      [
        "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
@@ -5182,7 +5196,7 @@
       [
        "/Set/Pole.height",
        "double",
-       5
+       4
       ],
       [
        "/Set/Pole.radius",
@@ -5191,7 +5205,7 @@
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 5\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
     }
    ]
   },
@@ -5218,10 +5232,19 @@
      [
       "/Set/Pole",
       "Cylinder"
+     ],
+     [
+      "/Set/Lights",
+      "Scope"
      ]
     ],
     "defaultPrim": "",
     "authored": [
+     [
+      "/Set/Props.visibility",
+      "token",
+      "inherited"
+     ],
      [
       "/Set/Props.xformOp:translate",
       "double3",
@@ -5264,6 +5287,11 @@
       [
        "xformOp:translate"
       ]
+     ],
+     [
+      "/Set/Props/Crate.size",
+      "double",
+      2
      ],
      [
       "/Set/Pole.axis",
@@ -5511,9 +5539,48 @@
        0,
        1
       ]
+     ],
+     [
+      "/Set/Lights",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
      ]
     ],
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n}\n\n",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
     "results": [
      [
       "xformOp:translate",
@@ -5546,6 +5613,7 @@
      ]
     ]
    },
+   "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
    "variants": [
     {
      "values": {},
@@ -5569,10 +5637,19 @@
       [
        "/Set/Pole",
        "Cylinder"
+      ],
+      [
+       "/Set/Lights",
+       "Scope"
       ]
      ],
      "defaultPrim": "",
      "authored": [
+      [
+       "/Set/Props.visibility",
+       "token",
+       "inherited"
+      ],
       [
        "/Set/Props.xformOp:translate",
        "double3",
@@ -5615,6 +5692,11 @@
        [
         "xformOp:translate"
        ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       2
       ],
       [
        "/Set/Pole.axis",
@@ -5862,9 +5944,48 @@
         0,
         1
        ]
+      ],
+      [
+       "/Set/Lights",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
       ]
      ],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
     }
    ]
   }

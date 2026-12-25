@@ -1,18 +1,8 @@
 from pxr import Sdf, Usd, UsdGeom
 
-# @reprise 2
-stage = Usd.Stage.CreateInMemory()
-stage.DefinePrim("/Set", "Xform")
-stage.DefinePrim("/Set/Props", "Xform")
-stage.DefinePrim("/Set/Props/Ball", "Sphere")
-stage.DefinePrim("/Set/Props/Crate", "Cube")
-stage.DefinePrim("/Set/Pole", "Cylinder")
-stage.GetPrimAtPath("/Set/Props/Ball").GetAttribute("primvars:displayColor").Set([(1, 0, 0)])
-stage.GetPrimAtPath("/Set/Props/Crate").GetAttribute("size").Set(3)
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("axis").Set("Y")
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("height").Set(5)
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("radius").Set(0.25)
-# @fin
+#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
+stage = Usd.Stage.Open("shot.usda")
 
 #fr GetPath() rend le path du prim. C'est un objet Sdf.Path, pas une chaîne de caractères :
 #fr il sait donner son dernier nom, le path de son parent, et le nombre de noms qu'il contient.
@@ -74,3 +64,8 @@ results = [
 
 usda = stage.GetRootLayer().ExportToString()
 print(usda)
+
+#fr Props redevient visible, puis Save() écrit shot.usda : la leçon suivante retrouve tous les prims.
+#en Props becomes visible again, then Save() writes shot.usda: the next lesson finds every prim.
+groupe.GetAttribute("visibility").Set("inherited")
+stage.Save()
