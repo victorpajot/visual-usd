@@ -15,6 +15,8 @@
     locale,
     radiusOf,
     ghostRadius,
+    sizeOf,
+    ghostSize,
   }: {
     stage: Stage;
     locale: Locale;
@@ -22,6 +24,10 @@
     radiusOf?: string;
     /** Un rayon dessiné en pointillé : celui que la sphère n'a pas encore. */
     ghostRadius?: number;
+    /** Le path du Cube dont le côté est coté. */
+    sizeOf?: string;
+    /** Un côté dessiné en pointillé : celui que le cube n'a pas encore. */
+    ghostSize?: number;
   } = $props();
 
   const shapes = $derived(drawables(stage));
@@ -29,6 +35,7 @@
   const ticks = [-3, -2, -1, 0, 1, 2, 3];
   const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const measured = $derived(shapes.find((s) => s.path === radiusOf && s.shape === 'Sphere'));
+  const sized = $derived(shapes.find((s) => s.path === sizeOf && s.shape === 'Cube'));
   // La valeur telle que Python l'affiche : un double garde sa virgule.
   const num = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 </script>
@@ -46,6 +53,13 @@
     {/if}
   {/each}
   {#if ghostRadius}<circle class="ghost" r={ghostRadius} />{/if}
+  {#if ghostSize}<rect class="ghost" x={-ghostSize / 2} y={-ghostSize / 2} width={ghostSize} height={ghostSize} />{/if}
+  {#if sized}
+    <line class="measure" x1={-sized.size / 2} y1={sized.size / 2} x2={sized.size / 2} y2={sized.size / 2} />
+    <circle class="pin" cx={-sized.size / 2} cy={sized.size / 2} r="0.07" />
+    <circle class="pin" cx={sized.size / 2} cy={sized.size / 2} r="0.07" />
+    <text x="0" y={Math.max(sized.size, ghostSize ?? 0) / 2 + 0.5} text-anchor="middle"><tspan class="aname">size</tspan> <tspan class="val">{num(sized.size)}</tspan></text>
+  {/if}
   {#if measured}
     <line class="measure" x1="0" y1="0" x2={measured.radius} y2="0" />
     <circle class="pin" r="0.07" />

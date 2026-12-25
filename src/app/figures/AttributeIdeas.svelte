@@ -4,11 +4,11 @@
    * près. D'abord nom et valeur, puis le type de valeur, puis d'où vient chaque valeur.
    */
   import type { Locale, ParamValues } from '../../lessons/types';
-  import { BALL, stageAfter } from '../../lessons/02-attributes';
+  import { BALL, WRITES, stageAfter } from '../../lessons/02-attributes';
   import AttributeTable from './AttributeTable.svelte';
 
   let { which, locale, values }: { which: 'carries' | 'types' | 'sources'; locale: Locale; values: ParamValues } = $props();
-  const ball = $derived(stageAfter(values, 3).getPrimAtPath(BALL)!);
+  const ball = $derived(stageAfter(values, WRITES).getPrimAtPath(BALL)!);
   const NAMES = ['radius', 'primvars:displayColor', 'visibility'];
 </script>
 
