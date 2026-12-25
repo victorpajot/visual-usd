@@ -182,7 +182,7 @@ QUESTIONS = [
                 "Le prim spec d'un prim se lit sur le stage et non sur le layer.",
             ],
             card="`Usd` lit la scène : le {{or:prim}} du stage répond avec son schéma. `Sdf` lit un {{ciel:layer}} : le prim spec ne porte que ce que ce layer écrit.",
-            explanation="`layer.GetPrimAtPath(path)` rend un prim spec : le genre, le {{violet:type}} et les {{orange:attributs}} que ce {{ciel:layer}} écrit pour le prim, sans rien ajouter. `stage.GetPrimAtPath(path)`, avec le même path, rend le {{or:prim}} du stage, qui ajoute les attributs de son schéma et leurs fallbacks. `Sdf` est le module des layers, `Usd` celui du stage.",
+            explanation="`layer.GetPrimAtPath(path)` rend un prim spec : le specifier, le {{violet:type}} et les {{orange:attributs}} que ce {{ciel:layer}} écrit pour le prim, sans rien ajouter. `stage.GetPrimAtPath(path)`, avec le même path, rend le {{or:prim}} du stage, qui ajoute les attributs de son schéma et leurs fallbacks. `Sdf` est le module des layers, `Usd` celui du stage.",
         ),
         en=statements(
             prompts=["Which of these statements about the prim spec is true?", "Only one of these sentences tells the prim spec from the prim of the stage correctly. Which one?"],

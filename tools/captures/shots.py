@@ -223,6 +223,11 @@ def testUsdviewInputFunction(appController):
         shoot_layer_stack(appController, "layer-layer-stack.png")
     elif LESSON == "sublayers":
         shoot_layer_stack(appController, "sublayers-layer-stack.png")
+    elif LESSON == "specifiers":
+        # Le menu Show, option Abstract Prims (Classes) : l'arbre montre aussi les classes.
+        appController._ui.actionShow_Abstract_Prims.trigger()
+        settle()
+        shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "animation":
         shoot_animation(appController)
     else:

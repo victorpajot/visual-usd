@@ -199,6 +199,28 @@ export class Stage {
     return prim;
   }
 
+  /**
+   * Comme `stage.CreateClassPrim(path)` : crée un prim de genre `class`, sans type, placé sous le root.
+   * Une class sert de modèle : elle n'est ni parcourue par `Traverse()` ni dessinée.
+   */
+  createClassPrim(path: string): Prim {
+    const names = pathNames(path);
+    if (names.length !== 1) throw new Error(`Une class se crée sous le root : ${path}`);
+    let prim = this.rootPrims.find((p) => p.name === names[0]);
+    if (!prim) {
+      prim = { name: names[0], path, typeName: '', specifier: 'class', apiSchemas: [], attributes: [], children: [] };
+      this.rootPrims.push(prim);
+    }
+    prim.specifier = 'class';
+    return prim;
+  }
+
+  /** Comme `stage.TraverseAll()` : tous les prims, y compris ceux qu'aucun layer ne définit (`over` seuls) et les classes. */
+  traverseAll(): Prim[] {
+    const visit = (prims: Prim[]): Prim[] => prims.flatMap((p) => [p, ...visit(p.children)]);
+    return visit(this.rootPrims);
+  }
+
   /** Comme `stage.Traverse()` : tous les prims, le parent avant ses enfants, les enfants dans l'ordre du fichier. */
   traverse(): Prim[] {
     const out: Prim[] = [];

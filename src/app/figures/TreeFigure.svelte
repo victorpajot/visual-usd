@@ -80,6 +80,8 @@
   <span class="dot" aria-hidden="true"></span>
   <span class="name">{prim.name}</span>
   {#if showType}<span class={['type', { none: !prim.typeName }]}>{prim.typeName || t('noType')}</span>{/if}
+  <!-- Un prim qu'aucun layer ne définit (`over` seul) ou une class : son genre est dit, il n'est pas dans la scène dessinée. -->
+  {#if prim.specifier !== 'def'}<span class="badge quiet">{prim.specifier}</span>{/if}
   {#if showDefault && defaultPrim === prim.path}<span class="default">default prim</span>{/if}
   {#if badges?.[prim.path]}<span class={['badge', badges[prim.path].tone]}>{badges[prim.path].text}</span>{/if}
   {#if showPath}<span class="path">{prim.path}</span>{/if}
@@ -92,7 +94,7 @@
     </li>
   {/if}
   {#each rows as r (r.prim.path)}
-    <li class={['row', { hl: lit(r.prim.path), dim: dim.includes(r.prim.path), ghost: ghost.includes(r.prim.path), sel: selected === r.prim.path }]}>
+    <li class={['row', { hl: lit(r.prim.path), dim: dim.includes(r.prim.path), ghost: ghost.includes(r.prim.path) || r.prim.specifier !== 'def', sel: selected === r.prim.path }]}>
       {#each r.guides as g, k (k)}<span class={['guide', { on: g }]}></span>{/each}
       {#if r.depth > 0}<span class={['elbow', { last: r.last }]}></span>{/if}
       {#if onselect}

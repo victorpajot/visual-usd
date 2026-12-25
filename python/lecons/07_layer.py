@@ -11,7 +11,7 @@ nom = layer.GetDisplayName()
 print(nom)  # shot.usda
 
 #fr GetPrimAtPath(path) sur un layer rend un prim spec : ce que ce layer écrit pour ce prim, rien de plus.
-#fr Son genre (def), son type, et les attributs qui ont une ligne dans le fichier.
+#fr Son specifier (def), son type, et les attributs qui ont une ligne dans le fichier.
 #en GetPrimAtPath(path) on a layer returns a prim spec: what this layer writes for that prim, nothing more.
 #en Its specifier (def), its type, and the attributes that have a line in the file.
 spec = layer.GetPrimAtPath("/Set/Props/Crate")

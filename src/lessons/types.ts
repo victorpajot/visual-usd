@@ -70,6 +70,11 @@ export interface LessonResult {
    * noms des layers qui l'écrivent, du plus fort au plus faible], comme `GetPrimStack()` et `GetPropertyStack()`.
    */
   stacks: [string, string[]][];
+  /**
+   * Les prims que `Traverse()` ne rend pas : ceux qu'aucun layer ne définit (`over` seuls) et les classes.
+   * [path, genre comme `GetSpecifier()` l'affiche, `IsDefined()`, `IsAbstract()`], dans l'ordre de `TraverseAll()`.
+   */
+  notTraversed: [string, string, boolean, boolean][];
 }
 
 export interface PracticeCase {
