@@ -262,10 +262,13 @@ export class Stage {
   /** Comme `stage.Traverse()` : tous les prims, le parent avant ses enfants, les enfants dans l'ordre du fichier. */
   traverse(): Prim[] {
     const out: Prim[] = [];
+    const unloaded = this.scene?.unloaded ?? [];
     const visit = (prims: Prim[]) => {
       for (const p of prims) {
         // Traverse() ne rend que les prims définis : un `over` seul ou une `class` n'en font pas partie.
         if (p.specifier !== 'def') continue;
+        // Ni les prims dont le payload n'est pas chargé.
+        if (unloaded.some((u) => p.path === u || p.path.startsWith(`${u}/`))) continue;
         out.push(p);
         visit(p.children);
       }

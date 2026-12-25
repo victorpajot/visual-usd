@@ -87,6 +87,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 9. def, over, class | un `over` sur `/Set/Props/Cone` dans `anim.usda`, puis son `def` dans `shot.usda` ; la class `/_class_Prop` et sa couleur |
 | 10. Session layer et edit target | dans `anim.usda`, deux time samples sur la rotation de Crate, écrits depuis le stage (`SetEditTarget`) ; rien dans `shot.usda`, rien du session layer |
 | 11. References | l'asset `assets/barrel.usda` et son default prim ; sous Props, `Barrel1` et `Barrel2` le référencent, `Barrel2` avec une couleur écrite dans `shot.usda` |
+| 12. Payloads | l'asset `assets/tree.usda` ; `/Set/Tree1` le reçoit par un payload, placé par une opinion de `shot.usda` ; charger ou non n'écrit rien |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

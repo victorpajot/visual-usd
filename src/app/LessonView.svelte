@@ -12,7 +12,7 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editLayer, getLayerStack, sessionName, type Scene } from '../engine/compose';
+  import { composeStage, editAttribute, editLayer, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
   import { Stage } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
@@ -59,14 +59,24 @@
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
+  /** Les prims dont le payload est déchargé dans le Rendu : un état du stage, écrit dans aucun layer. */
+  let unloaded = $state.raw<string[]>([]);
+  /** Le dernier appel de chargement, montré sous la liste des payloads. */
+  let loadCall = $state('');
   $effect(() => {
     JSON.stringify(values);
     edits = [];
+    unloaded = [];
+    loadCall = '';
   });
   const stage = $derived.by(() => {
     let edited = lesson.stage(values);
     // Tout stage a un session layer, vide tant que rien n'y est écrit : il se choisit comme edit target.
     if (lesson.showEditTarget && edited.scene) edited.scene.session ??= Stage.createInMemory();
+    if (lesson.showLoad && edited.scene && unloaded.length) {
+      edited.scene.unloaded = [...unloaded];
+      edited = composeStage(edited.scene);
+    }
     for (const e of edits) {
       const prim = edited.getPrimAtPath(e.path);
       if (!prim) continue;
@@ -103,6 +113,11 @@
   function addOp(path: string, type: EditableOpType) {
     const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${addOpName(type)}()`;
     edits = [...edits, { path, name: `+${type}`, value: null, call, add: type }];
+  }
+  /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
+  function load(path: string, loaded: boolean) {
+    unloaded = loaded ? unloaded.filter((u) => u !== path) : [...unloaded, path];
+    loadCall = `stage.${loaded ? 'Load' : 'Unload'}("${path}")`;
   }
   /** L'appel qui choisit l'edit target courant. */
   function targetCall(scene: Scene): string {
@@ -152,6 +167,14 @@
 
 {#snippet targetButton(name: string, root: string)}
   <button class={{ sel: (target ?? root) === name }} aria-pressed={(target ?? root) === name} onclick={() => (target = name === root ? undefined : name)}>{name}</button>
+{/snippet}
+
+{#snippet loadRow(path: string, on: boolean)}
+  <li>
+    <button class="loadable" onclick={() => (selected = path)}>{path}</button>
+    <span class={['state', { off: !on }]}>{t(on ? 'loaded' : 'unloaded')}</span>
+    <button class="toggle" onclick={() => load(path, !on)}>{on ? 'Unload()' : 'Load()'}</button>
+  </li>
 {/snippet}
 
 {#snippet figure(fig: FigureDef, idea: boolean)}
@@ -268,6 +291,18 @@
           <p class="call"><code>{targetCall(stage.scene)}</code></p>
         </div>
       {/if}
+      {#if lesson.showLoad && stage.scene}
+        <!-- Les prims qui portent un payload : chacun se charge et se décharge, sans rien écrire dans un layer. -->
+        <div class="pane">
+          <h4>{t('payloads')}</h4>
+          <ul class="loads">
+            {#each findLoadable(stage) as path (path)}
+              {@render loadRow(path, isLoaded(stage, path))}
+            {/each}
+          </ul>
+          {#if loadCall}<p class="call"><span>{t('lastCall')}{t('colon')}</span> <code>{loadCall}</code></p>{/if}
+        </div>
+      {/if}
       {#if lesson.showLayers}
         <!-- Ce que le layer écrit pour le prim choisi : son prim spec, qui suit les changements du tableau. -->
         <div class="pane">
@@ -353,6 +388,12 @@
   .targets { display: flex; flex-wrap: wrap; gap: 6px; }
   .targets button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ciel); font: 600 0.8rem var(--font-mono); cursor: pointer; }
   .targets button.sel { border-color: var(--text); background: var(--surface-2); }
+  .loads { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .loads li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .loadable { margin-right: auto; padding: 0; border: 0; background: none; color: var(--vert); font: 600 0.85rem var(--font-mono); cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+  .state { padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; color: var(--turquoise); font-size: 0.75rem; }
+  .state.off { color: var(--text-dim); border-style: dashed; }
+  .toggle { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 600 0.8rem var(--font-mono); cursor: pointer; }
   .call { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
   .call code { display: block; margin-top: 4px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: 500 0.82rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
 

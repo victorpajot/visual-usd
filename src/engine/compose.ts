@@ -237,7 +237,7 @@ class Composer {
     for (const path of listOf(site.specs, (spec) => spec.inherits)) this.classArc(site, 'inherit', path.item, depth);
     for (const arc of ['reference', 'payload'] as const) {
       for (const { item, layer } of listOf(site.specs, (spec) => (arc === 'reference' ? spec.references : spec.payloads), (r) => `${r.asset}|${r.primPath}`)) {
-        if (arc === 'payload' && this.scene.unloaded?.includes(pathOfRoot(site))) continue;
+        if (arc === 'payload' && !isLoadedPath(this.scene, pathOfRoot(site))) continue;
         const layers = item.asset ? this.stackOf(resolveAsset(item.asset, layer)) : site.layers;
         if (!layers) continue;
         const defaultPrim = layers.layers[0].layer.defaultPrimName;
@@ -407,6 +407,35 @@ export function composeStage(scene: Scene): Stage {
   stage.scene = scene;
   stage.rootPrims.push(...new Composer(scene).rootPrims());
   return stage;
+}
+
+/** Un path est chargé tant qu'aucun path déchargé n'est le sien ou celui d'un de ses ancêtres. */
+function isLoadedPath(scene: Scene, path: string): boolean {
+  return !(scene.unloaded ?? []).some((u) => path === u || path.startsWith(`${u}/`));
+}
+
+/** Comme `stage.FindLoadable()` : les paths des prims qui portent un payload, chargé ou non. */
+export function findLoadable(stage: Stage): string[] {
+  return stage.traverseAll().filter((prim) => prim.stack?.some((s) => s.spec.payloads?.length)).map((prim) => prim.path);
+}
+
+/** Comme `prim.IsLoaded()` : faux pour un prim dont le payload, ou celui d'un ancêtre, n'est pas chargé. */
+export function isLoaded(stage: Stage, path: string): boolean {
+  return !stage.scene || isLoadedPath(stage.scene, path);
+}
+
+/**
+ * Comme `stage.Load(path)` et `stage.Unload(path)` : charge ou décharge les payloads de ce prim et de ses
+ * descendants, puis rend le stage recomposé. Rien n'est écrit dans un layer : c'est un état du stage.
+ */
+export function setLoaded(stage: Stage, path: string, loaded: boolean): Stage {
+  const scene = stage.scene!;
+  const inside = (other: string) => other === path || other.startsWith(`${path}/`) || path === '/';
+  const kept = (scene.unloaded ?? []).filter((u) => !inside(u));
+  // Pour décharger, la liste des payloads se lit sur le stage tout chargé : un payload peut en cacher un autre.
+  const all = loaded ? [] : findLoadable(composeStage({ ...scene, unloaded: [] })).filter(inside);
+  scene.unloaded = [...kept, ...all];
+  return composeStage(scene);
 }
 
 /** Le layer où le stage écrit : l'edit target, le root layer par défaut. */

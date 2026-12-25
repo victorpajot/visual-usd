@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « payloads » : l'arbre des prims après Unload sur /Set/Tree1 ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
    par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
 
@@ -254,6 +255,11 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "payloads":
+        # Unload sur le prim sélectionné (Tree1) : il reste dans l'arbre, sans type et sans enfant.
+        appController.unloadSelectedPrims()
+        settle()
+        shoot_prim_tree(appController, "payloads-unloaded.png")
     elif LESSON == "session":
         # Make Invisible cache le prim sélectionné (Pole) : usdview écrit cette opinion dans le session layer.
         appController._ui.actionMake_Invisible.trigger()

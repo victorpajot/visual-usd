@@ -871,6 +871,22 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'payload',
+    api: 'prim.GetPayloads().AddPayload(file)',
+    texts: {
+      fr: {
+        term: 'payload',
+        what: 'Un arc de composition écrit sur un prim, comme une reference, que le stage peut ne pas charger : le prim reste alors sur le stage, sans ce que le fichier apporte.',
+        prod: 'Dans usdview, l\'option `--unloaded` ouvre un plan sans ses payloads ; le menu contextuel d\'un prim propose Load et Unload.',
+      },
+      en: {
+        term: 'payload',
+        what: 'A composition arc written on a prim, like a reference, that the stage can leave unloaded: the prim then stays on the stage, without what the file brings.',
+        prod: 'In usdview, the `--unloaded` option opens a shot without its payloads; the context menu of a prim offers Load and Unload.',
+      },
+    },
+  },
+  {
     id: 'defaultPrim',
     color: 'or',
     api: 'stage.SetDefaultPrim(prim)',
