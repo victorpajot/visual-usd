@@ -50,7 +50,6 @@ const texts = {
     todoRecalls: (n: number) => (n > 1 ? `${n} rappels à faire` : '1 rappel à faire'),
     todoWall: (n: number) => (n > 1 ? `${n} questions du mur à revoir` : '1 question du mur à revoir'),
     todoLost: (n: number) => (n > 1 ? `${n} compétences perdues à repasser` : '1 compétence perdue à repasser'),
-    todoAcquire: (n: number) => (n > 1 ? `${n} compétences à obtenir` : '1 compétence à obtenir'),
     skillsTitle: 'Compétences',
     skillsLead: 'Une leçon, une compétence. Les rappels reviennent après 1, 3, 7, 14, 30, 90 puis 180 jours.',
     readLesson: 'Lire la leçon',
@@ -127,10 +126,6 @@ const texts = {
     curveNote: 'Estimation : la courbe part de 100 % le jour de la réussite et atteint le seuil de 80 % le jour du rappel. Plus le palier est haut, plus elle descend lentement.',
     curveAlt: (percent: number, when: string) => `Courbe de l’oubli : environ ${percent} % en mémoire aujourd’hui, rappel ${when}.`,
     // Accueil
-    homeTitle: 'Quiz',
-    homeLead: 'Optionnel : un QCM par leçon pour retenir ce que tu as lu, avec des rappels de plus en plus espacés.',
-    homeOpen: 'Ouvrir le quiz',
-    homeNothing: 'Rien à faire aujourd’hui',
   },
   en: {
     title: 'Quiz',
@@ -176,7 +171,6 @@ const texts = {
     todoRecalls: (n: number) => (n > 1 ? `${n} recalls due` : '1 recall due'),
     todoWall: (n: number) => (n > 1 ? `${n} wall questions to review` : '1 wall question to review'),
     todoLost: (n: number) => (n > 1 ? `${n} lost skills to retake` : '1 lost skill to retake'),
-    todoAcquire: (n: number) => (n > 1 ? `${n} skills to earn` : '1 skill to earn'),
     skillsTitle: 'Skills',
     skillsLead: 'One lesson, one skill. Recalls come back after 1, 3, 7, 14, 30, 90 then 180 days.',
     readLesson: 'Read the lesson',
@@ -250,10 +244,6 @@ const texts = {
     curvePassed: 'passed',
     curveNote: 'An estimate: the curve starts at 100% on the day you pass and reaches the 80% threshold on the day of the recall. The higher the stage, the slower it falls.',
     curveAlt: (percent: number, when: string) => `Forgetting curve: about ${percent}% remembered today, recall ${when}.`,
-    homeTitle: 'Quiz',
-    homeLead: 'Optional: a multiple-choice quiz per lesson to remember what you have read, with recalls spaced further and further apart.',
-    homeOpen: 'Open the quiz',
-    homeNothing: 'Nothing to do today',
   },
 };
 

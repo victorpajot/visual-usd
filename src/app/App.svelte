@@ -1,8 +1,8 @@
 <script lang="ts">
   import { lessons, findLesson } from '../lessons/registry';
   import { LOCALES, type Tab } from '../lessons/types';
-  import { plan } from '../lessons/plan';
-  import { route, navigate, routeUrl, HOME, LEXICON, QUIZ } from './router.svelte';
+  import { parts, plan } from '../lessons/plan';
+  import { route, navigate, routeUrl, HOME, LEXICON, METHOD, PART_PAGES, QUIZ } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { lessonUi } from './ui.svelte';
@@ -10,6 +10,8 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import LessonView from './LessonView.svelte';
   import Home from './Home.svelte';
+  import PartPage from './PartPage.svelte';
+  import Method from './Method.svelte';
   import Lexicon from './Lexicon.svelte';
   import QuizPage from './quiz/QuizPage.svelte';
   import { quizTexts } from './quiz/texts';
@@ -17,6 +19,9 @@
   const lesson = $derived(findLesson(route.lessonId));
   const lexiconPage = $derived(route.lessonId === LEXICON);
   const quizPage = $derived(route.lessonId === QUIZ);
+  // Les pages ouvertes depuis l'accueil (une partie, la méthode) : même en-tête que l'accueil.
+  const part = $derived(parts.find((p) => PART_PAGES[p.n] === route.lessonId));
+  const methodPage = $derived(route.lessonId === METHOD);
   const index = $derived(lesson ? lessons.indexOf(lesson) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   let mainEl: HTMLElement;
@@ -72,7 +77,8 @@
     mainEl?.scrollTo({ top: 0 });
   });
   $effect(() => {
-    document.title = lesson ? `${lesson.texts[route.locale].title} · ${t('appTitle')}` : lexiconPage ? `${t('lexiconTitle')} · ${t('appTitle')}` : quizPage ? `${quizTexts(route.locale).title} · ${t('appTitle')}` : t('appTitle');
+    const page = lesson ? lesson.texts[route.locale].title : lexiconPage ? t('lexiconTitle') : quizPage ? quizTexts(route.locale).title : part ? part.title[route.locale] : methodPage ? t('method') : '';
+    document.title = page ? `${page} · ${t('appTitle')}` : t('appTitle');
   });
 </script>
 
@@ -135,6 +141,10 @@
       <QuizPage locale={route.locale} />
     {:else if lexiconPage}
       {#key route.locale}<Lexicon locale={route.locale} />{/key}
+    {:else if part}
+      <PartPage locale={route.locale} {part} />
+    {:else if methodPage}
+      <Method locale={route.locale} />
     {:else}
       <Home locale={route.locale} />
     {/if}
