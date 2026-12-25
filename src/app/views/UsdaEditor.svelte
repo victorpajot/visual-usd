@@ -7,6 +7,9 @@
   import { drawables } from '../../engine/imaging';
   import type { Stage } from '../../engine/stage';
   import { parseUsda, UsdaError } from '../../engine/usda';
+  import { playRange } from '../../engine/time';
+  import type { Interpolation } from '../../engine/values';
+  import TimeBar from './TimeBar.svelte';
   import type { Locale } from '../../lessons/types';
   import { uiText } from '../i18n.svelte';
   import AttributeTable from '../figures/AttributeTable.svelte';
@@ -16,7 +19,7 @@
   import SchemaPanel from './SchemaPanel.svelte';
   import AttributesByOwner from '../figures/AttributesByOwner.svelte';
 
-  let { source, locale, showAttributes = false, showVisibility = false, showSchemas = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** Sous l'arbre, le type du prim choisi, sa lignée et ses API schemas ; ses attributs sont rangés par schéma. */ showSchemas?: boolean; /** L'arbre signale les prims cachés par un ancêtre. */ showVisibility?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
+  let { source, locale, showAttributes = false, showVisibility = false, showSchemas = false, showTime = false, focusPrim }: { source: string; locale: Locale; showAttributes?: boolean; /** Sous l'arbre, le type du prim choisi, sa lignée et ses API schemas ; ses attributs sont rangés par schéma. */ showSchemas?: boolean; /** L'arbre signale les prims cachés par un ancêtre. */ showVisibility?: boolean; /** Un curseur de time code sous la vue 3D : elle et le tableau lisent les valeurs à ce time code. */ showTime?: boolean; /** Le prim choisi à l'ouverture. */ focusPrim?: string } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Le texte repart de celui du stage à chaque changement de réglage.
   let text = $derived(source);
@@ -42,6 +45,11 @@
   const selectedPrim = $derived(selected ? shown?.getPrimAtPath(selected) : undefined);
   const marks = $derived(showVisibility && shown ? visibilityMarks(shown, locale) : undefined);
   const rows = $derived(Math.max(8, text.split('\n').length + 1));
+  const range = $derived(showTime && shown ? playRange(shown) : undefined);
+  // svelte-ignore state_referenced_locally -- le time code d'ouverture ne sert qu'une fois.
+  let time = $state(showTime ? (playRange(parseUsda(source))?.[0] ?? 0) : 0);
+  let interpolation = $state<Interpolation>('linear');
+  const now = $derived(range ? time : undefined);
 </script>
 
 <div class="editor">
@@ -56,7 +64,8 @@
   <div class={['pane', { stale: !!parsed.error }]}>
     <!-- La vue 3D d'abord : sur téléphone, elle reste juste sous le texte qu'on modifie. -->
     <div class="bar"><span class="file">{t('viewport')}</span></div>
-    <div class="view"><Viewport3D drawables={shown ? drawables(shown) : []} {selected} hint={t('viewportHint')} /></div>
+    <div class="view"><Viewport3D drawables={shown ? drawables(shown, now, interpolation) : []} {selected} hint={t('viewportHint')} /></div>
+    {#if range}<TimeBar bind:time bind:interpolation {range} {locale} />{/if}
     <div class="bar"><span class="file">{t('tree')}</span></div>
     <TreeFigure prims={shown?.rootPrims ?? []} {locale} showType showPath showDefault defaultPrim={shown?.getDefaultPrim()?.path} badges={marks?.badges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
     {#if showSchemas}
@@ -65,7 +74,7 @@
     {/if}
     {#if showAttributes}
       <div class="bar"><span class="file">{t('attributesOf')} {selectedPrim?.path ?? '…'}</span></div>
-      {#if selectedPrim && showSchemas}<AttributesByOwner prim={selectedPrim} {locale} />{:else if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
+      {#if selectedPrim && showSchemas}<AttributesByOwner prim={selectedPrim} {locale} />{:else if selectedPrim}<AttributeTable prim={selectedPrim} {locale} header={false} showSource time={now} {interpolation} />{:else}<p class="pick">{t('pickPrim')}</p>{/if}
     {/if}
   </div>
 </div>

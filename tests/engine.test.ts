@@ -11,6 +11,8 @@ import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPr
 import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
 import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalTransformation, getOrderedXformOps, getXformOpOrder, getXformOps, IDENTITY, opName, setXformOpOrder, transformPoint } from '../src/engine/xform';
 import * as transforms from '../src/lessons/05-transforms';
+import * as animation from '../src/lessons/06-animation';
+import { playRange } from '../src/engine/time';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -311,4 +313,70 @@ test("un API schema s'inscrit sur le prim, lui apporte ses attributs, et se reli
   // Sans `prepend`, ou avec `delete` : la liste se lit aussi.
   expect(parseUsda('#usda 1.0\ndef Sphere "Ball" (\n    apiSchemas = ["VisibilityAPI", "MotionAPI"]\n    kind = "component"\n)\n{\n}\n').getPrimAtPath('/Ball')!.apiSchemas).toEqual(['VisibilityAPI', 'MotionAPI']);
   expect(parseUsda('#usda 1.0\ndef Sphere "Ball" (\n    delete apiSchemas = ["VisibilityAPI"]\n)\n{\n}\n').getPrimAtPath('/Ball')!.apiSchemas).toEqual([]);
+});
+
+describe('valeurs animées', () => {
+  const stage = animation.buildStage();
+  const ball = stage.getPrimAtPath(animation.BALL)!;
+  const read = (time?: number, interpolation?: 'linear' | 'held') => getAttribute(ball, animation.TRANSLATE, time, interpolation)!;
+
+  test('Get(time) interpole entre deux time samples et tient la valeur autour', () => {
+    expect(read(2).value).toEqual([0, 3, 0]);
+    expect(read(5.5).value).toEqual([0, 3.5, 0]);
+    expect(read(0).value).toEqual([0, 2, 0]);
+    expect(read(8).value).toEqual([0, 2, 0]);
+    expect(read(3.9, 'held').value).toEqual([0, 2, 0]);
+    expect(read(4, 'held').value).toEqual([0, 5, 0]);
+    expect(read(2).source).toBe('samples');
+  });
+  test('Get() sans time code rend la valeur par défaut, time samples ou non', () => {
+    expect(read().value).toEqual([0, 2, 0]);
+    expect(read().source).toBe('authored');
+    expect(read().timeSamples.map(([time]) => time)).toEqual([1, 4, 7]);
+    // Un attribut sans time sample rend sa valeur par défaut à tous les time codes.
+    expect(getAttribute(stage.getPrimAtPath(animation.CRATE)!, 'size', 4)!.value).toBe(2);
+  });
+  test('un token est tenu, et des time samples sans valeur par défaut laissent Get() au fallback', () => {
+    const other = animation.buildStage();
+    const prim = other.getPrimAtPath(animation.BALL)!;
+    setAttribute(prim, 'visibility', 'invisible', 1);
+    setAttribute(prim, 'visibility', 'inherited', 4);
+    expect(getAttribute(prim, 'visibility', 2)!.value).toBe('invisible');
+    expect(getAttribute(prim, 'visibility')!.value).toBe('inherited');
+    expect(getAttribute(prim, 'visibility')!.authored).toBe(true);
+    setAttribute(prim, 'radius', 1, 1);
+    setAttribute(prim, 'radius', 2, 3);
+    expect(getAttribute(prim, 'radius', 2)!.value).toBe(1.5);
+    expect(exportToString(other)).toContain('            double radius.timeSamples = {\n                1: 1,\n                3: 2,\n            }\n');
+    // Clear() retire la valeur par défaut et les time samples.
+    clearAttribute(prim, animation.TRANSLATE);
+    expect(getAttribute(prim, animation.TRANSLATE, 4)!.value).toBeNull();
+  });
+  test('le fichier se relit à l\'identique, plage du plan et time samples compris', () => {
+    const text = exportToString(stage);
+    expect(text).toContain('(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n');
+    expect(exportToString(parseUsda(text))).toBe(text);
+    const parsed = parseUsda(text);
+    expect([parsed.getStartTimeCode(), parsed.getEndTimeCode(), parsed.getTimeCodesPerSecond(), parsed.hasAuthoredTimeCodeRange()]).toEqual([1, 7, 24, true]);
+    expect(playRange(parsed)).toEqual([1, 7]);
+    // Sans plage écrite, le curseur se cale sur les time samples.
+    expect(playRange(animation.buildStage(1))).toEqual([1, 7]);
+    expect(playRange(animation.buildStage(0))).toBeUndefined();
+  });
+  test('une erreur dans les time samples est signalée avec sa ligne', () => {
+    const bad = '#usda 1.0\n\ndef Sphere "Ball"\n{\n    double radius.timeSamples = {\n        1: "gros",\n    }\n}\n';
+    expect(() => parseUsda(bad)).toThrow(UsdaError);
+    try {
+      parseUsda(bad);
+    } catch (e) {
+      expect((e as UsdaError).line).toBe(6);
+    }
+    expect(() => parseUsda('#usda 1.0\n\ndef Sphere "Ball"\n{\n    double radius.timeSamples = {\n        un: 1,\n    }\n}\n')).toThrow(UsdaError);
+  });
+  test('la vue 3D suit le time code', () => {
+    const at = (time?: number) => extractTranslation(drawables(stage, time).find((d) => d.path === animation.BALL)!.matrix);
+    expect(at()).toEqual([-2, 2, 0]);
+    expect(at(4)).toEqual([-2, 5, 0]);
+    expect(extractTranslation(computeLocalToWorldTransform(stage, ball, 2))).toEqual([-2, 3, 0]);
+  });
 });

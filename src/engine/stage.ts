@@ -23,6 +23,11 @@ export interface Attribute {
   value?: string;
   /** Les mots placés avant le type : `custom`, `uniform`. */
   qualifiers: string[];
+  /**
+   * Les time samples, tels qu'écrits : un time code et le texte de sa valeur, par time code croissant
+   * (`xformOp:translate.timeSamples = { 1: (0, 2, 0), 4: (0, 5, 0) }`). Absents pour un attribut sans animation.
+   */
+  timeSamples?: [number, string][];
 }
 
 export interface Prim {
@@ -69,6 +74,35 @@ export class Stage {
    * C'est une métadonnée du layer : elle nomme un prim placé sous le root.
    */
   defaultPrimName = '';
+  /**
+   * La plage du plan et sa cadence, telles que le fichier les écrit parmi les métadonnées du layer
+   * (`startTimeCode = 1`) ; `undefined` pour une métadonnée absente.
+   */
+  startTimeCode?: number;
+  endTimeCode?: number;
+  timeCodesPerSecond?: number;
+  framesPerSecond?: number;
+
+  /** Comme `stage.GetStartTimeCode()` : 0 si le fichier ne l'écrit pas. */
+  getStartTimeCode(): number {
+    return this.startTimeCode ?? 0;
+  }
+  /** Comme `stage.GetEndTimeCode()` : 0 si le fichier ne l'écrit pas. */
+  getEndTimeCode(): number {
+    return this.endTimeCode ?? 0;
+  }
+  /** Comme `stage.HasAuthoredTimeCodeRange()` : le fichier écrit le début et la fin du plan. */
+  hasAuthoredTimeCodeRange(): boolean {
+    return this.startTimeCode !== undefined && this.endTimeCode !== undefined;
+  }
+  /** Comme `stage.GetFramesPerSecond()` : 24 si le fichier ne l'écrit pas. */
+  getFramesPerSecond(): number {
+    return this.framesPerSecond ?? 24;
+  }
+  /** Comme `stage.GetTimeCodesPerSecond()` : à défaut, `framesPerSecond` s'il est écrit, sinon 24. */
+  getTimeCodesPerSecond(): number {
+    return this.timeCodesPerSecond ?? this.framesPerSecond ?? 24;
+  }
 
   /** Comme `stage.SetDefaultPrim(prim)` : le prim doit être placé directement sous le root. */
   setDefaultPrim(prim: Prim): void {

@@ -6,7 +6,9 @@
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
-  import { formatValue, type Value } from '../engine/values';
+  import { formatValue, type Interpolation, type Value } from '../engine/values';
+  import { playRange } from '../engine/time';
+  import TimeBar from './views/TimeBar.svelte';
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage } from '../lessons/result';
@@ -97,6 +99,12 @@
     if (selected && !stage.getPrimAtPath(selected)) selected = undefined;
   });
   const selectedPrim = $derived(selected ? stage.getPrimAtPath(selected) : undefined);
+  // Le temps du Rendu : le time code du curseur et l'interpolation du stage. Sans curseur, les valeurs hors animation.
+  const range = $derived(lesson.showTime ? playRange(stage) : undefined);
+  // svelte-ignore state_referenced_locally
+  let time = $state(playRange(lesson.stage(defaultValues(lesson)))?.[0] ?? 0);
+  let interpolation = $state<Interpolation>('linear');
+  const now = $derived(range ? time : undefined);
   // Les attributs qui se changent dans le tableau du Rendu, et ce que l'arbre dit des prims cachés.
   const editable = $derived(lesson.editableAttributes ?? [...DRAWN_ATTRIBUTES].sort());
   const marks = $derived(lesson.showHierarchy ? visibilityMarks(stage, locale) : undefined);
@@ -186,9 +194,16 @@
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
-          <Viewport3D drawables={drawables(stage)} {selected} hint={t('viewportHint')} />
+          <Viewport3D drawables={drawables(stage, now, interpolation)} {selected} hint={t('viewportHint')} />
         </div>
       </div>
+      {#if range}
+        <!-- Sous la vue 3D : le time code où elle lit les valeurs. -->
+        <div class="pane">
+          <h4>{t('timeOf')}</h4>
+          <TimeBar bind:time bind:interpolation {range} {locale} />
+        </div>
+      {/if}
       {#if lesson.showXform}
         <!-- Sous la vue 3D : les ops du prim choisi, à changer en la regardant. -->
         <div class="pane xform">
@@ -220,7 +235,7 @@
           {#if selectedPrim && lesson.showSchemas}
             <AttributesByOwner prim={selectedPrim} {locale} {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else if selectedPrim}
-            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} time={now} {interpolation} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else}
             <p class="pick">{t('pickPrim')}</p>
           {/if}
@@ -229,7 +244,7 @@
       {/if}
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
-      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} showSchemas={lesson.showSchemas} focusPrim={lesson.focusPrim} />
+      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} showSchemas={lesson.showSchemas} showTime={lesson.showTime} focusPrim={lesson.focusPrim} />
     {:else if tab === 'quiz'}
       <QuizTab lessonId={lesson.id} {locale} />
     {/if}

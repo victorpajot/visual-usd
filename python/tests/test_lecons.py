@@ -7,6 +7,8 @@ fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
  - Les fonctions de path du mini moteur doivent rendre ce que rend `Sdf.Path`.
  - Les matrices du mini moteur (xformOps, ordre, ancêtres) doivent être celles de `UsdGeom.Xformable`,
    à l'arrondi du calcul près.
+ - Les valeurs animées : la plage du plan, les time samples, et ce que rend `attr.Get(time)` avant, entre
+   et après eux, interpolé ou tenu, doivent être ceux de pxr.
  - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
    valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
  - La scène fil rouge : chaque script ouvre le shot.usda que la leçon précédente enregistre, et les scripts
@@ -16,6 +18,7 @@ fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
 """
 
 import json
+import math
 import runpy
 from pathlib import Path
 
@@ -71,6 +74,64 @@ def xforms_of(stage):
         [str(x.GetPrim().GetPath()), matrix_of(x.GetLocalTransformation()), matrix_of(x.ComputeLocalToWorldTransform(time))]
         for x in xformables
     ]
+
+
+def time_range_of(stage):
+    """La plage du plan et sa cadence, puis si le fichier écrit le début et la fin."""
+    return [stage.GetStartTimeCode(), stage.GetEndTimeCode(), stage.GetTimeCodesPerSecond(), stage.GetFramesPerSecond(), stage.HasAuthoredTimeCodeRange()]
+
+
+def sampled_attributes(stage):
+    return [attribute for prim in stage.Traverse() for attribute in prim.GetAuthoredAttributes() if attribute.GetNumTimeSamples()]
+
+
+def probe_times(stage):
+    """Les time codes d'essai : de un avant le premier time sample du stage à un après le dernier, par demi-pas."""
+    times = [time for attribute in sampled_attributes(stage) for time in attribute.GetTimeSamples()]
+    if not times:
+        return []
+    first, last = math.floor(min(times)) - 1, math.ceil(max(times)) + 1
+    return [first + k / 2 for k in range(2 * (last - first) + 1)]
+
+
+def samples_of(stage):
+    """[path, time codes, [time code, valeur interpolée, valeur tenue]…] pour chaque attribut animé."""
+    probes = probe_times(stage)
+    found = []
+    for attribute in sampled_attributes(stage):
+        linear = [attribute.Get(time) for time in probes]
+        stage.SetInterpolationType(Usd.InterpolationTypeHeld)
+        held = [attribute.Get(time) for time in probes]
+        stage.SetInterpolationType(Usd.InterpolationTypeLinear)
+        found.append([str(attribute.GetPath()), attribute.GetTimeSamples(), [list(row) for row in zip(probes, linear, held)]])
+    return found
+
+
+def timed_xforms_of(stage):
+    """[time code, path, matrice locale, matrice monde] pour les prims dont la place change avec le temps."""
+
+    def moves(prim):
+        return prim.IsA(UsdGeom.Xformable) and UsdGeom.Xformable(prim).TransformMightBeTimeVarying()
+
+    moving = [prim for prim in stage.Traverse() if any(moves(p) for p in [prim, *ancestors_of(prim)])]
+    return [
+        [time, str(prim.GetPath()), matrix_of(UsdGeom.Xformable(prim).GetLocalTransformation(time)), matrix_of(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(time))]
+        for time in probe_times(stage)
+        if time == int(time)
+        for prim in moving
+    ]
+
+
+def ancestors_of(prim):
+    parent = prim.GetParent()
+    return [] if parent.IsPseudoRoot() else [parent, *ancestors_of(parent)]
+
+
+def check_time(stage, ref, context=None):
+    """La plage du plan, les time samples et les valeurs lues à chaque time code d'essai, comme le mini moteur."""
+    assert plain(time_range_of(stage)) == plain(ref["timeRange"]), context
+    assert close(plain(samples_of(stage)), plain(ref["samples"])), context
+    assert close(plain(timed_xforms_of(stage)), plain(ref["timedXforms"])), context
 
 
 def prims_of(stage):
@@ -237,6 +298,7 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
     assert close(plain(env["results"]), plain(ref["default"]["results"]))
     assert close(plain(xforms_of(stage)), plain(ref["default"]["xforms"]))
+    check_time(stage, ref["default"])
     assert env["usda"] == ref["default"]["usda"]
     # Le fichier que le script enregistre est celui que la leçon suivante ouvre.
     assert (tmp_path / "shot.usda").read_text() == ref["end"]
@@ -271,4 +333,5 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k):
     assert authored_of(stage) == plain(variant["authored"]), variant["values"]
     assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]
     assert close(plain(xforms_of(stage)), plain(variant["xforms"])), variant["values"]
+    check_time(stage, variant, variant["values"])
     assert layer.ExportToString() == variant["usda"], variant["values"]

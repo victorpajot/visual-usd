@@ -527,6 +527,105 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'timeSample',
+    api: 'attr.Set(value, time)',
+    texts: {
+      fr: {
+        term: 'time sample',
+        what: "La valeur d'un attribut à un time code. Un attribut animé en porte plusieurs, écrits dans le fichier sous son nom.",
+        prod: "Un cache d'animation ou de simulation exporté en USD écrit un time sample par frame sur chaque attribut animé.",
+      },
+      en: {
+        term: 'time sample',
+        what: 'The value of an attribute at one time code. An animated attribute holds several, written in the file under its name.',
+        prod: 'An animation or simulation cache exported to USD writes one time sample per frame on each animated attribute.',
+      },
+    },
+  },
+  {
+    id: 'timeCode',
+    api: 'Usd.TimeCode',
+    texts: {
+      fr: {
+        term: 'time code',
+        what: "Un instant du plan, noté par un nombre. `Usd.TimeCode.Default()` désigne à part la lecture hors animation.",
+        prod: 'Le numéro de frame de la timeline de Maya ou de Houdini, tant que la cadence du fichier est celle des images.',
+      },
+      en: {
+        term: 'time code',
+        what: 'A moment of the shot, written as a number. `Usd.TimeCode.Default()` stands apart for a read outside of any animation.',
+        prod: 'The frame number of the Maya or Houdini timeline, as long as the rate of the file is the frame rate.',
+      },
+    },
+  },
+  {
+    id: 'interpolation',
+    api: 'stage.SetInterpolationType(Usd.InterpolationTypeHeld)',
+    texts: {
+      fr: {
+        term: 'interpolation',
+        what: 'Ce que la lecture rend entre deux time samples : une valeur en ligne droite de l\'un à l\'autre (linear), ou celle du précédent (held).',
+        prod: 'Une visibility animée passe d\'un coup de `invisible` à `inherited` : un token est toujours tenu.',
+      },
+      en: {
+        term: 'interpolation',
+        what: 'What a read returns between two time samples: a value on a straight line from one to the other (linear), or that of the previous one (held).',
+        prod: 'An animated visibility jumps from `invisible` to `inherited`: a token is always held.',
+      },
+    },
+  },
+  {
+    id: 'defaultValue',
+    color: 'rose',
+    api: 'attr.Get()',
+    texts: {
+      fr: {
+        term: 'valeur par défaut',
+        what: "La valeur d'un attribut hors animation : celle que `Set(valeur)` écrit sans time code, et que `Get()` rend sans time code.",
+        prod: "Une géométrie exportée sans animation n'écrit que des valeurs par défaut.",
+      },
+      en: {
+        term: 'default value',
+        what: 'The value of an attribute outside of any animation: the one `Set(value)` writes with no time code, and `Get()` returns with no time code.',
+        prod: 'A geometry exported with no animation only writes default values.',
+      },
+    },
+  },
+  {
+    id: 'timeCodeRange',
+    color: 'ciel',
+    api: 'stage.GetStartTimeCode()',
+    texts: {
+      fr: {
+        term: 'startTimeCode, endTimeCode',
+        what: 'Le premier et le dernier time code du plan : deux métadonnées écrites en tête du fichier.',
+        prod: 'La plage que la réglette de temps de usdview affiche à l\'ouverture du fichier.',
+      },
+      en: {
+        term: 'startTimeCode, endTimeCode',
+        what: 'The first and the last time code of the shot: two metadata written at the top of the file.',
+        prod: 'The range the time slider of usdview shows when the file opens.',
+      },
+    },
+  },
+  {
+    id: 'timeCodesPerSecond',
+    color: 'ciel',
+    api: 'stage.GetTimeCodesPerSecond()',
+    texts: {
+      fr: {
+        term: 'timeCodesPerSecond',
+        what: 'Le nombre de time codes dans une seconde : une métadonnée du fichier, qui vaut 24 quand il ne l\'écrit pas.',
+        prod: 'Un plan tourné à 25 images par seconde écrit `timeCodesPerSecond = 25`.',
+      },
+      en: {
+        term: 'timeCodesPerSecond',
+        what: 'The number of time codes in one second: a metadata of the file, worth 24 when the file does not write it.',
+        prod: 'A shot filmed at 25 frames per second writes `timeCodesPerSecond = 25`.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {

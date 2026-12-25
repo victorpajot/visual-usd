@@ -15,7 +15,7 @@ export CAPTURE_OUT="$root/public/captures"
 export QT_SCALE_FACTOR=2
 mkdir -p "$CAPTURE_OUT"
 
-for lesson in stage attributes paths schemas transforms; do
+for lesson in stage attributes paths schemas transforms animation; do
   # Le fichier de la leçon, tel que le mini moteur l'écrit pour les réglages par défaut.
   python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson.usda" <<'PY'
 import json, sys

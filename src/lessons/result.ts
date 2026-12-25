@@ -1,13 +1,27 @@
 /** Le résultat d'une leçon pour des réglages donnés : ce que la CI compare au script Python. */
-import { getAttributes } from '../engine/attributes';
+import { getAttribute, getAttributes } from '../engine/attributes';
 import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import type { Value } from '../engine/values';
-import { computeLocalToWorldTransform, getLocalTransformation, getXformOps } from '../engine/xform';
+import { ancestors } from '../engine/hierarchy';
+import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
 import { defaultValues, type LessonModule, type LessonResult, type ParamValues } from './types';
+
+/**
+ * Les time codes où la CI compare les valeurs animées : de un time code avant le premier time sample du
+ * stage à un après le dernier, par demi-pas. Liste vide pour un stage sans time sample.
+ */
+export function probeTimes(stage: Stage): number[] {
+  const times = stage.traverse().flatMap((p) => getAttributes(p).flatMap((a) => a.timeSamples.map(([time]) => time)));
+  if (!times.length) return [];
+  const [first, last] = [Math.floor(Math.min(...times)) - 1, Math.ceil(Math.max(...times)) + 1];
+  return Array.from({ length: 2 * (last - first) + 1 }, (_, k) => first + k / 2);
+}
 
 export function lessonResult(lesson: LessonModule, values: ParamValues): LessonResult {
   const stage = lesson.stage(values);
+  const probes = probeTimes(stage);
+  const moving = stage.traverse().filter((p) => [p, ...ancestors(stage, p)].some(transformMightBeTimeVarying));
   return {
     prims: stage.traverse().map((p) => [p.path, p.typeName]),
     defaultPrim: stage.getDefaultPrim()?.path ?? '',
@@ -17,6 +31,19 @@ export function lessonResult(lesson: LessonModule, values: ParamValues): LessonR
         .map((a): [string, string, Value] => [`${p.path}.${a.name}`, a.typeName, a.value!]),
     ),
     xforms: stage.traverse().some((p) => getXformOps(p).length) ? stage.traverse().map((p) => [p.path, getLocalTransformation(p), computeLocalToWorldTransform(stage, p)]) : [],
+    timeRange: [stage.getStartTimeCode(), stage.getEndTimeCode(), stage.getTimeCodesPerSecond(), stage.getFramesPerSecond(), stage.hasAuthoredTimeCodeRange()],
+    samples: stage.traverse().flatMap((p) =>
+      getAttributes(p)
+        .filter((a) => a.timeSamples.length)
+        .map((a): LessonResult['samples'][number] => [
+          `${p.path}.${a.name}`,
+          a.timeSamples.map(([time]) => time),
+          probes.map((time) => [time, getAttribute(p, a.name, time, 'linear')!.value, getAttribute(p, a.name, time, 'held')!.value]),
+        ]),
+    ),
+    timedXforms: probes
+      .filter(Number.isInteger)
+      .flatMap((time) => moving.map((p): LessonResult['timedXforms'][number] => [time, p.path, getLocalTransformation(p, time), computeLocalToWorldTransform(stage, p, time)])),
     usda: exportToString(stage),
   };
 }

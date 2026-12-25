@@ -51,6 +51,15 @@ export interface LessonResult {
    * seize nombres chacune, comme `Gf.Matrix4d`. Liste vide pour un stage sans transformation.
    */
   xforms: [string, number[], number[]][];
+  /** La plage du plan et sa cadence : [startTimeCode, endTimeCode, timeCodesPerSecond, framesPerSecond, plage écrite ou non]. */
+  timeRange: [number, number, number, number, boolean];
+  /**
+   * Les attributs qui portent des time samples : [path de l'attribut, ses time codes, puis pour chaque time
+   * code d'essai (`probeTimes`) : time code, valeur interpolée, valeur tenue].
+   */
+  samples: [string, number[], [number, Value | null, Value | null][]][];
+  /** Les matrices des prims dont la place change avec le temps, à chaque time code entier d'essai : [time code, path, locale, monde]. */
+  timedXforms: [number, string, number[], number[]][];
   /** Le texte .usda du stage. */
   usda: string;
 }
@@ -135,6 +144,11 @@ export interface LessonModule {
    * l'arbre d'héritage, ses API schemas, et ses attributs rangés par schéma qui les apporte.
    */
   showSchemas?: boolean;
+  /**
+   * La leçon montre le temps : dans le Rendu et les Coulisses, un curseur de time code et le choix de
+   * l'interpolation ; la vue 3D et le tableau des attributs lisent les valeurs à ce time code.
+   */
+  showTime?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /** Le schéma de chaque puce de l'idée, dans le même ordre (ids de src/app/figures). */

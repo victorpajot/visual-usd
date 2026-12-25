@@ -3,7 +3,8 @@
  * et sa couleur, lues dans ses attributs (valeur écrite ou fallback du schéma).
  * Ce n'est pas Hydra : seulement de quoi situer les prims dans la vue 3D des leçons.
  */
-import { getAttribute } from './attributes';
+import { getAttribute, type TimeCode } from './attributes';
+import type { Interpolation } from './values';
 import type { Prim, Stage } from './stage';
 import { computeLocalToWorldTransform, type Matrix4 } from './xform';
 
@@ -26,16 +27,20 @@ const SHAPES = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder']);
 /** Les attributs que le dessin suit : en changer un change la vue 3D. */
 export const DRAWN_ATTRIBUTES = ['radius', 'size', 'height', 'axis', 'visibility', 'primvars:displayColor'];
 
-/** Les prims à dessiner. Un prim `invisible` ne se dessine pas, ni aucun de ses descendants. */
-export function drawables(stage: Stage): Drawable[] {
+/**
+ * Les prims à dessiner, au time code donné ou hors animation. Un prim `invisible` ne se dessine pas, ni
+ * aucun de ses descendants.
+ */
+export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpolation): Drawable[] {
   const out: Drawable[] = [];
-  const num = (prim: Prim, name: string) => Number(getAttribute(prim, name)?.value ?? 0);
+  const read = (prim: Prim, name: string) => getAttribute(prim, name, time, interpolation)?.value;
+  const num = (prim: Prim, name: string) => Number(read(prim, name) ?? 0);
   const visit = (prims: Prim[]) => {
     for (const prim of prims) {
       if (prim.specifier !== 'def') continue;
-      if (getAttribute(prim, 'visibility')?.value === 'invisible') continue;
+      if (read(prim, 'visibility') === 'invisible') continue;
       if (SHAPES.has(prim.typeName)) {
-        const colors = getAttribute(prim, 'primvars:displayColor')?.value;
+        const colors = read(prim, 'primvars:displayColor');
         const first = Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined;
         out.push({
           path: prim.path,
@@ -43,8 +48,8 @@ export function drawables(stage: Stage): Drawable[] {
           radius: num(prim, 'radius'),
           size: num(prim, 'size'),
           height: num(prim, 'height'),
-          axis: (getAttribute(prim, 'axis')?.value as Drawable['axis']) ?? 'Z',
-          matrix: computeLocalToWorldTransform(stage, prim),
+          axis: (read(prim, 'axis') as Drawable['axis']) ?? 'Z',
+          matrix: computeLocalToWorldTransform(stage, prim, time, interpolation),
           color: first,
         });
       }

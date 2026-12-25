@@ -8,7 +8,7 @@
    */
   import { getAttribute, getAttributes, type AttributeView } from '../../engine/attributes';
   import type { Prim } from '../../engine/stage';
-  import { baseType, colorToHex, hexToColor, isArrayType, pythonText, type Value } from '../../engine/values';
+  import { baseType, colorToHex, hexToColor, isArrayType, pythonText, type Interpolation, type Value } from '../../engine/values';
   import type { Locale } from '../../lessons/types';
   import { ATTRIBUTE_DOCS } from '../../lessons/attributeDocs';
   import { uiText, type UiKey } from '../i18n.svelte';
@@ -26,6 +26,8 @@
     sources = false,
     highlight,
     editable,
+    time,
+    interpolation,
     onset,
     onclear,
   }: {
@@ -47,6 +49,9 @@
     highlight?: string;
     /** Les attributs dont la valeur se change ici (avec `onset`), dans l'ordre où ils s'affichent : nombre, token annoncé par le schéma, couleur. */
     editable?: string[];
+    /** Le time code de la lecture, comme `attribut.Get(time)` ; sans lui, la valeur hors animation. */
+    time?: number;
+    interpolation?: Interpolation;
     /** Comme `attribut.Set(valeur)`. */
     onset?: (name: string, value: Value) => void;
     /** Comme `attribut.Clear()` : retire la valeur du fichier. */
@@ -58,13 +63,15 @@
   let explained = $state<string | undefined>(undefined);
   type Row = { name: string; view?: AttributeView };
   const rows = $derived.by<Row[]>(() => {
-    if (names) return names.map((name) => ({ name, view: getAttribute(prim, name) }));
-    const all = getAttributes(prim).map((view) => ({ name: view.name, view }));
+    if (names) return names.map((name) => ({ name, view: getAttribute(prim, name, time, interpolation) }));
+    const all = getAttributes(prim, time, interpolation).map((view) => ({ name: view.name, view }));
     // Les attributs qui se changent ici passent en tête, près de la vue 3D ; les autres suivent, par ordre alphabétique.
     const order = (r: { name: string }) => editable?.indexOf(r.name) ?? 0;
-    return [...all.filter((r) => editor(r.view)).sort((a, b) => order(a) - order(b)), ...all.filter((r) => !editor(r.view))];
+    // Puis ceux qui portent des time samples, quand le tableau lit à un time code.
+    const still = (r: { view: AttributeView }) => (time !== undefined && r.view.timeSamples.length ? 0 : 1);
+    return [...all.filter((r) => editor(r.view)).sort((a, b) => order(a) - order(b)), ...all.filter((r) => !editor(r.view)).sort((a, b) => still(a) - still(b))];
   });
-  const SOURCE_KEYS = { authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
+  const SOURCE_KEYS = { samples: 'srcSamples', authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
 
   /** La couleur à montrer à côté d'une valeur `color3f[]` : son premier élément. */
   function swatch(view: AttributeView, value: Value | null | undefined): string | undefined {
@@ -176,7 +183,7 @@
   .val.empty { color: var(--text-dim); font-weight: 500; }
   .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 6px; border-radius: 3px; border: 1px solid var(--trait); vertical-align: -1px; }
   .src { padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; font: 600 0.72rem var(--font); white-space: nowrap; }
-  .src.authored { color: var(--ciel); }
+  .src.authored, .src.samples { color: var(--ciel); }
   .src.fallback { color: var(--violet); }
   .src.none { color: var(--text-dim); border-style: dashed; }
   /* Les valeurs qui se changent ici. */
