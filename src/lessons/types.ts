@@ -101,6 +101,8 @@ export interface LessonModule {
   /** Numéro de la leçon dans le parcours (voir plan.ts). */
   order: number;
   params: ParamDef[];
+  /** Le stage que le script ouvre (`shot.usda`) : celui que la leçon précédente laisse, avec ses réglages par défaut. */
+  start?: () => Stage;
   /** Le stage de la leçon, fonction pure des réglages. */
   stage: (values: ParamValues) => Stage;
   /**

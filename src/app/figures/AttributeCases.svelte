@@ -7,7 +7,7 @@
   import { exportPrimToString } from '../../engine/usda';
   import { colorToHex, formatValue, pythonText } from '../../engine/values';
   import type { Locale, ParamValues } from '../../lessons/types';
-  import { BALL, CRATE, SET, stageAfter, writes } from '../../lessons/02-attributes';
+  import { BALL, CRATE, POLE, SET, WRITES, stageAfter, writes } from '../../lessons/02-attributes';
   import AttributeTable from './AttributeTable.svelte';
   import AttrLine from './AttrLine.svelte';
   import ShapeSketch from './ShapeSketch.svelte';
@@ -17,11 +17,11 @@
 
   let { which, locale, values }: { which: 'readFallback' | 'writeValue' | 'valueTypes' | 'schemaAttributes'; locale: Locale; values: ParamValues } = $props();
 
-  // Le stage avant tout `Set`, après le premier (radius), et à la fin du script.
+  // Le stage que le script ouvre, puis après le premier `Set` (size), et à la fin du script.
   const bare = $derived(stageAfter(values, 0));
-  const withRadius = $derived(stageAfter(values, 1));
-  const full = $derived(stageAfter(values, 3));
-  const ballOf = (stage: typeof bare) => stage.getPrimAtPath(BALL)!;
+  const withSize = $derived(stageAfter(values, 1));
+  const full = $derived(stageAfter(values, WRITES));
+  const crateOf = (stage: typeof bare) => stage.getPrimAtPath(CRATE)!;
   const read = (stage: typeof bare, path: string, name: string) => {
     const a = getAttribute(stage.getPrimAtPath(path)!, name)!;
     return pythonText(a.typeName, a.value);
@@ -31,13 +31,13 @@
     const a = getAttribute(full.getPrimAtPath(path)!, name)!;
     return formatValue(a.typeName, a.value!);
   };
-  const radius = $derived(Number(values.radius));
-  const fallback = $derived(getAttribute(ballOf(bare), 'radius')!.fallback as number);
+  const size = $derived(Number(values.size));
+  const fallback = $derived(getAttribute(crateOf(bare), 'size')!.fallback as number);
   const colorCss = $derived(colorToHex((writes(values)[1][2] as number[][])[0]));
   /** Le message de pxr quand `Set` reçoit un texte pour un double : le mini moteur lève la même erreur. */
   const mismatch = $derived.by(() => {
     try {
-      setAttribute(ballOf(stageAfter(values, 3)), 'radius', 'gros');
+      setAttribute(crateOf(stageAfter(values, WRITES)), 'size', 'gros');
     } catch (e) {
       return (e as Error).message;
     }
@@ -51,7 +51,7 @@
       noLine: "Aucune ligne d'attribut",
       asked: "L'{{orange:attribut}} demandé",
       readValue: 'La {{rose:valeur}} lue',
-      isFallback: 'Le fallback du {{violet:schéma}} `Sphere`.',
+      isFallback: 'Le fallback du {{violet:schéma}} `Cube`.',
       authored: 'Écrite dans le {{ciel:fichier}} ?',
       toWrite: 'La {{rose:valeur}} à écrire',
       write: "L'écriture",
@@ -60,12 +60,11 @@
       typeOf: (name: string) => `Le {{lime:type de valeur}} de {{orange:${name}}}`,
       double: 'Un nombre à virgule.',
       color: '`color3f` : une couleur, soit trois nombres (rouge, vert, bleu). `[]` : un tableau, ici d\'une seule couleur.',
-      token: 'Un mot-clé. Le schéma annonce ceux qu\'il attend : `inherited` et `invisible`.',
+      token: 'Un mot-clé. Le schéma annonce ceux qu\'il attend : `X`, `Y` et `Z`.',
       wrong: "Une {{rose:valeur}} d'un autre type",
       refused: 'Erreur, et le {{ciel:fichier}} ne change pas :',
       attrsOf: (name: string, type: string) => `Les {{orange:attributs}} de {{or:${name}}}, un {{violet:${type}}}`,
       notBrought: 'Un attribut que le {{violet:schéma}} `Xform` n\'apporte pas',
-      bySchema: 'Le même attribut, par la classe du {{violet:schéma}}',
     },
     en: {
       prim: 'The {{or:prim}}',
@@ -73,7 +72,7 @@
       noLine: 'No attribute line',
       asked: 'The requested {{orange:attribute}}',
       readValue: 'The {{rose:value}} read',
-      isFallback: 'The fallback of the `Sphere` {{violet:schema}}.',
+      isFallback: 'The fallback of the `Cube` {{violet:schema}}.',
       authored: 'Written in the {{ciel:file}}?',
       toWrite: 'The {{rose:value}} to write',
       write: 'The write',
@@ -82,12 +81,11 @@
       typeOf: (name: string) => `The {{lime:value type}} of {{orange:${name}}}`,
       double: 'A floating-point number.',
       color: '`color3f`: a colour, that is three numbers (red, green, blue). `[]`: an array, here of a single colour.',
-      token: 'A keyword. The schema announces the ones it expects: `inherited` and `invisible`.',
+      token: 'A keyword. The schema announces the ones it expects: `X`, `Y` and `Z`.',
       wrong: 'A {{rose:value}} of another type',
       refused: 'Error, and the {{ciel:file}} does not change:',
       attrsOf: (name: string, type: string) => `The {{orange:attributes}} of {{or:${name}}}, a {{violet:${type}}}`,
       notBrought: 'An attribute the `Xform` {{violet:schema}} does not bring',
-      bySchema: 'The same attribute, through the class of the {{violet:schema}}',
     },
   };
   const l = $derived(L[locale]);
@@ -95,63 +93,60 @@
 
 <div class="worked">
   {#if which === 'readFallback'}
-    <WorkedLine name={l.prim} value={`balle = stage.GetPrimAtPath({{vert:"${BALL}"}})`}>
-      <TreeFigure prims={bare.rootPrims} {locale} highlight={BALL} showType />
+    <WorkedLine name={l.prim} value={`caisse = stage.\u200bGetPrimAtPath({{vert:"${CRATE}"}})`}>
+      <TreeFigure prims={bare.rootPrims} {locale} highlight={CRATE} showType />
     </WorkedLine>
     <WorkedLine name={l.fileSays} value={l.noLine}>
-      <UsdaSnippet text={exportPrimToString(ballOf(bare))} />
+      <UsdaSnippet text={exportPrimToString(crateOf(bare))} />
     </WorkedLine>
-    <WorkedLine name={l.asked} value={`rayon = balle.GetAttribute({{orange:"radius"}})`}>
-      <AttributeTable prim={ballOf(bare)} {locale} names={['radius']} showValue={false} highlight="radius" />
+    <WorkedLine name={l.asked} value={`taille = caisse.GetAttribute({{orange:"size"}})`}>
+      <AttributeTable prim={crateOf(bare)} {locale} names={['size']} showValue={false} highlight="size" />
     </WorkedLine>
-    <WorkedLine name={l.readValue} value={`rayon.Get() → {{rose:${read(bare, BALL, 'radius')}}}`} note={l.isFallback}>
-      <ShapeSketch stage={bare} {locale} radiusOf={BALL} />
+    <WorkedLine name={l.readValue} value={`taille.Get() → {{rose:${read(bare, CRATE, 'size')}}}`} note={l.isFallback}>
+      <ShapeSketch stage={bare} {locale} sizeOf={CRATE} />
     </WorkedLine>
-    <WorkedLine name={l.authored} value="rayon.HasAuthoredValue() → False">
-      <AttributeTable prim={ballOf(bare)} {locale} names={['radius']} header={false} sources />
+    <WorkedLine name={l.authored} value="taille.HasAuthoredValue() → False">
+      <AttributeTable prim={crateOf(bare)} {locale} names={['size']} header={false} sources />
     </WorkedLine>
   {:else if which === 'writeValue'}
-    <WorkedLine name={l.toWrite} value={`{{rose:${radius}}}`}>
-      <ShapeSketch stage={bare} {locale} radiusOf={BALL} ghostRadius={radius} />
+    <WorkedLine name={l.toWrite} value={`{{rose:${size}}}`}>
+      <ShapeSketch stage={bare} {locale} sizeOf={CRATE} ghostSize={size} />
     </WorkedLine>
-    <WorkedLine name={l.write} value={`rayon.Set({{rose:${radius}}})`} note={l.oneMoreLine}>
-      <UsdaSnippet text={exportPrimToString(ballOf(withRadius))} mark=" radius " />
+    <WorkedLine name={l.write} value={`taille.Set({{rose:${size}}})`} note={l.oneMoreLine}>
+      <UsdaSnippet text={exportPrimToString(crateOf(withSize))} mark=" size " />
     </WorkedLine>
-    <WorkedLine name={l.readValue} value={`rayon.Get() → {{rose:${read(withRadius, BALL, 'radius')}}}`}>
-      <ShapeSketch stage={withRadius} {locale} radiusOf={BALL} />
+    <WorkedLine name={l.readValue} value={`taille.Get() → {{rose:${read(withSize, CRATE, 'size')}}}`}>
+      <ShapeSketch stage={withSize} {locale} sizeOf={CRATE} />
     </WorkedLine>
-    <WorkedLine name={l.authored} value="rayon.HasAuthoredValue() → True" note={radius === fallback ? l.sameAsFallback : undefined}>
-      <AttributeTable prim={ballOf(withRadius)} {locale} names={['radius']} header={false} sources />
+    <WorkedLine name={l.authored} value="taille.HasAuthoredValue() → True" note={size === fallback ? l.sameAsFallback : undefined}>
+      <AttributeTable prim={crateOf(withSize)} {locale} names={['size']} header={false} sources />
     </WorkedLine>
   {:else if which === 'valueTypes'}
-    <WorkedLine name={l.typeOf('radius')} value={`rayon = balle.GetAttribute({{orange:"radius"}})\n\nrayon.GetTypeName() → {{lime:double}}\n\nrayon.Set({{rose:${typed(BALL, 'radius')}}})`} note={l.double}>
-      <AttrLine typeName="double" name="radius" value={typed(BALL, 'radius')} {locale} />
+    <WorkedLine name={l.typeOf('size')} value={`taille.GetTypeName() → {{lime:double}}\n\ntaille.Set({{rose:${typed(CRATE, 'size')}}})`} note={l.double}>
+      <AttrLine typeName="double" name="size" value={typed(CRATE, 'size')} {locale} />
     </WorkedLine>
     <WorkedLine
       name={l.typeOf('primvars:displayColor')}
-      value={`couleur = balle.GetAttribute({{orange:"primvars:displayColor"}})\n\ncouleur.GetTypeName() → {{lime:color3f[]}}\n\ncouleur.Set({{rose:${typed(BALL, 'primvars:displayColor')}}})`}
+      value={`balle = stage.\u200bGetPrimAtPath({{vert:"${BALL}"}})\n\ncouleur = balle.\u200bGetAttribute({{orange:"primvars:displayColor"}})\n\ncouleur.GetTypeName() → {{lime:color3f[]}}\n\ncouleur.Set({{rose:${typed(BALL, 'primvars:displayColor')}}})`}
       note={l.color}
     >
       <AttrLine typeName="color3f[]" name="primvars:displayColor" value={typed(BALL, 'primvars:displayColor')} swatch={colorCss} {locale} />
     </WorkedLine>
-    <WorkedLine name={l.typeOf('visibility')} value={`caisse = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\nvisibilite = caisse.GetAttribute({{orange:"visibility"}})\n\nvisibilite.GetTypeName() → {{lime:token}}\n\nvisibilite.Set({{rose:${typed(CRATE, 'visibility')}}})`} note={l.token}>
-      <AttrLine typeName="token" name="visibility" value={typed(CRATE, 'visibility')} {locale} />
+    <WorkedLine name={l.typeOf('axis')} value={`poteau = stage.GetPrimAtPath({{vert:"${POLE}"}})\n\naxe = poteau.GetAttribute({{orange:"axis"}})\n\naxe.GetTypeName() → {{lime:token}}\n\naxe.Set({{rose:${typed(POLE, 'axis')}}})`} note={l.token}>
+      <AttrLine typeName="token" name="axis" value={typed(POLE, 'axis')} {locale} />
     </WorkedLine>
-    <WorkedLine name={l.wrong} value={`rayon.Set({{rose:"gros"}})`} note={`${l.refused} \`${mismatch}\``}>
-      <UsdaSnippet text={exportPrimToString(ballOf(full))} mark=" radius " />
+    <WorkedLine name={l.wrong} value={`taille.Set({{rose:"gros"}})`} note={`${l.refused} \`${mismatch}\``}>
+      <UsdaSnippet text={exportPrimToString(crateOf(full))} mark=" size " />
     </WorkedLine>
   {:else}
-    <WorkedLine name={l.attrsOf('Ball', 'Sphere')} value="balle.GetAttributes()">
-      <AttributeTable prim={ballOf(full)} {locale} showSource />
+    <WorkedLine name={l.attrsOf('Crate', 'Cube')} value="caisse.GetAttributes()">
+      <AttributeTable prim={crateOf(full)} {locale} showSource />
     </WorkedLine>
     <WorkedLine name={l.attrsOf('Set', 'Xform')} value={`decor = stage.GetPrimAtPath({{vert:"${SET}"}})\n\ndecor.GetAttributes()`}>
       <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} showSource />
     </WorkedLine>
-    <WorkedLine name={l.notBrought} value={`decor.GetAttribute({{orange:"radius"}}).IsValid() → False`}>
-      <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} names={['radius']} />
-    </WorkedLine>
-    <WorkedLine name={l.bySchema} value={`UsdGeom.Sphere(balle).GetRadiusAttr().Get() → {{rose:${read(full, BALL, 'radius')}}}`}>
-      <AttributeTable prim={ballOf(full)} {locale} names={['radius']} showSource highlight="radius" />
+    <WorkedLine name={l.notBrought} value={`decor.GetAttribute({{orange:"size"}}).IsValid() → False`}>
+      <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} names={['size']} />
     </WorkedLine>
   {/if}
 </div>

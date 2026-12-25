@@ -2396,18 +2396,26 @@
       "Xform"
      ],
      [
-      "/Set/Ball",
+      "/Set/Props",
+      "Xform"
+     ],
+     [
+      "/Set/Props/Ball",
       "Sphere"
      ],
      [
-      "/Set/Crate",
+      "/Set/Props/Crate",
       "Cube"
+     ],
+     [
+      "/Set/Pole",
+      "Cylinder"
      ]
     ],
     "defaultPrim": "",
     "authored": [
      [
-      "/Set/Ball.primvars:displayColor",
+      "/Set/Props/Ball.primvars:displayColor",
       "color3f[]",
       [
        [
@@ -2418,18 +2426,28 @@
       ]
      ],
      [
-      "/Set/Ball.radius",
+      "/Set/Props/Crate.size",
       "double",
-      2
+      3
      ],
      [
-      "/Set/Crate.visibility",
+      "/Set/Pole.axis",
       "token",
-      "invisible"
+      "Y"
+     ],
+     [
+      "/Set/Pole.height",
+      "double",
+      4
+     ],
+     [
+      "/Set/Pole.radius",
+      "double",
+      0.25
      ]
     ],
     "xforms": [],
-    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n",
+    "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
     "results": [
      [
       "doubleSided",
@@ -2463,14 +2481,8 @@
      [
       "primvars:displayColor",
       "color3f[]",
-      [
-       [
-        1,
-        0,
-        0
-       ]
-      ],
-      true
+      null,
+      false
      ],
      [
       "primvars:displayOpacity",
@@ -2485,9 +2497,9 @@
       false
      ],
      [
-      "radius",
+      "size",
       "double",
-      2,
+      3,
       true
      ],
      [
@@ -2507,9 +2519,9 @@
    "variants": [
     {
      "values": {
-      "radius": 1,
+      "size": 1,
       "color": "red",
-      "crateVisibility": "invisible"
+      "axis": "X"
      },
      "prims": [
       [
@@ -2517,18 +2529,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2539,24 +2559,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 1,
+      "size": 1,
       "color": "red",
-      "crateVisibility": "inherited"
+      "axis": "Y"
      },
      "prims": [
       [
@@ -2564,18 +2594,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2586,24 +2624,99 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 1,
+      "size": 1,
+      "color": "red",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       1
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 1,
       "color": "green",
-      "crateVisibility": "invisible"
+      "axis": "X"
      },
      "prims": [
       [
@@ -2611,18 +2724,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2633,24 +2754,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 1,
+      "size": 1,
       "color": "green",
-      "crateVisibility": "inherited"
+      "axis": "Y"
      },
      "prims": [
       [
@@ -2658,18 +2789,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2680,24 +2819,99 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 1,
+      "size": 1,
+      "color": "green",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       1
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 1,
       "color": "blue",
-      "crateVisibility": "invisible"
+      "axis": "X"
      },
      "prims": [
       [
@@ -2705,18 +2919,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2727,24 +2949,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 1,
+      "size": 1,
       "color": "blue",
-      "crateVisibility": "inherited"
+      "axis": "Y"
      },
      "prims": [
       [
@@ -2752,18 +2984,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -2774,212 +3014,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        1
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
-      ]
-     ],
-     "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 1\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
-    },
-    {
-     "values": {
-      "radius": 2,
-      "color": "red",
-      "crateVisibility": "invisible"
-     },
-     "prims": [
-      [
-       "/Set",
-       "Xform"
+       "Y"
       ],
       [
-       "/Set/Ball",
-       "Sphere"
-      ],
-      [
-       "/Set/Crate",
-       "Cube"
-      ]
-     ],
-     "defaultPrim": "",
-     "authored": [
-      [
-       "/Set/Ball.primvars:displayColor",
-       "color3f[]",
-       [
-        [
-         1,
-         0,
-         0
-        ]
-       ]
-      ],
-      [
-       "/Set/Ball.radius",
+       "/Set/Pole.height",
        "double",
-       2
+       4
       ],
       [
-       "/Set/Crate.visibility",
-       "token",
-       "invisible"
-      ]
-     ],
-     "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
-    },
-    {
-     "values": {
-      "radius": 2,
-      "color": "red",
-      "crateVisibility": "inherited"
-     },
-     "prims": [
-      [
-       "/Set",
-       "Xform"
-      ],
-      [
-       "/Set/Ball",
-       "Sphere"
-      ],
-      [
-       "/Set/Crate",
-       "Cube"
-      ]
-     ],
-     "defaultPrim": "",
-     "authored": [
-      [
-       "/Set/Ball.primvars:displayColor",
-       "color3f[]",
-       [
-        [
-         1,
-         0,
-         0
-        ]
-       ]
-      ],
-      [
-       "/Set/Ball.radius",
+       "/Set/Pole.radius",
        "double",
-       2
-      ],
-      [
-       "/Set/Crate.visibility",
-       "token",
-       "inherited"
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 2,
-      "color": "green",
-      "crateVisibility": "invisible"
-     },
-     "prims": [
-      [
-       "/Set",
-       "Xform"
-      ],
-      [
-       "/Set/Ball",
-       "Sphere"
-      ],
-      [
-       "/Set/Crate",
-       "Cube"
-      ]
-     ],
-     "defaultPrim": "",
-     "authored": [
-      [
-       "/Set/Ball.primvars:displayColor",
-       "color3f[]",
-       [
-        [
-         0,
-         1,
-         0
-        ]
-       ]
-      ],
-      [
-       "/Set/Ball.radius",
-       "double",
-       2
-      ],
-      [
-       "/Set/Crate.visibility",
-       "token",
-       "invisible"
-      ]
-     ],
-     "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
-    },
-    {
-     "values": {
-      "radius": 2,
-      "color": "green",
-      "crateVisibility": "inherited"
-     },
-     "prims": [
-      [
-       "/Set",
-       "Xform"
-      ],
-      [
-       "/Set/Ball",
-       "Sphere"
-      ],
-      [
-       "/Set/Crate",
-       "Cube"
-      ]
-     ],
-     "defaultPrim": "",
-     "authored": [
-      [
-       "/Set/Ball.primvars:displayColor",
-       "color3f[]",
-       [
-        [
-         0,
-         1,
-         0
-        ]
-       ]
-      ],
-      [
-       "/Set/Ball.radius",
-       "double",
-       2
-      ],
-      [
-       "/Set/Crate.visibility",
-       "token",
-       "inherited"
-      ]
-     ],
-     "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
-    },
-    {
-     "values": {
-      "radius": 2,
+      "size": 1,
       "color": "blue",
-      "crateVisibility": "invisible"
+      "axis": "Z"
      },
      "prims": [
       [
@@ -2987,18 +3049,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3009,24 +3079,99 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
+       "double",
+       1
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 2,
+      "color": "red",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
        "double",
        2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 2,
-      "color": "blue",
-      "crateVisibility": "inherited"
+      "size": 2,
+      "color": "red",
+      "axis": "Y"
      },
      "prims": [
       [
@@ -3034,46 +3179,64 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
+         1,
          0,
-         0,
-         1
+         0
         ]
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
        2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 3,
+      "size": 2,
       "color": "red",
-      "crateVisibility": "invisible"
+      "axis": "Z"
      },
      "prims": [
       [
@@ -3081,18 +3244,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3103,71 +3274,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
-       3
+       2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 3,
-      "color": "red",
-      "crateVisibility": "inherited"
-     },
-     "prims": [
-      [
-       "/Set",
-       "Xform"
-      ],
-      [
-       "/Set/Ball",
-       "Sphere"
-      ],
-      [
-       "/Set/Crate",
-       "Cube"
-      ]
-     ],
-     "defaultPrim": "",
-     "authored": [
-      [
-       "/Set/Ball.primvars:displayColor",
-       "color3f[]",
-       [
-        [
-         1,
-         0,
-         0
-        ]
-       ]
-      ],
-      [
-       "/Set/Ball.radius",
-       "double",
-       3
-      ],
-      [
-       "/Set/Crate.visibility",
-       "token",
-       "inherited"
-      ]
-     ],
-     "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(1, 0, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
-    },
-    {
-     "values": {
-      "radius": 3,
+      "size": 2,
       "color": "green",
-      "crateVisibility": "invisible"
+      "axis": "X"
      },
      "prims": [
       [
@@ -3175,18 +3309,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3197,24 +3339,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
-       3
+       2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 3,
+      "size": 2,
       "color": "green",
-      "crateVisibility": "inherited"
+      "axis": "Y"
      },
      "prims": [
       [
@@ -3222,18 +3374,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3244,24 +3404,99 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
-       3
+       2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 1, 0)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 3,
+      "size": 2,
+      "color": "green",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       2
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 2,
       "color": "blue",
-      "crateVisibility": "invisible"
+      "axis": "X"
      },
      "prims": [
       [
@@ -3269,18 +3504,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3291,24 +3534,34 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
        "double",
-       3
+       2
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "invisible"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     },
     {
      "values": {
-      "radius": 3,
+      "size": 2,
       "color": "blue",
-      "crateVisibility": "inherited"
+      "axis": "Y"
      },
      "prims": [
       [
@@ -3316,18 +3569,26 @@
        "Xform"
       ],
       [
-       "/Set/Ball",
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
        "Sphere"
       ],
       [
-       "/Set/Crate",
+       "/Set/Props/Crate",
        "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
       ]
      ],
      "defaultPrim": "",
      "authored": [
       [
-       "/Set/Ball.primvars:displayColor",
+       "/Set/Props/Ball.primvars:displayColor",
        "color3f[]",
        [
         [
@@ -3338,18 +3599,1263 @@
        ]
       ],
       [
-       "/Set/Ball.radius",
+       "/Set/Props/Crate.size",
+       "double",
+       2
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 2,
+      "color": "blue",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       2
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "red",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
        "double",
        3
       ],
       [
-       "/Set/Crate.visibility",
+       "/Set/Pole.axis",
        "token",
-       "inherited"
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
       ]
      ],
      "xforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        color3f[] primvars:displayColor = [(0, 0, 1)]\n        double radius = 3\n    }\n\n    def Cube \"Crate\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "red",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "red",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "green",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "green",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "green",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "blue",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "blue",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 3,
+      "color": "blue",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       3
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "red",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "red",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "red",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "green",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "green",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "green",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         1,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "blue",
+      "axis": "X"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "X"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "blue",
+      "axis": "Y"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+    },
+    {
+     "values": {
+      "size": 4,
+      "color": "blue",
+      "axis": "Z"
+     },
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Z"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ]
+     ],
+     "xforms": [],
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
     }
    ]
   },

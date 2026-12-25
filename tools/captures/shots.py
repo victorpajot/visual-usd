@@ -3,8 +3,8 @@
 usdview ouvre le fichier .usda d'une leçon, tel que le mini moteur l'écrit (fixtures/lecons.json), et ce
 script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leçon montre :
  - leçon « stage » : l'arbre des prims ;
- - leçon « attributes » : les propriétés de /Set/Ball, puis trois lignes où une valeur écrite côtoie
-   deux fallbacks ;
+ - leçon « attributes » : les propriétés de /Set/Props/Ball, puis trois lignes de /Set/Props/Crate où une
+   valeur écrite côtoie deux fallbacks ;
  - leçon « paths » : le champ qui affiche le path du prim sélectionné, avec l'arbre placé dessous, puis
    l'arbre seul, pour sa colonne Vis ;
  - leçon « schemas » : l'arbre des prims, pour sa colonne Type (Xform, Sphere, Cube, Cylinder, Scope) ;
@@ -88,7 +88,12 @@ def shoot_properties(app):
     # au premier attribut du prim.
     fit_height(view, rows["doubleSided"], rows["xformOpOrder"])
     save(view, "attributes-properties.png")
-    # Trois lignes voisines : purpose et visibility gardent leur fallback, radius est écrit dans le fichier.
+    # Crate, trois lignes voisines : purpose et visibility gardent leur fallback, size est écrit dans le fichier.
+    app._dataModel.selection.setPrimPath("/Set/Props/Crate")
+    settle(0.8)
+    rows = rows_of(view)
+    view.scrollToItem(rows["visibility"])
+    settle(0.3)
     top = view.visualItemRect(rows["purpose"])
     bottom = view.visualItemRect(rows["visibility"])
     offset = view.viewport().mapTo(view, QtCore.QPoint(0, 0))

@@ -24,7 +24,6 @@ open(target, "w").write(json.load(open(fixtures))["lessons"][lesson]["default"][
 PY
   # Le prim sélectionné à l'ouverture : celui que la leçon regarde, à sa place dans son fichier.
   select=/Set/Props/Ball
-  [ "$lesson" = attributes ] && select=/Set/Ball
   [ "$lesson" = schemas ] && select=/Set/Props/Crate
   [ "$lesson" = transforms ] && select=/Set/Pole
   CAPTURE_LESSON="$lesson" testusdview --defaultsettings --complexity high --select "$select" \

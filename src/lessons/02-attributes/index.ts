@@ -1,12 +1,14 @@
 import { getAttributes, setAttribute } from '../../engine/attributes';
-import { Stage } from '../../engine/stage';
+import type { Stage } from '../../engine/stage';
 import type { Value } from '../../engine/values';
-import type { LessonModule, ParamValues } from '../types';
+import { defaultValues, type LessonModule, type ParamValues } from '../types';
+import { lesson as stageLesson } from '../01-stage';
 import source from '../../../python/lecons/02_attributes.py?raw';
 
 export const SET = '/Set';
-export const BALL = '/Set/Ball';
-export const CRATE = '/Set/Crate';
+export const BALL = '/Set/Props/Ball';
+export const CRATE = '/Set/Props/Crate';
+export const POLE = '/Set/Pole';
 
 /** Les couleurs proposées pour `primvars:displayColor` : rouge, vert, bleu. */
 export const DISPLAY_COLORS: Record<string, [number, number, number]> = {
@@ -15,21 +17,29 @@ export const DISPLAY_COLORS: Record<string, [number, number, number]> = {
   blue: [0, 0, 1],
 };
 
-/** Les trois appels à `Set` de la leçon, dans l'ordre du script : [path du prim, attribut, valeur]. */
+/**
+ * Les appels à `Set` de la leçon, dans l'ordre du script : [path du prim, attribut, valeur].
+ * Le premier est celui que les cas pratiques suivent pas à pas ; les deux derniers finissent le poteau.
+ */
 export function writes(values: ParamValues): [string, string, Value][] {
   return [
-    [BALL, 'radius', Number(values.radius)],
+    [CRATE, 'size', Number(values.size)],
     [BALL, 'primvars:displayColor', [DISPLAY_COLORS[String(values.color)]]],
-    [CRATE, 'visibility', String(values.crateVisibility)],
+    [POLE, 'axis', String(values.axis)],
+    [POLE, 'height', 4],
+    [POLE, 'radius', 0.25],
   ];
 }
+export const WRITES = 5;
 
-/** Le stage après les `count` premiers appels à `Set` (0 : les prims seuls). Les cas pratiques les rejouent un par un. */
+/** Le stage que le script ouvre : `shot.usda`, tel que la leçon 1 l'a laissé. */
+export function startStage(): Stage {
+  return stageLesson.stage(defaultValues(stageLesson));
+}
+
+/** Le stage après les `count` premiers appels à `Set` (0 : le fichier de la leçon 1). Les cas pratiques les rejouent un par un. */
 export function stageAfter(values: ParamValues, count: number): Stage {
-  const stage = Stage.createInMemory();
-  stage.definePrim(SET, 'Xform');
-  stage.definePrim(BALL, 'Sphere');
-  stage.definePrim(CRATE, 'Cube');
+  const stage = startStage();
   for (const [path, name, value] of writes(values).slice(0, count)) setAttribute(stage.getPrimAtPath(path)!, name, value);
   return stage;
 }
@@ -39,15 +49,16 @@ export const lesson: LessonModule = {
   order: 2,
   params: [
     // Dans le Rendu, les valeurs se changent dans le tableau des attributs : pas de réglages en double.
-    { id: 'radius', kind: 'range', min: 1, max: 3, step: 1, default: 2, tabs: ['practice', 'backstage'] },
+    { id: 'size', kind: 'range', min: 1, max: 4, step: 1, default: 3, tabs: ['practice', 'backstage'] },
     { id: 'color', kind: 'choice', options: ['red', 'green', 'blue'], default: 'red', tabs: ['practice', 'backstage'] },
-    { id: 'crateVisibility', kind: 'choice', options: ['invisible', 'inherited'], default: 'invisible', tabs: ['practice', 'backstage'] },
+    { id: 'axis', kind: 'choice', options: ['X', 'Y', 'Z'], default: 'Y', tabs: ['practice', 'backstage'] },
   ],
-  stage: (values) => stageAfter(values, 3),
-  // Le script range dans `results` les attributs de Ball : [nom, type de valeur, valeur, écrite dans le fichier].
-  results: (stage) => getAttributes(stage.getPrimAtPath(BALL)!).map((a) => [a.name, a.typeName, a.value, a.authored]),
+  start: startStage,
+  stage: (values) => stageAfter(values, WRITES),
+  // Le script range dans `results` les attributs de Crate : [nom, type de valeur, valeur, écrite dans le fichier].
+  results: (stage) => getAttributes(stage.getPrimAtPath(CRATE)!).map((a) => [a.name, a.typeName, a.value, a.authored]),
   showAttributes: true,
-  focusPrim: BALL,
+  focusPrim: CRATE,
   ideaFigures: ['primAttributes', 'valueTypes', 'schemaFallback'],
   ideaCaptures: [
     {
@@ -65,8 +76,8 @@ export const lesson: LessonModule = {
       width: 860,
       height: 120,
       caption: {
-        fr: 'usdview écrit en bleu la {{rose:valeur}} que le {{ciel:fichier}} contient, et en orange les fallbacks du {{violet:schéma}}.',
-        en: 'usdview writes in blue the {{rose:value}} that the {{ciel:file}} holds, and in orange the fallbacks of the {{violet:schema}}.',
+        fr: 'Le {{or:prim}} `Crate` dans usdview : en bleu la {{rose:valeur}} que le {{ciel:fichier}} contient, en orange les fallbacks du {{violet:schéma}}.',
+        en: 'The {{or:prim}} `Crate` in usdview: in blue the {{rose:value}} that the {{ciel:file}} holds, in orange the fallbacks of the {{violet:schema}}.',
       },
     },
   ],
@@ -84,7 +95,7 @@ export const lesson: LessonModule = {
       cases: [
         {
           title: "Lire un attribut que le fichier n'écrit pas",
-          text: "`Get` rend la {{rose:valeur}} d'un {{orange:attribut}}. Le {{ciel:fichier}} n'écrit rien pour `radius` : la valeur lue est le fallback du {{violet:schéma}} `Sphere`.",
+          text: "`Get` rend la {{rose:valeur}} d'un {{orange:attribut}}. Le {{ciel:fichier}} n'écrit rien pour `size` : la valeur lue est le fallback du {{violet:schéma}} `Cube`.",
           worked: 'readFallback',
         },
         {
@@ -104,18 +115,18 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        "`stage.GetPrimAtPath(path)` rend le {{or:prim}} qui se trouve à ce {{vert:path}} du {{turquoise:stage}}.\n\n`prim.GetAttribute(nom)` rend un objet `Usd.Attribute`, par lequel on lit et on écrit l'{{orange:attribut}}.\n\n`attribut.Get()` rend sa {{rose:valeur}} : celle du {{ciel:fichier}} s'il en écrit une, sinon le fallback du {{violet:schéma}}. `attribut.HasAuthoredValue()` dit laquelle des deux.\n\n`attribut.Set(valeur)` écrit la valeur dans le fichier. Elle doit être du {{lime:type de valeur}} de l'attribut, que rend `attribut.GetTypeName()`.\n\n`prim.GetAttributes()` rend tous les attributs du prim.\n\n`UsdGeom.Sphere(prim)` ouvre le prim avec la classe de son schéma : `GetRadiusAttr()` rend le même attribut que `GetAttribute(\"radius\")`, sans faute de frappe possible dans le nom.{{note:Les schémas de géométrie sont rangés dans le module `UsdGeom`. `prim.IsA(UsdGeom.Sphere)` dit si le prim suit ce schéma.}}",
+        "`Usd.Stage.Open(\"shot.usda\")` rend le {{turquoise:stage}} du {{ciel:fichier}} que la leçon précédente a écrit.\n\n`stage.GetPrimAtPath(path)` rend le {{or:prim}} qui se trouve à ce {{vert:path}} du {{turquoise:stage}}.\n\n`prim.GetAttribute(nom)` rend un objet `Usd.Attribute`, par lequel on lit et on écrit l'{{orange:attribut}}.\n\n`attribut.Get()` rend sa {{rose:valeur}} : celle du {{ciel:fichier}} s'il en écrit une, sinon le fallback du {{violet:schéma}}. `attribut.HasAuthoredValue()` dit laquelle des deux.\n\n`attribut.Set(valeur)` écrit la valeur dans le fichier. Elle doit être du {{lime:type de valeur}} de l'attribut, que rend `attribut.GetTypeName()`.\n\n`prim.GetAttributes()` rend tous les attributs du prim.\n\n`stage.Save()` écrit ces valeurs dans `shot.usda`.",
       render:
         "Touche un {{or:prim}} dans l'arbre, puis change une {{rose:valeur}} dans le tableau : c'est un `Set`, et la vue 3D suit. `Clear()` retire la valeur du {{ciel:fichier}} : le fallback revient. Touche le nom d'un {{orange:attribut}} pour lire ce qu'il fait.{{note:Simplification provisoire : tous les prims restent à l'origine, faute de transformations.}}",
       backstage:
         "Le {{ciel:fichier .usda}} ne contient que les valeurs écrites par `Set`. Change une valeur ou supprime sa ligne : le tableau dit si chaque {{rose:valeur}} vient du fichier ou du fallback du {{violet:schéma}}.",
       params: {
-        radius: 'Rayon de Ball',
+        size: 'Taille de Crate',
         color: 'Couleur de Ball',
         'color.red': 'rouge',
         'color.green': 'vert',
         'color.blue': 'bleu',
-        crateVisibility: 'Visibilité de Crate',
+        axis: 'Axe de Pole',
       },
     },
     en: {
@@ -128,7 +139,7 @@ export const lesson: LessonModule = {
       cases: [
         {
           title: 'Read an attribute the file does not write',
-          text: '`Get` returns the {{rose:value}} of an {{orange:attribute}}. The {{ciel:file}} writes nothing for `radius`: the value read is the fallback of the `Sphere` {{violet:schema}}.',
+          text: '`Get` returns the {{rose:value}} of an {{orange:attribute}}. The {{ciel:file}} writes nothing for `size`: the value read is the fallback of the `Cube` {{violet:schema}}.',
           worked: 'readFallback',
         },
         {
@@ -148,18 +159,18 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        '`stage.GetPrimAtPath(path)` returns the {{or:prim}} found at that {{vert:path}} on the {{turquoise:stage}}.\n\n`prim.GetAttribute(name)` returns a `Usd.Attribute` object, used to read and write the {{orange:attribute}}.\n\n`attribute.Get()` returns its {{rose:value}}: the one in the {{ciel:file}} if it writes one, otherwise the fallback of the {{violet:schema}}. `attribute.HasAuthoredValue()` says which of the two.\n\n`attribute.Set(value)` writes the value into the file. It must be of the attribute\'s {{lime:value type}}, which `attribute.GetTypeName()` returns.\n\n`prim.GetAttributes()` returns every attribute of the prim.\n\n`UsdGeom.Sphere(prim)` opens the prim with the class of its schema: `GetRadiusAttr()` returns the same attribute as `GetAttribute("radius")`, with no room for a typo in the name.{{note:Geometry schemas live in the `UsdGeom` module. `prim.IsA(UsdGeom.Sphere)` says whether the prim follows that schema.}}',
+        '`Usd.Stage.Open("shot.usda")` returns the {{turquoise:stage}} of the {{ciel:file}} that the previous lesson wrote.\n\n`stage.GetPrimAtPath(path)` returns the {{or:prim}} found at that {{vert:path}} on the {{turquoise:stage}}.\n\n`prim.GetAttribute(name)` returns a `Usd.Attribute` object, used to read and write the {{orange:attribute}}.\n\n`attribute.Get()` returns its {{rose:value}}: the one in the {{ciel:file}} if it writes one, otherwise the fallback of the {{violet:schema}}. `attribute.HasAuthoredValue()` says which of the two.\n\n`attribute.Set(value)` writes the value into the file. It must be of the attribute\'s {{lime:value type}}, which `attribute.GetTypeName()` returns.\n\n`prim.GetAttributes()` returns every attribute of the prim.\n\n`stage.Save()` writes these values to `shot.usda`.',
       render:
         'Tap a {{or:prim}} in the tree, then change a {{rose:value}} in the table: that is a `Set`, and the 3D view follows. `Clear()` removes the value from the {{ciel:file}}: the fallback comes back. Tap the name of an {{orange:attribute}} to read what it does.{{note:Provisional simplification: every prim stays at the origin, for lack of transforms.}}',
       backstage:
         'The {{ciel:.usda file}} only holds the values written by `Set`. Change a value or delete its line: the table says whether each {{rose:value}} comes from the file or from the fallback of the {{violet:schema}}.',
       params: {
-        radius: 'Radius of Ball',
+        size: 'Size of Crate',
         color: 'Colour of Ball',
         'color.red': 'red',
         'color.green': 'green',
         'color.blue': 'blue',
-        crateVisibility: 'Visibility of Crate',
+        axis: 'Axis of Pole',
       },
     },
   },

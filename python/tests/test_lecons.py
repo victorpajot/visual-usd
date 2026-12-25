@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
 LESSONS = FIXTURES["lessons"]
 SCHEMAS = FIXTURES["schemas"]
+# Les leçons dans l'ordre du parcours (le numéro en tête du nom du script), et pour chacune celle d'avant.
+ORDERED = sorted(LESSONS, key=lambda lesson_id: LESSONS[lesson_id]["script"])
+PREVIOUS = dict(zip(ORDERED, [None, *ORDERED]))
 VARIANTS = [(lesson_id, k) for lesson_id, ref in sorted(LESSONS.items()) for k in range(len(ref["variants"]))]
 
 
@@ -215,8 +218,12 @@ def test_matrice_locale_identique_a_xformable(ops, expected):
 @pytest.mark.parametrize("lesson_id", sorted(LESSONS))
 def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     ref = LESSONS[lesson_id]
-    # Le script écrit ou ouvre shot.usda dans le dossier courant : chaque test a le sien.
+    # Le script écrit ou ouvre shot.usda dans le dossier courant : chaque test a le sien, où il trouve
+    # le fichier que la leçon précédente laisse (celui du mini moteur, lui-même comparé à pxr ici).
     monkeypatch.chdir(tmp_path)
+    previous = PREVIOUS[lesson_id]
+    if previous:
+        (tmp_path / "shot.usda").write_text(LESSONS[previous]["default"]["usda"])
     env = runpy.run_path(str(ROOT / ref["script"]))
     stage = env["stage"]
     assert prims_of(stage) == ref["default"]["prims"]
@@ -225,6 +232,9 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     assert close(plain(env["results"]), plain(ref["default"]["results"]))
     assert close(plain(xforms_of(stage)), plain(ref["default"]["xforms"]))
     assert env["usda"] == ref["default"]["usda"]
+    # Un script qui a enregistré shot.usda y laisse ce texte : c'est ce que la leçon suivante ouvre.
+    if (tmp_path / "shot.usda").exists() and "stage.Save()" in (ROOT / ref["script"]).read_text():
+        assert (tmp_path / "shot.usda").read_text() == ref["default"]["usda"]
 
 
 @pytest.mark.parametrize("lesson_id,k", VARIANTS)
