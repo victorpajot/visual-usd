@@ -34,7 +34,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
 - `src/engine/` : le mini moteur USD en TypeScript, limité à ce que les leçons enseignent.
   - `stage.ts` : le stage et ses prims (`definePrim`, `traverse`, `getPrimAtPath`), nommés comme l'API Python.
   - `path.ts` : les paths, fonction par fonction comme `Sdf.Path` ; `hierarchy.ts` : parent, enfants, sous-arbre, visibility calculée.
-  - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (translate, rotateXYZ, scale).
+  - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (tous les types d'ops, sans suffixe ni op inversé).
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).

@@ -6,7 +6,7 @@
  * avec usd-core : la CI le vérifie (python/tests).
  */
 import { Stage, isValidName, type Attribute, type Prim, type Specifier } from './stage';
-import { isKnownType, parseValue } from './values';
+import { formatValue, isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
 
@@ -178,7 +178,9 @@ export function parseUsda(source: string): Stage {
           // Une valeur qui ne convient pas à son type est signalée tout de suite, avec sa ligne.
           if (isKnownType(typeName)) {
             try {
-              parseValue(typeName, attribute.value);
+              const parsed = parseValue(typeName, attribute.value);
+              // Une matrice se réécrit comme pxr l'écrit, avec ses espaces intérieures.
+              if (typeName === 'matrix4d') attribute.value = formatValue(typeName, parsed);
             } catch (e) {
               throw new UsdaError((e as Error).message, nameTok.line);
             }
