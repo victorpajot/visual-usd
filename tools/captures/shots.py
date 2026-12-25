@@ -9,7 +9,9 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
    l'arbre seul, pour sa colonne Vis ;
  - leçon « schemas » : l'arbre des prims, pour sa colonne Type (Xform, Sphere, Cube, Cylinder, Scope) ;
  - leçon « transforms » : les lignes xformOp de /Set/Pole et sa liste xformOpOrder, puis la ligne
-   « Local to World Xform » de /Set/Props/Ball, que usdview calcule.
+   « Local to World Xform » de /Set/Props/Ball, que usdview calcule ;
+ - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
+   par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
 
 Les images sont versionnées dans public/captures : la CI ne lance pas usdview.
 """
@@ -156,6 +158,34 @@ def shoot_transforms(app):
     save(view, "transforms-local-to-world.png", rows_rect(view, rows["Local to World Xform"], rows["Local to World Xform"]))
 
 
+def shoot_animation(app):
+    window = app._mainWindow
+    app.setFrame(4)
+    settle(0.8)
+    view = app._ui.propertyView
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setFixedWidth(430)
+    view.setColumnWidth(0, 34)
+    view.setColumnWidth(1, 176)
+    rows = rows_of(view)
+    view.scrollToItem(rows["xformOpOrder"])
+    settle(0.3)
+    save(view, "animation-time-samples.png", rows_rect(view, rows["xformOp:translate"], rows["xformOpOrder"]))
+    # La barre de temps : la plage du stage de part et d'autre du curseur, le time code courant à droite.
+    # Fenêtre étroite, pour que les champs restent lisibles sur un téléphone.
+    # Les panneaux du haut imposent une fenêtre large : ils sont masqués le temps de la capture.
+    app._ui.topBottomSplitter.hide()
+    settle(0.3)
+    window.setFixedSize(520, window.menuBar().height() + 150)
+    settle(0.8)
+    ui = app._ui
+    top = ui.rangeBegin.mapTo(window, QtCore.QPoint(0, 0)).y()
+    bottom = ui.frameField.mapTo(window, QtCore.QPoint(0, ui.frameField.height())).y()
+    bottom = max(bottom, ui.rangeBegin.mapTo(window, QtCore.QPoint(0, ui.rangeBegin.height())).y())
+    save(window, "animation-timeline.png", QtCore.QRect(0, top - 6, window.width(), bottom - top + 12))
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -169,5 +199,7 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "schemas-types.png")
     elif LESSON == "transforms":
         shoot_transforms(appController)
+    elif LESSON == "animation":
+        shoot_animation(appController)
     else:
         raise SystemExit(f"Pas de capture prévue pour la leçon {LESSON}")

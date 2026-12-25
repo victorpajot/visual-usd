@@ -10,12 +10,12 @@
  * locale et monde de chaque prim à celles de pxr.
  *
  * Tous les types d'ops de `UsdGeom.XformOp` sont lus. Hors périmètre : les ops suffixés (`xformOp:translate:pivot`),
- * les ops inversés (`!invert!`), `!resetXformStack!` et l'animation.
+ * les ops inversés (`!invert!`) et `!resetXformStack!`.
  */
-import { getAttribute, setAttribute } from './attributes';
+import { getAttribute, setAttribute, type TimeCode } from './attributes';
 import { ancestors } from './hierarchy';
 import type { Prim, Stage } from './stage';
-import { pythonText, type Value } from './values';
+import { pythonText, type Interpolation, type Value } from './values';
 
 export type Matrix4 = number[];
 export type Vec3 = [number, number, number];
@@ -149,9 +149,9 @@ export function getXformOpOrder(prim: Prim): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
-function readOp(prim: Prim, name: string, ordered: boolean): XformOp | undefined {
+function readOp(prim: Prim, name: string, ordered: boolean, time?: TimeCode, interpolation?: Interpolation): XformOp | undefined {
   const type = opType(name);
-  const view = getAttribute(prim, name);
+  const view = getAttribute(prim, name, time, interpolation);
   if (!type || !view) return undefined;
   // Les nombres de la valeur, à la suite : une matrice se lit ligne par ligne.
   const numbers = view.value === null ? [] : [view.value].flat(2).filter((c): c is number => typeof c === 'number');
@@ -161,18 +161,18 @@ function readOp(prim: Prim, name: string, ordered: boolean): XformOp | undefined
 }
 
 /** Comme `xformable.GetOrderedXformOps()` : les ops que cite `xformOpOrder`, dans cet ordre. */
-export function getOrderedXformOps(prim: Prim): XformOp[] {
-  return getXformOpOrder(prim).flatMap((name) => readOp(prim, name, true) ?? []);
+export function getOrderedXformOps(prim: Prim, time?: TimeCode, interpolation?: Interpolation): XformOp[] {
+  return getXformOpOrder(prim).flatMap((name) => readOp(prim, name, true, time, interpolation) ?? []);
 }
 
 /** Tous les ops écrits sur le prim : ceux de `xformOpOrder` d'abord, puis ceux que la liste ne cite pas. */
-export function getXformOps(prim: Prim): XformOp[] {
-  const ordered = getOrderedXformOps(prim);
+export function getXformOps(prim: Prim, time?: TimeCode, interpolation?: Interpolation): XformOp[] {
+  const ordered = getOrderedXformOps(prim, time, interpolation);
   const others = prim.attributes
     .map((a) => a.name)
     .filter((name) => opType(name) && !ordered.some((op) => op.name === name))
     .sort();
-  return [...ordered, ...others.flatMap((name) => readOp(prim, name, false) ?? [])];
+  return [...ordered, ...others.flatMap((name) => readOp(prim, name, false, time, interpolation) ?? [])];
 }
 
 /** Comme `xformable.SetXformOpOrder(ops)` : écrit la liste des ops à appliquer. */
@@ -196,11 +196,17 @@ export function addXformOp(prim: Prim, type: XformOpType, value?: Value): string
 }
 
 /**
- * Comme `xformable.GetLocalTransformation()` : la matrice du prim par rapport à son parent.
- * Le premier op de la liste est le plus extérieur : il déplace le repère dans lequel les suivants agissent.
+ * Comme `xformable.GetLocalTransformation(time)` : la matrice du prim par rapport à son parent, au time
+ * code donné ou hors animation. Le premier op de la liste est le plus extérieur : il déplace le repère
+ * dans lequel les suivants agissent.
  */
-export function getLocalTransformation(prim: Prim): Matrix4 {
-  return getOrderedXformOps(prim).reduce((m, op) => multiply(op.matrix, m), IDENTITY);
+export function getLocalTransformation(prim: Prim, time?: TimeCode, interpolation?: Interpolation): Matrix4 {
+  return getOrderedXformOps(prim, time, interpolation).reduce((m, op) => multiply(op.matrix, m), IDENTITY);
+}
+
+/** Comme `xformable.TransformMightBeTimeVarying()` : un op de la liste porte plus d'un time sample. */
+export function transformMightBeTimeVarying(prim: Prim): boolean {
+  return getXformOpOrder(prim).some((name) => (getAttribute(prim, name)?.timeSamples.length ?? 0) > 1);
 }
 
 /** Les matrices après chaque op de la liste : le repère du prim, op après op. */
@@ -210,6 +216,7 @@ export function localSteps(prim: Prim): Matrix4[] {
 }
 
 /** Comme `xformable.ComputeLocalToWorldTransform(time)` : la matrice locale, puis celles de tous les ancêtres. */
-export function computeLocalToWorldTransform(stage: Stage, prim: Prim): Matrix4 {
-  return [...ancestors(stage, prim)].reverse().reduce((m, ancestor) => multiply(m, getLocalTransformation(ancestor)), getLocalTransformation(prim));
+export function computeLocalToWorldTransform(stage: Stage, prim: Prim, time?: TimeCode, interpolation?: Interpolation): Matrix4 {
+  const local = (p: Prim) => getLocalTransformation(p, time, interpolation);
+  return [...ancestors(stage, prim)].reverse().reduce((m, ancestor) => multiply(m, local(ancestor)), local(prim));
 }

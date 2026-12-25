@@ -1,7 +1,7 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
- * (prims imbriqués, attributs typés, `defaultPrim` parmi les métadonnées du layer, `apiSchemas` parmi
- * celles d'un prim).
+ * (prims imbriqués, attributs typés et leurs time samples, `defaultPrim`, la plage du plan et sa cadence
+ * parmi les métadonnées du layer, `apiSchemas` parmi celles d'un prim).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
@@ -13,7 +13,10 @@ const INDENT = '    ';
 
 function writeAttribute(a: Attribute, pad: string): string {
   const head = [...a.qualifiers, a.typeName, a.name].join(' ');
-  return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}\n`;
+  if (!a.timeSamples?.length) return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}\n`;
+  // La valeur par défaut d'abord, si le fichier en écrit une, puis les time samples : un par ligne.
+  const samples = a.timeSamples.map(([time, value]) => `${pad}${INDENT}${time}: ${value},\n`).join('');
+  return `${a.value !== undefined ? `${pad}${head} = ${a.value}\n` : ''}${pad}${head}.timeSamples = {\n${samples}${pad}}\n`;
 }
 
 function writePrim(prim: Prim, depth: number): string {
@@ -39,7 +42,16 @@ export function exportPrimToString(prim: Prim): string {
 
 /** Le texte .usda d'un stage. */
 export function exportToString(stage: Stage): string {
-  const metadata = stage.defaultPrimName ? `(\n${INDENT}defaultPrim = "${stage.defaultPrimName}"\n)\n` : '';
+  // Les métadonnées du layer, par ordre alphabétique, comme pxr les écrit.
+  const fields: [string, string | number | undefined][] = [
+    ['defaultPrim', stage.defaultPrimName ? `"${stage.defaultPrimName}"` : undefined],
+    ['endTimeCode', stage.endTimeCode],
+    ['framesPerSecond', stage.framesPerSecond],
+    ['startTimeCode', stage.startTimeCode],
+    ['timeCodesPerSecond', stage.timeCodesPerSecond],
+  ];
+  const lines = fields.filter(([, value]) => value !== undefined).map(([name, value]) => `${INDENT}${name} = ${value}\n`);
+  const metadata = lines.length ? `(\n${lines.join('')})\n` : '';
   return '#usda 1.0\n' + metadata + '\n' + stage.rootPrims.map((p) => writePrim(p, 0) + '\n').join('');
 }
 
@@ -100,6 +112,9 @@ function tokenize(source: string): Token[] {
 const SPECIFIERS = new Set<string>(['def', 'over', 'class']);
 const QUALIFIERS = new Set<string>(['custom', 'uniform', 'varying', 'config']);
 const CLOSERS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+const TIME_SAMPLES = '.timeSamples';
+/** Les métadonnées du layer qui portent un nombre : la plage du plan et sa cadence. */
+const LAYER_NUMBERS = ['startTimeCode', 'endTimeCode', 'timeCodesPerSecond', 'framesPerSecond'] as const;
 
 /** Lit un texte .usda et rend le stage. Lève `UsdaError` (avec la ligne) si le texte n'est pas lisible. */
 export function parseUsda(source: string): Stage {
@@ -158,6 +173,37 @@ export function parseUsda(source: string): Stage {
     return t.text;
   }
 
+  /** Le dictionnaire des time samples : `{ 1: (0, 2, 0), 4: (0, 5, 0), }`, rendu trié par time code. */
+  function timeSamples(typeName: string, line: number): [number, string][] {
+    if (!is('=') || tokens[pos + 1]?.text !== '{') throw new UsdaError('Les time samples s\'écrivent « = { time code: valeur, } »', line);
+    const open = tokens[(pos += 2) - 1];
+    const samples = new Map<number, string>();
+    while (pos < tokens.length && !is('}')) {
+      const timeTok = tokens[pos++];
+      // Le time code et ses deux-points arrivent collés (`1:`) ou séparés (`1 :`).
+      let timeText = timeTok.text;
+      if (timeText.endsWith(':')) timeText = timeText.slice(0, -1);
+      else if (is(':')) pos++;
+      else throw new UsdaError(`Time code attendu, suivi de « : » (« ${timeTok.text} » trouvé)`, timeTok.line);
+      const time = Number(timeText);
+      if (timeTok.kind !== 'word' || timeText === '' || Number.isNaN(time)) throw new UsdaError(`« ${timeText} » n'est pas un time code`, timeTok.line);
+      let text = value();
+      if (isKnownType(typeName)) {
+        try {
+          const parsed = parseValue(typeName, text);
+          if (typeName === 'matrix4d') text = formatValue(typeName, parsed);
+        } catch (e) {
+          throw new UsdaError((e as Error).message, timeTok.line);
+        }
+      }
+      samples.set(time, text);
+      if (is(',')) pos++;
+    }
+    if (pos >= tokens.length) throw new UsdaError('« { » des time samples jamais refermé', open.line);
+    pos++;
+    return [...samples].sort((a, b) => a[0] - b[0]);
+  }
+
   function prims(parent: string, closing: boolean): { prims: Prim[]; attributes: Attribute[] } {
     const out: Prim[] = [];
     const attributes: Attribute[] = [];
@@ -197,6 +243,15 @@ export function parseUsda(source: string): Stage {
         const nameTok = peek();
         if (typeTok?.kind !== 'word' || nameTok?.kind !== 'word') throw new UsdaError('Attribut attendu : type, nom, puis « = valeur »', t.line);
         pos++;
+        if (nameTok.text.endsWith(TIME_SAMPLES)) {
+          // `type nom.timeSamples = { time code: valeur, … }` : les time samples rejoignent l'attribut de ce nom.
+          const name = nameTok.text.slice(0, -TIME_SAMPLES.length);
+          const samples = timeSamples(typeName, nameTok.line);
+          const known = attributes.find((a) => a.name === name);
+          if (known) known.timeSamples = samples;
+          else attributes.push({ typeName, name, qualifiers, timeSamples: samples });
+          continue;
+        }
         const attribute: Attribute = { typeName, name: nameTok.text, qualifiers };
         if (is('=')) {
           pos++;
@@ -222,7 +277,7 @@ export function parseUsda(source: string): Stage {
     return { prims: out, attributes };
   }
 
-  // Les métadonnées du layer, entre parenthèses en tête de fichier : seul `defaultPrim` est retenu pour l'instant.
+  // Les métadonnées du layer, entre parenthèses en tête de fichier : `defaultPrim`, la plage du plan et sa cadence.
   const stage = Stage.createInMemory();
   if (is('(')) {
     const start = pos;
@@ -232,6 +287,12 @@ export function parseUsda(source: string): Stage {
         const name = tokens[k + 2];
         if (name?.kind !== 'string') throw new UsdaError('defaultPrim attend un nom de prim entre guillemets', tokens[k].line);
         stage.defaultPrimName = name.text.slice(1, -1);
+      }
+      for (const field of LAYER_NUMBERS) {
+        if (tokens[k].kind !== 'word' || tokens[k].text !== field || tokens[k + 1]?.text !== '=') continue;
+        const number = Number(tokens[k + 2]?.text);
+        if (tokens[k + 2]?.kind !== 'word' || Number.isNaN(number)) throw new UsdaError(`${field} attend un nombre`, tokens[k].line);
+        stage[field] = number;
       }
     }
   }

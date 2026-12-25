@@ -36,6 +36,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `path.ts` : les paths, fonction par fonction comme `Sdf.Path` ; `hierarchy.ts` : parent, enfants, sous-arbre, visibility calculée.
   - `schemas.ts` : les classes de schémas et leur arbre d'héritage (`IsA`), les attributs que chaque étage apporte, les API schemas (`Apply`, `HasAPI`).
   - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (tous les types d'ops, sans suffixe ni op inversé).
+  - `attributes.ts`, `values.ts`, `time.ts` : les attributs et leurs valeurs, lus à un time code (time samples, interpolation linear ou held, valeur par défaut, fallback) ; la plage du stage.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -78,6 +79,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 3. Paths et hiérarchie | rien de durable : `visibility` de Props passe à `invisible`, puis revient à `inherited` |
 | 4. Schémas et classes Python | `size` de Crate réécrit par `UsdGeom.Cube`, le Scope `/Set/Lights`, `apiSchemas` sur Ball |
 | 5. Transformations | les xformOps de Ball, Pole et Props |
+| 6. Valeurs animées | trois time samples sur `xformOp:translate` de Ball, `startTimeCode` et `endTimeCode` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

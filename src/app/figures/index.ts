@@ -14,6 +14,8 @@ import XformIdeas from './XformIdeas.svelte';
 import XformCases from './XformCases.svelte';
 import SchemaIdeas from './SchemaIdeas.svelte';
 import SchemaCases from './SchemaCases.svelte';
+import AnimIdeas from './AnimIdeas.svelte';
+import AnimCases from './AnimCases.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims placés sous le root, et `defaultPrim`, le path du default prim. */ tree?: boolean };
@@ -57,4 +59,13 @@ export const FIGURES: Record<string, FigureDef> = {
   stackOps: { is: XformCases, props: { which: 'stackOps' } },
   opOrderCases: { is: XformCases, props: { which: 'opOrderCases' } },
   localWorldCases: { is: XformCases, props: { which: 'localWorldCases' } },
+  timeSamples: { is: AnimIdeas, props: { which: 'samples' } },
+  interpolation: { is: AnimIdeas, props: { which: 'interpolation' } },
+  defaultValue: { is: AnimIdeas, props: { which: 'default' } },
+  timeRange: { is: AnimIdeas, props: { which: 'range' } },
+  interpolationFormula: { is: AnimIdeas, props: { which: 'formula' } },
+  writeSamples: { is: AnimCases, props: { which: 'writeSamples' } },
+  readAtTime: { is: AnimCases, props: { which: 'readAtTime' } },
+  defaultValueCases: { is: AnimCases, props: { which: 'defaultValueCases' } },
+  timeRangeCases: { is: AnimCases, props: { which: 'timeRangeCases' } },
 };

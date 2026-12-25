@@ -154,3 +154,46 @@ export function parseValue(typeName: string, text: string): Value {
   if (!matchesType(typeName, value)) fail();
   return value;
 }
+
+/** Comme `Usd.InterpolationType` : entre deux time samples, la valeur est interpolée (`linear`) ou tenue (`held`). */
+export type Interpolation = 'linear' | 'held';
+
+/**
+ * Vrai si USD interpole ce type entre deux time samples : les nombres à virgule et ce qui en est fait
+ * (triplets, matrices, tableaux). Un `token`, un `string`, un `bool` ou un `int` est toujours tenu.
+ * Hors périmètre : les quaternions, que pxr interpole le long d'un arc (slerp) ; ici ils sont tenus.
+ */
+export function isInterpolable(typeName: string): boolean {
+  const base = baseType(typeName);
+  return base === 'double' || base === 'float' || base === 'half' || TRIPLETS.has(base) || base === MATRIX;
+}
+
+function mix(a: Value, b: Value, u: number): Value | undefined {
+  if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * u;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return undefined;
+  const out: Value[] = [];
+  for (let k = 0; k < a.length; k++) {
+    const item = mix(a[k], b[k], u);
+    if (item === undefined) return undefined;
+    out.push(item);
+  }
+  return out;
+}
+
+/**
+ * Comme `attr.Get(time)` pour un attribut qui porte des time samples (triés par time code croissant) :
+ * avant le premier, sa valeur ; après le dernier, la sienne ; entre deux, l'interpolation des deux voisins,
+ * ou la valeur du précédent si le type ne s'interpole pas ou si le stage tient les valeurs (`held`).
+ * Deux tableaux de longueurs différentes ne s'interpolent pas : le précédent est tenu.
+ */
+export function valueAtTime(typeName: string, samples: [number, Value][], time: number, interpolation: Interpolation = 'linear'): Value {
+  if (time <= samples[0][0]) return samples[0][1];
+  const last = samples[samples.length - 1];
+  if (time >= last[0]) return last[1];
+  let k = 0;
+  while (samples[k + 1][0] <= time) k++;
+  const [t0, lower] = samples[k];
+  const [t1, upper] = samples[k + 1];
+  if (interpolation === 'held' || !isInterpolable(typeName) || time === t0) return lower;
+  return mix(lower, upper, (time - t0) / (t1 - t0)) ?? lower;
+}

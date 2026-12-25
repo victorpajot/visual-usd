@@ -8,7 +8,7 @@
    */
   import { drawables } from '../../engine/imaging';
   import type { Stage } from '../../engine/stage';
-  import { colorToHex } from '../../engine/values';
+  import { colorToHex, type Interpolation } from '../../engine/values';
   import { transformPoint } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
   import { uiText } from '../i18n.svelte';
@@ -22,6 +22,8 @@
     frames = [],
     arrows = [],
     bounds = [-4, -2, 7, 5],
+    time,
+    interpolation,
   }: {
     stage: Stage;
     locale: Locale;
@@ -33,11 +35,14 @@
     arrows?: SketchArrow[];
     /** Le cadre, en unités du monde : x et y du coin bas gauche, puis du coin haut droit. */
     bounds?: [number, number, number, number];
+    /** Le time code du dessin ; sans lui, les valeurs hors animation. Le stage d'avant (`ghost`) reste hors animation. */
+    time?: number;
+    interpolation?: Interpolation;
   } = $props();
 
   const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const points = (list: [number, number][]) => list.map(([x, y]) => `${x},${-y}`).join(' ');
-  const shapes = $derived(drawables(stage).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.includes(d.path) })));
+  const shapes = $derived(drawables(stage, time, interpolation).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.includes(d.path) })));
   const before = $derived(
     ghost
       ? drawables(ghost)

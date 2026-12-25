@@ -1,19 +1,19 @@
 <script lang="ts">
   /** Un extrait du fichier .usda : le texte tel qu'il est écrit, avec les lignes à regarder mises en avant. */
-  let { text, mark, wrap = false }: { text: string; /** Les lignes qui contiennent ce texte sont mises en avant. */ mark?: string; /** Une ligne trop longue passe à la ligne, en retrait, au lieu de sortir du cadre : pour un extrait dont la fin des lignes compte. */ wrap?: boolean } = $props();
-  const lines = $derived(
-    text
-      .replace(/\n+$/, '')
-      .split('\n')
-      .map((line) => ({ line, indent: line.length - line.trimStart().length })),
-  );
+  let { text, mark, markBlock, wrap = false }: { text: string; /** Les lignes qui contiennent ce texte sont mises en avant. */ mark?: string; /** Met en avant tout un bloc : de la première ligne qui contient ce texte à l'accolade qui le referme. */ markBlock?: string; /** Une ligne trop longue passe à la ligne, en retrait, au lieu de sortir du cadre : pour un extrait dont la fin des lignes compte. */ wrap?: boolean } = $props();
+  const lines = $derived.by(() => {
+    const rows = text.replace(/\n+$/, '').split('\n');
+    const first = markBlock ? rows.findIndex((line) => line.includes(markBlock)) : -1;
+    const last = first < 0 ? -1 : rows.findIndex((line, k) => k > first && line.trim() === '}');
+    return rows.map((line, k) => ({ line, indent: line.length - line.trimStart().length, on: (!!mark && line.includes(mark)) || (first >= 0 && k >= first && k <= last) }));
+  });
 </script>
 
 {#if wrap}
   <!-- Le retrait de chaque ligne devient une marge : la suite d'une ligne coupée s'aligne un cran plus loin. -->
-  <pre class="usda wrap">{#each lines as l, k (k)}<span class={{ on: !!mark && l.line.includes(mark) }} style:padding-left={`calc(6px + ${l.indent + 4}ch)`}>{l.line.trimStart() || ' '}</span>{/each}</pre>
+  <pre class="usda wrap">{#each lines as l, k (k)}<span class={{ on: l.on }} style:padding-left={`calc(6px + ${l.indent + 4}ch)`}>{l.line.trimStart() || ' '}</span>{/each}</pre>
 {:else}
-  <pre class="usda">{#each lines as l, k (k)}<span class={{ on: !!mark && l.line.includes(mark) }}>{l.line || ' '}</span>{/each}</pre>
+  <pre class="usda">{#each lines as l, k (k)}<span class={{ on: l.on }}>{l.line || ' '}</span>{/each}</pre>
 {/if}
 
 <style>
