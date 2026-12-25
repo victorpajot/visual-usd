@@ -150,6 +150,9 @@ def authored_of(stage):
 
 def layer_name(layer, folder):
     """Le nom d'un layer comme le mini moteur le donne : son fichier, vu du dossier du plan (`assets/barrel.usda`)."""
+    if layer.anonymous:
+        # Le session layer n'a pas de fichier : pxr l'affiche sous le nom `shot-session.usda`.
+        return layer.GetDisplayName()
     return Path(layer.realPath).resolve().relative_to(Path(folder).resolve()).as_posix()
 
 
@@ -377,6 +380,10 @@ def test_composition_identique_a_pxr(case, tmp_path):
     """Des plans de plusieurs layers : pxr compose les mêmes prims, les mêmes valeurs, depuis les mêmes layers."""
     write_files(tmp_path, case["usda"], case["layers"])
     stage = Usd.Stage.Open(str(tmp_path / "shot.usda"))
+    if case["session"]:
+        # Les opinions du session layer : écrites en mémoire, plus fortes que celles des fichiers.
+        assert stage.GetSessionLayer().ImportFromString(case["session"])
+        assert stage.GetSessionLayer().ExportToString() == case["session"]
     assert prims_of(stage) == case["prims"]
     assert not_traversed_of(stage) == case["notTraversed"]
     assert authored_of(stage) == plain(case["authored"])

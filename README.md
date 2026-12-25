@@ -85,6 +85,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 7. Un layer, des opinions | `primvars:displayColor` de Crate |
 | 8. Sublayers et layer stack | deux fichiers de plus, `anim.usda` et `lighting.usda`, cités dans la liste `subLayers` de `shot.usda` |
 | 9. def, over, class | un `over` sur `/Set/Props/Cone` dans `anim.usda`, puis son `def` dans `shot.usda` ; la class `/_class_Prop` et sa couleur |
+| 10. Session layer et edit target | dans `anim.usda`, deux time samples sur la rotation de Crate, écrits depuis le stage (`SetEditTarget`) ; rien dans `shot.usda`, rien du session layer |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

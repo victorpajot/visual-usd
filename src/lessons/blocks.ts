@@ -32,6 +32,8 @@ export interface LayerRow {
   wins?: boolean;
   /** Une précision à droite du nom : « root layer », « session layer ». */
   note?: string;
+  /** Le layer où le stage écrit : il porte l'étiquette « edit target ». */
+  target?: boolean;
   /** Le layer n'est pas dans la pile (pas encore chargé, ou ignoré). */
   off?: boolean;
 }

@@ -166,6 +166,11 @@ export interface LessonModule {
    * La leçon montre les layers : dans le Rendu, ce que chaque layer écrit pour le prim choisi (son prim spec).
    */
   showLayers?: boolean;
+  /**
+   * La leçon montre l'edit target : dans le Rendu, le choix du layer où le tableau des attributs écrit,
+   * session layer compris.
+   */
+  showEditTarget?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**
