@@ -25,7 +25,7 @@ import runpy
 from pathlib import Path
 
 import pytest
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdShade
+from pxr import Gf, Pcp, Sdf, Usd, UsdGeom, UsdLux, UsdShade
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
@@ -179,6 +179,34 @@ def check_files(folder, usda, layers, context=None):
     assert (folder / "shot.usda").read_text() == usda, context
     for name, text in layers.items():
         assert (folder / name).read_text() == text, (context, name)
+
+
+ARCS = {
+    Pcp.ArcTypeRoot: "root",
+    Pcp.ArcTypeInherit: "inherit",
+    Pcp.ArcTypeVariant: "variant",
+    Pcp.ArcTypeReference: "reference",
+    Pcp.ArcTypePayload: "payload",
+    Pcp.ArcTypeSpecialize: "specialize",
+}
+
+
+def arcs_of(stage, folder):
+    """Pour chaque prim fait de plusieurs sites : [path, [arc, root layer du site, path du site]], du plus fort au plus faible."""
+    found = []
+    for prim in stage.Traverse():
+        sites = []
+
+        def visit(node):
+            if node.hasSpecs and not node.isInert:
+                sites.append([ARCS[node.arcType], layer_name(node.layerStack.identifier.rootLayer, folder), str(node.path)])
+            for child in node.children:
+                visit(child)
+
+        visit(prim.GetPrimIndex().rootNode)
+        if len(sites) > 1:
+            found.append([str(prim.GetPath()), sites])
+    return found
 
 
 def not_traversed_of(stage):
@@ -338,6 +366,7 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
         check_files(tmp_path, env["usda"], ref["default"]["layers"])
         stage = Usd.Stage.Open(str(tmp_path / "shot.usda"))
         assert stacks_of(stage, tmp_path) == ref["default"]["stacks"]
+        assert arcs_of(stage, tmp_path) == ref["default"]["arcs"]
     else:
         # Le stage que la leçon montre : celui du texte que le script range dans `usda`. Un script peut encore
         # le modifier avant d'enregistrer (la leçon 3 rend Props de nouveau visible).
@@ -388,6 +417,7 @@ def test_composition_identique_a_pxr(case, tmp_path):
     assert not_traversed_of(stage) == case["notTraversed"]
     assert authored_of(stage) == plain(case["authored"])
     assert stacks_of(stage, tmp_path) == case["stacks"]
+    assert arcs_of(stage, tmp_path) == case["arcs"]
     assert [[str(prim.GetPath()), list(prim.GetAppliedSchemas())] for prim in stage.Traverse()] == case["applied"]
     check_time(stage, case)
     for name, text in case["layers"].items():
@@ -403,6 +433,7 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k, tmp_path):
         layer = Sdf.Layer.FindOrOpen(str(tmp_path / "shot.usda"))
         stage = Usd.Stage.Open(layer)
         assert stacks_of(stage, tmp_path) == variant["stacks"], variant["values"]
+        assert arcs_of(stage, tmp_path) == variant["arcs"], variant["values"]
         for name, text in variant["layers"].items():
             assert Sdf.Layer.FindOrOpen(str(tmp_path / name)).ExportToString() == text, (variant["values"], name)
     else:

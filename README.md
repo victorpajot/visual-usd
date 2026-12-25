@@ -37,7 +37,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `schemas.ts` : les classes de schémas et leur arbre d'héritage (`IsA`), les attributs que chaque étage apporte, les API schemas (`Apply`, `HasAPI`).
   - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (tous les types d'ops, sans suffixe ni op inversé).
   - `attributes.ts`, `values.ts`, `time.ts` : les attributs et leurs valeurs, lus à un time code (time samples, interpolation linear ou held, valeur par défaut, fallback) ; la plage du stage.
-  - `compose.ts` : la composition de plusieurs layers en un stage (layer stack, opinion la plus forte, prim stack et property stack).
+  - `compose.ts` : la composition de plusieurs layers en un stage (layer stack, opinion la plus forte, prim stack et property stack) et les arcs de composition (references, payloads, inherits, specializes, classes reprises par le plan) ; `arcs.ts` : les écrire sur un prim, comme `GetReferences().AddReference`.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -86,6 +86,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 8. Sublayers et layer stack | deux fichiers de plus, `anim.usda` et `lighting.usda`, cités dans la liste `subLayers` de `shot.usda` |
 | 9. def, over, class | un `over` sur `/Set/Props/Cone` dans `anim.usda`, puis son `def` dans `shot.usda` ; la class `/_class_Prop` et sa couleur |
 | 10. Session layer et edit target | dans `anim.usda`, deux time samples sur la rotation de Crate, écrits depuis le stage (`SetEditTarget`) ; rien dans `shot.usda`, rien du session layer |
+| 11. References | l'asset `assets/barrel.usda` et son default prim ; sous Props, `Barrel1` et `Barrel2` le référencent, `Barrel2` avec une couleur écrite dans `shot.usda` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
@@ -96,7 +97,8 @@ chaque étape le fichier attendu). L'onglet Python de chaque leçon propose ce f
 À partir de la leçon 8, le plan compte plusieurs fichiers : `shot.usda` reste le root layer, les autres
 (sublayers, assets) sont écrits à côté de lui. Le mini moteur les compose (`src/engine/compose.ts`), les
 fixtures portent leur texte (`layers`, `endLayers`) et les layers qui écrivent chaque prim et chaque valeur
-(`stacks`), comparés à `GetPrimStack()` et `GetPropertyStack()` de pxr. `tests/composeCases.ts` ajoute des
+(`stacks`), comparés à `GetPrimStack()` et `GetPropertyStack()` de pxr, ainsi que les arcs de chaque prim
+(`arcs`), comparés à son prim index (`Pcp`). `tests/composeCases.ts` ajoute des
 plans écrits à la main, un par règle de composition.
 
 Une nouvelle leçon commence donc par `Usd.Stage.Open("shot.usda")` : elle ne recrée aucun prim existant.

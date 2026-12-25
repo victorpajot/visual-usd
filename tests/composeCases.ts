@@ -44,4 +44,25 @@ export const COMPOSE_CASES: { name: string; files: Record<string, string>; /** L
     },
     session: '#usda 1.0\n\nover "Set"\n{\n    over "Ball"\n    {\n        double radius = 5\n        token visibility = "inherited"\n    }\n\n    over "Crate"\n    {\n        double size = 4\n    }\n\n    over "Ghost"\n    {\n    }\n}\n\n',
   },
+  {
+    name: 'references : default prim, path explicite, opinions locales, reference interne',
+    files: {
+      'shot.usda': '#usda 1.0\n\ndef Xform "Set"\n{\n    def "A" (\n        prepend references = @assets/barrel.usda@\n    )\n    {\n        double3 xformOp:translate = (1, 0, 0)\n        uniform token[] xformOpOrder = ["xformOp:translate"]\n\n        over "Body"\n        {\n            double radius = 2\n        }\n\n        def Cube "Extra"\n        {\n        }\n    }\n\n    def "B" (\n        prepend references = @assets/barrel.usda@</Keg>\n    )\n    {\n    }\n\n    def "D" (\n        prepend references = </Set/A>\n    )\n    {\n    }\n\n    over "E" (\n        prepend references = [\n            @assets/barrel.usda@</Keg>,\n            @assets/barrel.usda@\n        ]\n    )\n    {\n    }\n}\n\n',
+      'assets/barrel.usda': '#usda 1.0\n(\n    defaultPrim = "Barrel"\n)\n\ndef Xform "Barrel"\n{\n    def Cylinder "Body"\n    {\n        double height = 2\n        double radius = 1\n    }\n}\n\ndef Cylinder "Keg"\n{\n    double height = 1\n    double radius = 0.5\n}\n\n',
+    },
+  },
+  {
+    name: 'inherits : classe du plan, classe d\'un asset, classe de l\'asset reprise par le plan',
+    files: {
+      'shot.usda': '#usda 1.0\n\ndef Xform "Set"\n{\n    def Cone "Cone" (\n        prepend inherits = </_class_Prop>\n    )\n    {\n    }\n\n    def "Barrel1" (\n        prepend references = @assets/barrel.usda@\n    )\n    {\n    }\n\n    def "Barrel2" (\n        prepend inherits = </_class_Prop>\n        prepend references = @assets/barrel.usda@\n    )\n    {\n        over "Body"\n        {\n            double height = 6\n        }\n    }\n}\n\nclass "_class_Prop"\n{\n    double height = 5\n    color3f[] primvars:displayColor = [(1, 1, 0)]\n\n    over "Body"\n    {\n        double height = 7\n        color3f[] primvars:displayColor = [(1, 1, 0)]\n    }\n}\n\nclass "_class_Barrel"\n{\n    over "Body"\n    {\n        double radius = 3\n    }\n}\n\n',
+      'assets/barrel.usda': '#usda 1.0\n(\n    defaultPrim = "Barrel"\n)\n\ndef Xform "Barrel" (\n    prepend inherits = </_class_Barrel>\n)\n{\n    def Cylinder "Body"\n    {\n        double height = 2\n        double radius = 1\n    }\n}\n\nclass "_class_Barrel"\n{\n    over "Body"\n    {\n        uniform token axis = "Y"\n        double height = 4\n        double radius = 2\n    }\n}\n\n',
+    },
+  },
+  {
+    name: 'specializes et payload : plus faibles qu\'une reference',
+    files: {
+      'shot.usda': '#usda 1.0\n\ndef Xform "Set"\n{\n    def "ByInherit" (\n        prepend inherits = </Base>\n        prepend references = @assets/metal.usda@\n    )\n    {\n    }\n\n    def "BySpecialize" (\n        prepend references = @assets/metal.usda@\n        prepend specializes = </Base>\n    )\n    {\n    }\n\n    def "Loaded" (\n        prepend payload = @assets/metal.usda@\n        prepend references = @assets/metal.usda@</Other>\n    )\n    {\n    }\n}\n\ndef Sphere "Base"\n{\n    double radius = 4\n    token visibility = "invisible"\n}\n\nover "BaseAsset"\n{\n    token purpose = "render"\n}\n\n',
+      'assets/metal.usda': '#usda 1.0\n(\n    defaultPrim = "Metal"\n)\n\ndef Sphere "Metal" (\n    prepend specializes = </BaseAsset>\n)\n{\n    double radius = 2\n}\n\ndef Sphere "BaseAsset"\n{\n    token purpose = "proxy"\n    double radius = 9\n    token visibility = "invisible"\n}\n\ndef Cube "Other"\n{\n    double radius = 6\n    double size = 3\n}\n\n',
+    },
+  },
 ];

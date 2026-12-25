@@ -839,6 +839,54 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'asset',
+    texts: {
+      fr: {
+        term: 'asset',
+        what: 'Un élément de la scène rangé dans son propre fichier, pour servir dans plusieurs plans : un prop, un personnage, un décor.',
+        prod: 'Un plan référence ses assets : il cite leurs fichiers, il ne les copie pas.',
+      },
+      en: {
+        term: 'asset',
+        what: 'An element of the scene stored in its own file, to be used in several shots: a prop, a character, a set.',
+        prod: 'A shot references its assets: it names their files, it does not copy them.',
+      },
+    },
+  },
+  {
+    id: 'reference',
+    api: 'prim.GetReferences().AddReference(file)',
+    texts: {
+      fr: {
+        term: 'reference',
+        what: 'Un arc de composition écrit sur un prim : il lui ajoute les opinions d\'un prim d\'un autre fichier, plus faibles que les siennes.',
+        prod: 'Dans usdview, l\'onglet Composition montre les fichiers atteints par les references du prim choisi.',
+      },
+      en: {
+        term: 'reference',
+        what: 'A composition arc written on a prim: it adds to it the opinions of a prim from another file, weaker than its own.',
+        prod: 'In usdview, the Composition tab shows the files reached by the references of the selected prim.',
+      },
+    },
+  },
+  {
+    id: 'defaultPrim',
+    color: 'or',
+    api: 'stage.SetDefaultPrim(prim)',
+    texts: {
+      fr: {
+        term: 'default prim',
+        what: 'Une métadonnée d\'un layer qui nomme un de ses prims placés sous le root : celui qu\'une reference prend quand elle ne cite que le fichier.',
+        prod: 'Un fichier d\'asset sans default prim ne se référence que par le path d\'un de ses prims.',
+      },
+      en: {
+        term: 'default prim',
+        what: 'A metadata of a layer naming one of its prims placed under the root: the one a reference takes when it only names the file.',
+        prod: 'An asset file with no default prim can only be referenced by the path of one of its prims.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {

@@ -13,6 +13,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « layer » : l'onglet Layer Stack pour /Set/Props/Crate, le layer qui parle du prim et le path où il en parle ;
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
+ - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
    par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
 
@@ -208,6 +209,27 @@ def shoot_layer_stack(app, name, path_width=150):
     save(view, name)
 
 
+def shoot_composition(app, name):
+    """L'onglet Composition du prim sélectionné : les layers et les arcs qui le composent, du plus fort au plus faible."""
+    app._ui.propertyInspector.setCurrentIndex(3)
+    settle(0.8)
+    view = app._ui.compositionTreeWidget
+    view.expandAll()
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setFixedWidth(430)
+    view.setColumnWidth(0, 130)
+    view.setColumnWidth(1, 80)
+    view.setColumnWidth(2, 150)
+    rows = []
+    iterator = QtWidgets.QTreeWidgetItemIterator(view)
+    while iterator.value():
+        rows.append(iterator.value())
+        iterator += 1
+    fit_height(view, rows[0], rows[-1])
+    save(view, name)
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -230,6 +252,8 @@ def testUsdviewInputFunction(appController):
         appController._ui.actionShow_Abstract_Prims.trigger()
         settle()
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
+    elif LESSON == "references":
+        shoot_composition(appController, "references-composition.png")
     elif LESSON == "session":
         # Make Invisible cache le prim sélectionné (Pole) : usdview écrit cette opinion dans le session layer.
         appController._ui.actionMake_Invisible.trigger()

@@ -75,6 +75,11 @@ export interface LessonResult {
    * [path, genre comme `GetSpecifier()` l'affiche, `IsDefined()`, `IsAbstract()`], dans l'ordre de `TraverseAll()`.
    */
   notTraversed: [string, string, boolean, boolean][];
+  /**
+   * Pour chaque prim composé de plusieurs sites : [path, [arc, root layer du site, path du site][]], du site
+   * le plus fort au plus faible, comme les nœuds de `prim.GetPrimIndex()` qui portent des prim specs.
+   */
+  arcs: [string, [string, string, string][]][];
 }
 
 export interface PracticeCase {

@@ -1,12 +1,12 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
  * (prims imbriqués, attributs typés et leurs time samples, `defaultPrim`, `subLayers`, la plage du plan et sa
- * cadence parmi les métadonnées du layer, `apiSchemas` parmi celles d'un prim).
+ * cadence parmi les métadonnées du layer, `apiSchemas` et les arcs de composition parmi celles d'un prim).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
  */
-import { Stage, isValidName, type Attribute, type Prim, type Specifier } from './stage';
+import { Stage, isValidName, type Attribute, type Prim, type Reference, type Specifier } from './stage';
 import { formatValue, isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
@@ -22,8 +22,18 @@ function writeAttribute(a: Attribute, pad: string): string {
 function writePrim(prim: Prim, depth: number): string {
   const pad = INDENT.repeat(depth);
   let head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
-  // Les métadonnées du prim, entre parenthèses : ici la liste de ses API schemas, comme `Apply` l'écrit.
-  if (prim.apiSchemas.length) head += ` (\n${pad}${INDENT}prepend apiSchemas = [${prim.apiSchemas.map((s) => `"${s}"`).join(', ')}]\n${pad})`;
+  // Les métadonnées du prim, entre parenthèses, par ordre alphabétique de leur champ comme pxr les écrit :
+  // les API schemas (`Apply`), puis les arcs de composition (inherits, payload, references, specializes).
+  const inner = pad + INDENT;
+  const listOp = (name: string, items: string[]) => (items.length === 1 ? `${inner}prepend ${name} = ${items[0]}\n` : `${inner}prepend ${name} = [\n${items.map((item) => `${inner}${INDENT}${item}`).join(',\n')}\n${inner}]\n`);
+  const target = (r: Reference) => `${r.asset ? `@${r.asset}@` : ''}${r.primPath ? `<${r.primPath}>` : ''}`;
+  let metadata = '';
+  if (prim.apiSchemas.length) metadata += `${inner}prepend apiSchemas = [${prim.apiSchemas.map((s) => `"${s}"`).join(', ')}]\n`;
+  if (prim.inherits?.length) metadata += listOp('inherits', prim.inherits.map((path) => `<${path}>`));
+  if (prim.payloads?.length) metadata += listOp('payload', prim.payloads.map(target));
+  if (prim.references?.length) metadata += listOp('references', prim.references.map(target));
+  if (prim.specializes?.length) metadata += listOp('specializes', prim.specializes.map((path) => `<${path}>`));
+  if (metadata) head += ` (\n${metadata}${pad})`;
   let body = '';
   // USD écrit les attributs d'un prim par ordre alphabétique, quel que soit l'ordre où ils ont été créés.
   const attributes = [...prim.attributes].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -148,26 +158,60 @@ export function parseUsda(source: string): Stage {
   }
 
   /**
-   * Les métadonnées d'un prim, entre parenthèses : seule la liste `apiSchemas` est retenue. `prepend`,
-   * `append`, `add` ou rien devant : les noms listés sont posés sur le prim ; `delete` les retire.
+   * Les métadonnées d'un prim, entre parenthèses : la liste `apiSchemas` et les arcs de composition
+   * (`references`, `payload`, `inherits`, `specializes`). `prepend`, `append`, `add` ou rien devant : les
+   * éléments listés rejoignent la liste, dans l'ordre du fichier ; `delete` les retire. Le reste est lu et ignoré.
    */
-  function primApiSchemas(): string[] {
+  function primMetadata(): Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes'> {
     const start = pos;
     group();
-    const names: string[] = [];
-    for (let k = start + 1; k < pos - 1; k++) {
-      if (tokens[k].kind !== 'word' || tokens[k].text !== 'apiSchemas' || tokens[k + 1]?.text !== '=') continue;
-      if (tokens[k + 2]?.text !== '[' || tokens[k + 2].kind !== 'punct') throw new UsdaError('apiSchemas attend une liste de noms : ["VisibilityAPI"]', tokens[k].line);
+    const end = pos - 1;
+    const out: Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes'> = { apiSchemas: [] };
+    const pathOf = (tok: Token): string => {
+      if (tok.kind !== 'word' || !/^<\/[^<>]*>$/.test(tok.text)) throw new UsdaError('Un path de prim s\'écrit entre chevrons : </Set/Props>', tok.line);
+      return tok.text.slice(1, -1);
+    };
+    const referenceOf = (tok: Token): Reference => {
+      const match = tok.kind === 'word' ? /^(?:@([^@]*)@)?(?:<(\/[^<>]*)>)?$/.exec(tok.text) : null;
+      if (!match || (!match[1] && !match[2])) throw new UsdaError('Une reference s\'écrit @fichier.usda@, @fichier.usda@</Prim> ou </Prim>', tok.line);
+      return { asset: match[1] ?? '', primPath: match[2] ?? '' };
+    };
+    let depth = 0;
+    for (let k = start + 1; k < end; k++) {
+      const tok = tokens[k];
+      if (tok.kind === 'punct' && tok.text in CLOSERS) depth++;
+      else if (tok.kind === 'punct' && Object.values(CLOSERS).includes(tok.text)) depth--;
+      if (depth > 0 || tok.kind !== 'word' || tokens[k + 1]?.text !== '=' || tokens[k + 1].kind !== 'punct') continue;
       const removed = tokens[k - 1]?.kind === 'word' && tokens[k - 1].text === 'delete';
-      for (let j = k + 3; j < pos - 1 && tokens[j].text !== ']'; j++) {
-        if (tokens[j].kind === 'punct') continue;
-        if (tokens[j].kind !== 'string') throw new UsdaError('Un nom de schéma s\'écrit entre guillemets', tokens[j].line);
-        const name = tokens[j].text.slice(1, -1);
-        if (removed) names.splice(0, names.length, ...names.filter((n) => n !== name));
-        else if (!names.includes(name)) names.push(name);
+      // La valeur : un élément seul, ou une liste entre crochets.
+      const items: Token[] = [];
+      if (tokens[k + 2]?.kind === 'punct' && tokens[k + 2].text === '[') {
+        for (let j = k + 3; j < end && !(tokens[j].kind === 'punct' && tokens[j].text === ']'); j++) {
+          // Un décalage de temps peut suivre une reference, entre parenthèses : il est lu, sans être retenu.
+          if (tokens[j].kind === 'punct' && tokens[j].text === '(') while (j < end && tokens[j].text !== ')') j++;
+          else if (tokens[j].kind !== 'punct') items.push(tokens[j]);
+        }
+      } else if (tokens[k + 2] && tokens[k + 2].kind !== 'punct') items.push(tokens[k + 2]);
+      const merge = <T,>(list: T[] | undefined, added: T[], key: (item: T) => string): T[] => {
+        const kept = (list ?? []).filter((item) => !added.some((a) => key(a) === key(item)));
+        return removed ? kept : [...kept, ...added];
+      };
+      if (tok.text === 'apiSchemas') {
+        if (tokens[k + 2]?.text !== '[' || tokens[k + 2].kind !== 'punct') throw new UsdaError('apiSchemas attend une liste de noms : ["VisibilityAPI"]', tok.line);
+        const names = items.map((item) => {
+          if (item.kind !== 'string') throw new UsdaError('Un nom de schéma s\'écrit entre guillemets', item.line);
+          return item.text.slice(1, -1);
+        });
+        out.apiSchemas = merge(out.apiSchemas, names, String);
+      } else if (tok.text === 'references' || tok.text === 'payload') {
+        const field = tok.text === 'references' ? 'references' : 'payloads';
+        out[field] = merge(out[field], items.map(referenceOf), (r) => `${r.asset}|${r.primPath}`);
+      } else if (tok.text === 'inherits' || tok.text === 'specializes') {
+        out[tok.text] = merge(out[tok.text], items.map(pathOf), String);
       }
     }
-    return names;
+    for (const field of ['references', 'payloads', 'inherits', 'specializes'] as const) if (!out[field]?.length) delete out[field];
+    return out;
   }
 
   function value(): string {
@@ -231,14 +275,14 @@ export function parseUsda(source: string): Stage {
         const name = nameTok.text.slice(1, -1);
         if (!isValidName(name)) throw new UsdaError(`Nom de prim invalide : « ${name} » (lettres, chiffres et _, sans chiffre en tête)`, nameTok.line);
         if (out.some((p) => p.name === name)) throw new UsdaError(`Deux prims portent le nom « ${name} » sous le même parent`, nameTok.line);
-        const apiSchemas = is('(') ? primApiSchemas() : [];
+        const metadata = is('(') ? primMetadata() : { apiSchemas: [] };
         if (!is('{')) throw new UsdaError(`« { » attendu après le prim « ${name} »`, lineHere());
         const open = tokens[pos++];
         const path = `${parent === '/' ? '' : parent}/${name}`;
         const inner = prims(path, true);
         if (!is('}')) throw new UsdaError(`« { » du prim « ${name} » jamais refermé`, open.line);
         pos++;
-        out.push({ name, path, typeName, specifier: t.text as Specifier, apiSchemas, attributes: inner.attributes, children: inner.prims });
+        out.push({ name, path, typeName, specifier: t.text as Specifier, ...metadata, attributes: inner.attributes, children: inner.prims });
       } else if (t.kind === 'word' && closing) {
         // Une propriété : [custom] [uniform] type nom [= valeur] [(métadonnées)]. Les relations (`rel`) se lisent pareil.
         const qualifiers: string[] = [];
