@@ -59,3 +59,21 @@ export function hiddenBy(stage: Stage, prim: Prim): Prim | undefined {
 export function computeVisibility(stage: Stage, prim: Prim): 'inherited' | 'invisible' {
   return hiddenBy(stage, prim) ? 'invisible' : 'inherited';
 }
+
+/**
+ * Comme `prim.IsDefined()` : le prim et tous ses ancêtres portent un genre qui définit (`def` ou `class`).
+ * Un prim fait seulement d'`over` existe (`IsValid()`), mais il n'est pas défini.
+ */
+export function isDefined(stage: Stage, prim: Prim): boolean {
+  return [...ancestors(stage, prim), prim].every((p) => p.specifier !== 'over');
+}
+
+/** Comme `prim.IsAbstract()` : le prim ou l'un de ses ancêtres est une `class`. */
+export function isAbstract(stage: Stage, prim: Prim): boolean {
+  return [...ancestors(stage, prim), prim].some((p) => p.specifier === 'class');
+}
+
+/** Comme `prim.GetSpecifier()`, tel que Python l'affiche : `Sdf.SpecifierDef`, `Sdf.SpecifierOver` ou `Sdf.SpecifierClass`. */
+export function specifierName(specifier: Prim['specifier']): string {
+  return `Sdf.Specifier${specifier[0].toUpperCase()}${specifier.slice(1)}`;
+}

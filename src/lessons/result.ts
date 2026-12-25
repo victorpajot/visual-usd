@@ -4,7 +4,7 @@ import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import { primStackLayers } from '../engine/compose';
 import type { Value } from '../engine/values';
-import { ancestors } from '../engine/hierarchy';
+import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
 import { defaultValues, type LessonModule, type LessonResult, type ParamValues } from './types';
 
@@ -59,6 +59,10 @@ export function stageResult(stage: Stage): LessonResult {
             .map((a): [string, string[]] => [`${p.path}.${a.name}`, a.stack ?? []]),
         ])
       : [],
+    notTraversed: stage
+      .traverseAll()
+      .filter((p) => !isDefined(stage, p) || isAbstract(stage, p))
+      .map((p) => [p.path, specifierName(p.specifier), isDefined(stage, p), isAbstract(stage, p)]),
   };
 }
 

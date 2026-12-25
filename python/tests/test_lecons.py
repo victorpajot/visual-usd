@@ -178,6 +178,15 @@ def check_files(folder, usda, layers, context=None):
         assert (folder / name).read_text() == text, (context, name)
 
 
+def not_traversed_of(stage):
+    """Les prims que Traverse() ne rend pas : [path, genre, IsDefined(), IsAbstract()], dans l'ordre de TraverseAll()."""
+    return [
+        [str(prim.GetPath()), str(prim.GetSpecifier()), prim.IsDefined(), prim.IsAbstract()]
+        for prim in stage.TraverseAll()
+        if not prim.IsDefined() or prim.IsAbstract()
+    ]
+
+
 def default_prim_of(stage):
     prim = stage.GetDefaultPrim()
     return str(prim.GetPath()) if prim else ""
@@ -333,6 +342,7 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
         assert shown.ImportFromString(env["usda"])
         stage = Usd.Stage.Open(shown)
     assert prims_of(stage) == ref["default"]["prims"]
+    assert not_traversed_of(stage) == ref["default"]["notTraversed"]
     assert authored_of(stage) == plain(ref["default"]["authored"])
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
     assert close(plain(env["results"]), plain(ref["default"]["results"]))
@@ -368,6 +378,7 @@ def test_composition_identique_a_pxr(case, tmp_path):
     write_files(tmp_path, case["usda"], case["layers"])
     stage = Usd.Stage.Open(str(tmp_path / "shot.usda"))
     assert prims_of(stage) == case["prims"]
+    assert not_traversed_of(stage) == case["notTraversed"]
     assert authored_of(stage) == plain(case["authored"])
     assert stacks_of(stage, tmp_path) == case["stacks"]
     assert [[str(prim.GetPath()), list(prim.GetAppliedSchemas())] for prim in stage.Traverse()] == case["applied"]
@@ -392,6 +403,7 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k, tmp_path):
         assert layer.ImportFromString(variant["usda"]), variant["values"]
         stage = Usd.Stage.Open(layer)
     assert prims_of(stage) == variant["prims"], variant["values"]
+    assert not_traversed_of(stage) == variant["notTraversed"], variant["values"]
     assert authored_of(stage) == plain(variant["authored"]), variant["values"]
     assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]
     assert close(plain(xforms_of(stage)), plain(variant["xforms"])), variant["values"]

@@ -681,7 +681,7 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: 'prim spec',
-        what: 'Ce qu\'un layer écrit pour un prim : son genre (`def`), son type et ses attributs écrits. Un objet `Sdf.PrimSpec`.',
+        what: 'Ce qu\'un layer écrit pour un prim : son specifier (`def`), son type et ses attributs écrits. Un objet `Sdf.PrimSpec`.',
         prod: '`prim.GetPrimStack()` rend les prim specs dont un prim est fait, un par layer qui parle de lui.',
       },
       en: {
@@ -747,13 +747,61 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: 'over',
-        what: 'Le genre d\'un prim spec qui ne définit pas le prim : il porte des opinions sur un prim qu\'un autre layer définit avec `def`.',
+        what: 'Le specifier d\'un prim spec qui ne définit pas le prim : il porte des opinions sur un prim qu\'un autre layer définit avec `def`.',
         prod: 'Un layer d\'animation ou de lighting est fait d\'`over` : il modifie la scène sans la redéfinir.',
       },
       en: {
         term: 'over',
         what: 'The specifier of a prim spec that does not define the prim: it carries opinions about a prim another layer defines with `def`.',
         prod: 'An animation or lighting layer is made of `over`s: it modifies the scene without redefining it.',
+      },
+    },
+  },
+  {
+    id: 'specifier',
+    api: 'prim.GetSpecifier()',
+    texts: {
+      fr: {
+        term: 'specifier',
+        what: 'Le mot qui ouvre un prim spec : `def`, `over` ou `class`. Il dit si le layer définit le prim, le modifie, ou en fait un modèle.',
+        prod: 'Dans un fichier .usda, c\'est le premier mot de chaque prim : `def Xform "Set"`.',
+      },
+      en: {
+        term: 'specifier',
+        what: 'The word that opens a prim spec: `def`, `over` or `class`. It tells whether the layer defines the prim, modifies it, or makes it a template.',
+        prod: 'In a .usda file, it is the first word of each prim: `def Xform "Set"`.',
+      },
+    },
+  },
+  {
+    id: 'def',
+    api: 'stage.DefinePrim(path, typeName)',
+    texts: {
+      fr: {
+        term: 'def',
+        what: 'Le specifier qui définit un prim : il suffit d\'un `def` dans un layer du layer stack pour que le prim soit dans la scène.',
+        prod: '`prim.IsDefined()` dit si un prim et tous ses ancêtres sont définis ; `stage.Traverse()` ne rend que ceux-là.',
+      },
+      en: {
+        term: 'def',
+        what: 'The specifier that defines a prim: a single `def` in one layer of the layer stack is enough for the prim to be in the scene.',
+        prod: '`prim.IsDefined()` tells whether a prim and all its ancestors are defined; `stage.Traverse()` only returns those.',
+      },
+    },
+  },
+  {
+    id: 'classPrim',
+    api: 'stage.CreateClassPrim(path)',
+    texts: {
+      fr: {
+        term: 'class',
+        what: 'Le specifier d\'un prim modèle : défini, mais abstrait. Il n\'est ni parcouru ni dessiné ; d\'autres prims héritent de ses opinions.',
+        prod: 'Les exemples de la documentation OpenUSD la nomment avec le préfixe `_class_`. `prim.IsAbstract()` la reconnaît.',
+      },
+      en: {
+        term: 'class',
+        what: 'The specifier of a template prim: defined, but abstract. It is neither traversed nor drawn; other prims inherit its opinions.',
+        prod: 'The examples of the OpenUSD documentation name it with the `_class_` prefix. `prim.IsAbstract()` recognises it.',
       },
     },
   },
