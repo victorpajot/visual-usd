@@ -12,7 +12,7 @@
  * Tous les types d'ops de `UsdGeom.XformOp` sont lus. Hors périmètre : les ops suffixés (`xformOp:translate:pivot`),
  * les ops inversés (`!invert!`) et `!resetXformStack!`.
  */
-import { getAttribute, setAttribute, type TimeCode } from './attributes';
+import { createAttribute, getAttribute, setAttribute, type TimeCode } from './attributes';
 import { ancestors } from './hierarchy';
 import type { Prim, Stage } from './stage';
 import { pythonText, type Interpolation, type Value } from './values';
@@ -177,6 +177,8 @@ export function getXformOps(prim: Prim, time?: TimeCode, interpolation?: Interpo
 
 /** Comme `xformable.SetXformOpOrder(ops)` : écrit la liste des ops à appliquer. */
 export function setXformOpOrder(prim: Prim, names: string[]): void {
+  // Sur un `over` sans type, aucun schéma ne déclare la liste : le prim spec la déclare lui-même.
+  createAttribute(prim, ORDER, 'token[]', ['uniform']);
   setAttribute(prim, ORDER, names);
 }
 

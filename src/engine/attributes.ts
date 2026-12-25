@@ -34,6 +34,10 @@ export interface AttributeView {
   /** Les time samples que le fichier écrit, par time code croissant ; `attr.GetTimeSamples()` en rend les time codes. */
   timeSamples: [number, Value][];
   source: ValueSource;
+  /** Sur un stage composé de plusieurs layers : le nom du layer dont vient la valeur lue. */
+  layer?: string;
+  /** Sur un stage composé : les layers qui écrivent cet attribut, du plus fort au plus faible, comme `attr.GetPropertyStack()`. */
+  stack?: string[];
   /** Le fallback du schéma, même quand une valeur écrite passe avant lui. */
   fallback?: Value;
   /** Vrai si le schéma du prim apporte cet attribut. */
@@ -76,6 +80,8 @@ function view(prim: Prim, name: string, time?: TimeCode, interpolation?: Interpo
     defaultValue: authoredValue,
     timeSamples,
     source: sampled ? 'samples' : hasDefault ? 'authored' : schema?.fallback !== undefined ? 'fallback' : 'none',
+    layer: sampled ? written?.samplesLayer : hasDefault ? written?.valueLayer : undefined,
+    stack: written?.stack?.map((s) => s.layer),
     fallback: schema?.fallback,
     builtin: !!schema,
     allowedTokens: schema?.allowedTokens,
@@ -94,6 +100,14 @@ export function getAttribute(prim: Prim, name: string, time?: TimeCode, interpol
 export function getAttributes(prim: Prim, time?: TimeCode, interpolation?: Interpolation): AttributeView[] {
   const names = new Set([...primSchemaAttributes(prim).map((a) => a.name), ...prim.attributes.map((a) => a.name)]);
   return [...names].sort().map((name) => view(prim, name, time, interpolation)!);
+}
+
+/**
+ * Comme `prim.CreateAttribute(name, typeName)` ou un `Create…Attr()` de schéma : déclare l'attribut dans le
+ * prim spec, sans valeur, s'il n'y est pas déjà. Sur un `over` sans type, c'est ce qui donne son type à l'attribut.
+ */
+export function createAttribute(prim: Prim, name: string, typeName: string, qualifiers: string[] = []): void {
+  if (!prim.attributes.some((a) => a.name === name)) prim.attributes.push({ name, typeName, qualifiers });
 }
 
 /**

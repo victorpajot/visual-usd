@@ -11,7 +11,8 @@
   import TimeBar from './views/TimeBar.svelte';
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
-  import { endStage } from '../lessons/result';
+  import { endStage, otherLayers } from '../lessons/result';
+  import { composeStage, editAttribute, editLayer, getLayerStack } from '../engine/compose';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
   import { lessonUi } from './ui.svelte';
@@ -60,11 +61,16 @@
     edits = [];
   });
   const stage = $derived.by(() => {
-    const edited = lesson.stage(values);
+    let edited = lesson.stage(values);
     for (const e of edits) {
       const prim = edited.getPrimAtPath(e.path);
       if (!prim) continue;
-      if (e.typeName !== undefined) setTypeName(prim, e.typeName);
+      if (edited.scene) {
+        // Un stage de plusieurs layers : l'opinion s'écrit dans le layer de l'edit target, puis le stage se recompose.
+        if (!getAttribute(prim, e.name)) continue;
+        editAttribute(edited.scene, prim, e.name, e.value);
+        edited = composeStage(edited.scene);
+      } else if (e.typeName !== undefined) setTypeName(prim, e.typeName);
       else if (e.api) applyAPI(prim, e.api);
       else if (e.add) {
         if (!getXformOpOrder(prim).includes(opName(e.add))) addXformOp(prim, e.add);
@@ -94,6 +100,12 @@
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.
   const defaultStage = $derived(lesson.stage(defaultValues(lesson)));
   const usda = $derived(exportToString(stage));
+  // Les autres fichiers du plan, dans l'ordre du layer stack : un onglet chacun dans les Coulisses.
+  const layerTexts = $derived.by(() => {
+    const all = otherLayers(stage);
+    const order = stage.scene ? getLayerStack(stage.scene, false).map((l) => l.name) : [];
+    return Object.fromEntries([...order.filter((name) => name in all), ...Object.keys(all).filter((name) => !order.includes(name))].map((name) => [name, all[name]]));
+  });
   // svelte-ignore state_referenced_locally
   let selected = $state<string | undefined>(lesson.focusPrim);
   $effect(() => {
@@ -176,7 +188,7 @@
       {/each}
     {:else if tab === 'code'}
       <div class="prose calls"><Prose text={tx.code} /></div>
-      <CodeView source={lesson.python.source} file={lesson.python.file} {locale} saved={exportToString(endStage(lesson))} />
+      <CodeView source={lesson.python.source} file={lesson.python.file} {locale} saved={exportToString(endStage(lesson))} files={otherLayers(endStage(lesson))} />
     {:else if tab === 'render'}
       <div class="prose"><Prose text={tx.render} /></div>
       <div class="split">
@@ -230,7 +242,7 @@
       {#if lesson.showLayers}
         <!-- Ce que le layer écrit pour le prim choisi : son prim spec, qui suit les changements du tableau. -->
         <div class="pane">
-          <h4>{t('inLayer')} {selectedPrim?.path ?? '…'}</h4>
+          <h4>{t(stage.scene ? 'inLayers' : 'inLayer')} {selectedPrim?.path ?? '…'}</h4>
           {#if selectedPrim}
             <LayerPanel prim={selectedPrim} />
           {:else}
@@ -247,7 +259,7 @@
           {#if selectedPrim && lesson.showSchemas}
             <AttributesByOwner prim={selectedPrim} {locale} {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else if selectedPrim}
-            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} time={now} {interpolation} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} time={now} {interpolation} editLayer={stage.scene ? editLayer(stage.scene).name : undefined} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else}
             <p class="pick">{t('pickPrim')}</p>
           {/if}
@@ -256,7 +268,7 @@
       {/if}
     {:else if tab === 'backstage'}
       <div class="prose"><Prose text={tx.backstage} /></div>
-      <UsdaEditor source={usda} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} showSchemas={lesson.showSchemas} showTime={lesson.showTime} focusPrim={lesson.focusPrim} />
+      <UsdaEditor source={usda} layers={layerTexts} {locale} showAttributes={lesson.showAttributes} showVisibility={lesson.showHierarchy} showSchemas={lesson.showSchemas} showTime={lesson.showTime} focusPrim={lesson.focusPrim} />
     {:else if tab === 'quiz'}
       <QuizTab lessonId={lesson.id} {locale} />
     {/if}

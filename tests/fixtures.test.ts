@@ -8,9 +8,11 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { lessons } from '../src/lessons/registry';
 import { defaultValues } from '../src/lessons/types';
-import { allValues, endStage, lessonResult, scriptResults } from '../src/lessons/result';
-import { exportToString } from '../src/engine/usda';
-import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES } from '../src/engine/schemas';
+import { allValues, endStage, lessonResult, otherLayers, scriptResults, stageResult } from '../src/lessons/result';
+import { composeStage } from '../src/engine/compose';
+import { COMPOSE_CASES } from './composeCases';
+import { exportToString, parseUsda } from '../src/engine/usda';
+import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES, getAppliedSchemas } from '../src/engine/schemas';
 import { addXformOp, getLocalTransformation, setXformOpOrder, opName, OP_VALUE_TYPES, type XformOpType } from '../src/engine/xform';
 import type { Value } from '../src/engine/values';
 import { Stage } from '../src/engine/stage';
@@ -78,6 +80,12 @@ test('fixtures/lecons.json est à jour', () => {
     // Les types d'ops du mini moteur : [type, type de valeur], par ordre alphabétique.
     opTypes: Object.entries(OP_VALUE_TYPES).sort(([a], [b]) => (a < b ? -1 : 1)),
     xformCases: XFORM_CASES.map((ops) => [ops.map(([type, value, ordered]) => [type, value, ordered !== false]), localMatrix(ops)]),
+    // Des plans de plusieurs layers écrits à la main : les fichiers, puis le stage que le mini moteur compose,
+    // et les API schemas de chaque prim.
+    composeCases: COMPOSE_CASES.map((c) => {
+      const stage = composeStage({ root: 'shot.usda', files: Object.fromEntries(Object.entries(c.files).map(([name, text]) => [name, parseUsda(text)])) });
+      return { name: c.name, ...stageResult(stage), applied: stage.traverse().map((p) => [p.path, getAppliedSchemas(p)]) };
+    }),
     lessons: Object.fromEntries(
       lessons.map((l) => [
         l.id,
@@ -86,6 +94,8 @@ test('fixtures/lecons.json est à jour', () => {
           default: { ...lessonResult(l, defaultValues(l)), results: scriptResults(l) },
           // Le texte de shot.usda une fois le script terminé : ce que la leçon suivante ouvre.
           end: exportToString(endStage(l)),
+          // Les autres fichiers que le script laisse à côté de shot.usda (sublayers, assets), par nom.
+          endLayers: otherLayers(endStage(l)),
           variants: allValues(l).map((values) => ({ values, ...lessonResult(l, values) })),
         },
       ]),

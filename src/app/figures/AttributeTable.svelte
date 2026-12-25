@@ -28,6 +28,7 @@
     editable,
     time,
     interpolation,
+    editLayer,
     onset,
     onclear,
   }: {
@@ -41,7 +42,7 @@
     legend?: boolean;
     showType?: boolean;
     showValue?: boolean;
-    /** Une étiquette par valeur : écrite dans le fichier, ou fallback du schéma. */
+    /** Une étiquette par valeur : écrite dans le fichier (sur un stage de plusieurs layers, le nom du layer d'où elle vient), ou fallback du schéma. */
     showSource?: boolean;
     /** Trois cases par attribut : le fallback du schéma, ce que le fichier écrit, la valeur lue. */
     sources?: boolean;
@@ -52,6 +53,8 @@
     /** Le time code de la lecture, comme `attribut.Get(time)` ; sans lui, la valeur hors animation. */
     time?: number;
     interpolation?: Interpolation;
+    /** Sur un stage de plusieurs layers : le nom du layer où `Set` et `Clear` écrivent. `Clear()` n'est proposé que si ce layer écrit l'attribut. */
+    editLayer?: string;
     /** Comme `attribut.Set(valeur)`. */
     onset?: (name: string, value: Value) => void;
     /** Comme `attribut.Clear()` : retire la valeur du fichier. */
@@ -149,8 +152,8 @@
             {:else}
               <span class={['val', { empty: r.view.value === null }]}>{@render valueText(r.view, r.view.value)}</span>
             {/if}
-            {#if showSource}<span class={['src', r.view.source]}>{t(SOURCE_KEYS[r.view.source])}</span>{/if}
-            {#if editor(r.view) && onclear && r.view.authored}<button class="clear" onclick={() => onclear?.(r.name)} title={t('clearValue')} aria-label={`${r.name} : ${t('clearValue')}`}>Clear()</button>{/if}
+            {#if showSource}<span class={['src', r.view.source]}>{r.view.layer ?? t(SOURCE_KEYS[r.view.source])}</span>{/if}
+            {#if editor(r.view) && onclear && r.view.authored && (!editLayer || r.view.stack?.includes(editLayer))}<button class="clear" onclick={() => onclear?.(r.name)} title={t('clearValue')} aria-label={`${r.name} : ${t('clearValue')}`}>Clear()</button>{/if}
           </span>
         {/if}
         {#if explained === r.name && r.view}<span class="doc"><Prose text={ATTRIBUTE_DOCS[r.name][locale]} inline /></span>{/if}

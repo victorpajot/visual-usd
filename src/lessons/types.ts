@@ -61,8 +61,15 @@ export interface LessonResult {
   samples: [string, number[], [number, Value | null, Value | null][]][];
   /** Les matrices des prims dont la place change avec le temps, à chaque time code entier d'essai : [time code, path, locale, monde]. */
   timedXforms: [number, string, number[], number[]][];
-  /** Le texte .usda du stage. */
+  /** Le texte .usda du stage : celui de son root layer. */
   usda: string;
+  /** Les autres fichiers d'un stage composé de plusieurs layers, par nom : leur texte .usda. Vide pour un stage d'un seul layer. */
+  layers: Record<string, string>;
+  /**
+   * Sur un stage composé : d'où vient chaque prim et chaque valeur écrite. [path du prim ou de l'attribut,
+   * noms des layers qui l'écrivent, du plus fort au plus faible], comme `GetPrimStack()` et `GetPropertyStack()`.
+   */
+  stacks: [string, string[]][];
 }
 
 export interface PracticeCase {

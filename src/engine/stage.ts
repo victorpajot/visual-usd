@@ -6,9 +6,11 @@
  * Python (python/lecons) qui fait la même chose avec la vraie API ; la CI compare les deux résultats
  * (fixtures/lecons.json), donc ce que les schémas montrent est ce que USD fait.
  *
- * Simplification assumée à ce stade : un stage = un seul layer, sans composition. Les layers et les
- * arcs de composition arrivent avec les leçons qui les enseignent.
+ * Un layer se range dans la même structure qu'un stage : ses prim specs sous `rootPrims`, ses métadonnées.
+ * Un stage composé de plusieurs layers (src/engine/compose.ts) garde ses fichiers dans `scene` ; ses prims
+ * et leurs attributs portent alors leur `stack` : les specs qui les composent, du plus fort au plus faible.
  */
+import type { Scene } from './compose';
 
 /** Le genre d'un prim dans le fichier : `def` le définit, `over` le modifie, `class` sert de modèle. */
 export type Specifier = 'def' | 'over' | 'class';
@@ -28,6 +30,14 @@ export interface Attribute {
    * (`xformOp:translate.timeSamples = { 1: (0, 2, 0), 4: (0, 5, 0) }`). Absents pour un attribut sans animation.
    */
   timeSamples?: [number, string][];
+  /**
+   * Sur un stage composé : les specs de cet attribut, du layer le plus fort au plus faible, comme
+   * `attr.GetPropertyStack()`. La valeur et les time samples ci-dessus sont ceux que le stage retient.
+   */
+  stack?: { layer: string; spec: Attribute }[];
+  /** Sur un stage composé : le layer dont vient la valeur par défaut retenue, et celui des time samples. */
+  valueLayer?: string;
+  samplesLayer?: string;
 }
 
 export interface Prim {
@@ -42,6 +52,8 @@ export interface Prim {
   apiSchemas: string[];
   attributes: Attribute[];
   children: Prim[];
+  /** Sur un stage composé : les prim specs de ce prim, du layer le plus fort au plus faible, comme `prim.GetPrimStack()`. */
+  stack?: { layer: string; spec: Prim }[];
 }
 
 /** Un nom de prim valide : lettres, chiffres et `_`, sans chiffre en tête (règle des identifiants USD). */
@@ -82,6 +94,13 @@ export class Stage {
   endTimeCode?: number;
   timeCodesPerSecond?: number;
   framesPerSecond?: number;
+  /**
+   * Les sublayers, tels que le layer les liste parmi ses métadonnées (`subLayers = [@lighting.usda@, @anim.usda@]`) :
+   * des noms de fichiers, du plus fort au plus faible. Comme `layer.subLayerPaths`.
+   */
+  subLayers: string[] = [];
+  /** Pour un stage composé de plusieurs layers : ses fichiers, son root layer, son edit target. */
+  scene?: Scene;
 
   /** Comme `stage.GetStartTimeCode()` : 0 si le fichier ne l'écrit pas. */
   getStartTimeCode(): number {
@@ -154,6 +173,29 @@ export class Stage {
     }
     prim.typeName = typeName;
     prim.specifier = 'def';
+    return prim;
+  }
+
+  /**
+   * Comme `stage.OverridePrim(path)` : rend le prim spec de ce path, créé comme `over` s'il manque, avec ses
+   * parents manquants. Un prim spec déjà là reste tel quel : un `over` ne change ni le genre ni le type.
+   */
+  overridePrim(path: string): Prim {
+    const names = pathNames(path);
+    if (!names.length) throw new Error('La racine « / » existe toujours : on ne la modifie pas.');
+    let level = this.rootPrims;
+    let current = '';
+    let prim!: Prim;
+    for (const name of names) {
+      current += '/' + name;
+      let next = level.find((p) => p.name === name);
+      if (!next) {
+        next = { name, path: current, typeName: '', specifier: 'over', apiSchemas: [], attributes: [], children: [] };
+        level.push(next);
+      }
+      prim = next;
+      level = next.children;
+    }
     return prim;
   }
 

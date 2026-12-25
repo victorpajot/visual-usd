@@ -5,7 +5,8 @@
   import { localizedSource, parsePython } from './python';
   import { typo } from './typo';
 
-  let { source, file, locale, saved }: { source: string; file: string; locale: Locale; /** Le texte de `shot.usda` une fois le script terminé. */ saved?: string } = $props();
+  let { source, file, locale, saved, files = {} }: { source: string; file: string; locale: Locale; /** Le texte de `shot.usda` une fois le script terminé. */ saved?: string; /** Les autres fichiers que le script laisse à côté (sublayers, assets), par nom. */ files?: Record<string, string> } = $props();
+  const others = $derived(Object.entries(files));
   const blocks = $derived(parsePython(source, locale));
   const repoUrl = $derived(`https://github.com/victorpajot/visual-usd/blob/main/${file}`);
   let copied = $state(false);
@@ -35,8 +36,11 @@
   {/each}
   {#if saved}
     <div class="saved">
-      <span>{uiText(locale, 'savedFile')}</span>
+      <span>{uiText(locale, others.length ? 'savedFiles' : 'savedFile')}</span>
       <a download="shot.usda" href={`data:text/plain;charset=utf-8,${encodeURIComponent(saved)}`}>shot.usda ↓</a>
+      {#each others as [name, text] (name)}
+        <a download={name.split('/').at(-1)} href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`}>{name} ↓</a>
+      {/each}
     </div>
   {/if}
 </div>

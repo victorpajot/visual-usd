@@ -13,6 +13,8 @@ import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalT
 import * as transforms from '../src/lessons/05-transforms';
 import * as animation from '../src/lessons/06-animation';
 import { playRange } from '../src/engine/time';
+import * as sublayers from '../src/lessons/08-sublayers';
+import { composeStage, editAttribute, getLayerStack } from '../src/engine/compose';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -378,5 +380,38 @@ describe('valeurs animées', () => {
     expect(at()).toEqual([-2, 2, 0]);
     expect(at(4)).toEqual([-2, 5, 0]);
     expect(extractTranslation(computeLocalToWorldTransform(stage, ball, 2))).toEqual([-2, 3, 0]);
+  });
+});
+
+describe('la composition des layers (leçon 8)', () => {
+  const scene = () => sublayers.buildScene();
+  test('le layer stack : le root layer, puis ses sublayers dans l\'ordre de la liste', () => {
+    expect(getLayerStack(scene()).map((l) => l.name)).toEqual(['shot.usda', 'lighting.usda', 'anim.usda']);
+    expect(getLayerStack(sublayers.buildScene(sublayers.ANIM)).map((l) => l.name)).toEqual(['shot.usda', 'anim.usda', 'lighting.usda']);
+  });
+  test('l\'opinion du layer le plus fort gagne, les autres restent dans la pile', () => {
+    const stage = composeStage(scene());
+    const pole = stage.getPrimAtPath(sublayers.POLE)!;
+    expect(getAttribute(pole, 'visibility')).toMatchObject({ value: 'inherited', layer: 'lighting.usda', stack: ['lighting.usda', 'anim.usda'] });
+    expect(getAttribute(composeStage(sublayers.buildScene(sublayers.ANIM)).getPrimAtPath(sublayers.POLE)!, 'visibility')!.value).toBe('invisible');
+    expect(getAttribute(stage.getPrimAtPath(sublayers.BALL)!, 'xformOp:translate')).toMatchObject({ value: [0, 2, 0], layer: 'shot.usda' });
+    expect(pole.typeName).toBe('Cylinder');
+    expect(pole.specifier).toBe('def');
+  });
+  test('la liste des sublayers s\'écrit et se relit', () => {
+    const text = exportToString(composeStage(scene()));
+    expect(text).toContain('    subLayers = [\n        @lighting.usda@,\n        @anim.usda@\n    ]\n');
+    expect(parseUsda(text).subLayers).toEqual(['lighting.usda', 'anim.usda']);
+    expect(exportToString(parseUsda(text))).toBe(text);
+    expect(parseUsda('#usda 1.0\n(\n    subLayers = [\n        @a.usda@ (offset = 10),\n        @b.usda@\n    ]\n)\n').subLayers).toEqual(['a.usda', 'b.usda']);
+    expect(() => parseUsda('#usda 1.0\n(\n    subLayers = ["a.usda"]\n)\n')).toThrow(UsdaError);
+  });
+  test('une écriture sur le stage va dans le root layer, sur un over créé au besoin', () => {
+    const s = scene();
+    editAttribute(s, composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility', 'invisible');
+    expect(exportToString(s.files['lighting.usda'])).toBe(exportToString(sublayers.lightingLayer()));
+    expect(getAttribute(composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility')).toMatchObject({ value: 'invisible', layer: 'shot.usda' });
+    editAttribute(s, composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility', null);
+    expect(getAttribute(composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility')).toMatchObject({ value: 'inherited', layer: 'lighting.usda' });
   });
 });

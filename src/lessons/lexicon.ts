@@ -707,6 +707,56 @@ export const lexicon: LexiconEntry[] = [
       },
     },
   },
+  {
+    id: 'sublayer',
+    color: 'ciel',
+    api: 'layer.subLayerPaths',
+    texts: {
+      fr: {
+        term: 'sublayer',
+        what: 'Un layer cité dans la liste `subLayers` d\'un autre layer : ses opinions s\'ajoutent à celles du layer qui le cite, en plus faible.',
+        prod: 'Un plan empile souvent un layer par département : layout, animation, lighting.',
+      },
+      en: {
+        term: 'sublayer',
+        what: 'A layer listed in the `subLayers` list of another layer: its opinions are added to those of the layer that lists it, as weaker ones.',
+        prod: 'A shot often stacks one layer per department: layout, animation, lighting.',
+      },
+    },
+  },
+  {
+    id: 'layerStack',
+    color: 'ciel',
+    api: 'stage.GetLayerStack()',
+    texts: {
+      fr: {
+        term: 'layer stack',
+        what: 'Les layers d\'un stage, rangés du plus fort au plus faible : le root layer, puis ses sublayers dans l\'ordre de leur liste.',
+        prod: 'Dans usdview, l\'onglet Layer Stack montre ceux qui écrivent le prim ou l\'attribut choisi, dans cet ordre.',
+      },
+      en: {
+        term: 'layer stack',
+        what: 'The layers of a stage, ordered from strongest to weakest: the root layer, then its sublayers in the order of their list.',
+        prod: 'In usdview, the Layer Stack tab shows those that write the selected prim or attribute, in that order.',
+      },
+    },
+  },
+  {
+    id: 'over',
+    api: 'stage.OverridePrim(path)',
+    texts: {
+      fr: {
+        term: 'over',
+        what: 'Le genre d\'un prim spec qui ne définit pas le prim : il porte des opinions sur un prim qu\'un autre layer définit avec `def`.',
+        prod: 'Un layer d\'animation ou de lighting est fait d\'`over` : il modifie la scène sans la redéfinir.',
+      },
+      en: {
+        term: 'over',
+        what: 'The specifier of a prim spec that does not define the prim: it carries opinions about a prim another layer defines with `def`.',
+        prod: 'An animation or lighting layer is made of `over`s: it modifies the scene without redefining it.',
+      },
+    },
+  },
 ];
 
 export function findEntry(id: string): LexiconEntry | undefined {

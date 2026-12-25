@@ -12,7 +12,9 @@ fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
  - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
    valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
  - La scène fil rouge : chaque script ouvre le shot.usda que la leçon précédente enregistre, et les scripts
-   lancés à la suite donnent, à chaque étape, le fichier que le mini moteur attend.
+   lancés à la suite donnent, à chaque étape, les fichiers que le mini moteur attend.
+ - La composition : pour un stage de plusieurs layers, les prims, les valeurs retenues et les layers qui
+   écrivent chaque prim et chaque attribut (`GetPrimStack`, `GetPropertyStack`) doivent être ceux de pxr.
  - Chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu par
    pxr et donner les mêmes prims et les mêmes valeurs, puis être réécrit par pxr à l'identique.
 """
@@ -144,6 +146,36 @@ def authored_of(stage):
         for prim in stage.Traverse()
         for attribute in prim.GetAuthoredAttributes()
     ]
+
+
+def layer_name(layer, folder):
+    """Le nom d'un layer comme le mini moteur le donne : son fichier, vu du dossier du plan (`assets/barrel.usda`)."""
+    return Path(layer.realPath).resolve().relative_to(Path(folder).resolve()).as_posix()
+
+
+def stacks_of(stage, folder):
+    """[path, layers qui l'écrivent, du plus fort au plus faible] pour chaque prim et chaque valeur écrite."""
+    found = []
+    for prim in stage.Traverse():
+        found.append([str(prim.GetPath()), [layer_name(spec.layer, folder) for spec in prim.GetPrimStack()]])
+        for attribute in prim.GetAuthoredAttributes():
+            found.append([str(attribute.GetPath()), [layer_name(spec.layer, folder) for spec in attribute.GetPropertyStack()]])
+    return found
+
+
+def write_files(folder, usda, layers):
+    """Écrit shot.usda et les fichiers qu'il cite (sublayers, assets) dans un dossier."""
+    (folder / "shot.usda").write_text(usda)
+    for name, text in layers.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text)
+
+
+def check_files(folder, usda, layers, context=None):
+    """Les fichiers du dossier sont, caractère pour caractère, ceux que le mini moteur écrit."""
+    assert (folder / "shot.usda").read_text() == usda, context
+    for name, text in layers.items():
+        assert (folder / name).read_text() == text, (context, name)
 
 
 def default_prim_of(stage):
@@ -286,13 +318,20 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     previous = PREVIOUS[lesson_id]
     if previous:
-        (tmp_path / "shot.usda").write_text(LESSONS[previous]["end"])
+        write_files(tmp_path, LESSONS[previous]["end"], LESSONS[previous]["endLayers"])
     env = runpy.run_path(str(ROOT / ref["script"]))
-    # Le stage que la leçon montre : celui du texte que le script range dans `usda`. Un script peut encore
-    # le modifier avant d'enregistrer (la leçon 3 rend Props de nouveau visible).
-    shown = Sdf.Layer.CreateAnonymous(".usda")
-    assert shown.ImportFromString(env["usda"])
-    stage = Usd.Stage.Open(shown)
+    if ref["default"]["layers"]:
+        # Un stage de plusieurs layers se relit dans ses fichiers, que le script a tous enregistrés :
+        # un stage ouvert à neuf les compose comme le fera la leçon suivante.
+        check_files(tmp_path, env["usda"], ref["default"]["layers"])
+        stage = Usd.Stage.Open(str(tmp_path / "shot.usda"))
+        assert stacks_of(stage, tmp_path) == ref["default"]["stacks"]
+    else:
+        # Le stage que la leçon montre : celui du texte que le script range dans `usda`. Un script peut encore
+        # le modifier avant d'enregistrer (la leçon 3 rend Props de nouveau visible).
+        shown = Sdf.Layer.CreateAnonymous(".usda")
+        assert shown.ImportFromString(env["usda"])
+        stage = Usd.Stage.Open(shown)
     assert prims_of(stage) == ref["default"]["prims"]
     assert authored_of(stage) == plain(ref["default"]["authored"])
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
@@ -300,8 +339,8 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     assert close(plain(xforms_of(stage)), plain(ref["default"]["xforms"]))
     check_time(stage, ref["default"])
     assert env["usda"] == ref["default"]["usda"]
-    # Le fichier que le script enregistre est celui que la leçon suivante ouvre.
-    assert (tmp_path / "shot.usda").read_text() == ref["end"]
+    # Les fichiers que le script enregistre sont ceux que la leçon suivante ouvre.
+    check_files(tmp_path, ref["end"], ref["endLayers"])
 
 
 def test_les_scripts_s_enchainent(tmp_path, monkeypatch):
@@ -311,24 +350,47 @@ def test_les_scripts_s_enchainent(tmp_path, monkeypatch):
     for lesson_id in ORDERED:
         ref = LESSONS[lesson_id]
         source = (ROOT / ref["script"]).read_text()
-        assert ("Usd.Stage.CreateNew(" in source) == (lesson_id == ORDERED[0]), lesson_id
+        assert ("Usd.Stage.CreateNew(\"shot.usda\")" in source) == (lesson_id == ORDERED[0]), lesson_id
         assert ("Usd.Stage.Open(\"shot.usda\")" in source) == (lesson_id != ORDERED[0]), lesson_id
         assert "CreateInMemory" not in source, f"{lesson_id} repart d'un stage vide"
         before = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda"))) if lesson_id != ORDERED[0] else []
         env = runpy.run_path(str(ROOT / ref["script"]))
         # Libère le fichier : le script suivant le rouvre.
         del env
-        assert (tmp_path / "shot.usda").read_text() == ref["end"], lesson_id
+        check_files(tmp_path, ref["end"], ref["endLayers"], lesson_id)
         after = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda")))
         assert all(prim in after for prim in before), lesson_id
 
 
+@pytest.mark.parametrize("case", FIXTURES["composeCases"], ids=lambda case: case["name"])
+def test_composition_identique_a_pxr(case, tmp_path):
+    """Des plans de plusieurs layers : pxr compose les mêmes prims, les mêmes valeurs, depuis les mêmes layers."""
+    write_files(tmp_path, case["usda"], case["layers"])
+    stage = Usd.Stage.Open(str(tmp_path / "shot.usda"))
+    assert prims_of(stage) == case["prims"]
+    assert authored_of(stage) == plain(case["authored"])
+    assert stacks_of(stage, tmp_path) == case["stacks"]
+    assert [[str(prim.GetPath()), list(prim.GetAppliedSchemas())] for prim in stage.Traverse()] == case["applied"]
+    check_time(stage, case)
+    for name, text in case["layers"].items():
+        assert Sdf.Layer.FindOrOpen(str(tmp_path / name)).ExportToString() == text, name
+
+
 @pytest.mark.parametrize("lesson_id,k", VARIANTS)
-def test_usda_du_moteur_lu_par_pxr(lesson_id, k):
+def test_usda_du_moteur_lu_par_pxr(lesson_id, k, tmp_path):
     variant = LESSONS[lesson_id]["variants"][k]
-    layer = Sdf.Layer.CreateAnonymous(".usda")
-    assert layer.ImportFromString(variant["usda"]), variant["values"]
-    stage = Usd.Stage.Open(layer)
+    if variant["layers"]:
+        # Plusieurs layers : pxr les lit dans leurs fichiers, les compose, et les réécrit à l'identique.
+        write_files(tmp_path, variant["usda"], variant["layers"])
+        layer = Sdf.Layer.FindOrOpen(str(tmp_path / "shot.usda"))
+        stage = Usd.Stage.Open(layer)
+        assert stacks_of(stage, tmp_path) == variant["stacks"], variant["values"]
+        for name, text in variant["layers"].items():
+            assert Sdf.Layer.FindOrOpen(str(tmp_path / name)).ExportToString() == text, (variant["values"], name)
+    else:
+        layer = Sdf.Layer.CreateAnonymous(".usda")
+        assert layer.ImportFromString(variant["usda"]), variant["values"]
+        stage = Usd.Stage.Open(layer)
     assert prims_of(stage) == variant["prims"], variant["values"]
     assert authored_of(stage) == plain(variant["authored"]), variant["values"]
     assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]

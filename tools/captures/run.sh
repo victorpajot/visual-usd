@@ -16,20 +16,25 @@ export QT_SCALE_FACTOR=2
 mkdir -p "$CAPTURE_OUT"
 
 # CAPTURE_ONLY="layer" ne refait que les captures des leçons nommées.
-for lesson in ${CAPTURE_ONLY:-stage attributes paths schemas transforms animation layer}; do
+for lesson in ${CAPTURE_ONLY:-stage attributes paths schemas transforms animation layer sublayers}; do
   # Le fichier de la leçon, tel que le mini moteur l'écrit pour les réglages par défaut.
   # Il s'appelle shot.usda, comme dans les leçons : usdview affiche le nom du layer.
   mkdir -p "$work/$lesson"
-  python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson/shot.usda" <<'PY'
-import json, sys
-fixtures, lesson, target = sys.argv[1:]
-open(target, "w").write(json.load(open(fixtures))["lessons"][lesson]["default"]["usda"])
+  # Les autres fichiers du plan (sublayers, assets) sont écrits à côté de lui.
+  python - "$root/fixtures/lecons.json" "$lesson" "$work/$lesson" <<'PY'
+import json, os, sys
+fixtures, lesson, folder = sys.argv[1:]
+default = json.load(open(fixtures))["lessons"][lesson]["default"]
+for name, text in {"shot.usda": default["usda"], **default["layers"]}.items():
+    os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
+    open(os.path.join(folder, name), "w").write(text)
 PY
   # Le prim sélectionné à l'ouverture : celui que la leçon regarde, à sa place dans son fichier.
   select=/Set/Props/Ball
   [ "$lesson" = schemas ] && select=/Set/Props/Crate
   [ "$lesson" = transforms ] && select=/Set/Pole
   [ "$lesson" = layer ] && select=/Set/Props/Crate
+  [ "$lesson" = sublayers ] && select=/Set/Pole
   CAPTURE_LESSON="$lesson" testusdview --defaultsettings --complexity high --select "$select" \
     --testScript "$root/tools/captures/shots.py" "$work/$lesson/shot.usda"
 done
