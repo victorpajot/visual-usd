@@ -11,6 +11,8 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « transforms » : les lignes xformOp de /Set/Pole et sa liste xformOpOrder, puis la ligne
    « Local to World Xform » de /Set/Props/Ball, que usdview calcule ;
  - leçon « layer » : l'onglet Layer Stack pour /Set/Props/Crate, le layer qui parle du prim et le path où il en parle ;
+ - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
+   session layer arrive en haut, sans nom de fichier ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
    par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
 
@@ -187,8 +189,8 @@ def shoot_animation(app):
     save(window, "animation-timeline.png", QtCore.QRect(0, top - 6, window.width(), bottom - top + 12))
 
 
-def shoot_layer_stack(app, name):
-    """L'onglet Layer Stack du prim sélectionné : une ligne par layer qui parle de lui, du plus fort au plus faible."""
+def shoot_layer_stack(app, name, path_width=150):
+    """L'onglet Layer Stack du prim ou de l'attribut sélectionné : une ligne par layer qui parle de lui, du plus fort au plus faible."""
     app._ui.propertyInspector.setCurrentIndex(2)
     settle(0.8)
     view = app._ui.layerStackView
@@ -198,7 +200,7 @@ def shoot_layer_stack(app, name):
     view.setColumnHidden(1, True)
     view.setFixedWidth(430)
     view.setColumnWidth(0, 120)
-    view.setColumnWidth(2, 150)
+    view.setColumnWidth(2, path_width)
     view.horizontalHeader().setStretchLastSection(True)
     rows = view.rowCount()
     view.setFixedHeight(view.horizontalHeader().height() + sum(view.rowHeight(r) for r in range(rows)) + 2 * view.frameWidth())
@@ -228,6 +230,15 @@ def testUsdviewInputFunction(appController):
         appController._ui.actionShow_Abstract_Prims.trigger()
         settle()
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
+    elif LESSON == "session":
+        # Make Invisible cache le prim sélectionné (Pole) : usdview écrit cette opinion dans le session layer.
+        appController._ui.actionMake_Invisible.trigger()
+        settle()
+        # L'attribut visibility, puis son onglet Layer Stack : le session layer en haut, sans nom de fichier.
+        view = appController._ui.propertyView
+        view.setCurrentItem(rows_of(view)["visibility"])
+        settle(0.8)
+        shoot_layer_stack(appController, "session-layer-stack.png", 170)
     elif LESSON == "animation":
         shoot_animation(appController)
     else:

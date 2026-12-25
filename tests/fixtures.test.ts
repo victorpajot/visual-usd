@@ -83,8 +83,8 @@ test('fixtures/lecons.json est à jour', () => {
     // Des plans de plusieurs layers écrits à la main : les fichiers, puis le stage que le mini moteur compose,
     // et les API schemas de chaque prim.
     composeCases: COMPOSE_CASES.map((c) => {
-      const stage = composeStage({ root: 'shot.usda', files: Object.fromEntries(Object.entries(c.files).map(([name, text]) => [name, parseUsda(text)])) });
-      return { name: c.name, ...stageResult(stage), applied: stage.traverse().map((p) => [p.path, getAppliedSchemas(p)]) };
+      const stage = composeStage({ root: 'shot.usda', files: Object.fromEntries(Object.entries(c.files).map(([name, text]) => [name, parseUsda(text)])), ...(c.session ? { session: parseUsda(c.session) } : {}) });
+      return { name: c.name, session: c.session ?? '', ...stageResult(stage), applied: stage.traverse().map((p) => [p.path, getAppliedSchemas(p)]) };
     }),
     lessons: Object.fromEntries(
       lessons.map((l) => [

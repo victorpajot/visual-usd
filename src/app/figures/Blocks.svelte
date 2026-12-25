@@ -40,7 +40,7 @@
         <ol class={['layers', { bare: b.layers.every((l) => l.opinion === undefined) }]}>
           {#each b.layers as l (l.name)}
             <li class={{ wins: l.wins, off: l.off, silent: l.opinion === undefined }}>
-              <span class="lname">{l.name}{#if l.note}<i>{l.note}</i>{/if}</span>
+              <span class="lname"><span>{l.name}{#if l.target}<em>edit target</em>{/if}</span>{#if l.note}<i>{l.note}</i>{/if}</span>
               <span class="op">{#if l.opinion !== undefined}<Prose text={l.opinion} inline />{:else}—{/if}</span>
             </li>
           {/each}
@@ -94,6 +94,8 @@
   .layers { gap: 4px; padding: 8px; }
   .layers li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--ciel) 35%, var(--border)); border-radius: 8px; background: var(--bg); }
   .lname { color: var(--ciel); overflow-wrap: anywhere; }
+  .lname em { display: inline-block; margin-left: 8px; padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; color: var(--text); font: 600 0.7rem/1.5 var(--font); white-space: nowrap; vertical-align: 1px; }
+  .layers li:has(em) { border-style: solid; border-color: var(--text); }
   .lname i { display: block; color: var(--text-dim); font: 500 0.72rem var(--font); }
   .op { color: var(--sourd); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--sourd) 70%, transparent); overflow-wrap: anywhere; }
   .layers.bare li { grid-template-columns: 1fr; }

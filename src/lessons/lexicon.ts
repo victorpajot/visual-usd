@@ -742,6 +742,40 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'editTarget',
+    color: 'ciel',
+    api: 'stage.SetEditTarget(layer)',
+    texts: {
+      fr: {
+        term: 'edit target',
+        what: 'Le layer où le stage écrit ses opinions : le root layer à l\'ouverture, ou un autre layer de son layer stack.',
+        prod: 'Dans usdview, l\'edit target est le session layer : ce qu\'on y change ne touche aucun fichier.',
+      },
+      en: {
+        term: 'edit target',
+        what: 'The layer the stage writes its opinions into: the root layer when it opens, or another layer of its layer stack.',
+        prod: 'In usdview, the edit target is the session layer: what you change there touches no file.',
+      },
+    },
+  },
+  {
+    id: 'sessionLayer',
+    color: 'ciel',
+    api: 'stage.GetSessionLayer()',
+    texts: {
+      fr: {
+        term: 'session layer',
+        what: 'Un layer en mémoire, propre à chaque stage et plus fort que son root layer : `Save()` ne l\'écrit dans aucun fichier.',
+        prod: 'Dans usdview, Make Invisible cache un prim par une opinion dans le session layer.',
+      },
+      en: {
+        term: 'session layer',
+        what: 'A layer in memory, specific to each stage and stronger than its root layer: `Save()` writes it to no file.',
+        prod: 'In usdview, Make Invisible hides a prim with an opinion in the session layer.',
+      },
+    },
+  },
+  {
     id: 'over',
     api: 'stage.OverridePrim(path)',
     texts: {

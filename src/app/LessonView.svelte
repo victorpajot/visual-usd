@@ -12,7 +12,8 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editLayer, getLayerStack } from '../engine/compose';
+  import { composeStage, editAttribute, editLayer, getLayerStack, sessionName, type Scene } from '../engine/compose';
+  import { Stage } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
   import { lessonUi } from './ui.svelte';
@@ -54,20 +55,25 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
+  /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
+  let target = $state<string>();
   $effect(() => {
     JSON.stringify(values);
     edits = [];
   });
   const stage = $derived.by(() => {
     let edited = lesson.stage(values);
+    // Tout stage a un session layer, vide tant que rien n'y est écrit : il se choisit comme edit target.
+    if (lesson.showEditTarget && edited.scene) edited.scene.session ??= Stage.createInMemory();
     for (const e of edits) {
       const prim = edited.getPrimAtPath(e.path);
       if (!prim) continue;
       if (edited.scene) {
         // Un stage de plusieurs layers : l'opinion s'écrit dans le layer de l'edit target, puis le stage se recompose.
         if (!getAttribute(prim, e.name)) continue;
+        edited.scene.editTarget = e.target;
         editAttribute(edited.scene, prim, e.name, e.value);
         edited = composeStage(edited.scene);
       } else if (e.typeName !== undefined) setTypeName(prim, e.typeName);
@@ -78,12 +84,13 @@
       else if (e.value === null) clearAttribute(prim, e.name);
       else setAttribute(prim, e.name, e.value);
     }
+    if (edited.scene) edited.scene.editTarget = target;
     return edited;
   });
   function edit(path: string, name: string, value: Value | null) {
     const typeName = getAttribute(stage.getPrimAtPath(path)!, name)!.typeName;
     const call = `stage.GetPrimAtPath("${path}").GetAttribute("${name}").${value === null ? 'Clear()' : `Set(${formatValue(typeName, value)})`}`;
-    edits = [...edits.filter((e) => e.path !== path || e.name !== name), { path, name, value, call }];
+    edits = [...edits.filter((e) => e.path !== path || e.name !== name || e.target !== target), { path, name, value, call, target }];
   }
   function setType(path: string, typeName: string) {
     const call = `stage.GetPrimAtPath("${path}").SetTypeName("${typeName}")`;
@@ -96,6 +103,12 @@
   function addOp(path: string, type: EditableOpType) {
     const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${addOpName(type)}()`;
     edits = [...edits, { path, name: `+${type}`, value: null, call, add: type }];
+  }
+  /** L'appel qui choisit l'edit target courant. */
+  function targetCall(scene: Scene): string {
+    const name = scene.editTarget ?? scene.root;
+    const layer = name === scene.root ? 'stage.GetRootLayer()' : name === sessionName(scene) ? 'stage.GetSessionLayer()' : `Sdf.Layer.FindOrOpen("${name}")`;
+    return `stage.SetEditTarget(${layer})`;
   }
   // L'onglet Idée montre toujours le stage par défaut : ses schémas illustrent le texte, pas les réglages.
   const defaultStage = $derived(lesson.stage(defaultValues(lesson)));
@@ -136,6 +149,10 @@
     navigate({ lessonId: LEXICON }, `lex-${id}`);
   }
 </script>
+
+{#snippet targetButton(name: string, root: string)}
+  <button class={{ sel: (target ?? root) === name }} aria-pressed={(target ?? root) === name} onclick={() => (target = name === root ? undefined : name)}>{name}</button>
+{/snippet}
 
 {#snippet figure(fig: FigureDef, idea: boolean)}
   <!-- Un schéma de l'idée illustre le texte : il garde le stage par défaut. Un cas pratique suit les réglages. -->
@@ -239,6 +256,18 @@
           {/if}
         </div>
       {/if}
+      {#if lesson.showEditTarget && stage.scene}
+        <!-- Le layer où le tableau des attributs écrit : un layer du layer stack, le plus fort à gauche. -->
+        <div class="pane">
+          <h4>{t('editTarget')}</h4>
+          <div class="targets" role="group" aria-label={t('editTarget')}>
+            {#each getLayerStack(stage.scene) as l (l.name)}
+              {@render targetButton(l.name, stage.scene.root)}
+            {/each}
+          </div>
+          <p class="call"><code>{targetCall(stage.scene)}</code></p>
+        </div>
+      {/if}
       {#if lesson.showLayers}
         <!-- Ce que le layer écrit pour le prim choisi : son prim spec, qui suit les changements du tableau. -->
         <div class="pane">
@@ -321,6 +350,9 @@
   .pick { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
   .attr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
   .undo { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }
+  .targets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .targets button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ciel); font: 600 0.8rem var(--font-mono); cursor: pointer; }
+  .targets button.sel { border-color: var(--text); background: var(--surface-2); }
   .call { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
   .call code { display: block; margin-top: 4px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: 500 0.82rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
 
