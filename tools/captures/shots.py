@@ -10,6 +10,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « schemas » : l'arbre des prims, pour sa colonne Type (Xform, Sphere, Cube, Cylinder, Scope) ;
  - leçon « transforms » : les lignes xformOp de /Set/Pole et sa liste xformOpOrder, puis la ligne
    « Local to World Xform » de /Set/Props/Ball, que usdview calcule ;
+ - leçon « layer » : l'onglet Layer Stack pour /Set/Props/Crate, le layer qui parle du prim et le path où il en parle ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
    par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
 
@@ -186,6 +187,25 @@ def shoot_animation(app):
     save(window, "animation-timeline.png", QtCore.QRect(0, top - 6, window.width(), bottom - top + 12))
 
 
+def shoot_layer_stack(app, name):
+    """L'onglet Layer Stack du prim sélectionné : une ligne par layer qui parle de lui, du plus fort au plus faible."""
+    app._ui.propertyInspector.setCurrentIndex(2)
+    settle(0.8)
+    view = app._ui.layerStackView
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    # Layer, path, métadonnées : la colonne des décalages de temps ne sert pas ici.
+    view.setColumnHidden(1, True)
+    view.setFixedWidth(430)
+    view.setColumnWidth(0, 120)
+    view.setColumnWidth(2, 150)
+    view.horizontalHeader().setStretchLastSection(True)
+    rows = view.rowCount()
+    view.setFixedHeight(view.horizontalHeader().height() + sum(view.rowHeight(r) for r in range(rows)) + 2 * view.frameWidth())
+    settle(0.4)
+    save(view, name)
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -199,6 +219,8 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "schemas-types.png")
     elif LESSON == "transforms":
         shoot_transforms(appController)
+    elif LESSON == "layer":
+        shoot_layer_stack(appController, "layer-layer-stack.png")
     elif LESSON == "animation":
         shoot_animation(appController)
     else:

@@ -16,7 +16,7 @@
   import { navigate, routeUrl, LEXICON } from './router.svelte';
   import { lessonUi } from './ui.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
-  import { FIGURES, type FigureDef } from './figures';
+  import { figureOf, type FigureDef } from './figures';
   import Prose from './Prose.svelte';
   import CaptureFigure from './Capture.svelte';
   import CodeView from './CodeView.svelte';
@@ -27,6 +27,7 @@
   import HierarchyPanel from './views/HierarchyPanel.svelte';
   import XformPanel from './views/XformPanel.svelte';
   import SchemaPanel from './views/SchemaPanel.svelte';
+  import LayerPanel from './views/LayerPanel.svelte';
   import AttributesByOwner from './figures/AttributesByOwner.svelte';
   import { API_MODULES, applyAPI, setTypeName } from '../engine/schemas';
   import { addOpName, addXformOp, getXformOpOrder, opName, type EditableOpType } from '../engine/xform';
@@ -114,9 +115,9 @@
     const [head, ...rest] = idea.split(/\n\s*\n/);
     return { head, body: rest.join('\n\n') };
   }));
-  const ideaFigs = $derived(lesson.ideaFigures.map((id) => FIGURES[id]));
-  const caseFigs = $derived(tx.cases.map((c) => FIGURES[c.worked]));
-  const formulaFig = $derived(lesson.formulaFigure ? FIGURES[lesson.formulaFigure] : undefined);
+  const ideaFigs = $derived(lesson.ideaFigures.map((id) => figureOf(lesson, id)));
+  const caseFigs = $derived(tx.cases.map((c) => figureOf(lesson, c.worked)));
+  const formulaFig = $derived(figureOf(lesson, lesson.formulaFigure));
   const words = $derived(lesson.lexicon.map(findEntry).filter((e) => !!e));
   function openLexicon(ev: MouseEvent, id: string) {
     ev.preventDefault();
@@ -223,6 +224,17 @@
             <SchemaPanel prim={selectedPrim} {locale} ontype={(typeName) => setType(selectedPrim.path, typeName)} onapply={(api) => applyApi(selectedPrim.path, api)} />
           {:else}
             <p class="pick">{t('pickPrimSchema')}</p>
+          {/if}
+        </div>
+      {/if}
+      {#if lesson.showLayers}
+        <!-- Ce que le layer écrit pour le prim choisi : son prim spec, qui suit les changements du tableau. -->
+        <div class="pane">
+          <h4>{t('inLayer')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim}
+            <LayerPanel prim={selectedPrim} />
+          {:else}
+            <p class="pick">{t('pickPrimLayer')}</p>
           {/if}
         </div>
       {/if}
