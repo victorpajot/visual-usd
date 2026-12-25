@@ -21,6 +21,8 @@ export interface LexiconEntry {
   color?: 'or' | 'ciel' | 'turquoise' | 'vert' | 'violet' | 'orange' | 'rose' | 'lime';
   /** Ce qui lui correspond dans l'API Python ; absent si le mot n'est pas une notion de l'API. */
   api?: string;
+  /** Une liste de référence montrée sous la définition (la même que la leçon garde repliée dans son Idée). */
+  reference?: 'xformOpTypes';
   texts: Record<Locale, LexiconText>;
 }
 
@@ -292,17 +294,18 @@ export const lexicon: LexiconEntry[] = [
   },
   {
     id: 'xformOp',
+    reference: 'xformOpTypes',
     color: 'orange',
     api: 'UsdGeom.Xformable(prim).AddTranslateOp()',
     texts: {
       fr: {
         term: 'xformOp',
-        what: "Un attribut qui porte une opération de transformation. Son nom dit laquelle : une translation (`xformOp:translate`, `translateX`…), une rotation (`rotateX`, `rotateXYZ` et ses autres ordres, `orient`), une échelle (`scale`, `scaleX`…) ou une matrice entière (`transform`).",
+        what: "Un attribut qui porte une opération de transformation. Son nom, après `xformOp:`, dit laquelle : une translation, une rotation, une échelle ou une matrice entière.",
         prod: "Les lignes `xformOp:…` d'un prim, dans les propriétés de usdview.",
       },
       en: {
         term: 'xformOp',
-        what: 'An attribute that holds one transform operation. Its name says which: a translation (`xformOp:translate`, `translateX`…), a rotation (`rotateX`, `rotateXYZ` and its other orders, `orient`), a scale (`scale`, `scaleX`…) or a whole matrix (`transform`).',
+        what: 'An attribute that holds one transform operation. Its name, after `xformOp:`, says which: a translation, a rotation, a scale or a whole matrix.',
         prod: 'The `xformOp:…` rows of a prim, in the usdview properties.',
       },
     },
