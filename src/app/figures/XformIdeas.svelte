@@ -32,7 +32,7 @@
   {#if which === 'ops'}
     <XformSketch stage={moved} ghost={origin} {locale} mark={[BALL, CRATE]} arrows={[{ from: [0, 0, 0], to: at(moved, BALL) }]} bounds={[-3, -2.5, 3, 3.5]} />
     <AttributeTable prim={moved.getPrimAtPath(BALL)!} {locale} names={[opName('translate')]} highlight={opName('translate')} />
-    <OpTypesFigure {locale} />
+    <OpTypesFigure {locale} fold />
   {:else if which === 'order'}
     <OpOrderFigure prim={placed.getPrimAtPath(POLE)!} {locale} />
   {:else if which === 'matters'}

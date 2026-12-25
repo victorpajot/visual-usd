@@ -2,11 +2,14 @@
   /**
    * Tous les types de xformOps, par famille : le nom de l'attribut est `xformOp:` suivi du type d'op.
    * La liste vient du mini moteur (`OP_FAMILIES`), que la CI compare à `UsdGeom.XformOp`.
+   *
+   * C'est une liste de référence : dans l'Idée d'une leçon elle est repliée (`fold`), fermée par défaut,
+   * pour que l'onglet reste court ; le lexique la montre dépliée, sans la légende de la leçon.
    */
   import { OP_FAMILIES, XFORM_OPS, type OpFamily } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
 
-  let { locale }: { locale: Locale } = $props();
+  let { locale, fold = false }: { locale: Locale; fold?: boolean } = $props();
 
   /** Les types d'une famille, regroupés par type de valeur, dans l'ordre de la table du moteur. */
   const rows = (family: OpFamily) => {
@@ -22,8 +25,7 @@
 
   const L = {
     fr: {
-      title: 'Les types de xformOps',
-      name: "Le nom de l'attribut : `xformOp:`, puis le type.",
+      title: 'Tous les types de xformOps',
       used: 'dans cette leçon',
       families: { translation: 'Translation', rotation: 'Rotation', scale: 'Échelle', matrix: 'Matrice' },
       values: {
@@ -38,8 +40,7 @@
       } as Record<string, string>,
     },
     en: {
-      title: 'The types of xformOps',
-      name: 'The name of the attribute: `xformOp:`, then the type.',
+      title: 'All the types of xformOps',
       used: 'in this lesson',
       families: { translation: 'Translation', rotation: 'Rotation', scale: 'Scale', matrix: 'Matrix' },
       values: {
@@ -57,28 +58,35 @@
   const l = $derived(L[locale]);
 </script>
 
-<div class="types">
-  <div class="title">
-    <span>{l.title}</span>
-    <span class="legend"><span class="chip used">xformOp:…</span> {l.used}</span>
-  </div>
+{#snippet list()}
   {#each families as f (f.family)}
     <section>
       <h5>{l.families[f.family]}</h5>
       {#each f.rows as row (row.typeName)}
         <div class="row">
-          <span class="chips">{#each row.names as name (name)}<span class={['chip', { used: name in XFORM_OPS }]}>{name}</span>{/each}</span>
+          <span class="chips">{#each row.names as name (name)}<span class={['chip', { used: fold && name in XFORM_OPS }]}>{name}</span>{/each}</span>
           <span class="what"><span class="vtype">{row.typeName}</span> {l.values[`${f.family}:${row.typeName}`]}</span>
         </div>
       {/each}
     </section>
   {/each}
-</div>
+{/snippet}
+
+{#if fold}
+  <details class="types">
+    <summary>{l.title}</summary>
+    <div class="legend"><span class="chip used">xformOp:…</span> {l.used}</div>
+    {@render list()}
+  </details>
+{:else}
+  <div class="types">{@render list()}</div>
+{/if}
 
 <style>
   .types { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; min-width: 0; font-size: 0.88rem; }
-  .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--trait); font-weight: 700; }
-  .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); font-weight: 500; font-size: 0.8rem; }
+  summary { cursor: pointer; padding: 4px 0; font-weight: 700; }
+  details[open] summary { padding-bottom: 8px; border-bottom: 1px solid var(--trait); }
+  .legend { display: flex; align-items: center; gap: 6px; padding-top: 8px; color: var(--text-dim); font-size: 0.8rem; }
   section { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--trait); }
   section:first-of-type { border-top: 0; }
   h5 { grid-row: span 3; margin: 0; padding-top: 3px; color: var(--text-dim); font: 700 0.76rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }

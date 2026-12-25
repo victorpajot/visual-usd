@@ -9,6 +9,7 @@
   import { navigate, routeUrl, cameFrom, HOME } from './router.svelte';
   import { uiText, type UiKey } from './i18n.svelte';
   import Prose from './Prose.svelte';
+  import OpTypesFigure from './figures/OpTypesFigure.svelte';
 
   let { locale }: { locale: Locale } = $props();
   const t = (k: UiKey) => uiText(locale, k);
@@ -38,6 +39,7 @@
       <section id={`lex-${e.id}`}>
         <h2 class={e.color ?? ''}>{e.texts[locale].term}</h2>
         <div class="what"><Prose text={e.texts[locale].what} /></div>
+        {#if e.reference === 'xformOpTypes'}<div class="reference"><OpTypesFigure {locale} /></div>{/if}
         <dl>
           <div><dt>{t('lexProd')}</dt><dd><Prose text={e.texts[locale].prod} /></dd></div>
           {#if e.api}<div><dt>{t('lexApi')}</dt><dd><code>{e.api}</code></dd></div>{/if}
@@ -75,6 +77,7 @@
   h2.lime { color: var(--lime); }
   .what { font-size: 1.02rem; }
   .what :global(p), dd :global(p) { margin: 0; }
+  .reference { margin-top: 12px; }
   dl { margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
   dl > div { display: grid; grid-template-columns: 9rem 1fr; gap: 4px 12px; align-items: baseline; }
   dt { color: var(--text-dim); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
