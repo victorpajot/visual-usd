@@ -1809,6 +1809,639 @@
    ]
   ]
  ],
+ "composeCases": [
+  {
+   "name": "ordre des enfants : le layer le plus faible d'abord",
+   "prims": [
+    [
+     "/Extra",
+     "Scope"
+    ],
+    [
+     "/Set",
+     "Xform"
+    ],
+    [
+     "/Set/Crate",
+     "Cube"
+    ],
+    [
+     "/Set/Pole",
+     "Cylinder"
+    ],
+    [
+     "/Set/Cone",
+     "Cone"
+    ],
+    [
+     "/Set/Ball",
+     "Sphere"
+    ]
+   ],
+   "defaultPrim": "",
+   "authored": [
+    [
+     "/Set/Crate.size",
+     "double",
+     3
+    ]
+   ],
+   "xforms": [],
+   "timeRange": [
+    0,
+    0,
+    24,
+    24,
+    false
+   ],
+   "samples": [],
+   "timedXforms": [],
+   "usda": "#usda 1.0\n(\n    subLayers = [\n        @a.usda@,\n        @b.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    def Cube \"Crate\"\n    {\n    }\n}\n\n",
+   "layers": {
+    "a.usda": "#usda 1.0\n\nover \"Set\"\n{\n    def Cone \"Cone\"\n    {\n    }\n\n    over \"Crate\"\n    {\n        double size = 3\n    }\n}\n\n",
+    "b.usda": "#usda 1.0\n\ndef Scope \"Extra\"\n{\n}\n\nover \"Set\"\n{\n    over \"Crate\"\n    {\n        double size = 4\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
+   },
+   "stacks": [
+    [
+     "/Extra",
+     [
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Crate",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Crate.size",
+     [
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Pole",
+     [
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Cone",
+     [
+      "a.usda"
+     ]
+    ],
+    [
+     "/Set/Ball",
+     [
+      "shot.usda"
+     ]
+    ]
+   ],
+   "applied": [
+    [
+     "/Extra",
+     []
+    ],
+    [
+     "/Set",
+     []
+    ],
+    [
+     "/Set/Crate",
+     []
+    ],
+    [
+     "/Set/Pole",
+     []
+    ],
+    [
+     "/Set/Cone",
+     []
+    ],
+    [
+     "/Set/Ball",
+     []
+    ]
+   ]
+  },
+  {
+   "name": "time samples : une valeur par défaut plus forte les cache",
+   "prims": [
+    [
+     "/Set",
+     "Xform"
+    ],
+    [
+     "/Set/Pole",
+     "Cylinder"
+    ],
+    [
+     "/Set/Ball",
+     "Sphere"
+    ],
+    [
+     "/Set/Crate",
+     "Cube"
+    ]
+   ],
+   "defaultPrim": "",
+   "authored": [
+    [
+     "/Set/Pole.height",
+     "double",
+     5
+    ],
+    [
+     "/Set/Pole.radius",
+     "double",
+     2
+    ],
+    [
+     "/Set/Ball.radius",
+     "double",
+     2
+    ],
+    [
+     "/Set/Crate.size",
+     "double",
+     4
+    ]
+   ],
+   "xforms": [],
+   "timeRange": [
+    0,
+    0,
+    24,
+    24,
+    false
+   ],
+   "samples": [
+    [
+     "/Set/Pole.height",
+     [
+      2,
+      4
+     ],
+     [
+      [
+       0,
+       2,
+       2
+      ],
+      [
+       0.5,
+       2,
+       2
+      ],
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       1.5,
+       2,
+       2
+      ],
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       2.5,
+       3,
+       2
+      ],
+      [
+       3,
+       4,
+       2
+      ],
+      [
+       3.5,
+       5,
+       2
+      ],
+      [
+       4,
+       6,
+       6
+      ],
+      [
+       4.5,
+       6,
+       6
+      ],
+      [
+       5,
+       6,
+       6
+      ],
+      [
+       5.5,
+       6,
+       6
+      ],
+      [
+       6,
+       6,
+       6
+      ]
+     ]
+    ],
+    [
+     "/Set/Crate.size",
+     [
+      1,
+      5
+     ],
+     [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0.5,
+       1,
+       1
+      ],
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       1.5,
+       1.25,
+       1
+      ],
+      [
+       2,
+       1.5,
+       1
+      ],
+      [
+       2.5,
+       1.75,
+       1
+      ],
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3.5,
+       2.25,
+       1
+      ],
+      [
+       4,
+       2.5,
+       1
+      ],
+      [
+       4.5,
+       2.75,
+       1
+      ],
+      [
+       5,
+       3,
+       3
+      ],
+      [
+       5.5,
+       3,
+       3
+      ],
+      [
+       6,
+       3,
+       3
+      ]
+     ]
+    ]
+   ],
+   "timedXforms": [],
+   "usda": "#usda 1.0\n(\n    subLayers = [\n        @a.usda@,\n        @b.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n        double radius = 2\n    }\n\n    def Cube \"Crate\"\n    {\n        double size.timeSamples = {\n            1: 1,\n            5: 3,\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+   "layers": {
+    "a.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Ball\"\n    {\n        double radius.timeSamples = {\n            1: 1,\n            5: 5,\n        }\n    }\n\n    over \"Crate\"\n    {\n        double size = 4\n    }\n\n    over \"Pole\"\n    {\n        double height.timeSamples = {\n            2: 2,\n            4: 6,\n        }\n    }\n}\n\n",
+    "b.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Pole\"\n    {\n        double height = 5\n        double height.timeSamples = {\n            1: 1,\n            3: 3,\n        }\n        double radius = 2\n    }\n}\n\n"
+   },
+   "stacks": [
+    [
+     "/Set",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Pole",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Pole.height",
+     [
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Pole.radius",
+     [
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball",
+     [
+      "shot.usda",
+      "a.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.radius",
+     [
+      "shot.usda",
+      "a.usda"
+     ]
+    ],
+    [
+     "/Set/Crate",
+     [
+      "shot.usda",
+      "a.usda"
+     ]
+    ],
+    [
+     "/Set/Crate.size",
+     [
+      "shot.usda",
+      "a.usda"
+     ]
+    ]
+   ],
+   "applied": [
+    [
+     "/Set",
+     []
+    ],
+    [
+     "/Set/Pole",
+     []
+    ],
+    [
+     "/Set/Ball",
+     []
+    ],
+    [
+     "/Set/Crate",
+     []
+    ]
+   ]
+  },
+  {
+   "name": "genre et type : le def d'un sublayer, les over seuls, les classes",
+   "prims": [
+    [
+     "/Set",
+     "Xform"
+    ],
+    [
+     "/Set/Ball",
+     "Sphere"
+    ],
+    [
+     "/Set/Typed",
+     "Cube"
+    ]
+   ],
+   "defaultPrim": "",
+   "authored": [
+    [
+     "/Set/Ball.radius",
+     "double",
+     3
+    ],
+    [
+     "/Set/Ball.size",
+     "double",
+     4
+    ],
+    [
+     "/Set/Typed.size",
+     "double",
+     5
+    ]
+   ],
+   "xforms": [],
+   "timeRange": [
+    0,
+    0,
+    24,
+    24,
+    false
+   ],
+   "samples": [],
+   "timedXforms": [],
+   "usda": "#usda 1.0\n(\n    subLayers = [\n        @a.usda@,\n        @b.usda@\n    ]\n)\n\nover \"Set\"\n{\n    over \"Ball\"\n    {\n        double radius = 3\n    }\n\n    over \"Ghost\"\n    {\n        double radius = 3\n    }\n\n    over Cube \"Typed\"\n    {\n    }\n}\n\n",
+   "layers": {
+    "a.usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n\n    class Sphere \"_class_Ball\"\n    {\n    }\n\n    def \"Typed\"\n    {\n        double size = 5\n    }\n}\n\n",
+    "b.usda": "#usda 1.0\n\ndef Scope \"Set\"\n{\n    def Cube \"Ball\"\n    {\n        double radius = 1\n        double size = 4\n    }\n\n    def Sphere \"Typed\"\n    {\n    }\n}\n\n"
+   },
+   "stacks": [
+    [
+     "/Set",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.radius",
+     [
+      "shot.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.size",
+     [
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Typed",
+     [
+      "shot.usda",
+      "a.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Typed.size",
+     [
+      "a.usda"
+     ]
+    ]
+   ],
+   "applied": [
+    [
+     "/Set",
+     []
+    ],
+    [
+     "/Set/Ball",
+     []
+    ],
+    [
+     "/Set/Typed",
+     []
+    ]
+   ]
+  },
+  {
+   "name": "sublayers de sublayers, et API schemas de deux layers",
+   "prims": [
+    [
+     "/Set",
+     "Xform"
+    ],
+    [
+     "/Set/Ball",
+     "Sphere"
+    ]
+   ],
+   "defaultPrim": "",
+   "authored": [
+    [
+     "/Set/Ball.purpose",
+     "token",
+     "render"
+    ],
+    [
+     "/Set/Ball.radius",
+     "double",
+     3
+    ],
+    [
+     "/Set/Ball.renderVisibility",
+     "token",
+     "invisible"
+    ],
+    [
+     "/Set/Ball.visibility",
+     "token",
+     "invisible"
+    ]
+   ],
+   "xforms": [],
+   "timeRange": [
+    0,
+    0,
+    24,
+    24,
+    false
+   ],
+   "samples": [],
+   "timedXforms": [],
+   "usda": "#usda 1.0\n(\n    subLayers = [\n        @a.usda@,\n        @b.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Sphere \"Ball\"\n    {\n    }\n}\n\n",
+   "layers": {
+    "a.usda": "#usda 1.0\n(\n    subLayers = [\n        @c.usda@\n    ]\n)\n\nover \"Set\"\n{\n    over \"Ball\" (\n        prepend apiSchemas = [\"VisibilityAPI\"]\n    )\n    {\n        token purpose = \"render\"\n    }\n}\n\n",
+    "b.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Ball\"\n    {\n        double radius = 2\n        token visibility = \"invisible\"\n    }\n}\n\n",
+    "c.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Ball\"\n    {\n        token purpose = \"proxy\"\n        double radius = 3\n        token renderVisibility = \"invisible\"\n    }\n}\n\n"
+   },
+   "stacks": [
+    [
+     "/Set",
+     [
+      "shot.usda",
+      "a.usda",
+      "c.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball",
+     [
+      "shot.usda",
+      "a.usda",
+      "c.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.purpose",
+     [
+      "a.usda",
+      "c.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.radius",
+     [
+      "c.usda",
+      "b.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.renderVisibility",
+     [
+      "c.usda"
+     ]
+    ],
+    [
+     "/Set/Ball.visibility",
+     [
+      "b.usda"
+     ]
+    ]
+   ],
+   "applied": [
+    [
+     "/Set",
+     []
+    ],
+    [
+     "/Set/Ball",
+     [
+      "VisibilityAPI"
+     ]
+    ]
+   ]
+  }
+ ],
  "lessons": {
   "stage": {
    "script": "python/lecons/01_stage.py",
@@ -1848,6 +2481,8 @@
     "samples": [],
     "timedXforms": [],
     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       "/Set",
@@ -1872,6 +2507,7 @@
     ]
    },
    "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {
@@ -1905,7 +2541,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -1939,7 +2577,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -1973,7 +2613,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2007,7 +2649,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2041,7 +2685,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2075,7 +2721,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2113,7 +2761,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2151,7 +2801,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2189,7 +2841,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2227,7 +2881,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2265,7 +2921,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2303,7 +2961,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2345,7 +3005,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2387,7 +3049,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2429,7 +3093,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2471,7 +3137,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"World\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2513,7 +3181,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n        }\n\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2555,7 +3225,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Shot\"\n{\n    def Xform \"Props\"\n    {\n        def Cube \"Crate\"\n        {\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n    }\n}\n\ndef Sphere \"Ball\"\n{\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -2629,6 +3301,8 @@
     "samples": [],
     "timedXforms": [],
     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       "doubleSided",
@@ -2698,6 +3372,7 @@
     ]
    },
    "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {
@@ -2771,7 +3446,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2845,7 +3522,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2919,7 +3598,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -2993,7 +3674,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3067,7 +3750,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3141,7 +3826,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3215,7 +3902,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3289,7 +3978,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3363,7 +4054,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 1\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3437,7 +4130,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3511,7 +4206,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3585,7 +4282,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3659,7 +4358,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3733,7 +4434,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3807,7 +4510,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3881,7 +4586,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -3955,7 +4662,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4029,7 +4738,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4103,7 +4814,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4177,7 +4890,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4251,7 +4966,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4325,7 +5042,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4399,7 +5118,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4473,7 +5194,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4547,7 +5270,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4621,7 +5346,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4695,7 +5422,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4769,7 +5498,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4843,7 +5574,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4917,7 +5650,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -4991,7 +5726,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -5065,7 +5802,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -5139,7 +5878,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 1, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -5213,7 +5954,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"X\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -5287,7 +6030,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     },
     {
      "values": {
@@ -5361,7 +6106,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 4\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Z\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -5440,6 +6187,8 @@
     "samples": [],
     "timedXforms": [],
     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       "/Set/Props/Ball",
@@ -5475,6 +6224,7 @@
     ]
    },
    "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {},
@@ -5549,7 +6299,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"invisible\"\n\n        def Sphere \"Ball\"\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 3\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -5632,6 +6384,8 @@
     "samples": [],
     "timedXforms": [],
     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       "Prim",
@@ -5667,6 +6421,7 @@
     ]
    },
    "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {},
@@ -5745,7 +6500,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -6130,6 +6887,8 @@
     "samples": [],
     "timedXforms": [],
     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       "xformOp:translate",
@@ -6163,6 +6922,7 @@
     ]
    },
    "end": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {},
@@ -6543,7 +7303,9 @@
      ],
      "samples": [],
      "timedXforms": [],
-     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -7521,6 +8283,8 @@
      ]
     ],
     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      [
       1,
@@ -7566,6 +8330,7 @@
     ]
    },
    "end": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {},
@@ -8539,7 +9304,9 @@
        ]
       ]
      ],
-     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
     }
    ]
   },
@@ -9528,6 +10295,8 @@
      ]
     ],
     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "layers": {},
+    "stacks": [],
     "results": [
      "shot.usda",
      true,
@@ -9547,6 +10316,7 @@
     ]
    },
    "end": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+   "endLayers": {},
    "variants": [
     {
      "values": {},
@@ -10531,7 +11301,2393 @@
        ]
       ]
      ],
-     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n"
+     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+     "layers": {},
+     "stacks": []
+    }
+   ]
+  },
+  "sublayers": {
+   "script": "python/lecons/08_sublayers.py",
+   "default": {
+    "prims": [
+     [
+      "/Set",
+      "Xform"
+     ],
+     [
+      "/Set/Props",
+      "Xform"
+     ],
+     [
+      "/Set/Props/Ball",
+      "Sphere"
+     ],
+     [
+      "/Set/Props/Crate",
+      "Cube"
+     ],
+     [
+      "/Set/Pole",
+      "Cylinder"
+     ],
+     [
+      "/Set/Lights",
+      "Scope"
+     ]
+    ],
+    "defaultPrim": "",
+    "authored": [
+     [
+      "/Set/Props.visibility",
+      "token",
+      "inherited"
+     ],
+     [
+      "/Set/Props.xformOp:translate",
+      "double3",
+      [
+       -2,
+       0,
+       0
+      ]
+     ],
+     [
+      "/Set/Props.xformOpOrder",
+      "token[]",
+      [
+       "xformOp:translate"
+      ]
+     ],
+     [
+      "/Set/Props/Ball.primvars:displayColor",
+      "color3f[]",
+      [
+       [
+        1,
+        0,
+        0
+       ]
+      ]
+     ],
+     [
+      "/Set/Props/Ball.xformOp:translate",
+      "double3",
+      [
+       0,
+       2,
+       0
+      ]
+     ],
+     [
+      "/Set/Props/Ball.xformOpOrder",
+      "token[]",
+      [
+       "xformOp:translate"
+      ]
+     ],
+     [
+      "/Set/Props/Crate.primvars:displayColor",
+      "color3f[]",
+      [
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     ],
+     [
+      "/Set/Props/Crate.size",
+      "double",
+      2
+     ],
+     [
+      "/Set/Props/Crate.xformOp:rotateXYZ",
+      "float3",
+      [
+       0,
+       45,
+       0
+      ]
+     ],
+     [
+      "/Set/Props/Crate.xformOpOrder",
+      "token[]",
+      [
+       "xformOp:rotateXYZ"
+      ]
+     ],
+     [
+      "/Set/Pole.axis",
+      "token",
+      "Y"
+     ],
+     [
+      "/Set/Pole.height",
+      "double",
+      4
+     ],
+     [
+      "/Set/Pole.radius",
+      "double",
+      0.25
+     ],
+     [
+      "/Set/Pole.visibility",
+      "token",
+      "inherited"
+     ],
+     [
+      "/Set/Pole.xformOp:rotateXYZ",
+      "float3",
+      [
+       0,
+       0,
+       90
+      ]
+     ],
+     [
+      "/Set/Pole.xformOp:scale",
+      "float3",
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     [
+      "/Set/Pole.xformOp:translate",
+      "double3",
+      [
+       4,
+       0,
+       0
+      ]
+     ],
+     [
+      "/Set/Pole.xformOpOrder",
+      "token[]",
+      [
+       "xformOp:translate",
+       "xformOp:rotateXYZ"
+      ]
+     ]
+    ],
+    "xforms": [
+     [
+      "/Set",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      "/Set/Props",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       2,
+       0,
+       1
+      ]
+     ],
+     [
+      "/Set/Props/Crate",
+      [
+       0.7071067811865476,
+       0,
+       -0.7071067811865475,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.7071067811865475,
+       0,
+       0.7071067811865476,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       0.7071067811865476,
+       0,
+       -0.7071067811865475,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.7071067811865475,
+       0,
+       0.7071067811865476,
+       0,
+       -2,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      "/Set/Pole",
+      [
+       6.123233995736766e-17,
+       1,
+       0,
+       0,
+       -1,
+       6.123233995736766e-17,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       4,
+       0,
+       0,
+       1
+      ],
+      [
+       6.123233995736766e-17,
+       1,
+       0,
+       0,
+       -1,
+       6.123233995736766e-17,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       4,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      "/Set/Lights",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    "timeRange": [
+     1,
+     7,
+     24,
+     24,
+     true
+    ],
+    "samples": [
+     [
+      "/Set/Props/Ball.xformOp:translate",
+      [
+       1,
+       4,
+       7
+      ],
+      [
+       [
+        0,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        0.5,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        1,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        1.5,
+        [
+         0,
+         2.5,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        2,
+        [
+         0,
+         3,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        2.5,
+        [
+         0,
+         3.5,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        3,
+        [
+         0,
+         4,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        3.5,
+        [
+         0,
+         4.5,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        4,
+        [
+         0,
+         5,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        4.5,
+        [
+         0,
+         4.5,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        5,
+        [
+         0,
+         4,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        5.5,
+        [
+         0,
+         3.5,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        6,
+        [
+         0,
+         3,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        6.5,
+        [
+         0,
+         2.5,
+         0
+        ],
+        [
+         0,
+         5,
+         0
+        ]
+       ],
+       [
+        7,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        7.5,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ],
+       [
+        8,
+        [
+         0,
+         2,
+         0
+        ],
+        [
+         0,
+         2,
+         0
+        ]
+       ]
+      ]
+     ]
+    ],
+    "timedXforms": [
+     [
+      0,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       2,
+       0,
+       1
+      ]
+     ],
+     [
+      1,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       2,
+       0,
+       1
+      ]
+     ],
+     [
+      2,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       3,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       3,
+       0,
+       1
+      ]
+     ],
+     [
+      3,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       4,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       4,
+       0,
+       1
+      ]
+     ],
+     [
+      4,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       5,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       5,
+       0,
+       1
+      ]
+     ],
+     [
+      5,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       4,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       4,
+       0,
+       1
+      ]
+     ],
+     [
+      6,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       3,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       3,
+       0,
+       1
+      ]
+     ],
+     [
+      7,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       2,
+       0,
+       1
+      ]
+     ],
+     [
+      8,
+      "/Set/Props/Ball",
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       -2,
+       2,
+       0,
+       1
+      ]
+     ]
+    ],
+    "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n    subLayers = [\n        @lighting.usda@,\n        @anim.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+    "layers": {
+     "anim.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Props\"\n    {\n        over \"Ball\"\n        {\n            double3 xformOp:translate = (3, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        over \"Crate\"\n        {\n            float3 xformOp:rotateXYZ = (0, 45, 0)\n            uniform token[] xformOpOrder = [\"xformOp:rotateXYZ\"]\n        }\n    }\n\n    over \"Pole\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n",
+     "lighting.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Pole\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+    },
+    "stacks": [
+     [
+      "/Set",
+      [
+       "shot.usda",
+       "lighting.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props",
+      [
+       "shot.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props.visibility",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props.xformOp:translate",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props.xformOpOrder",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Ball",
+      [
+       "shot.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Ball.primvars:displayColor",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Ball.xformOp:translate",
+      [
+       "shot.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Ball.xformOpOrder",
+      [
+       "shot.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Crate",
+      [
+       "shot.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Crate.primvars:displayColor",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Crate.size",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Crate.xformOp:rotateXYZ",
+      [
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Props/Crate.xformOpOrder",
+      [
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Pole",
+      [
+       "shot.usda",
+       "lighting.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.axis",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.height",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.radius",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.visibility",
+      [
+       "lighting.usda",
+       "anim.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.xformOp:rotateXYZ",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.xformOp:scale",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.xformOp:translate",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Pole.xformOpOrder",
+      [
+       "shot.usda"
+      ]
+     ],
+     [
+      "/Set/Lights",
+      [
+       "shot.usda"
+      ]
+     ]
+    ],
+    "results": [
+     [
+      "shot.usda",
+      "lighting.usda",
+      "anim.usda"
+     ],
+     [
+      "anim.usda"
+     ],
+     [
+      0,
+      45,
+      0
+     ],
+     [
+      "lighting.usda",
+      "anim.usda"
+     ],
+     "inherited",
+     [
+      "shot.usda",
+      "anim.usda"
+     ],
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      [
+       "shot.usda",
+       "Sdf.SpecifierDef"
+      ],
+      [
+       "lighting.usda",
+       "Sdf.SpecifierOver"
+      ],
+      [
+       "anim.usda",
+       "Sdf.SpecifierOver"
+      ]
+     ]
+    ]
+   },
+   "end": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n    subLayers = [\n        @lighting.usda@,\n        @anim.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+   "endLayers": {
+    "anim.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Props\"\n    {\n        over \"Ball\"\n        {\n            double3 xformOp:translate = (3, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        over \"Crate\"\n        {\n            float3 xformOp:rotateXYZ = (0, 45, 0)\n            uniform token[] xformOpOrder = [\"xformOp:rotateXYZ\"]\n        }\n    }\n\n    over \"Pole\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n",
+    "lighting.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Pole\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+   },
+   "variants": [
+    {
+     "values": {},
+     "prims": [
+      [
+       "/Set",
+       "Xform"
+      ],
+      [
+       "/Set/Props",
+       "Xform"
+      ],
+      [
+       "/Set/Props/Ball",
+       "Sphere"
+      ],
+      [
+       "/Set/Props/Crate",
+       "Cube"
+      ],
+      [
+       "/Set/Pole",
+       "Cylinder"
+      ],
+      [
+       "/Set/Lights",
+       "Scope"
+      ]
+     ],
+     "defaultPrim": "",
+     "authored": [
+      [
+       "/Set/Props.visibility",
+       "token",
+       "inherited"
+      ],
+      [
+       "/Set/Props.xformOp:translate",
+       "double3",
+       [
+        -2,
+        0,
+        0
+       ]
+      ],
+      [
+       "/Set/Props.xformOpOrder",
+       "token[]",
+       [
+        "xformOp:translate"
+       ]
+      ],
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Ball.xformOp:translate",
+       "double3",
+       [
+        0,
+        2,
+        0
+       ]
+      ],
+      [
+       "/Set/Props/Ball.xformOpOrder",
+       "token[]",
+       [
+        "xformOp:translate"
+       ]
+      ],
+      [
+       "/Set/Props/Crate.primvars:displayColor",
+       "color3f[]",
+       [
+        [
+         0,
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       "double",
+       2
+      ],
+      [
+       "/Set/Props/Crate.xformOp:rotateXYZ",
+       "float3",
+       [
+        0,
+        45,
+        0
+       ]
+      ],
+      [
+       "/Set/Props/Crate.xformOpOrder",
+       "token[]",
+       [
+        "xformOp:rotateXYZ"
+       ]
+      ],
+      [
+       "/Set/Pole.axis",
+       "token",
+       "Y"
+      ],
+      [
+       "/Set/Pole.height",
+       "double",
+       4
+      ],
+      [
+       "/Set/Pole.radius",
+       "double",
+       0.25
+      ],
+      [
+       "/Set/Pole.visibility",
+       "token",
+       "inherited"
+      ],
+      [
+       "/Set/Pole.xformOp:rotateXYZ",
+       "float3",
+       [
+        0,
+        0,
+        90
+       ]
+      ],
+      [
+       "/Set/Pole.xformOp:scale",
+       "float3",
+       [
+        2,
+        1,
+        2
+       ]
+      ],
+      [
+       "/Set/Pole.xformOp:translate",
+       "double3",
+       [
+        4,
+        0,
+        0
+       ]
+      ],
+      [
+       "/Set/Pole.xformOpOrder",
+       "token[]",
+       [
+        "xformOp:translate",
+        "xformOp:rotateXYZ"
+       ]
+      ]
+     ],
+     "xforms": [
+      [
+       "/Set",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ],
+      [
+       "/Set/Props",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        0,
+        0,
+        1
+       ]
+      ],
+      [
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        2,
+        0,
+        1
+       ]
+      ],
+      [
+       "/Set/Props/Crate",
+       [
+        0.7071067811865476,
+        0,
+        -0.7071067811865475,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        0.7071067811865476,
+        0,
+        -0.7071067811865475,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0,
+        -2,
+        0,
+        0,
+        1
+       ]
+      ],
+      [
+       "/Set/Pole",
+       [
+        6.123233995736766e-17,
+        1,
+        0,
+        0,
+        -1,
+        6.123233995736766e-17,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        4,
+        0,
+        0,
+        1
+       ],
+       [
+        6.123233995736766e-17,
+        1,
+        0,
+        0,
+        -1,
+        6.123233995736766e-17,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        4,
+        0,
+        0,
+        1
+       ]
+      ],
+      [
+       "/Set/Lights",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ],
+     "timeRange": [
+      1,
+      7,
+      24,
+      24,
+      true
+     ],
+     "samples": [
+      [
+       "/Set/Props/Ball.xformOp:translate",
+       [
+        1,
+        4,
+        7
+       ],
+       [
+        [
+         0,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         0.5,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         1,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         1.5,
+         [
+          0,
+          2.5,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         2,
+         [
+          0,
+          3,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         2.5,
+         [
+          0,
+          3.5,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         3,
+         [
+          0,
+          4,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         3.5,
+         [
+          0,
+          4.5,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         4,
+         [
+          0,
+          5,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         4.5,
+         [
+          0,
+          4.5,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         5,
+         [
+          0,
+          4,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         5.5,
+         [
+          0,
+          3.5,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         6,
+         [
+          0,
+          3,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         6.5,
+         [
+          0,
+          2.5,
+          0
+         ],
+         [
+          0,
+          5,
+          0
+         ]
+        ],
+        [
+         7,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         7.5,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ],
+        [
+         8,
+         [
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          2,
+          0
+         ]
+        ]
+       ]
+      ]
+     ],
+     "timedXforms": [
+      [
+       0,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        2,
+        0,
+        1
+       ]
+      ],
+      [
+       1,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        2,
+        0,
+        1
+       ]
+      ],
+      [
+       2,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        3,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        3,
+        0,
+        1
+       ]
+      ],
+      [
+       3,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        4,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        4,
+        0,
+        1
+       ]
+      ],
+      [
+       4,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        5,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        5,
+        0,
+        1
+       ]
+      ],
+      [
+       5,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        4,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        4,
+        0,
+        1
+       ]
+      ],
+      [
+       6,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        3,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        3,
+        0,
+        1
+       ]
+      ],
+      [
+       7,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        2,
+        0,
+        1
+       ]
+      ],
+      [
+       8,
+       "/Set/Props/Ball",
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -2,
+        2,
+        0,
+        1
+       ]
+      ]
+     ],
+     "usda": "#usda 1.0\n(\n    endTimeCode = 7\n    startTimeCode = 1\n    subLayers = [\n        @lighting.usda@,\n        @anim.usda@\n    ]\n)\n\ndef Xform \"Set\"\n{\n    def Xform \"Props\"\n    {\n        token visibility = \"inherited\"\n        double3 xformOp:translate = (-2, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\"]\n\n        def Sphere \"Ball\" (\n            prepend apiSchemas = [\"VisibilityAPI\"]\n        )\n        {\n            color3f[] primvars:displayColor = [(1, 0, 0)]\n            double3 xformOp:translate = (0, 2, 0)\n            double3 xformOp:translate.timeSamples = {\n                1: (0, 2, 0),\n                4: (0, 5, 0),\n                7: (0, 2, 0),\n            }\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        def Cube \"Crate\"\n        {\n            color3f[] primvars:displayColor = [(0, 0, 1)]\n            double size = 2\n        }\n    }\n\n    def Cylinder \"Pole\"\n    {\n        uniform token axis = \"Y\"\n        double height = 4\n        double radius = 0.25\n        float3 xformOp:rotateXYZ = (0, 0, 90)\n        float3 xformOp:scale = (2, 1, 2)\n        double3 xformOp:translate = (4, 0, 0)\n        uniform token[] xformOpOrder = [\"xformOp:translate\", \"xformOp:rotateXYZ\"]\n    }\n\n    def Scope \"Lights\"\n    {\n    }\n}\n\n",
+     "layers": {
+      "anim.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Props\"\n    {\n        over \"Ball\"\n        {\n            double3 xformOp:translate = (3, 2, 0)\n            uniform token[] xformOpOrder = [\"xformOp:translate\"]\n        }\n\n        over \"Crate\"\n        {\n            float3 xformOp:rotateXYZ = (0, 45, 0)\n            uniform token[] xformOpOrder = [\"xformOp:rotateXYZ\"]\n        }\n    }\n\n    over \"Pole\"\n    {\n        token visibility = \"invisible\"\n    }\n}\n\n",
+      "lighting.usda": "#usda 1.0\n\nover \"Set\"\n{\n    over \"Pole\"\n    {\n        token visibility = \"inherited\"\n    }\n}\n\n"
+     },
+     "stacks": [
+      [
+       "/Set",
+       [
+        "shot.usda",
+        "lighting.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props",
+       [
+        "shot.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props.visibility",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props.xformOp:translate",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props.xformOpOrder",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Ball",
+       [
+        "shot.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Ball.primvars:displayColor",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Ball.xformOp:translate",
+       [
+        "shot.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Ball.xformOpOrder",
+       [
+        "shot.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Crate",
+       [
+        "shot.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Crate.primvars:displayColor",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Crate.size",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Crate.xformOp:rotateXYZ",
+       [
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Props/Crate.xformOpOrder",
+       [
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Pole",
+       [
+        "shot.usda",
+        "lighting.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.axis",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.height",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.radius",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.visibility",
+       [
+        "lighting.usda",
+        "anim.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.xformOp:rotateXYZ",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.xformOp:scale",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.xformOp:translate",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Pole.xformOpOrder",
+       [
+        "shot.usda"
+       ]
+      ],
+      [
+       "/Set/Lights",
+       [
+        "shot.usda"
+       ]
+      ]
+     ]
     }
    ]
   }

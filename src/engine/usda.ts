@@ -1,7 +1,7 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
- * (prims imbriqués, attributs typés et leurs time samples, `defaultPrim`, la plage du plan et sa cadence
- * parmi les métadonnées du layer, `apiSchemas` parmi celles d'un prim).
+ * (prims imbriqués, attributs typés et leurs time samples, `defaultPrim`, `subLayers`, la plage du plan et sa
+ * cadence parmi les métadonnées du layer, `apiSchemas` parmi celles d'un prim).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
@@ -40,14 +40,20 @@ export function exportPrimToString(prim: Prim): string {
   return writePrim({ ...prim, children: [] }, 0);
 }
 
-/** Le texte .usda d'un stage. */
+/**
+ * Le texte .usda d'un layer. Pour un stage composé de plusieurs layers, celui de son root layer, comme
+ * `stage.GetRootLayer().ExportToString()`.
+ */
 export function exportToString(stage: Stage): string {
-  // Les métadonnées du layer, par ordre alphabétique, comme pxr les écrit.
+  if (stage.scene) return exportToString(stage.scene.files[stage.scene.root]);
+  // Les métadonnées du layer, par ordre alphabétique, comme pxr les écrit. La liste des sublayers : un par ligne.
+  const subLayers = stage.subLayers.length ? `[\n${stage.subLayers.map((name) => `${INDENT}${INDENT}@${name}@`).join(',\n')}\n${INDENT}]` : undefined;
   const fields: [string, string | number | undefined][] = [
     ['defaultPrim', stage.defaultPrimName ? `"${stage.defaultPrimName}"` : undefined],
     ['endTimeCode', stage.endTimeCode],
     ['framesPerSecond', stage.framesPerSecond],
     ['startTimeCode', stage.startTimeCode],
+    ['subLayers', subLayers],
     ['timeCodesPerSecond', stage.timeCodesPerSecond],
   ];
   const lines = fields.filter(([, value]) => value !== undefined).map(([name, value]) => `${INDENT}${name} = ${value}\n`);
@@ -293,6 +299,19 @@ export function parseUsda(source: string): Stage {
         const number = Number(tokens[k + 2]?.text);
         if (tokens[k + 2]?.kind !== 'word' || Number.isNaN(number)) throw new UsdaError(`${field} attend un nombre`, tokens[k].line);
         stage[field] = number;
+      }
+      if (tokens[k].kind === 'word' && tokens[k].text === 'subLayers' && tokens[k + 1]?.text === '=') {
+        if (tokens[k + 2]?.text !== '[' || tokens[k + 2].kind !== 'punct') throw new UsdaError('subLayers attend une liste de fichiers : [@anim.usda@]', tokens[k].line);
+        let depth = 0;
+        for (let j = k + 3; j < pos - 1 && (depth > 0 || tokens[j].text !== ']'); j++) {
+          // Un décalage de temps peut suivre un fichier, entre parenthèses : il est lu, sans être retenu.
+          if (tokens[j].kind === 'punct') depth += tokens[j].text === '(' ? 1 : tokens[j].text === ')' ? -1 : 0;
+          else if (depth === 0) {
+            const file = tokens[j].text;
+            if (tokens[j].kind !== 'word' || !/^@[^@]+@$/.test(file)) throw new UsdaError('Un sublayer s\'écrit entre arobases : @anim.usda@', tokens[j].line);
+            stage.subLayers.push(file.slice(1, -1));
+          }
+        }
       }
     }
   }

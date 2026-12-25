@@ -36,7 +36,8 @@
     {:else if b.kind === 'layers'}
       <div class="table">
         {#if b.title}<span class="cap"><Prose text={b.title} inline /></span>{/if}
-        <ol class="layers">
+        <!-- Sans aucune opinion à montrer, la pile seule : les noms des layers, du plus fort au plus faible. -->
+        <ol class={['layers', { bare: b.layers.every((l) => l.opinion === undefined) }]}>
           {#each b.layers as l (l.name)}
             <li class={{ wins: l.wins, off: l.off, silent: l.opinion === undefined }}>
               <span class="lname">{l.name}{#if l.note}<i>{l.note}</i>{/if}</span>
@@ -95,6 +96,9 @@
   .lname { color: var(--ciel); overflow-wrap: anywhere; }
   .lname i { display: block; color: var(--text-dim); font: 500 0.72rem var(--font); }
   .op { color: var(--sourd); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--sourd) 70%, transparent); overflow-wrap: anywhere; }
+  .layers.bare li { grid-template-columns: 1fr; }
+  .layers.bare .op { display: none; }
+  .layers.bare .lname { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
   .layers li.wins { border-color: var(--rose); }
   .layers li.wins .op { color: var(--rose); text-decoration: none; }
   .layers li.silent .op { text-decoration: none; opacity: 0.6; }

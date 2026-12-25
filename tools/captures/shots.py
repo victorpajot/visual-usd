@@ -221,6 +221,8 @@ def testUsdviewInputFunction(appController):
         shoot_transforms(appController)
     elif LESSON == "layer":
         shoot_layer_stack(appController, "layer-layer-stack.png")
+    elif LESSON == "sublayers":
+        shoot_layer_stack(appController, "sublayers-layer-stack.png")
     elif LESSON == "animation":
         shoot_animation(appController)
     else:

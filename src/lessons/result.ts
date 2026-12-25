@@ -2,6 +2,7 @@
 import { getAttribute, getAttributes } from '../engine/attributes';
 import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
+import { primStackLayers } from '../engine/compose';
 import type { Value } from '../engine/values';
 import { ancestors } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
@@ -19,7 +20,11 @@ export function probeTimes(stage: Stage): number[] {
 }
 
 export function lessonResult(lesson: LessonModule, values: ParamValues): LessonResult {
-  const stage = lesson.stage(values);
+  return stageResult(lesson.stage(values));
+}
+
+/** Ce que la CI compare à pxr pour un stage : ses prims, ses valeurs, ses matrices, son temps, ses textes, ses layers. */
+export function stageResult(stage: Stage): LessonResult {
   const probes = probeTimes(stage);
   const moving = stage.traverse().filter((p) => [p, ...ancestors(stage, p)].some(transformMightBeTimeVarying));
   return {
@@ -45,7 +50,28 @@ export function lessonResult(lesson: LessonModule, values: ParamValues): LessonR
       .filter(Number.isInteger)
       .flatMap((time) => moving.map((p): LessonResult['timedXforms'][number] => [time, p.path, getLocalTransformation(p, time), computeLocalToWorldTransform(stage, p, time)])),
     usda: exportToString(stage),
+    layers: otherLayers(stage),
+    stacks: stage.scene
+      ? stage.traverse().flatMap((p): [string, string[]][] => [
+          [p.path, primStackLayers(p)],
+          ...getAttributes(p)
+            .filter((a) => a.authored)
+            .map((a): [string, string[]] => [`${p.path}.${a.name}`, a.stack ?? []]),
+        ])
+      : [],
   };
+}
+
+/** Les fichiers d'un stage composé, hors root layer : [nom, texte .usda], par ordre alphabétique. Vide pour un stage d'un seul layer. */
+export function otherLayers(stage: Stage): Record<string, string> {
+  const scene = stage.scene;
+  if (!scene) return {};
+  return Object.fromEntries(
+    Object.keys(scene.files)
+      .filter((name) => name !== scene.root)
+      .sort()
+      .map((name) => [name, exportToString(scene.files[name])]),
+  );
 }
 
 /** Le stage que le script de la leçon enregistre dans `shot.usda` : celui que la leçon suivante ouvre. */
