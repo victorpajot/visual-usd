@@ -9,6 +9,8 @@ fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
    à l'arrondi du calcul près.
  - Pour chaque leçon, le script python/lecons/*.py affiché dans l'app doit donner les mêmes prims, les mêmes
    valeurs écrites, le même default prim, les mêmes `results` et le même texte .usda.
+ - La scène fil rouge : chaque script ouvre le shot.usda que la leçon précédente enregistre, et les scripts
+   lancés à la suite donnent, à chaque étape, le fichier que le mini moteur attend.
  - Chaque texte .usda écrit par le mini moteur, pour toutes les combinaisons de réglages, doit être lu par
    pxr et donner les mêmes prims et les mêmes valeurs, puis être réécrit par pxr à l'identique.
 """
@@ -223,18 +225,40 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     previous = PREVIOUS[lesson_id]
     if previous:
-        (tmp_path / "shot.usda").write_text(LESSONS[previous]["default"]["usda"])
+        (tmp_path / "shot.usda").write_text(LESSONS[previous]["end"])
     env = runpy.run_path(str(ROOT / ref["script"]))
-    stage = env["stage"]
+    # Le stage que la leçon montre : celui du texte que le script range dans `usda`. Un script peut encore
+    # le modifier avant d'enregistrer (la leçon 3 rend Props de nouveau visible).
+    shown = Sdf.Layer.CreateAnonymous(".usda")
+    assert shown.ImportFromString(env["usda"])
+    stage = Usd.Stage.Open(shown)
     assert prims_of(stage) == ref["default"]["prims"]
     assert authored_of(stage) == plain(ref["default"]["authored"])
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
     assert close(plain(env["results"]), plain(ref["default"]["results"]))
     assert close(plain(xforms_of(stage)), plain(ref["default"]["xforms"]))
     assert env["usda"] == ref["default"]["usda"]
-    # Un script qui a enregistré shot.usda y laisse ce texte : c'est ce que la leçon suivante ouvre.
-    if (tmp_path / "shot.usda").exists() and "stage.Save()" in (ROOT / ref["script"]).read_text():
-        assert (tmp_path / "shot.usda").read_text() == ref["default"]["usda"]
+    # Le fichier que le script enregistre est celui que la leçon suivante ouvre.
+    assert (tmp_path / "shot.usda").read_text() == ref["end"]
+
+
+def test_les_scripts_s_enchainent(tmp_path, monkeypatch):
+    """Les scripts lancés l'un après l'autre dans le même dossier, comme le ferait un lecteur :
+    le premier crée shot.usda, chacun des suivants l'ouvre, le complète et l'enregistre."""
+    monkeypatch.chdir(tmp_path)
+    for lesson_id in ORDERED:
+        ref = LESSONS[lesson_id]
+        source = (ROOT / ref["script"]).read_text()
+        assert ("Usd.Stage.CreateNew(" in source) == (lesson_id == ORDERED[0]), lesson_id
+        assert ("Usd.Stage.Open(\"shot.usda\")" in source) == (lesson_id != ORDERED[0]), lesson_id
+        assert "CreateInMemory" not in source, f"{lesson_id} repart d'un stage vide"
+        before = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda"))) if lesson_id != ORDERED[0] else []
+        env = runpy.run_path(str(ROOT / ref["script"]))
+        # Libère le fichier : le script suivant le rouvre.
+        del env
+        assert (tmp_path / "shot.usda").read_text() == ref["end"], lesson_id
+        after = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda")))
+        assert all(prim in after for prim in before), lesson_id
 
 
 @pytest.mark.parametrize("lesson_id,k", VARIANTS)

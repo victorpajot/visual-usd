@@ -1,7 +1,9 @@
 import { getAttribute, setAttribute } from '../../engine/attributes';
 import { applyAPI, getAppliedSchemas, hasAPI, isA, isValidSchemaObject } from '../../engine/schemas';
-import { Stage } from '../../engine/stage';
+import type { Stage } from '../../engine/stage';
 import type { LessonModule } from '../types';
+import { endStage } from '../result';
+import { lesson as pathsLesson } from '../03-paths';
 import source from '../../../python/lecons/04_schemas.py?raw';
 
 export const SET = '/Set';
@@ -20,23 +22,18 @@ export interface SchemaChoices {
 }
 export const DEFAULTS: SchemaChoices = { size: 2 };
 
+/** Le stage que le script ouvre : `shot.usda`, tel que la leçon 3 l'a laissé. */
+export function startStage(): Stage {
+  return endStage(pathsLesson);
+}
+
 /**
  * Le stage de la leçon, tel que le script le laisse après `steps` de ses étapes :
  * 0 la scène de la leçon précédente, 1 la taille de Crate écrite par l'objet `UsdGeom.Cube`,
  * 2 le Scope `/Set/Lights` créé, 3 l'API schema posé sur Ball.
  */
 export function buildStage(steps = 3, choices: SchemaChoices = DEFAULTS): Stage {
-  const stage = Stage.createInMemory();
-  stage.definePrim(SET, 'Xform');
-  stage.definePrim(PROPS, 'Xform');
-  stage.definePrim(BALL, 'Sphere');
-  stage.definePrim(CRATE, 'Cube');
-  stage.definePrim(POLE, 'Cylinder');
-  setAttribute(stage.getPrimAtPath(BALL)!, 'primvars:displayColor', [[1, 0, 0]]);
-  setAttribute(stage.getPrimAtPath(CRATE)!, 'size', 3);
-  setAttribute(stage.getPrimAtPath(POLE)!, 'axis', 'Y');
-  setAttribute(stage.getPrimAtPath(POLE)!, 'height', 5);
-  setAttribute(stage.getPrimAtPath(POLE)!, 'radius', 0.25);
+  const stage = startStage();
   if (steps >= 1) setAttribute(stage.getPrimAtPath(CRATE)!, 'size', choices.size);
   if (steps >= 2) stage.definePrim(LIGHTS, 'Scope');
   if (steps >= 3) applyAPI(stage.getPrimAtPath(BALL)!, API);
@@ -48,6 +45,7 @@ export const lesson: LessonModule = {
   order: 4,
   // Pas de réglages : les prims et les classes se touchent dans les cas pratiques et dans le Rendu.
   params: [],
+  start: startStage,
   stage: () => buildStage(),
   // Ce que le script range dans `results` : une ligne par cas pratique.
   results: (stage) => {

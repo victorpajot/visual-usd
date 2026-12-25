@@ -8,7 +8,8 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { lessons } from '../src/lessons/registry';
 import { defaultValues } from '../src/lessons/types';
-import { allValues, lessonResult, scriptResults } from '../src/lessons/result';
+import { allValues, endStage, lessonResult, scriptResults } from '../src/lessons/result';
+import { exportToString } from '../src/engine/usda';
 import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES } from '../src/engine/schemas';
 import { addXformOp, getLocalTransformation, setXformOpOrder, opName, OP_VALUE_TYPES, type XformOpType } from '../src/engine/xform';
 import type { Value } from '../src/engine/values';
@@ -83,6 +84,8 @@ test('fixtures/lecons.json est à jour', () => {
         {
           script: l.python.file,
           default: { ...lessonResult(l, defaultValues(l)), results: scriptResults(l) },
+          // Le texte de shot.usda une fois le script terminé : ce que la leçon suivante ouvre.
+          end: exportToString(endStage(l)),
           variants: allValues(l).map((values) => ({ values, ...lessonResult(l, values) })),
         },
       ]),

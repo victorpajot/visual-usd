@@ -1,7 +1,8 @@
-import { setAttribute } from '../../engine/attributes';
-import { Stage } from '../../engine/stage';
+import type { Stage } from '../../engine/stage';
 import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalTransformation, getXformOpOrder, opName, setXformOpOrder } from '../../engine/xform';
 import type { LessonModule } from '../types';
+import { endStage } from '../result';
+import { lesson as schemasLesson } from '../04-schemas';
 import source from '../../../python/lecons/05_transforms.py?raw';
 
 export const SET = '/Set';
@@ -25,22 +26,20 @@ export interface XformChoices {
 }
 export const DEFAULTS: XformChoices = { ballY: 2, scaleOrdered: false, angle: 90, swapped: false, propsX: -2 };
 
+/** Le stage que le script ouvre : `shot.usda`, tel que la leçon 4 l'a laissé. */
+export function startStage(): Stage {
+  return endStage(schemasLesson);
+}
+
 /**
  * Le stage après les `steps` premières étapes du script :
  * 0, les prims à l'origine ; 1, Ball posée sur Crate ; 2, les trois ops de Pole ; 3, la liste de Pole
  * réécrite (sans scale, dans l'ordre choisi) ; 4, le groupe Props déplacé.
  */
 export function buildStage(steps = 4, choices: XformChoices = DEFAULTS): Stage {
-  const stage = Stage.createInMemory();
-  stage.definePrim(SET, 'Xform');
-  stage.definePrim(PROPS, 'Xform');
-  const ball = stage.definePrim(BALL, 'Sphere');
-  stage.definePrim(CRATE, 'Cube');
-  const pole = stage.definePrim(POLE, 'Cylinder');
-  setAttribute(ball, 'primvars:displayColor', [[1, 0, 0]]);
-  setAttribute(pole, 'axis', 'Y');
-  setAttribute(pole, 'height', 4);
-  setAttribute(pole, 'radius', 0.25);
+  const stage = startStage();
+  const ball = stage.getPrimAtPath(BALL)!;
+  const pole = stage.getPrimAtPath(POLE)!;
   if (steps >= 1) addXformOp(ball, 'translate', [0, choices.ballY, 0]);
   if (steps >= 2) {
     addXformOp(pole, 'translate', [4, 0, 0]);
@@ -60,6 +59,7 @@ export const lesson: LessonModule = {
   order: 5,
   // Pas de réglages : les valeurs, l'ordre des ops et leur présence dans la liste se changent là où on les lit.
   params: [],
+  start: startStage,
   stage: () => buildStage(),
   // Ce que le script range dans `results` : la liste des ops de Pole, puis les positions des cas 3 et 4.
   results: (stage) => {

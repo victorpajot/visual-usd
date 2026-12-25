@@ -5,7 +5,7 @@
   import { localizedSource, parsePython } from './python';
   import { typo } from './typo';
 
-  let { source, file, locale }: { source: string; file: string; locale: Locale } = $props();
+  let { source, file, locale, saved }: { source: string; file: string; locale: Locale; /** Le texte de `shot.usda` une fois le script terminé. */ saved?: string } = $props();
   const blocks = $derived(parsePython(source, locale));
   const repoUrl = $derived(`https://github.com/victorpajot/visual-usd/blob/main/${file}`);
   let copied = $state(false);
@@ -33,6 +33,12 @@
       {@render lines(b.lines)}
     {/if}
   {/each}
+  {#if saved}
+    <div class="saved">
+      <span>{uiText(locale, 'savedFile')}</span>
+      <a download="shot.usda" href={`data:text/plain;charset=utf-8,${encodeURIComponent(saved)}`}>shot.usda ↓</a>
+    </div>
+  {/if}
 </div>
 
 {#snippet lines(ls: typeof blocks[number]['lines'])}
@@ -45,6 +51,9 @@
   .code { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .bar { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 0.8rem; }
   .file { font-family: var(--font-mono); color: var(--text-dim); flex: 1; }
+  .saved { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 0.85rem; color: var(--text-dim); }
+  .saved span { flex: 1 1 200px; }
+  .saved a { font-family: var(--font-mono); font-weight: 700; color: var(--ciel); border: 1px solid color-mix(in srgb, var(--ciel) 55%, transparent); border-radius: 6px; padding: 5px 12px; text-decoration: none; white-space: nowrap; }
   .bar button { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   pre { margin: 0; padding: 10px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55; tab-size: 4; font-variant-ligatures: none; }
   .reprise { border-block: 1px dashed var(--border); }

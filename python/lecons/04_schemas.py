@@ -1,18 +1,8 @@
 from pxr import Usd, UsdGeom
 
-# @reprise 3
-stage = Usd.Stage.CreateInMemory()
-stage.DefinePrim("/Set", "Xform")
-stage.DefinePrim("/Set/Props", "Xform")
-stage.DefinePrim("/Set/Props/Ball", "Sphere")
-stage.DefinePrim("/Set/Props/Crate", "Cube")
-stage.DefinePrim("/Set/Pole", "Cylinder")
-stage.GetPrimAtPath("/Set/Props/Ball").GetAttribute("primvars:displayColor").Set([(1, 0, 0)])
-stage.GetPrimAtPath("/Set/Props/Crate").GetAttribute("size").Set(3)
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("axis").Set("Y")
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("height").Set(5)
-stage.GetPrimAtPath("/Set/Pole").GetAttribute("radius").Set(0.25)
-# @fin
+#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
+stage = Usd.Stage.Open("shot.usda")
 
 #fr UsdGeom est un module de la librairie USD, comme Usd. Cube est une classe de ce module :
 #fr la classe Python du schéma Cube. Cube(prim) construit un objet Python qui pointe vers le prim.
@@ -77,3 +67,7 @@ results = [
 
 usda = stage.GetRootLayer().ExportToString()
 print(usda)
+
+#fr Save() écrit shot.usda : la leçon suivante continue cette scène.
+#en Save() writes shot.usda: the next lesson carries on with this scene.
+stage.Save()

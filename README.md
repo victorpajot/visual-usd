@@ -64,6 +64,29 @@ Quand une leçon cite un panneau de logiciel, elle en montre une capture faite d
 fichier `.usda`. `tools/captures/run.sh` les refait toutes dans `public/captures` (la marche à suivre est en
 tête du script). Les images sont versionnées : la CI ne lance pas usdview.
 
+## La scène fil rouge
+
+Toutes les leçons travaillent sur un seul fichier, `shot.usda`. Le script de la leçon 1 le crée
+(`Usd.Stage.CreateNew("shot.usda")`), chacun des suivants l'ouvre (`Usd.Stage.Open("shot.usda")`), n'y
+ajoute que ce que sa leçon enseigne, et l'enregistre (`stage.Save()`). Lancés à la suite dans un même
+dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
+
+| Leçon | Ce qu'elle ajoute à `shot.usda` |
+| --- | --- |
+| 1. Le stage et ses prims | `/Set`, `/Set/Props`, `/Set/Props/Ball`, `/Set/Props/Crate`, `/Set/Pole` |
+| 2. Attributs | `size` de Crate, `primvars:displayColor` de Ball, `axis`, `height` et `radius` de Pole |
+| 3. Paths et hiérarchie | rien de durable : `visibility` de Props passe à `invisible`, puis revient à `inherited` |
+| 4. Schémas et classes Python | `size` de Crate réécrit par `UsdGeom.Cube`, le Scope `/Set/Lights`, `apiSchemas` sur Ball |
+| 5. Transformations | les xformOps de Ball, Pole et Props |
+
+Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
+montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
+`tests/chain.test.ts` (le `start` d'une leçon est le `end` de la précédente) et `python/tests`
+(chaque script tourne sur le fichier de la leçon précédente, et les scripts lancés à la suite donnent à
+chaque étape le fichier attendu). L'onglet Python de chaque leçon propose ce fichier au téléchargement.
+
+Une nouvelle leçon commence donc par `Usd.Stage.Open("shot.usda")` : elle ne recrée aucun prim existant.
+
 ## Écrire une leçon
 
 Onglets : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses.
