@@ -2,7 +2,7 @@ import { setAttribute } from '../../engine/attributes';
 import { Stage } from '../../engine/stage';
 import { addXformOp, computeLocalToWorldTransform, extractTranslation, getLocalTransformation, getXformOpOrder, opName, setXformOpOrder } from '../../engine/xform';
 import type { LessonModule } from '../types';
-import source from '../../../python/lecons/04_transforms.py?raw';
+import source from '../../../python/lecons/05_transforms.py?raw';
 
 export const SET = '/Set';
 export const PROPS = '/Set/Props';
@@ -57,7 +57,7 @@ export function buildStage(steps = 4, choices: XformChoices = DEFAULTS): Stage {
 
 export const lesson: LessonModule = {
   id: 'transforms',
-  order: 4,
+  order: 5,
   // Pas de réglages : les valeurs, l'ordre des ops et leur présence dans la liste se changent là où on les lit.
   params: [],
   stage: () => buildStage(),
@@ -101,7 +101,7 @@ export const lesson: LessonModule = {
       },
     },
   ],
-  python: { source, file: 'python/lecons/04_transforms.py' },
+  python: { source, file: 'python/lecons/05_transforms.py' },
   lexicon: ['xformOp', 'xformOpOrder', 'localTransform', 'worldTransform'],
   reference: { label: 'UsdGeomXformable', url: 'https://openusd.org/release/api/class_usd_geom_xformable.html#details' },
   texts: {
@@ -146,7 +146,7 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        "`UsdGeom.Xformable(prim)` ouvre le {{or:prim}} avec la classe des prims qui portent des transformations : `Xform`, `Sphere`, `Cube` et les autres géométries.\n\n`xform.AddTranslateOp()`, `xform.AddRotateXYZOp()` et `xform.AddScaleOp()` créent chacun un {{orange:xformOp}} et ajoutent son nom à la fin de `xformOpOrder`. Ils rendent l'op, dont `Set((x, y, z))` écrit la {{rose:valeur}}.{{note:Une translation s'écrit en `double3`, une rotation et une échelle en `float3` : ce sont les types de valeurs que ces appels choisissent. La rotation est en degrés.}}\n\n`xform.GetOrderedXformOps()` rend les ops que cite `xformOpOrder`, dans l'ordre. `xform.SetXformOpOrder(ops)` réécrit la liste.\n\n`xform.GetLocalTransformation()` rend la matrice du prim par rapport à son parent, un `Gf.Matrix4d`. `matrice.ExtractTranslation()` rend la position qu'elle donne.\n\n`xform.ComputeLocalToWorldTransform(time)` rend la matrice du prim dans le monde. `Usd.TimeCode.Default()` demande la valeur hors animation.",
+        "`UsdGeom.Xformable(prim)` construit un objet Python qui pointe vers le {{or:prim}} et porte les fonctions des prims transformables : `Xform`, `Sphere`, `Cube` et les autres géométries. Rappel dans [Schémas et classes Python](/fr/schemas).\n\n`xform.AddTranslateOp()`, `xform.AddRotateXYZOp()` et `xform.AddScaleOp()` créent chacun un {{orange:xformOp}} et ajoutent son nom à la fin de `xformOpOrder`. Ils rendent l'op, dont `Set((x, y, z))` écrit la {{rose:valeur}}.{{note:Une translation s'écrit en `double3`, une rotation et une échelle en `float3` : ce sont les types de valeurs que ces appels choisissent. La rotation est en degrés.}}\n\n`xform.GetOrderedXformOps()` rend les ops que cite `xformOpOrder`, dans l'ordre. `xform.SetXformOpOrder(ops)` réécrit la liste.\n\n`xform.GetLocalTransformation()` rend la matrice du prim par rapport à son parent, un `Gf.Matrix4d`. `matrice.ExtractTranslation()` rend la position qu'elle donne.\n\n`xform.ComputeLocalToWorldTransform(time)` rend la matrice du prim dans le monde. `Usd.TimeCode.Default()` demande la valeur hors animation.",
       render:
         "Touche un {{or:prim}}, puis change ses {{orange:xformOps}} : leurs {{rose:valeurs}}, leur ordre, leur présence dans `xformOpOrder`. Sur Pole, échange translate et rotateXYZ : il quitte sa place. Déplace Props : Ball et Crate suivent.",
       backstage:
@@ -194,7 +194,7 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        '`UsdGeom.Xformable(prim)` opens the {{or:prim}} with the class of the prims that carry transforms: `Xform`, `Sphere`, `Cube` and the other geometries.\n\n`xform.AddTranslateOp()`, `xform.AddRotateXYZOp()` and `xform.AddScaleOp()` each create an {{orange:xformOp}} and add its name at the end of `xformOpOrder`. They return the op, whose `Set((x, y, z))` writes the {{rose:value}}.{{note:A translation is written as a `double3`, a rotation and a scale as a `float3`: these are the value types those calls pick. The rotation is in degrees.}}\n\n`xform.GetOrderedXformOps()` returns the ops that `xformOpOrder` lists, in order. `xform.SetXformOpOrder(ops)` rewrites the list.\n\n`xform.GetLocalTransformation()` returns the matrix of the prim relative to its parent, a `Gf.Matrix4d`. `matrix.ExtractTranslation()` returns the position it gives.\n\n`xform.ComputeLocalToWorldTransform(time)` returns the matrix of the prim in the world. `Usd.TimeCode.Default()` asks for the value outside of any animation.',
+        '`UsdGeom.Xformable(prim)` builds a Python object that points to the {{or:prim}} and carries the functions of transformable prims: `Xform`, `Sphere`, `Cube` and the other geometries. Reminder in [Schemas and Python classes](/en/schemas).\n\n`xform.AddTranslateOp()`, `xform.AddRotateXYZOp()` and `xform.AddScaleOp()` each create an {{orange:xformOp}} and add its name at the end of `xformOpOrder`. They return the op, whose `Set((x, y, z))` writes the {{rose:value}}.{{note:A translation is written as a `double3`, a rotation and a scale as a `float3`: these are the value types those calls pick. The rotation is in degrees.}}\n\n`xform.GetOrderedXformOps()` returns the ops that `xformOpOrder` lists, in order. `xform.SetXformOpOrder(ops)` rewrites the list.\n\n`xform.GetLocalTransformation()` returns the matrix of the prim relative to its parent, a `Gf.Matrix4d`. `matrix.ExtractTranslation()` returns the position it gives.\n\n`xform.ComputeLocalToWorldTransform(time)` returns the matrix of the prim in the world. `Usd.TimeCode.Default()` asks for the value outside of any animation.',
       render:
         'Tap a {{or:prim}}, then change its {{orange:xformOps}}: their {{rose:values}}, their order, their presence in `xformOpOrder`. On Pole, swap translate and rotateXYZ: it leaves its place. Move Props: Ball and Crate follow.',
       backstage:

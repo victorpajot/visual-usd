@@ -8,7 +8,7 @@
   import { exportPrimToString } from '../../engine/usda';
   import { computeLocalToWorldTransform, extractTranslation, getLocalTransformation, IDENTITY, localSteps, type Vec3 } from '../../engine/xform';
   import type { Locale } from '../../lessons/types';
-  import { BALL, CRATE, POLE, PROPS, buildStage } from '../../lessons/04-transforms';
+  import { BALL, CRATE, POLE, PROPS, buildStage } from '../../lessons/05-transforms';
   import { vecText } from './frontView';
   import Stepper from './Stepper.svelte';
   import UsdaSnippet from './UsdaSnippet.svelte';

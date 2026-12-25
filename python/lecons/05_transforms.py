@@ -13,10 +13,10 @@ stage.GetPrimAtPath("/Set/Pole").GetAttribute("height").Set(4)
 stage.GetPrimAtPath("/Set/Pole").GetAttribute("radius").Set(0.25)
 # @fin
 
-#fr UsdGeom.Xformable(prim) ouvre le prim avec la classe des prims qui portent des transformations.
+#fr UsdGeom.Xformable(prim) construit un objet Python qui pointe vers le prim : il porte les fonctions de transformation.
 #fr AddTranslateOp() crée l'attribut xformOp:translate et ajoute son nom à xformOpOrder.
 #fr Set((x, y, z)) écrit sa valeur : Ball monte de 2 et se pose sur Crate.
-#en UsdGeom.Xformable(prim) opens the prim with the class of the prims that carry transforms.
+#en UsdGeom.Xformable(prim) builds a Python object that points to the prim: it carries the transform functions.
 #en AddTranslateOp() creates the attribute xformOp:translate and adds its name to xformOpOrder.
 #en Set((x, y, z)) writes its value: Ball goes up by 2 and sits on Crate.
 balle = stage.GetPrimAtPath("/Set/Props/Ball")

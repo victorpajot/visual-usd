@@ -1,6 +1,7 @@
 /**
  * Le format texte d'USD (.usda) : écriture et lecture, pour le sous-ensemble que les leçons emploient
- * (prims imbriqués, attributs typés, `defaultPrim` parmi les métadonnées du layer).
+ * (prims imbriqués, attributs typés, `defaultPrim` parmi les métadonnées du layer, `apiSchemas` parmi
+ * celles d'un prim).
  *
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
@@ -17,7 +18,9 @@ function writeAttribute(a: Attribute, pad: string): string {
 
 function writePrim(prim: Prim, depth: number): string {
   const pad = INDENT.repeat(depth);
-  const head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
+  let head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
+  // Les métadonnées du prim, entre parenthèses : ici la liste de ses API schemas, comme `Apply` l'écrit.
+  if (prim.apiSchemas.length) head += ` (\n${pad}${INDENT}prepend apiSchemas = [${prim.apiSchemas.map((s) => `"${s}"`).join(', ')}]\n${pad})`;
   let body = '';
   // USD écrit les attributs d'un prim par ordre alphabétique, quel que soit l'ordre où ils ont été créés.
   const attributes = [...prim.attributes].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -123,6 +126,29 @@ export function parseUsda(source: string): Stage {
     return text + close;
   }
 
+  /**
+   * Les métadonnées d'un prim, entre parenthèses : seule la liste `apiSchemas` est retenue. `prepend`,
+   * `append`, `add` ou rien devant : les noms listés sont posés sur le prim ; `delete` les retire.
+   */
+  function primApiSchemas(): string[] {
+    const start = pos;
+    group();
+    const names: string[] = [];
+    for (let k = start + 1; k < pos - 1; k++) {
+      if (tokens[k].kind !== 'word' || tokens[k].text !== 'apiSchemas' || tokens[k + 1]?.text !== '=') continue;
+      if (tokens[k + 2]?.text !== '[' || tokens[k + 2].kind !== 'punct') throw new UsdaError('apiSchemas attend une liste de noms : ["VisibilityAPI"]', tokens[k].line);
+      const removed = tokens[k - 1]?.kind === 'word' && tokens[k - 1].text === 'delete';
+      for (let j = k + 3; j < pos - 1 && tokens[j].text !== ']'; j++) {
+        if (tokens[j].kind === 'punct') continue;
+        if (tokens[j].kind !== 'string') throw new UsdaError('Un nom de schéma s\'écrit entre guillemets', tokens[j].line);
+        const name = tokens[j].text.slice(1, -1);
+        if (removed) names.splice(0, names.length, ...names.filter((n) => n !== name));
+        else if (!names.includes(name)) names.push(name);
+      }
+    }
+    return names;
+  }
+
   function value(): string {
     const t = peek();
     if (!t) throw new UsdaError('Valeur attendue après « = »', lastLine);
@@ -153,14 +179,14 @@ export function parseUsda(source: string): Stage {
         const name = nameTok.text.slice(1, -1);
         if (!isValidName(name)) throw new UsdaError(`Nom de prim invalide : « ${name} » (lettres, chiffres et _, sans chiffre en tête)`, nameTok.line);
         if (out.some((p) => p.name === name)) throw new UsdaError(`Deux prims portent le nom « ${name} » sous le même parent`, nameTok.line);
-        if (is('(')) group();
+        const apiSchemas = is('(') ? primApiSchemas() : [];
         if (!is('{')) throw new UsdaError(`« { » attendu après le prim « ${name} »`, lineHere());
         const open = tokens[pos++];
         const path = `${parent === '/' ? '' : parent}/${name}`;
         const inner = prims(path, true);
         if (!is('}')) throw new UsdaError(`« { » du prim « ${name} » jamais refermé`, open.line);
         pos++;
-        out.push({ name, path, typeName, specifier: t.text as Specifier, attributes: inner.attributes, children: inner.prims });
+        out.push({ name, path, typeName, specifier: t.text as Specifier, apiSchemas, attributes: inner.attributes, children: inner.prims });
       } else if (t.kind === 'word' && closing) {
         // Une propriété : [custom] [uniform] type nom [= valeur] [(métadonnées)]. Les relations (`rel`) se lisent pareil.
         const qualifiers: string[] = [];

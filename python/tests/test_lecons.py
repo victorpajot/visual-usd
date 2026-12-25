@@ -2,6 +2,8 @@
 
 fixtures/lecons.json est produit par le mini moteur (tests/fixtures.test.ts).
  - La table des schémas du mini moteur (attributs, types de valeurs, fallbacks) doit être celle de pxr.
+ - L'arbre des classes de schémas (parent, module, concret ou non, attributs de chaque étage) et les
+   API schemas du mini moteur doivent être ceux de pxr.
  - Les fonctions de path du mini moteur doivent rendre ce que rend `Sdf.Path`.
  - Les matrices du mini moteur (xformOps, ordre, ancêtres) doivent être celles de `UsdGeom.Xformable`,
    à l'arrondi du calcul près.
@@ -16,7 +18,7 @@ import runpy
 from pathlib import Path
 
 import pytest
-from pxr import Gf, Sdf, Usd, UsdGeom
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdShade
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
@@ -98,6 +100,56 @@ def test_schema_identique_a_pxr(type_name):
         for attribute in prim.GetAttributes()
     ]
     assert plain(found) == plain(SCHEMAS[type_name])
+
+
+MODULES = {"Usd": Usd, "UsdGeom": UsdGeom, "UsdLux": UsdLux, "UsdShade": UsdShade}
+
+
+@pytest.mark.parametrize("name,module,parent,concrete,own", FIXTURES["schemaClasses"], ids=lambda value: value if isinstance(value, str) else None)
+def test_classe_de_schema_identique_a_pxr(name, module, parent, concrete, own):
+    """La place d'une classe dans l'arbre, son module Python, et les attributs que son étage apporte."""
+    registry = Usd.SchemaRegistry
+    schema_type = registry.GetTypeFromSchemaTypeName(name)
+    assert schema_type == Tf_type_of(getattr(MODULES[module], name))
+    assert registry.IsConcrete(schema_type) == concrete
+    ancestors = [registry.GetSchemaTypeName(ancestor) for ancestor in schema_type.GetAllAncestorTypes()]
+    assert ancestors[0] == name
+    # Typed est la base des types : au-dessus, il ne reste que la base commune à tous les schémas.
+    assert (None if ancestors[1] == "SchemaBase" else ancestors[1]) == parent
+    if own is not None:
+        cls = getattr(MODULES[module], name)
+        inherited = set(cls.GetSchemaAttributeNames(True)) - set(cls.GetSchemaAttributeNames(False))
+        # Une forme redéclare `extent` pour lui donner un fallback : l'attribut vient de plus haut.
+        assert sorted(set(cls.GetSchemaAttributeNames(False)) - inherited - ({"extent"} if parent == "Gprim" else set())) == own
+
+
+def Tf_type_of(cls):
+    from pxr import Tf
+
+    return Tf.Type.Find(cls)
+
+
+@pytest.mark.parametrize("api_name", sorted(FIXTURES["apiSchemas"]))
+def test_api_schema_identique_a_pxr(api_name):
+    """Les attributs qu'un API schema apporte au prim qui le reçoit, et ce qu'en disent HasAPI et le fichier."""
+    stage = Usd.Stage.CreateInMemory()
+    prim = stage.DefinePrim("/Prim", "Sphere")
+    before = set(prim.GetPropertyNames())
+    assert not prim.HasAPI(api_name)
+    assert prim.ApplyAPI(api_name)
+    assert prim.HasAPI(api_name) and prim.GetAppliedSchemas() == [api_name]
+    found = [
+        [
+            attribute.GetName(),
+            str(attribute.GetTypeName()),
+            attribute.Get(),
+            attribute.GetVariability() == Sdf.VariabilityUniform,
+            attribute.GetMetadata("allowedTokens"),
+        ]
+        for attribute in prim.GetAttributes()
+        if attribute.GetName() not in before
+    ]
+    assert plain(found) == plain(FIXTURES["apiSchemas"][api_name])
 
 
 @pytest.mark.parametrize("row", FIXTURES["paths"], ids=lambda row: row[0])

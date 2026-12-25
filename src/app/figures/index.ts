@@ -12,6 +12,8 @@ import PathIdeas from './PathIdeas.svelte';
 import PathCases from './PathCases.svelte';
 import XformIdeas from './XformIdeas.svelte';
 import XformCases from './XformCases.svelte';
+import SchemaIdeas from './SchemaIdeas.svelte';
+import SchemaCases from './SchemaCases.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type FigureDef = { is: Component<any>; props?: Record<string, unknown>; /** Le schéma reçoit `prims` : les prims placés sous le root, et `defaultPrim`, le path du default prim. */ tree?: boolean };
@@ -38,6 +40,14 @@ export const FIGURES: Record<string, FigureDef> = {
   buildPath: { is: PathCases, props: { which: 'buildPath' } },
   walkHierarchy: { is: PathCases, props: { which: 'walkHierarchy' } },
   subtree: { is: PathCases, props: { which: 'subtree' } },
+  schemaClass: { is: SchemaIdeas, props: { which: 'class' } },
+  schemaObject: { is: SchemaIdeas, props: { which: 'object' } },
+  schemaTree: { is: SchemaIdeas, props: { which: 'tree' } },
+  apiSchema: { is: SchemaIdeas, props: { which: 'api' } },
+  schemaObjectCase: { is: SchemaCases, props: { which: 'schemaObjectCase' } },
+  rightType: { is: SchemaCases, props: { which: 'rightType' } },
+  inheritance: { is: SchemaCases, props: { which: 'inheritance' } },
+  applyApi: { is: SchemaCases, props: { which: 'applyApi' } },
   xformOps: { is: XformIdeas, props: { which: 'ops' } },
   opOrder: { is: XformIdeas, props: { which: 'order' } },
   orderMatters: { is: XformIdeas, props: { which: 'matters' } },

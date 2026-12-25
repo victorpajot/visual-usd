@@ -1,12 +1,12 @@
 /**
- * Les attributs d'un prim, tels que l'API les présente : ceux que le fichier écrit et ceux que le schéma
- * apporte, chacun avec sa valeur et d'où elle vient.
+ * Les attributs d'un prim, tels que l'API les présente : ceux que le fichier écrit et ceux que ses schémas
+ * apportent (son type, ses API schemas), chacun avec sa valeur et d'où elle vient.
  *
  * Les noms suivent l'API Python : `prim.GetAttribute(name)` devient `getAttribute(prim, name)`,
  * `attr.Set(value)` devient `setAttribute(prim, name, value)`.
  */
 import type { Prim } from './stage';
-import { schemaAttributes } from './schemas';
+import { primSchemaAttributes } from './schemas';
 import { formatValue, isKnownType, matchesType, mismatchMessage, parseValue, type Value } from './values';
 
 /** D'où vient la valeur lue : écrite dans le fichier (authored), fallback du schéma, ou aucune valeur. */
@@ -29,7 +29,7 @@ export interface AttributeView {
 }
 
 function view(prim: Prim, name: string): AttributeView | undefined {
-  const schema = schemaAttributes(prim.typeName).find((a) => a.name === name);
+  const schema = primSchemaAttributes(prim).find((a) => a.name === name);
   const written = prim.attributes.find((a) => a.name === name);
   if (!schema && !written) return undefined;
   const typeName = schema?.typeName ?? written!.typeName;
@@ -62,7 +62,7 @@ export function getAttribute(prim: Prim, name: string): AttributeView | undefine
 
 /** Comme `prim.GetAttributes()` : les attributs du schéma et ceux du fichier, par ordre alphabétique. */
 export function getAttributes(prim: Prim): AttributeView[] {
-  const names = new Set([...schemaAttributes(prim.typeName).map((a) => a.name), ...prim.attributes.map((a) => a.name)]);
+  const names = new Set([...primSchemaAttributes(prim).map((a) => a.name), ...prim.attributes.map((a) => a.name)]);
   return [...names].sort().map((name) => view(prim, name)!);
 }
 
@@ -71,7 +71,7 @@ export function getAttributes(prim: Prim): AttributeView[] {
  * Lève une erreur, avec le message de pxr, si la valeur n'est pas du type de l'attribut.
  */
 export function setAttribute(prim: Prim, name: string, value: Value): void {
-  const schema = schemaAttributes(prim.typeName).find((a) => a.name === name);
+  const schema = primSchemaAttributes(prim).find((a) => a.name === name);
   const written = prim.attributes.find((a) => a.name === name);
   const typeName = schema?.typeName ?? written?.typeName;
   if (!typeName) throw new Error(`Le prim ${prim.path} n'a pas d'attribut « ${name} »`);

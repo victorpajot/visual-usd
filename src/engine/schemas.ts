@@ -1,10 +1,12 @@
 /**
- * Les schémas que le mini moteur connaît : pour chaque type de prim, les attributs que le schéma apporte,
- * leur type de valeur et leur fallback (la valeur lue quand le fichier n'écrit rien).
+ * Les schémas que le mini moteur connaît, rangés comme dans USD : un arbre d'héritage de classes. Chaque
+ * classe apporte quelques attributs, avec leur type de valeur et leur fallback (la valeur lue quand le
+ * fichier n'écrit rien) ; un type hérite de tous ceux de ses ancêtres. Les API schemas s'ajoutent à côté.
  *
- * Recopié des schémas UsdGeom de Pixar. La CI compare cette table, attribut par attribut, à ce que rend
- * `prim.GetAttributes()` avec usd-core (python/tests) : une erreur de recopie fait échouer la parité.
+ * Recopié des schémas de Pixar. La CI compare à pxr (python/tests) : la place de chaque classe dans
+ * l'arbre, les attributs que chaque étage apporte, et la liste complète des attributs de chaque type.
  */
+import type { Prim } from './stage';
 import type { Value } from './values';
 
 export interface SchemaAttribute {
@@ -18,39 +20,184 @@ export interface SchemaAttribute {
   uniform?: boolean;
 }
 
-/** Imageable : tout ce qui peut se dessiner ou se rendre. */
-const IMAGEABLE: SchemaAttribute[] = [
-  { name: 'purpose', typeName: 'token', fallback: 'default', allowedTokens: ['default', 'render', 'proxy', 'guide'], uniform: true },
-  { name: 'visibility', typeName: 'token', fallback: 'inherited', allowedTokens: ['inherited', 'invisible'] },
-];
-/** Xformable : tout ce qui peut porter des transformations. */
-const XFORMABLE: SchemaAttribute[] = [...IMAGEABLE, { name: 'xformOpOrder', typeName: 'token[]', uniform: true }];
+/** Le module Python de la librairie qui porte la classe d'un schéma : `UsdGeom.Sphere`. */
+export type SchemaModule = 'Usd' | 'UsdGeom' | 'UsdLux' | 'UsdShade';
+
+export interface SchemaClass {
+  name: string;
+  module: SchemaModule;
+  /** La classe dont celle-ci hérite ; absente pour `Typed`, la base de tous les types. */
+  parent?: string;
+  /** Un type concret s'écrit après `def` ; une classe de base, non. */
+  concrete: boolean;
+  /** Les attributs que cet étage apporte, en plus de ceux dont il hérite. */
+  attributes: SchemaAttribute[];
+  /** Les fallbacks que cet étage donne à des attributs hérités (l'`extent` d'une forme simple). */
+  fallbacks?: Record<string, Value>;
+  /**
+   * Une classe des leçons à venir : sa place dans l'arbre est exacte, mais le mini moteur ne détaille pas
+   * encore ses attributs et ne la dessine pas.
+   */
+  later?: boolean;
+}
+
 const UNIT_BOX: Value = [
   [-1, -1, -1],
   [1, 1, 1],
 ];
-/** Gprim : toute géométrie. L'`extent` par défaut des formes simples est la boîte de leurs dimensions par défaut. */
-const GPRIM: SchemaAttribute[] = [
-  ...XFORMABLE,
-  { name: 'doubleSided', typeName: 'bool', fallback: false, uniform: true },
-  { name: 'extent', typeName: 'float3[]', fallback: UNIT_BOX },
-  { name: 'orientation', typeName: 'token', fallback: 'rightHanded', allowedTokens: ['rightHanded', 'leftHanded'], uniform: true },
-  { name: 'primvars:displayColor', typeName: 'color3f[]' },
-  { name: 'primvars:displayOpacity', typeName: 'float[]' },
-];
 const AXIS: SchemaAttribute = { name: 'axis', typeName: 'token', fallback: 'Z', allowedTokens: ['X', 'Y', 'Z'], uniform: true };
+const HEIGHT: SchemaAttribute = { name: 'height', typeName: 'double', fallback: 2 };
+const RADIUS: SchemaAttribute = { name: 'radius', typeName: 'double', fallback: 1 };
+/** Une forme simple donne à `extent` la boîte de ses dimensions par défaut. */
+const shape = (name: string, attributes: SchemaAttribute[]): SchemaClass => ({ name, module: 'UsdGeom', parent: 'Gprim', concrete: true, attributes, fallbacks: { extent: UNIT_BOX } });
+const later = (name: string, module: SchemaModule, parent: string, concrete: boolean): SchemaClass => ({ name, module, parent, concrete, attributes: [], later: true });
+
+/** L'arbre, le parent avant ses enfants. */
+export const SCHEMA_CLASSES: SchemaClass[] = [
+  { name: 'Typed', module: 'Usd', concrete: false, attributes: [] },
+  {
+    // Imageable : tout ce qui peut se dessiner ou se rendre.
+    name: 'Imageable',
+    module: 'UsdGeom',
+    parent: 'Typed',
+    concrete: false,
+    attributes: [
+      { name: 'purpose', typeName: 'token', fallback: 'default', allowedTokens: ['default', 'render', 'proxy', 'guide'], uniform: true },
+      { name: 'visibility', typeName: 'token', fallback: 'inherited', allowedTokens: ['inherited', 'invisible'] },
+    ],
+  },
+  { name: 'Scope', module: 'UsdGeom', parent: 'Imageable', concrete: true, attributes: [] },
+  // Xformable : tout ce qui peut porter des transformations.
+  { name: 'Xformable', module: 'UsdGeom', parent: 'Imageable', concrete: false, attributes: [{ name: 'xformOpOrder', typeName: 'token[]', uniform: true }] },
+  { name: 'Xform', module: 'UsdGeom', parent: 'Xformable', concrete: true, attributes: [] },
+  later('Camera', 'UsdGeom', 'Xformable', true),
+  later('NonboundableLightBase', 'UsdLux', 'Xformable', false),
+  later('DistantLight', 'UsdLux', 'NonboundableLightBase', true),
+  // Boundable : tout ce qui occupe un volume, donc a une boîte englobante.
+  { name: 'Boundable', module: 'UsdGeom', parent: 'Xformable', concrete: false, attributes: [{ name: 'extent', typeName: 'float3[]' }] },
+  {
+    // Gprim : toute géométrie.
+    name: 'Gprim',
+    module: 'UsdGeom',
+    parent: 'Boundable',
+    concrete: false,
+    attributes: [
+      { name: 'doubleSided', typeName: 'bool', fallback: false, uniform: true },
+      { name: 'orientation', typeName: 'token', fallback: 'rightHanded', allowedTokens: ['rightHanded', 'leftHanded'], uniform: true },
+      { name: 'primvars:displayColor', typeName: 'color3f[]' },
+      { name: 'primvars:displayOpacity', typeName: 'float[]' },
+    ],
+  },
+  shape('Sphere', [RADIUS]),
+  shape('Cube', [{ name: 'size', typeName: 'double', fallback: 2 }]),
+  shape('Cone', [AXIS, HEIGHT, RADIUS]),
+  shape('Cylinder', [AXIS, HEIGHT, RADIUS]),
+  later('PointBased', 'UsdGeom', 'Gprim', false),
+  later('Mesh', 'UsdGeom', 'PointBased', true),
+  later('BoundableLightBase', 'UsdLux', 'Boundable', false),
+  later('SphereLight', 'UsdLux', 'BoundableLightBase', true),
+  later('NodeGraph', 'UsdShade', 'Typed', true),
+  later('Material', 'UsdShade', 'NodeGraph', true),
+];
+
+const BY_NAME = new Map(SCHEMA_CLASSES.map((c) => [c.name, c]));
+
+/** La classe d'un schéma, par son nom ; `undefined` si le mini moteur ne la connaît pas. */
+export function schemaClass(name: string): SchemaClass | undefined {
+  return BY_NAME.get(name);
+}
+
+/** La lignée d'un type : lui-même, puis ses ancêtres jusqu'à `Typed`. Liste vide pour un type inconnu ou un prim sans type. */
+export function schemaAncestors(typeName: string): string[] {
+  const out: string[] = [];
+  for (let c = BY_NAME.get(typeName); c; c = c.parent ? BY_NAME.get(c.parent) : undefined) out.push(c.name);
+  return out;
+}
 
 const byName = (attributes: SchemaAttribute[]) => [...attributes].sort((a, b) => (a.name < b.name ? -1 : 1));
 
-export const SCHEMAS: Record<string, SchemaAttribute[]> = {
-  Xform: byName(XFORMABLE),
-  Sphere: byName([...GPRIM, { name: 'radius', typeName: 'double', fallback: 1 }]),
-  Cube: byName([...GPRIM, { name: 'size', typeName: 'double', fallback: 2 }]),
-  Cone: byName([...GPRIM, AXIS, { name: 'height', typeName: 'double', fallback: 2 }, { name: 'radius', typeName: 'double', fallback: 1 }]),
-  Cylinder: byName([...GPRIM, AXIS, { name: 'height', typeName: 'double', fallback: 2 }, { name: 'radius', typeName: 'double', fallback: 1 }]),
-};
+function flatten(typeName: string): SchemaAttribute[] {
+  // Du haut de l'arbre vers le type : un étage peut donner un fallback à un attribut hérité.
+  const lineage = schemaAncestors(typeName).reverse().map((name) => BY_NAME.get(name)!);
+  const out = new Map<string, SchemaAttribute>();
+  for (const c of lineage) {
+    for (const a of c.attributes) out.set(a.name, a);
+    for (const [name, fallback] of Object.entries(c.fallbacks ?? {})) out.set(name, { ...out.get(name)!, fallback });
+  }
+  return byName([...out.values()]);
+}
 
-/** Les attributs que le schéma d'un type apporte ; liste vide pour un type inconnu ou un prim sans type. */
+/** Les types que le mini moteur détaille : ceux qu'on écrit après `def`, avec tous leurs attributs, hérités compris. */
+export const SCHEMAS: Record<string, SchemaAttribute[]> = Object.fromEntries(SCHEMA_CLASSES.filter((c) => c.concrete && !c.later).map((c) => [c.name, flatten(c.name)]));
+
+/** Les attributs que le schéma d'un type apporte, hérités compris ; liste vide pour un type inconnu ou un prim sans type. */
 export function schemaAttributes(typeName: string): SchemaAttribute[] {
-  return SCHEMAS[typeName] ?? [];
+  return SCHEMAS[typeName] ?? flatten(typeName);
+}
+
+const VISIBILITY_TOKENS = ['inherited', 'invisible', 'visible'];
+/**
+ * Les API schemas que le mini moteur connaît, et les attributs que chacun apporte au prim qui le reçoit.
+ * `VisibilityAPI` : la visibilité selon le `purpose` des prims placés dessous.
+ */
+export const API_SCHEMAS: Record<string, SchemaAttribute[]> = {
+  VisibilityAPI: [
+    { name: 'guideVisibility', typeName: 'token', fallback: 'invisible', allowedTokens: VISIBILITY_TOKENS, uniform: true },
+    { name: 'proxyVisibility', typeName: 'token', fallback: 'inherited', allowedTokens: VISIBILITY_TOKENS, uniform: true },
+    { name: 'renderVisibility', typeName: 'token', fallback: 'inherited', allowedTokens: VISIBILITY_TOKENS, uniform: true },
+  ],
+};
+/** Le module Python de chaque API schema connu : `UsdGeom.VisibilityAPI`. */
+export const API_MODULES: Record<string, SchemaModule> = { VisibilityAPI: 'UsdGeom' };
+
+/** Comme `prim.IsA(UsdGeom.Xformable)` : le type du prim est cette classe, ou en hérite. */
+export function isA(prim: Prim, className: string): boolean {
+  return schemaAncestors(prim.typeName).includes(className);
+}
+
+/** Comme `prim.GetAppliedSchemas()` : les API schemas posés sur le prim, dans l'ordre du fichier. */
+export function getAppliedSchemas(prim: Prim): string[] {
+  return [...prim.apiSchemas];
+}
+
+/** Comme `prim.HasAPI(UsdGeom.VisibilityAPI)`. */
+export function hasAPI(prim: Prim, apiName: string): boolean {
+  return prim.apiSchemas.includes(apiName);
+}
+
+/** Comme `UsdGeom.VisibilityAPI.Apply(prim)` : inscrit l'API schema sur le prim, dans le fichier. Sans effet s'il y est déjà. */
+export function applyAPI(prim: Prim, apiName: string): void {
+  if (!prim.apiSchemas.includes(apiName)) prim.apiSchemas.push(apiName);
+}
+
+/** Comme `prim.SetTypeName(typeName)`. */
+export function setTypeName(prim: Prim, typeName: string): void {
+  prim.typeName = typeName;
+}
+
+/**
+ * Comme `bool(UsdGeom.Cube(prim))` : l'objet construit par la classe d'un schéma est valide si le prim est
+ * de ce type (ou en hérite) ; pour un API schema, si le prim l'a reçu.
+ */
+export function isValidSchemaObject(prim: Prim, className: string): boolean {
+  return className in API_SCHEMAS ? hasAPI(prim, className) : isA(prim, className);
+}
+
+/** Tous les attributs que les schémas apportent à un prim : ceux de son type, puis ceux de ses API schemas. */
+export function primSchemaAttributes(prim: Prim): SchemaAttribute[] {
+  const applied = prim.apiSchemas.flatMap((name) => API_SCHEMAS[name] ?? []);
+  return applied.length ? byName([...schemaAttributes(prim.typeName), ...applied]) : schemaAttributes(prim.typeName);
+}
+
+/**
+ * Le schéma qui apporte un attribut à un prim : une classe de la lignée de son type, ou un API schema ;
+ * `undefined` pour un attribut que seul le fichier écrit.
+ */
+export function attributeOwner(prim: Prim, name: string): string | undefined {
+  const api = prim.apiSchemas.find((s) => API_SCHEMAS[s]?.some((a) => a.name === name));
+  if (api) return api;
+  // L'étage le plus haut qui déclare l'attribut : `extent` vient de Boundable, même si Sphere lui donne un fallback.
+  return schemaAncestors(prim.typeName)
+    .reverse()
+    .find((c) => BY_NAME.get(c)!.attributes.some((a) => a.name === name));
 }

@@ -15,6 +15,7 @@ const CHAPTERS: { title: T; lessons: { title: T; teaser: T }[] }[] = [
       { title: t('Le stage et ses prims', 'The stage and its prims'), teaser: t('La scène, son arbre de prims, leurs paths et leurs types.', 'The scene, its tree of prims, their paths and types.') },
       { title: t('Attributs et types de valeurs', 'Attributes and value types'), teaser: t('Ce qu\'un prim porte : un rayon, une couleur, une visibilité.', 'What a prim carries: a radius, a colour, a visibility.') },
       { title: t('Paths et hiérarchie', 'Paths and hierarchy'), teaser: t('Adresser un prim, un attribut, un parent.', 'Addressing a prim, an attribute, a parent.') },
+      { title: t('Schémas et classes Python', 'Schemas and Python classes'), teaser: t('Ce que fait UsdGeom.Xformable(prim) : classes, héritage, API schemas.', 'What UsdGeom.Xformable(prim) does: classes, inheritance, API schemas.') },
       { title: t('Transformations', 'Transforms'), teaser: t('Les xformOps et leur ordre.', 'xformOps and their order.') },
       { title: t('Valeurs animées', 'Animated values'), teaser: t('Les time samples et leur interpolation.', 'Time samples and their interpolation.') },
     ],
