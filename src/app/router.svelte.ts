@@ -1,9 +1,11 @@
 /**
  * Routage minimal : /<langue>/<leçon>, ex. /fr/stage ; /<langue> seul = page d'accueil ;
  * /fr/lexique et /en/glossary = le lexique (ancres #lex-<id>) ; /fr/quiz et /en/quiz = la page du quiz. Une URL par leçon pour partager un lien direct.
+ * /fr/partie-1 (/en/part-1) et /fr/methode (/en/method) : le sommaire d'une partie, la méthode.
  * Cloudflare renvoie toutes les routes vers index.html (wrangler.jsonc).
  */
 import { LOCALES, type Locale } from '../lessons/types';
+import type { PartNumber } from '../lessons/plan';
 import { lessons } from '../lessons/registry';
 import { detectLocale } from './i18n.svelte';
 
@@ -18,9 +20,16 @@ export const HOME = '';
 export const QUIZ = 'quiz';
 /** Le lexique (src/lessons/lexicon.ts) : un « lessonId » réservé, qui n'est pas une leçon, avec une adresse par langue. */
 export const LEXICON = 'lexique';
+/** Les pages ouvertes depuis l'accueil : une par partie, et la méthode. */
+export const PART_PAGES: Record<PartNumber, string> = { 1: 'partie-1', 2: 'partie-2', 3: 'partie-3' };
+export const METHOD = 'methode';
 const SLUGS: Record<string, Record<Locale, string>> = {
   [LEXICON]: { fr: 'lexique', en: 'glossary' },
   [QUIZ]: { fr: 'quiz', en: 'quiz' },
+  [PART_PAGES[1]]: { fr: 'partie-1', en: 'part-1' },
+  [PART_PAGES[2]]: { fr: 'partie-2', en: 'part-2' },
+  [PART_PAGES[3]]: { fr: 'partie-3', en: 'part-3' },
+  [METHOD]: { fr: 'methode', en: 'method' },
 };
 
 export function routeUrl(locale: Locale, lessonId: string): string {

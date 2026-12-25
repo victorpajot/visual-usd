@@ -91,6 +91,20 @@ chaque étape le fichier attendu). L'onglet Python de chaque leçon propose ce f
 
 Une nouvelle leçon commence donc par `Usd.Stage.Open("shot.usda")` : elle ne recrée aucun prim existant.
 
+## La page d'accueil
+
+Une bannière, le bandeau des onglets, quatre tuiles (trois parties et le quiz) et les crédits. Les parties
+regroupent les chapitres du sommaire (`parts` dans `src/lessons/plan.ts`) ; chacune a sa page, `/fr/partie-1`.
+
+Les images (`public/home/*.webp`) sont des scènes USD qui partent de `shot.usda`, rendues en path tracing
+avec Cycles. Pour les refaire, dans un environnement Python 3.13 :
+
+```
+pip install usd-core==26.11 bpy==5.3.1
+python tools/home-images/scenes.py /tmp/scenes
+python tools/home-images/render.py /tmp/scenes public/home
+```
+
 ## Écrire une leçon
 
 Onglets : Idée, Formule (si utile), Cas pratiques, Python, Rendu, Coulisses.

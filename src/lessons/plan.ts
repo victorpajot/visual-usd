@@ -1,5 +1,5 @@
 /**
- * Le sommaire du parcours : cinq chapitres, une ligne par leçon. Une leçon est « prête » dès qu'un
+ * Le sommaire du parcours : trois parties, cinq chapitres, une ligne par leçon. Une leçon est « prête » dès qu'un
  * module du registre porte son numéro ; les autres s'affichent grisées (« bientôt »).
  */
 import { lessons } from './registry';
@@ -88,3 +88,19 @@ export const plan: PlanChapter[] = CHAPTERS.map((c, k) => ({
 }));
 
 export const planEntries: PlanEntry[] = plan.flatMap((c) => c.entries);
+
+/** Les trois parties de la page d'accueil (Victor, 2026-12-25) : une tuile et une page chacune, un ou deux chapitres. */
+export type PartNumber = 1 | 2 | 3;
+export interface PlanPart {
+  n: PartNumber;
+  title: T;
+  /** Ce que raconte la partie, en une phrase. */
+  lead: T;
+  chapters: PlanChapter[];
+}
+const part = (n: PartNumber, title: T, lead: T, chapters: number[]): PlanPart => ({ n, title, lead, chapters: plan.filter((c) => chapters.includes(c.n)) });
+export const parts: PlanPart[] = [
+  part(1, t('Décrire une scène', 'Describing a scene'), t('Les prims, leurs attributs, leur place dans l\'arbre, leurs transformations et leur animation.', 'Prims, their attributes, their place in the tree, their transforms and their animation.'), [1]),
+  part(2, t('Assembler des fichiers', 'Assembling files'), t('Comment plusieurs fichiers forment une seule scène, et lequel décide de chaque valeur.', 'How several files make a single scene, and which one decides each value.'), [2, 3]),
+  part(3, t('Produire des images', 'Producing images'), t('Organiser les assets d\'un plan, les éclairer et les envoyer au moteur de rendu.', 'Organising the assets of a shot, lighting them and sending them to the renderer.'), [4, 5]),
+];
