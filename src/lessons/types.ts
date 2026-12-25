@@ -176,6 +176,11 @@ export interface LessonModule {
    * session layer compris.
    */
   showEditTarget?: boolean;
+  /**
+   * La leçon montre le chargement des payloads : dans le Rendu, chaque prim qui porte un payload se charge
+   * et se décharge (`stage.Load`, `stage.Unload`).
+   */
+  showLoad?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**
