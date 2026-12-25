@@ -52,8 +52,46 @@ export interface Prim {
   apiSchemas: string[];
   attributes: Attribute[];
   children: Prim[];
-  /** Sur un stage composé : les prim specs de ce prim, du layer le plus fort au plus faible, comme `prim.GetPrimStack()`. */
-  stack?: { layer: string; spec: Prim }[];
+  /**
+   * Les arcs de composition que ce prim spec écrit parmi ses métadonnées, dans l'ordre du fichier :
+   * `prepend references = @assets/barrel.usda@</Barrel>`, `prepend payload = …`, `prepend inherits = </_class_Prop>`,
+   * `prepend specializes = …`. Absents pour un prim spec sans arc.
+   */
+  references?: Reference[];
+  payloads?: Reference[];
+  inherits?: string[];
+  specializes?: string[];
+  /** Sur un stage composé : les prim specs de ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */
+  stack?: PrimSite[];
+  /**
+   * Sur un stage composé : les sites qui apportent des prim specs à ce prim, du plus fort au plus faible,
+   * avec l'arc qui mène à chacun. Comme les nœuds de `prim.GetPrimIndex()` qui portent des specs.
+   */
+  arcs?: ArcSite[];
+}
+
+/** La cible d'une reference ou d'un payload : un fichier (vide pour le layer lui-même) et le path d'un prim (vide pour le default prim). */
+export interface Reference {
+  asset: string;
+  primPath: string;
+}
+
+/** Un prim spec dans la pile d'un prim composé : le layer qui l'écrit, et le path où il l'écrit. */
+export interface PrimSite {
+  layer: string;
+  spec: Prim;
+  /** Le path du prim spec dans son layer ; absent s'il est celui du prim composé. */
+  path?: string;
+}
+
+/** Le genre d'arc qui mène à un site : `root` pour le layer stack du stage lui-même. */
+export type ArcType = 'root' | 'inherit' | 'variant' | 'reference' | 'payload' | 'specialize';
+
+/** Un site d'un prim composé : l'arc qui y mène, le root layer de son layer stack, le path du prim dans ce layer stack. */
+export interface ArcSite {
+  arc: ArcType;
+  layer: string;
+  path: string;
 }
 
 /** Un nom de prim valide : lettres, chiffres et `_`, sans chiffre en tête (règle des identifiants USD). */

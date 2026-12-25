@@ -11,10 +11,12 @@
  *  - le genre d'un prim : celui du prim spec le plus fort qui n'est pas un `over` ; son type : le plus fort écrit ;
  *  - la valeur par défaut d'un attribut : celle du layer le plus fort qui en écrit une ; ses time samples :
  *    ceux du layer le plus fort qui en écrit, sauf si un layer plus fort écrit une valeur par défaut ;
- *  - l'ordre des enfants : les noms du layer le plus faible d'abord, puis ceux que chaque layer plus fort ajoute.
+ *  - l'ordre des enfants : les noms du layer le plus faible d'abord, puis ceux que chaque layer plus fort ajoute ;
+ *  - les arcs (references, payloads, inherits, specializes) : chacun ajoute au prim les prim specs du prim qu'il
+ *    vise, plus faibles que les specs locaux, dans l'ordre LIVRPS.
  */
 import { primSchemaAttributes } from './schemas';
-import { Stage, type Attribute, type Prim } from './stage';
+import { Stage, parentPath, pathNames, type ArcSite, type ArcType, type Attribute, type Prim, type PrimSite } from './stage';
 import { clearAttribute, setAttribute } from './attributes';
 import type { Value } from './values';
 
@@ -28,6 +30,8 @@ export interface Scene {
   session?: Stage;
   /** Le layer où le stage écrit, comme `stage.GetEditTarget().GetLayer()` : le root layer par défaut. */
   editTarget?: string;
+  /** Les paths des prims dont le payload n'est pas chargé, comme après `stage.Unload(path)`. */
+  unloaded?: string[];
 }
 
 /** Le nom que pxr donne au session layer d'un stage ouvert sur `shot.usda`. */
@@ -58,8 +62,6 @@ export function getLayerStack(scene: Scene, includeSessionLayers = true): Stacke
   return out;
 }
 
-type PrimSite = { layer: string; spec: Prim };
-
 function composeAttribute(name: string, stack: { layer: string; spec: Attribute }[]): Attribute {
   const top = stack[0].spec;
   const out: Attribute = { typeName: top.typeName, name, qualifiers: [...top.qualifiers], stack };
@@ -78,49 +80,313 @@ function composeAttribute(name: string, stack: { layer: string; spec: Attribute 
   return out;
 }
 
-function composePrim(name: string, path: string, stack: PrimSite[]): Prim {
-  const defined = stack.find((s) => s.spec.specifier !== 'over');
-  const typed = stack.find((s) => s.spec.typeName);
-  // `prepend apiSchemas` : les noms d'un layer plus fort passent devant ceux des layers plus faibles.
-  const apiSchemas: string[] = [];
-  for (const s of stack) for (const api of s.spec.apiSchemas) if (!apiSchemas.includes(api)) apiSchemas.push(api);
-  const names: string[] = [];
-  for (const s of stack) for (const a of s.spec.attributes) if (!names.includes(a.name)) names.push(a.name);
-  const attributes = names.map((n) =>
-    composeAttribute(
-      n,
-      stack.flatMap((s) => {
-        const spec = s.spec.attributes.find((a) => a.name === n);
-        return spec ? [{ layer: s.layer, spec }] : [];
-      }),
-    ),
-  );
-  return {
-    name,
-    path,
-    typeName: typed?.spec.typeName ?? '',
-    specifier: defined?.spec.specifier ?? 'over',
-    apiSchemas,
-    attributes,
-    children: composeChildren(path, stack.map((s) => ({ layer: s.layer, prims: s.spec.children }))),
-    stack,
-  };
+/** Un layer stack : celui du stage (session layer, root layer, sublayers) ou celui d'un fichier qu'un arc ouvre. */
+interface LayerStack {
+  /** Le root layer de ce layer stack : le nom de son fichier. */
+  root: string;
+  layers: StackedLayer[];
 }
 
-/** Les enfants d'un prim composé : `sites` donne, du plus fort au plus faible, les prim specs enfants de chaque layer. */
-function composeChildren(parent: string, sites: { layer: string; prims: Prim[] }[]): Prim[] {
-  const names: string[] = [];
-  for (const site of [...sites].reverse()) for (const p of site.prims) if (!names.includes(p.name)) names.push(p.name);
-  return names.map((name) =>
-    composePrim(
+/**
+ * Un site d'un prim : un path dans un layer stack, avec les prim specs que ses layers y écrivent, et les
+ * sites que ses arcs lui ajoutent. L'arbre des sites d'un prim est son index, comme `prim.GetPrimIndex()`.
+ */
+interface Site {
+  arc: ArcType;
+  layers: LayerStack;
+  path: string;
+  /** Les prim specs écrits à ce site, du layer le plus fort au plus faible. */
+  specs: PrimSite[];
+  children: Site[];
+  parent?: Site;
+  /** Le nombre de noms du path du prim composé là où l'arc a été écrit : un arc écrit plus bas est plus fort. */
+  depth: number;
+  /** Pour un arc : le path visé dans ce layer stack, et le path du site qui porte l'arc. Les descendants suivent. */
+  map?: [string, string];
+  /** Pour la classe d'un asset reprise dans un layer stack plus proche du prim : l'arc d'où elle vient. */
+  origin?: Site;
+}
+
+const ARC_RANK: Record<ArcType, number> = { root: 0, inherit: 1, variant: 2, reference: 3, payload: 4, specialize: 5 };
+const joinPath = (parent: string, name: string) => `${parent === '/' ? '' : parent}/${name}`;
+
+/** Le fichier qu'un arc désigne, vu du layer qui l'écrit : `assets/barrel.usda` cité depuis `shot.usda`. */
+export function resolveAsset(asset: string, fromLayer: string): string {
+  if (asset.startsWith('/')) return asset.slice(1);
+  const parts = fromLayer.split('/').slice(0, -1);
+  for (const piece of asset.split('/')) {
+    if (piece === '.' || piece === '') continue;
+    if (piece === '..') parts.pop();
+    else parts.push(piece);
+  }
+  return parts.join('/');
+}
+
+/**
+ * La composition d'un stage : pour chaque prim, l'arbre de ses sites (LIVRPS), puis le prim composé.
+ * L'ordre de force suit pxr : les specs locaux, puis les inherits, les references, les payloads, et les
+ * specializes en dernier ; un arc écrit sur un prim passe avant un arc hérité d'un ancêtre.
+ */
+class Composer {
+  private readonly rootStack: LayerStack;
+  private readonly stacks = new Map<string, LayerStack | undefined>();
+  private readonly cache = new Map<string, Site | undefined>();
+  private readonly active = new Set<string>();
+
+  constructor(private readonly scene: Scene) {
+    this.rootStack = { root: scene.root, layers: getLayerStack(scene) };
+  }
+
+  /** Le layer stack d'un fichier : lui, puis ses sublayers. `undefined` si le fichier manque. */
+  private stackOf(file: string): LayerStack | undefined {
+    if (file === this.scene.root) return this.rootStack;
+    if (!this.stacks.has(file)) {
+      const layers: StackedLayer[] = [];
+      const visit = (name: string) => {
+        const layer = this.scene.files[name];
+        if (!layer || layers.some((l) => l.name === name)) return;
+        layers.push({ name, layer });
+        layer.subLayers.forEach((sub) => visit(resolveAsset(sub, name)));
+      };
+      visit(file);
+      this.stacks.set(file, layers.length ? { root: file, layers } : undefined);
+    }
+    return this.stacks.get(file);
+  }
+
+  /** L'index du prim de ce path dans ce layer stack ; `undefined` si aucun layer n'en parle. */
+  private index(layers: LayerStack, path: string): Site | undefined {
+    const key = `${layers.root}|${path}`;
+    if (this.cache.has(key)) return this.cache.get(key);
+    // Un arc qui revient sur lui-même (une reference vers son propre prim) ne mène nulle part.
+    if (this.active.has(key)) return undefined;
+    this.active.add(key);
+    const names = pathNames(path);
+    let site: Site | undefined;
+    if (names.length === 1) {
+      site = {
+        arc: 'root',
+        layers,
+        path,
+        specs: layers.layers.flatMap((l) => {
+          const spec = l.layer.rootPrims.find((p) => p.name === names[0]);
+          return spec ? [{ layer: l.name, spec }] : [];
+        }),
+        children: [],
+        depth: 1,
+      };
+      this.expand(site, 1);
+    } else if (names.length > 1) {
+      const parent = this.index(layers, parentPath(path));
+      if (parent) site = this.child(parent, names[names.length - 1], names.length);
+    }
+    this.active.delete(key);
+    if (site && !flatten(site).some((s) => s.specs.length)) site = undefined;
+    this.cache.set(key, site);
+    return site;
+  }
+
+  /** L'index de l'enfant `name` d'un prim : les sites du parent, un nom plus bas, puis les arcs écrits sur l'enfant. */
+  private child(parent: Site, name: string, depth: number): Site {
+    const copies = new Map<Site, Site>();
+    const derive = (site: Site, above?: Site): Site => {
+      const out: Site = {
+        arc: site.arc,
+        layers: site.layers,
+        path: joinPath(site.path, name),
+        specs: site.specs.flatMap((s) => {
+          const spec = s.spec.children.find((p) => p.name === name);
+          return spec ? [{ layer: s.layer, spec }] : [];
+        }),
+        children: [],
+        parent: above,
+        depth: site.depth,
+        map: site.map,
+        origin: site.origin,
+      };
+      copies.set(site, out);
+      out.children = site.children.map((c) => derive(c, out));
+      return out;
+    };
+    const root = derive(parent);
+    for (const site of copies.values()) if (site.origin) site.origin = copies.get(site.origin);
+    for (const site of flatten(root)) this.expand(site, depth);
+    return root;
+  }
+
+  /** Une copie de l'index d'un prim, pour le greffer sous un site par un arc. */
+  private graft(target: Site, arc: ArcType, under: Site, depth: number): Site {
+    const copies = new Map<Site, Site>();
+    const copy = (site: Site, above?: Site): Site => {
+      const out: Site = { ...site, children: [], parent: above };
+      copies.set(site, out);
+      out.children = site.children.map((c) => copy(c, out));
+      return out;
+    };
+    const site = copy(target, under);
+    for (const inner of copies.values()) if (inner.origin) inner.origin = copies.get(inner.origin);
+    site.arc = arc;
+    site.depth = depth;
+    site.map = [target.path, under.path];
+    under.children.push(site);
+    return site;
+  }
+
+  /** Les arcs écrits sur les prim specs d'un site : chacun greffe l'index du prim qu'il vise. */
+  private expand(site: Site, depth: number): void {
+    for (const path of listOf(site.specs, (spec) => spec.inherits)) this.classArc(site, 'inherit', path.item, depth);
+    for (const arc of ['reference', 'payload'] as const) {
+      for (const { item, layer } of listOf(site.specs, (spec) => (arc === 'reference' ? spec.references : spec.payloads), (r) => `${r.asset}|${r.primPath}`)) {
+        if (arc === 'payload' && this.scene.unloaded?.includes(pathOfRoot(site))) continue;
+        const layers = item.asset ? this.stackOf(resolveAsset(item.asset, layer)) : site.layers;
+        if (!layers) continue;
+        const defaultPrim = layers.layers[0].layer.defaultPrimName;
+        const path = item.primPath || (defaultPrim ? `/${defaultPrim}` : '');
+        const target = path ? this.index(layers, path) : undefined;
+        if (!target) continue;
+        const grafted = this.graft(target, arc, site, depth);
+        // Les classes dont héritent les prims du fichier référencé existent aussi dans le layer stack qui le référence.
+        for (const inner of flatten(grafted)) {
+          if ((inner.arc === 'inherit' || inner.arc === 'specialize') && inner !== grafted && inner.parent) this.imply(inner.parent, inner, depth);
+        }
+      }
+    }
+    for (const path of listOf(site.specs, (spec) => spec.specializes)) this.classArc(site, 'specialize', path.item, depth);
+  }
+
+  /** Un inherit ou un specialize : la classe visée, dans le layer stack du site, puis dans ceux qui mènent à lui. */
+  private classArc(site: Site, arc: 'inherit' | 'specialize', path: string, depth: number): void {
+    if (site.children.some((c) => c.arc === arc && c.layers === site.layers && c.path === path)) return;
+    const target = this.index(site.layers, path);
+    const empty: Site = { arc, layers: site.layers, path, specs: [], children: [], parent: site, depth, map: [path, site.path] };
+    if (!target) site.children.push(empty);
+    this.imply(site, target ? this.graft(target, arc, site, depth) : empty, depth);
+  }
+
+  /**
+   * La classe d'un site atteint par un arc existe aussi dans le layer stack d'où part cet arc, au path que
+   * l'arc lui donne : c'est là qu'un plan modifie tous les prims qui héritent de la classe d'un asset.
+   */
+  private imply(from: Site, origin: Site, depth: number): void {
+    const { arc, path } = origin;
+    let site = from;
+    let mapped = path;
+    while (site.parent) {
+      const [source, to] = site.map ?? ['', ''];
+      if (source && (mapped === source || mapped.startsWith(source + '/'))) mapped = to + mapped.slice(source.length);
+      const parent = site.parent;
+      const same = parent.layers === from.layers && mapped === path;
+      if (!same && !parent.children.some((c) => c.arc === arc && c.layers === parent.layers && c.path === mapped)) {
+        const target = this.index(parent.layers, mapped);
+        if (target) this.graft(target, arc, parent, depth).origin = origin.origin ?? origin;
+      }
+      site = parent;
+    }
+  }
+
+  private compose(name: string, path: string, index: Site, depth: number): Prim {
+    const sites = flatten(index);
+    const stack: PrimSite[] = sites.flatMap((site) => site.specs.map((s) => (site.path === path ? s : { ...s, path: site.path })));
+    const defined = stack.find((s) => s.spec.specifier !== 'over');
+    const typed = stack.find((s) => s.spec.typeName);
+    // `prepend apiSchemas` : les noms d'un site plus fort passent devant ceux des sites plus faibles.
+    const apiSchemas: string[] = [];
+    for (const s of stack) for (const api of s.spec.apiSchemas) if (!apiSchemas.includes(api)) apiSchemas.push(api);
+    const names: string[] = [];
+    for (const s of stack) for (const a of s.spec.attributes) if (!names.includes(a.name)) names.push(a.name);
+    const attributes = names.map((n) =>
+      composeAttribute(
+        n,
+        stack.flatMap((s) => {
+          const spec = s.spec.attributes.find((a) => a.name === n);
+          return spec ? [{ layer: s.layer, spec }] : [];
+        }),
+      ),
+    );
+    // Les enfants : les noms du site le plus faible d'abord, puis ceux que chaque site plus fort ajoute.
+    const children: string[] = [];
+    for (const s of [...stack].reverse()) for (const p of s.spec.children) if (!children.includes(p.name)) children.push(p.name);
+    const withSpecs = sites.filter((site) => site.specs.length);
+    return {
       name,
-      `${parent === '/' ? '' : parent}/${name}`,
-      sites.flatMap((site) => {
-        const spec = site.prims.find((p) => p.name === name);
-        return spec ? [{ layer: site.layer, spec }] : [];
-      }),
-    ),
-  );
+      path,
+      typeName: typed?.spec.typeName ?? '',
+      specifier: defined?.spec.specifier ?? 'over',
+      apiSchemas,
+      attributes,
+      children: children.map((child) => this.compose(child, joinPath(path, child), this.child(index, child, depth + 1), depth + 1)),
+      stack,
+      ...(withSpecs.length > 1 ? { arcs: withSpecs.map((site): ArcSite => ({ arc: site.arc, layer: site.layers.root, path: site.path })) } : {}),
+    };
+  }
+
+  /** Les prims placés sous le root : les noms du layer le plus faible d'abord. */
+  rootPrims(): Prim[] {
+    const names: string[] = [];
+    for (const l of [...this.rootStack.layers].reverse()) for (const p of l.layer.rootPrims) if (!names.includes(p.name)) names.push(p.name);
+    return names.flatMap((name) => {
+      const index = this.index(this.rootStack, `/${name}`);
+      return index ? [this.compose(name, `/${name}`, index, 1)] : [];
+    });
+  }
+}
+
+/** Le path du prim composé qu'un site sert : celui de la racine de son arbre. */
+function pathOfRoot(site: Site): string {
+  let top = site;
+  while (top.parent) top = top.parent;
+  return top.path;
+}
+
+/**
+ * Les éléments d'une liste (`prepend references = …`) composée sur les prim specs d'un site : ceux du layer
+ * le plus fort d'abord, sans doublon, chacun avec le layer qui l'écrit.
+ */
+function listOf<T>(specs: PrimSite[], read: (spec: Prim) => T[] | undefined, key: (item: T) => string = String): { item: T; layer: string }[] {
+  const out: { item: T; layer: string }[] = [];
+  const seen = new Set<string>();
+  for (const s of specs) {
+    for (const item of read(s.spec) ?? []) {
+      if (seen.has(key(item))) continue;
+      seen.add(key(item));
+      out.push({ item, layer: s.layer });
+    }
+  }
+  return out;
+}
+
+/**
+ * Les sites d'un index, du plus fort au plus faible (LIVRPS) : le site lui-même, puis ses arcs par genre ;
+ * à genre égal, l'arc écrit le plus bas dans la hiérarchie d'abord. Les specializes passent après tout le reste.
+ */
+function flatten(root: Site): Site[] {
+  const out: Site[] = [];
+  // Les specializes dans l'ordre où le parcours les croise. La classe d'un asset reprise dans un layer stack
+  // plus proche du prim passe juste avant l'arc d'où elle vient, la plus proche du prim d'abord.
+  const last: { site: Site; level: number }[] = [];
+  const visit = (site: Site, into: Site[], level: number) => {
+    into.push(site);
+    const children = site.children.map((c, k) => ({ c, k })).sort((a, b) => ARC_RANK[a.c.arc] - ARC_RANK[b.c.arc] || b.c.depth - a.c.depth || a.k - b.k);
+    for (const { c } of children) {
+      if (c.arc === 'specialize') last.push({ site: c, level });
+      else visit(c, into, level + 1);
+    }
+  };
+  visit(root, out, 0);
+  const tail: Site[] = [];
+  const done = new Set<Site>();
+  // `last` grandit pendant la boucle : un specialize peut en porter d'autres.
+  for (let k = 0; k < last.length; k++) {
+    const entry = last[k];
+    // Une classe reprise est rendue avec l'arc d'où elle vient.
+    if (done.has(entry.site) || (entry.site.origin && last.some((e) => e.site === entry.site.origin))) continue;
+    const implied = last.filter((e) => e.site.origin === entry.site && !done.has(e.site)).sort((a, b) => a.level - b.level);
+    for (const e of [...implied, entry]) {
+      done.add(e.site);
+      visit(e.site, tail, e.level + 1);
+    }
+  }
+  return [...out, ...tail];
 }
 
 /**
@@ -139,7 +405,7 @@ export function composeStage(scene: Scene): Stage {
   stage.framesPerSecond = root.framesPerSecond;
   stage.subLayers = [...root.subLayers];
   stage.scene = scene;
-  stage.rootPrims.push(...composeChildren('/', getLayerStack(scene).map((l) => ({ layer: l.name, prims: l.layer.rootPrims }))));
+  stage.rootPrims.push(...new Composer(scene).rootPrims());
   return stage;
 }
 
@@ -184,15 +450,8 @@ export function propertyStackLayers(prim: Prim, name: string): string[] {
 /** Une copie d'un layer, pour le modifier sans toucher à l'original. */
 export function cloneLayer(layer: Stage): Stage {
   const copy = new Stage();
-  const clonePrim = (p: Prim): Prim => ({
-    name: p.name,
-    path: p.path,
-    typeName: p.typeName,
-    specifier: p.specifier,
-    apiSchemas: [...p.apiSchemas],
-    attributes: p.attributes.map((a) => ({ typeName: a.typeName, name: a.name, qualifiers: [...a.qualifiers], ...(a.value !== undefined ? { value: a.value } : {}), ...(a.timeSamples ? { timeSamples: a.timeSamples.map(([t, v]): [number, string] => [t, v]) } : {}) })),
-    children: p.children.map(clonePrim),
-  });
+  // Un layer ne porte que des données : ses prim specs se copient en profondeur, arcs compris.
+  const clonePrim = (p: Prim): Prim => structuredClone(p);
   copy.defaultPrimName = layer.defaultPrimName;
   copy.startTimeCode = layer.startTimeCode;
   copy.endTimeCode = layer.endTimeCode;

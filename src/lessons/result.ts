@@ -59,6 +59,10 @@ export function stageResult(stage: Stage): LessonResult {
             .map((a): [string, string[]] => [`${p.path}.${a.name}`, a.stack ?? []]),
         ])
       : [],
+    arcs: stage
+      .traverse()
+      .filter((p) => p.arcs)
+      .map((p) => [p.path, p.arcs!.map((a): [string, string, string] => [a.arc, a.layer, a.path])]),
     notTraversed: stage
       .traverseAll()
       .filter((p) => !isDefined(stage, p) || isAbstract(stage, p))
