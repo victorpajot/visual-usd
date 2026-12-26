@@ -275,8 +275,8 @@
     {
       "id": "livrps-quatre-opinions",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get(), len(rayon.GetPropertyStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get(), len(rayon.GetPropertyStack()))  # 2.0 4",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get(), len(radius.GetPropertyStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get(), len(radius.GetPropertyStack()))  # 2.0 4",
       "source": "practice",
       "figure": "order",
       "texts": {
@@ -302,16 +302,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Ball\"`",
-              "`str(rayon.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Base\"`",
-              "`rayon.GetPropertyStack()[2].layer == asset.GetRootLayer()`",
-              "`rayon.GetPropertyStack()[1].layer == stage.GetRootLayer()`"
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Ball\"`",
+              "`str(radius.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Base\"`",
+              "`radius.GetPropertyStack()[2].layer == asset.GetRootLayer()`",
+              "`radius.GetPropertyStack()[1].layer == stage.GetRootLayer()`"
             ],
             "falsehoods": [
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
-              "`str(rayon.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Ball\"`",
-              "`rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
-              "`rayon.GetPropertyStack()[2].layer == stage.GetRootLayer()`"
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
+              "`str(radius.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Ball\"`",
+              "`radius.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
+              "`radius.GetPropertyStack()[2].layer == stage.GetRootLayer()`"
             ]
           },
           "why": {
@@ -350,16 +350,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Ball\"`",
-              "`str(rayon.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Base\"`",
-              "`rayon.GetPropertyStack()[2].layer == asset.GetRootLayer()`",
-              "`rayon.GetPropertyStack()[1].layer == stage.GetRootLayer()`"
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Ball\"`",
+              "`str(radius.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Base\"`",
+              "`radius.GetPropertyStack()[2].layer == asset.GetRootLayer()`",
+              "`radius.GetPropertyStack()[1].layer == stage.GetRootLayer()`"
             ],
             "falsehoods": [
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
-              "`str(rayon.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Ball\"`",
-              "`rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
-              "`rayon.GetPropertyStack()[2].layer == stage.GetRootLayer()`"
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
+              "`str(radius.GetPropertyStack()[3].path.GetParentPath()) == \"/_class_Ball\"`",
+              "`radius.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
+              "`radius.GetPropertyStack()[2].layer == stage.GetRootLayer()`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "livrps-sans-les-plus-fortes",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nballe.GetInherits().ClearInherits()\ntailles.ClearVariantSelection()\nprint(rayon.Get(), len(rayon.GetPropertyStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nballe.GetInherits().ClearInherits()\ntailles.ClearVariantSelection()\nprint(rayon.Get(), len(rayon.GetPropertyStack()))  # 4.0 2",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nball.GetInherits().ClearInherits()\nsizes.ClearVariantSelection()\nprint(radius.Get(), len(radius.GetPropertyStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nball.GetInherits().ClearInherits()\nsizes.ClearVariantSelection()\nprint(radius.Get(), len(radius.GetPropertyStack()))  # 4.0 2",
       "source": "practice",
       "figure": "next",
       "texts": {
@@ -408,16 +408,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
-              "`str(rayon.GetPropertyStack()[1].path.GetParentPath()) == \"/_class_Base\"`",
-              "`tailles.GetVariantNames() == [\"big\"]`",
-              "`not balle.HasAuthoredInherits()`"
+              "`radius.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
+              "`str(radius.GetPropertyStack()[1].path.GetParentPath()) == \"/_class_Base\"`",
+              "`sizes.GetVariantNames() == [\"big\"]`",
+              "`ball.HasAuthoredInherits() == False`"
             ],
             "falsehoods": [
-              "`rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
-              "`tailles.GetVariantNames() == []`",
-              "`balle.HasAuthoredInherits()`"
+              "`radius.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
+              "`sizes.GetVariantNames() == []`",
+              "`ball.HasAuthoredInherits() == True`"
             ]
           },
           "why": {
@@ -456,16 +456,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
-              "`str(rayon.GetPropertyStack()[1].path.GetParentPath()) == \"/_class_Base\"`",
-              "`tailles.GetVariantNames() == [\"big\"]`",
-              "`not balle.HasAuthoredInherits()`"
+              "`radius.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
+              "`str(radius.GetPropertyStack()[1].path.GetParentPath()) == \"/_class_Base\"`",
+              "`sizes.GetVariantNames() == [\"big\"]`",
+              "`ball.HasAuthoredInherits() == False`"
             ],
             "falsehoods": [
-              "`rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
-              "`str(rayon.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
-              "`tailles.GetVariantNames() == []`",
-              "`balle.HasAuthoredInherits()`"
+              "`radius.GetPropertyStack()[1].layer == asset.GetRootLayer()`",
+              "`str(radius.GetPropertyStack()[0].path.GetParentPath()) == \"/_class_Base\"`",
+              "`sizes.GetVariantNames() == []`",
+              "`ball.HasAuthoredInherits() == True`"
             ]
           },
           "why": {
@@ -487,8 +487,8 @@
     {
       "id": "livrps-ordre-des-arcs",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\narcs = Usd.PrimCompositionQuery(balle).GetCompositionArcs()\nprint([arc.GetArcType().displayName for arc in arcs])",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nbase = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(base).CreateRadiusAttr(6.0)\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetSpecializes().AddSpecialize(\"/_class_Base\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\nballe.GetInherits().AddInherit(\"/_class_Ball\")\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\narcs = Usd.PrimCompositionQuery(balle).GetCompositionArcs()\nprint([arc.GetArcType().displayName for arc in arcs])  # ['root', 'inherit', 'variant', 'reference', 'specialize']",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\narcs = Usd.PrimCompositionQuery(ball).GetCompositionArcs()\nprint([arc.GetArcType().displayName for arc in arcs])",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.CreateRadiusAttr(4.0)\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nclass_ball = stage.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nclass_base = stage.CreateClassPrim(\"/_class_Base\")\nUsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetSpecializes().AddSpecialize(\"/_class_Base\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nball.GetInherits().AddInherit(\"/_class_Ball\")\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\narcs = Usd.PrimCompositionQuery(ball).GetCompositionArcs()\nprint([arc.GetArcType().displayName for arc in arcs])  # ['root', 'inherit', 'variant', 'reference', 'specialize']",
       "source": "code",
       "figure": "order",
       "texts": {
@@ -514,13 +514,13 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`arcs[0].GetTargetPrimPath() == balle.GetPath()`",
+              "`arcs[0].GetTargetPrimPath() == ball.GetPath()`",
               "`arcs[3].GetTargetLayer() == asset.GetRootLayer()`",
               "`str(arcs[1].GetTargetPrimPath()) == \"/_class_Ball\"`",
               "`str(arcs[4].GetTargetPrimPath()) == \"/_class_Base\"`"
             ],
             "falsehoods": [
-              "`arcs[1].GetTargetPrimPath() == balle.GetPath()`",
+              "`arcs[1].GetTargetPrimPath() == ball.GetPath()`",
               "`arcs[2].GetTargetLayer() == asset.GetRootLayer()`",
               "`str(arcs[4].GetTargetPrimPath()) == \"/_class_Ball\"`",
               "`str(arcs[1].GetTargetPrimPath()) == \"/_class_Base\"`"
@@ -562,13 +562,13 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`arcs[0].GetTargetPrimPath() == balle.GetPath()`",
+              "`arcs[0].GetTargetPrimPath() == ball.GetPath()`",
               "`arcs[3].GetTargetLayer() == asset.GetRootLayer()`",
               "`str(arcs[1].GetTargetPrimPath()) == \"/_class_Ball\"`",
               "`str(arcs[4].GetTargetPrimPath()) == \"/_class_Base\"`"
             ],
             "falsehoods": [
-              "`arcs[1].GetTargetPrimPath() == balle.GetPath()`",
+              "`arcs[1].GetTargetPrimPath() == ball.GetPath()`",
               "`arcs[2].GetTargetLayer() == asset.GetRootLayer()`",
               "`str(arcs[4].GetTargetPrimPath()) == \"/_class_Ball\"`",
               "`str(arcs[1].GetTargetPrimPath()) == \"/_class_Base\"`"
@@ -593,8 +593,8 @@
     {
       "id": "livrps-sublayer-local",
       "level": 3,
-      "code": "from pxr import Sdf, Usd, UsdGeom\n\nanim = Sdf.Layer.CreateAnonymous(\"anim.usda\")\nstage = Usd.Stage.CreateInMemory()\nstage.GetRootLayer().subLayerPaths.append(anim.identifier)\nballe = UsdGeom.Sphere.Define(stage, \"/Set/Ball\").GetPrim()\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nstage.SetEditTarget(anim)\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(5.0)\nprint(rayon.Get())",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom\n\nanim = Sdf.Layer.CreateAnonymous(\"anim.usda\")\nstage = Usd.Stage.CreateInMemory()\nstage.GetRootLayer().subLayerPaths.append(anim.identifier)\nballe = UsdGeom.Sphere.Define(stage, \"/Set/Ball\").GetPrim()\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nstage.SetEditTarget(anim)\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(5.0)\nprint(rayon.Get())  # 5.0",
+      "code": "from pxr import Sdf, Usd, UsdGeom\n\nanim = Sdf.Layer.CreateAnonymous(\"anim.usda\")\nstage = Usd.Stage.CreateInMemory()\nstage.GetRootLayer().subLayerPaths.append(anim.identifier)\nball = UsdGeom.Sphere.Define(stage, \"/Set/Ball\").GetPrim()\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nstage.SetEditTarget(anim)\nradius = ball.GetAttribute(\"radius\")\nradius.Set(5.0)\nprint(radius.Get())",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom\n\nanim = Sdf.Layer.CreateAnonymous(\"anim.usda\")\nstage = Usd.Stage.CreateInMemory()\nstage.GetRootLayer().subLayerPaths.append(anim.identifier)\nball = UsdGeom.Sphere.Define(stage, \"/Set/Ball\").GetPrim()\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nstage.SetEditTarget(anim)\nradius = ball.GetAttribute(\"radius\")\nradius.Set(5.0)\nprint(radius.Get())  # 5.0",
       "source": "concept",
       "figure": "local",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "livrps-inherit-dans-l-asset",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nclasse = asset.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nclasse = asset.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(classe).CreateRadiusAttr(2.0)\nmodele = UsdGeom.Sphere.Define(asset, \"/Ball\")\nmodele.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")\nasset.SetDefaultPrim(modele.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Set/Ball\")\nballe.GetReferences().AddReference(asset.GetRootLayer().identifier)\ntailles = balle.GetVariantSets().AddVariantSet(\"size\")\ntailles.AddVariant(\"big\")\ntailles.SetVariantSelection(\"big\")\nwith tailles.GetVariantEditContext():\n    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get())  # 3.0",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nclass_ball = asset.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nclass_ball = asset.CreateClassPrim(\"/_class_Ball\")\nUsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)\nasset_ball = UsdGeom.Sphere.Define(asset, \"/Ball\")\nasset_ball.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")\nasset.SetDefaultPrim(asset_ball.GetPrim())\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Set/Ball\")\nball.GetReferences().AddReference(asset.GetRootLayer().identifier)\nsizes = ball.GetVariantSets().AddVariantSet(\"size\")\nsizes.AddVariant(\"big\")\nsizes.SetVariantSelection(\"big\")\nwith sizes.GetVariantEditContext():\n    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get())  # 3.0",
       "source": "practice",
       "figure": "behind",
       "texts": {

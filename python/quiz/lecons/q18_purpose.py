@@ -14,28 +14,28 @@ from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
 table = UsdGeom.Xform.Define(stage, "/Table")
-plateau = UsdGeom.Cube.Define(stage, "/Table/Top")
-pied = UsdGeom.Cylinder.Define(stage, "/Table/Leg")
-sol = UsdGeom.Cube.Define(stage, "/Ground")
+top = UsdGeom.Cube.Define(stage, "/Table/Top")
+leg = UsdGeom.Cylinder.Define(stage, "/Table/Leg")
+ground = UsdGeom.Cube.Define(stage, "/Ground")
 table.CreatePurposeAttr(UsdGeom.Tokens.render)
-pied.CreatePurposeAttr(UsdGeom.Tokens.proxy)
+leg.CreatePurposeAttr(UsdGeom.Tokens.proxy)
 """
 
-ATTRIBUT_ET_CALCUL = ENTETE + """attribut = plateau.GetPurposeAttr().Get()
-print(attribut, plateau.ComputePurpose(), pied.ComputePurpose())
+ATTRIBUT_ET_CALCUL = ENTETE + """attribute = top.GetPurposeAttr().Get()
+print(attribute, top.ComputePurpose(), leg.ComputePurpose())
 """
 
-RENDU_FINAL = ENTETE + """rendu = []
+RENDU_FINAL = ENTETE + """rendered = []
 for prim in stage.Traverse():
     purpose = UsdGeom.Imageable(prim).ComputePurpose()
     if purpose in ("default", "render"):
-        rendu.append(prim.GetName())
-print(rendu)
+        rendered.append(prim.GetName())
+print(rendered)
 """
 
 INVISIBLE = ENTETE + """table.MakeInvisible()
-attribut = plateau.GetVisibilityAttr().Get()
-print(plateau.ComputeVisibility(), attribut, plateau.ComputePurpose())
+attribute = top.GetVisibilityAttr().Get()
+print(top.ComputeVisibility(), attribute, top.ComputePurpose())
 """
 
 TROP_HAUT = """
@@ -43,16 +43,16 @@ from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
 table = UsdGeom.Xform.Define(stage, "/Table")
-plateau = UsdGeom.Cube.Define(stage, "/Table/Top")
-boite = UsdGeom.Cube.Define(stage, "/Table/Proxy")
+top = UsdGeom.Cube.Define(stage, "/Table/Top")
+proxy = UsdGeom.Cube.Define(stage, "/Table/Proxy")
 table.CreatePurposeAttr(UsdGeom.Tokens.proxy)
 
-rendu = []
+rendered = []
 for prim in stage.Traverse():
     purpose = UsdGeom.Imageable(prim).ComputePurpose()
     if prim.IsA(UsdGeom.Gprim) and purpose in ("default", "render"):
-        rendu.append(prim.GetName())
-print(rendu)  # []
+        rendered.append(prim.GetName())
+print(rendered)  # []
 """
 
 GUIDE_POUR_CACHER = """
@@ -60,10 +60,10 @@ from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
 table = UsdGeom.Xform.Define(stage, "/Table")
-plateau = UsdGeom.Cube.Define(stage, "/Table/Top")
-pied = UsdGeom.Cylinder.Define(stage, "/Table/Leg")
-pied.CreatePurposeAttr(UsdGeom.Tokens.guide)
-print(pied.ComputeVisibility(), pied.ComputePurpose())  # inherited guide
+top = UsdGeom.Cube.Define(stage, "/Table/Top")
+leg = UsdGeom.Cylinder.Define(stage, "/Table/Leg")
+leg.CreatePurposeAttr(UsdGeom.Tokens.guide)
+print(leg.ComputeVisibility(), leg.ComputePurpose())  # inherited guide
 """
 
 QUESTIONS = [
@@ -216,15 +216,15 @@ QUESTIONS = [
         decoys=["render render proxy", "default default proxy", "render render render", "default render render", "proxy render proxy", "default proxy proxy", "render default proxy"],
         truths=[
             'table.ComputePurpose() == "render"',
-            'pied.GetPurposeAttr().Get() == "proxy"',
-            'sol.ComputePurpose() == "default"',
-            'not plateau.GetPurposeAttr().HasAuthoredValue()',
+            'leg.GetPurposeAttr().Get() == "proxy"',
+            'ground.ComputePurpose() == "default"',
+            'not top.GetPurposeAttr().HasAuthoredValue()',
         ],
         falsehoods=[
             'table.ComputePurpose() == "default"',
-            'pied.GetPurposeAttr().Get() == "render"',
-            'sol.ComputePurpose() == "render"',
-            'plateau.GetPurposeAttr().HasAuthoredValue()',
+            'leg.GetPurposeAttr().Get() == "render"',
+            'ground.ComputePurpose() == "render"',
+            'top.GetPurposeAttr().HasAuthoredValue()',
         ],
         fr=dict(
             **API["fr"],
@@ -275,15 +275,15 @@ QUESTIONS = [
             "['Top', 'Leg', 'Ground']",
         ],
         truths=[
-            'pied.ComputePurpose() == "proxy"',
-            'plateau.ComputePurpose() == "render"',
-            'sol.ComputePurpose() == "default"',
+            'leg.ComputePurpose() == "proxy"',
+            'top.ComputePurpose() == "render"',
+            'ground.ComputePurpose() == "default"',
             'table.ComputePurpose() == "render"',
         ],
         falsehoods=[
-            'pied.ComputePurpose() == "render"',
-            'plateau.ComputePurpose() == "default"',
-            'sol.ComputePurpose() == "render"',
+            'leg.ComputePurpose() == "render"',
+            'top.ComputePurpose() == "default"',
+            'ground.ComputePurpose() == "render"',
             'table.ComputePurpose() == "proxy"',
         ],
         fr=dict(
@@ -335,15 +335,15 @@ QUESTIONS = [
             "invisible inherited proxy",
         ],
         truths=[
-            'pied.ComputeVisibility() == "invisible"',
-            'pied.ComputePurpose() == "proxy"',
-            'sol.ComputeVisibility() == "inherited"',
+            'leg.ComputeVisibility() == "invisible"',
+            'leg.ComputePurpose() == "proxy"',
+            'ground.ComputeVisibility() == "inherited"',
             'table.GetVisibilityAttr().Get() == "invisible"',
         ],
         falsehoods=[
-            'pied.ComputeVisibility() == "inherited"',
-            'pied.ComputePurpose() == "default"',
-            'sol.ComputeVisibility() == "invisible"',
+            'leg.ComputeVisibility() == "inherited"',
+            'leg.ComputePurpose() == "default"',
+            'ground.ComputeVisibility() == "invisible"',
             'table.GetVisibilityAttr().Get() == "inherited"',
         ],
         fr=dict(
@@ -386,7 +386,7 @@ QUESTIONS = [
         source="practice",
         figure="received",
         code=TROP_HAUT.replace("  # []", ""),
-        checks=['plateau.ComputePurpose() == "proxy"', 'boite.ComputePurpose() == "proxy"', 'rendu == []', 'table.ComputeVisibility() == "inherited"'],
+        checks=['top.ComputePurpose() == "proxy"', 'proxy.ComputePurpose() == "proxy"', 'rendered == []', 'table.ComputeVisibility() == "inherited"'],
         explanation_code=TROP_HAUT,
         fr=statements(
             context="Le script veut donner à Table une version légère, le Cube Proxy. Le rendu final, qui dessine default et render, ne montre plus rien de Table.",
@@ -437,7 +437,7 @@ QUESTIONS = [
         source="code",
         figure="hidden",
         code=GUIDE_POUR_CACHER.replace("  # inherited guide", ""),
-        checks=['pied.ComputeVisibility() == "inherited"', 'pied.ComputePurpose() == "guide"', 'plateau.ComputePurpose() == "default"', 'not pied.GetVisibilityAttr().HasAuthoredValue()'],
+        checks=['leg.ComputeVisibility() == "inherited"', 'leg.ComputePurpose() == "guide"', 'top.ComputePurpose() == "default"', 'not leg.GetVisibilityAttr().HasAuthoredValue()'],
         explanation_code=GUIDE_POUR_CACHER,
         fr=statements(
             context="Le script veut cacher Leg dans chaque outil. Dans usdview, Leg réapparaît dès que Guide est coché dans Display Purposes.",

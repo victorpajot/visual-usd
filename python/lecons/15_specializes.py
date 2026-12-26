@@ -14,7 +14,7 @@ in_asset = [tall_body.GetAttribute("height").Get(), tall_body.GetAttribute("radi
 print(in_asset)  # [3.0, 0.75]
 asset.Save()
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 

@@ -13,9 +13,9 @@ ENTETE = """
 from pxr import Sdf, Usd, UsdGeom, UsdShade
 
 stage = Usd.Stage.CreateInMemory()
-voiture = UsdGeom.Xform.Define(stage, "/Car").GetPrim()
-caisse = UsdGeom.Cube.Define(stage, "/Car/Body").GetPrim()
-roue = UsdGeom.Sphere.Define(stage, "/Car/Wheel").GetPrim()
+car = UsdGeom.Xform.Define(stage, "/Car").GetPrim()
+body = UsdGeom.Cube.Define(stage, "/Car/Body").GetPrim()
+wheel = UsdGeom.Sphere.Define(stage, "/Car/Wheel").GetPrim()
 paint = UsdShade.Material.Define(stage, "/Car/Looks/Paint")
 rubber = UsdShade.Material.Define(stage, "/Car/Looks/Rubber")
 shader = UsdShade.Shader.Define(stage, "/Car/Looks/Paint/Surface")
@@ -24,39 +24,39 @@ shader.CreateIdAttr("UsdPreviewSurface")
 
 MATERIAL_DE = """
 
-def material_de(prim):
+def material_of(prim):
     api = UsdShade.MaterialBindingAPI(prim)
     return api.ComputeBoundMaterial()[0].GetPrim().GetName()
 
 """
 
-INPUT = ENTETE + """couleur = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
-couleur.Set((1, 0, 0))
-print(couleur.GetFullName(), couleur.GetBaseName())
+INPUT = ENTETE + """color = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
+color.Set((1, 0, 0))
+print(color.GetFullName(), color.GetBaseName())
 """
 
-SOURCE = ENTETE + """sortie = paint.CreateSurfaceOutput()
-avant = bool(paint.ComputeSurfaceSource()[0])
-sortie.ConnectToSource(shader.ConnectableAPI(), "surface")
+SOURCE = ENTETE + """output = paint.CreateSurfaceOutput()
+before = bool(paint.ComputeSurfaceSource()[0])
+output.ConnectToSource(shader.ConnectableAPI(), "surface")
 source = paint.ComputeSurfaceSource()[0]
-print(avant, source.GetPrim().GetName())
+print(before, source.GetPrim().GetName())
 """
 
-HERITAGE = ENTETE + MATERIAL_DE + """UsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)
-UsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)
-print(material_de(caisse), material_de(roue))
+HERITAGE = ENTETE + MATERIAL_DE + """UsdShade.MaterialBindingAPI.Apply(car).Bind(paint)
+UsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)
+print(material_of(body), material_of(wheel))
 """
 
-SANS_CONNEXION = ENTETE + """couleur = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
-couleur.Set((1, 0, 0))
-UsdShade.MaterialBindingAPI.Apply(caisse).Bind(paint)
+SANS_CONNEXION = ENTETE + """color = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
+color.Set((1, 0, 0))
+UsdShade.MaterialBindingAPI.Apply(body).Bind(paint)
 source = paint.ComputeSurfaceSource()[0]
 print(bool(source))  # False
 """
 
-ENFANT = ENTETE + MATERIAL_DE + """UsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)
-UsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)
-print(material_de(roue))  # Rubber
+ENFANT = ENTETE + MATERIAL_DE + """UsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)
+UsdShade.MaterialBindingAPI.Apply(car).Bind(paint)
+print(material_of(wheel))  # Rubber
 """
 
 QUESTIONS = [
@@ -269,14 +269,14 @@ QUESTIONS = [
         decoys=["True Surface", "False Paint", "True Paint", "False Looks", "True Looks", "False Material", "True Material"],
         truths=[
             'source.GetPath() == shader.GetPath()',
-            'sortie.GetFullName() == "outputs:surface"',
-            'len(sortie.GetAttr().GetConnections()) == 1',
+            'output.GetFullName() == "outputs:surface"',
+            'len(output.GetAttr().GetConnections()) == 1',
             'shader.GetPrim().HasAttribute("outputs:surface")',
         ],
         falsehoods=[
             'source.GetPath() == paint.GetPath()',
-            'sortie.GetFullName() == "inputs:surface"',
-            'len(sortie.GetAttr().GetConnections()) == 2',
+            'output.GetFullName() == "inputs:surface"',
+            'len(output.GetAttr().GetConnections()) == 2',
             'paint.GetPrim().HasAttribute("inputs:surface")',
         ],
         fr=dict(
@@ -320,16 +320,16 @@ QUESTIONS = [
         code=HERITAGE,
         decoys=["Paint Paint", "Rubber Rubber", "Rubber Paint", "None Rubber", "Paint None", "None Paint", "None None"],
         truths=[
-            'material_de(voiture) == "Paint"',
-            'roue.HasRelationship("material:binding")',
-            'voiture.HasRelationship("material:binding")',
-            'not caisse.HasRelationship("material:binding")',
+            'material_of(car) == "Paint"',
+            'wheel.HasRelationship("material:binding")',
+            'car.HasRelationship("material:binding")',
+            'not body.HasRelationship("material:binding")',
         ],
         falsehoods=[
-            'material_de(voiture) == "Rubber"',
-            'caisse.HasRelationship("material:binding")',
-            'not roue.HasRelationship("material:binding")',
-            'not voiture.HasRelationship("material:binding")',
+            'material_of(car) == "Rubber"',
+            'body.HasRelationship("material:binding")',
+            'not wheel.HasRelationship("material:binding")',
+            'not car.HasRelationship("material:binding")',
         ],
         fr=dict(
             **API["fr"],
@@ -371,7 +371,7 @@ QUESTIONS = [
         source="code",
         figure="wires",
         code=SANS_CONNEXION.replace("  # False", ""),
-        checks=['not source', 'caisse.HasRelationship("material:binding")', 'len(shader.GetInputs()) == 1', 'not paint.GetSurfaceOutput().GetAttr().HasAuthoredConnections() if paint.GetSurfaceOutput() else True'],
+        checks=['not source', 'body.HasRelationship("material:binding")', 'len(shader.GetInputs()) == 1', 'not paint.GetSurfaceOutput().GetAttr().HasAuthoredConnections() if paint.GetSurfaceOutput() else True'],
         explanation_code=SANS_CONNEXION,
         fr=statements(
             context="Le script règle le shader et relie Body au material. Le material n'a pourtant pas de shader de surface.",
@@ -422,7 +422,7 @@ QUESTIONS = [
         source="practice",
         figure="bound",
         code=ENFANT.replace("  # Rubber", ""),
-        checks=['material_de(roue) == "Rubber"', 'material_de(caisse) == "Paint"', 'roue.HasRelationship("material:binding")', 'voiture.HasRelationship("material:binding")'],
+        checks=['material_of(wheel) == "Rubber"', 'material_of(body) == "Paint"', 'wheel.HasRelationship("material:binding")', 'car.HasRelationship("material:binding")'],
         explanation_code=ENFANT,
         fr=statements(
             context="Le script relie Wheel à Rubber, puis la voiture entière à Paint. Wheel garde pourtant Rubber.",

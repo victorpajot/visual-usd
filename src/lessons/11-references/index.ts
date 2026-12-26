@@ -296,7 +296,7 @@ export const lesson: LessonModule = {
         { title: 'Deux tonneaux, un fichier', text: 'Barrel2 référence le même fichier, puis change de couleur.', worked: 'twoBarrels' },
       ],
       code:
-        "`prim.GetReferences()` rend l'objet qui gère la liste de {{terme:reference}} du {{or:prim}}. `AddReference(fichier)` en ajoute une vers le {{terme:default prim}} du fichier ; `AddReference(fichier, path)` vise le prim de ce path.\n\nLe nom du fichier se lit depuis le dossier du layer qui l'écrit : `assets/barrel.usda` est cherché à côté de `shot.usda`.\n\n`stage.SetDefaultPrim(prim)` écrit le default prim dans le root layer du stage. `prim.GetPrimStack()` rend les prim specs qui composent le prim, du plus fort au plus faible : ici celui du plan, puis celui de l'asset.",
+        "`prim.GetReferences()` rend l'objet qui gère la liste de {{terme:reference}} du {{or:prim}}. `AddReference(file)` en ajoute une vers le {{terme:default prim}} du fichier ; `AddReference(file, path)` vise le prim de ce path.\n\nLe nom du fichier se lit depuis le dossier du layer qui l'écrit : `assets/barrel.usda` est cherché à côté de `shot.usda`.\n\n`stage.SetDefaultPrim(prim)` écrit le default prim dans le root layer du stage. `prim.GetPrimStack()` rend les prim specs qui composent le prim, du plus fort au plus faible : ici celui du plan, puis celui de l'asset.",
       render:
         "Barrel2 et son Body sont choisis : le cadre « Dans les layers » montre l'`over` du plan, puis le `def` de `assets/barrel.usda`. Touche `Clear()` sur la couleur : l'opinion du plan disparaît, celle de l'asset revient. Change `radius` : le plan écrit une opinion de plus, l'asset ne bouge pas.",
       backstage:

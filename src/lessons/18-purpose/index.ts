@@ -277,7 +277,7 @@ export const lesson: LessonModule = {
         { title: 'Qui dessine quoi', text: 'Le même plan, vu par des outils qui ne demandent pas les mêmes purposes.', worked: 'whoDrawsWhat' },
       ],
       code:
-        "`UsdGeom.Imageable(prim)` donne accès à `purpose` et à `visibility` ; `UsdGeom.Imageable.Get(stage, path)` fait de même à partir d'un path. `CreatePurposeAttr(valeur)` écrit le purpose, `GetPurposeAttr().Get()` lit l'attribut du {{or:prim}}, `ComputePurpose()` compte aussi ses ancêtres.\n\nLes noms sont dans `UsdGeom.Tokens` : `render`, `proxy`, `guide`, et `default_` avec un tiret bas.\n\n`MakeInvisible()` et `MakeVisible()` écrivent la visibility ; `ComputeVisibility()` la calcule, ancêtres compris.",
+        "`UsdGeom.Imageable(prim)` donne accès à `purpose` et à `visibility` ; `UsdGeom.Imageable.Get(stage, path)` fait de même à partir d'un path. `CreatePurposeAttr(value)` écrit le purpose, `GetPurposeAttr().Get()` lit l'attribut du {{or:prim}}, `ComputePurpose()` compte aussi ses ancêtres.\n\nLes noms sont dans `UsdGeom.Tokens` : `render`, `proxy`, `guide`, et `default_` avec un tiret bas.\n\n`MakeInvisible()` et `MakeVisible()` écrivent la visibility ; `ComputeVisibility()` la calcule, ancêtres compris.",
       render:
         "La vue dessine `default` et `proxy`, comme usdview à l'ouverture : l'arbre est une boîte. Sous la vue, coche `render` et décoche `proxy`. Proxy est choisi : change son purpose dans le tableau.",
       backstage:

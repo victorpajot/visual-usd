@@ -13,8 +13,8 @@ SPEC = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-balle.GetAttribute("radius").Set(2.0)
+ball = stage.DefinePrim("/Ball", "Sphere")
+ball.GetAttribute("radius").Set(2.0)
 spec = stage.GetRootLayer().GetPrimAtPath("/Ball")
 print(sorted(spec.attributes.keys()))
 """
@@ -23,41 +23,41 @@ SOURCE = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-caisse = stage.DefinePrim("/Crate", "Cube")
-taille = caisse.GetAttribute("size")
-avant = taille.GetResolveInfo().GetSource()
-taille.Set(2.0)
-apres = taille.GetResolveInfo().GetSource()
-print(avant == apres, taille.Get())
+crate = stage.DefinePrim("/Crate", "Cube")
+size = crate.GetAttribute("size")
+before = size.GetResolveInfo().GetSource()
+size.Set(2.0)
+after = size.GetResolveInfo().GetSource()
+print(before == after, size.Get())
 """
 
 PAR_SDF = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-caisse = stage.DefinePrim("/Crate", "Cube")
-caisse.GetAttribute("size").Set(3.0)
+crate = stage.DefinePrim("/Crate", "Cube")
+crate.GetAttribute("size").Set(3.0)
 spec = stage.GetRootLayer().GetPrimAtPath("/Crate")
 spec.attributes["size"].default = 5.0
-print(caisse.GetAttribute("size").Get())
+print(crate.GetAttribute("size").Get())
 """
 
 ABSENT_DU_TEXTE = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-texte = stage.GetRootLayer().ExportToString()
-print("radius" in texte)  # False
+ball = stage.DefinePrim("/Ball", "Sphere")
+text = stage.GetRootLayer().ExportToString()
+print("radius" in text)  # False
 """
 
 ABSENT_DU_SPEC = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
+ball = stage.DefinePrim("/Ball", "Sphere")
 spec = stage.GetRootLayer().GetPrimAtPath("/Ball")
-print("radius" in spec.attributes, balle.HasAttribute("radius"))  # False True
+print("radius" in spec.attributes, ball.HasAttribute("radius"))  # False True
 """
 
 QUESTIONS = [
@@ -217,14 +217,14 @@ QUESTIONS = [
         truths=[
             'spec.typeName == "Sphere"',
             'spec.attributes["radius"].default == 2.0',
-            'balle.GetAttribute("visibility").Get() == "inherited"',
-            'len(balle.GetAttributes()) > len(spec.attributes)',
+            'ball.GetAttribute("visibility").Get() == "inherited"',
+            'len(ball.GetAttributes()) > len(spec.attributes)',
         ],
         falsehoods=[
             'spec.name == "Sphere"',
             'spec.attributes["radius"].default == 1.0',
             '"visibility" in spec.attributes',
-            'len(balle.GetAttributes()) == len(spec.attributes)',
+            'len(ball.GetAttributes()) == len(spec.attributes)',
         ],
         fr=dict(
             **API["fr"],
@@ -267,16 +267,16 @@ QUESTIONS = [
         code=SOURCE,
         decoys=["True 2.0", "False 1.0", "True 1.0", "False None", "True None", "False 4.0", "True 4.0"],
         truths=[
-            'avant == Usd.ResolveInfoSourceFallback',
-            'apres == Usd.ResolveInfoSourceDefault',
-            'taille.HasAuthoredValue() == True',
-            'taille.GetNumTimeSamples() == 0',
+            'before == Usd.ResolveInfoSourceFallback',
+            'after == Usd.ResolveInfoSourceDefault',
+            'size.HasAuthoredValue() == True',
+            'size.GetNumTimeSamples() == 0',
         ],
         falsehoods=[
-            'avant == Usd.ResolveInfoSourceDefault',
-            'apres == Usd.ResolveInfoSourceFallback',
-            'taille.HasAuthoredValue() == False',
-            'taille.GetNumTimeSamples() == 1',
+            'before == Usd.ResolveInfoSourceDefault',
+            'after == Usd.ResolveInfoSourceFallback',
+            'size.HasAuthoredValue() == False',
+            'size.GetNumTimeSamples() == 1',
         ],
         fr=dict(
             **API["fr"],
@@ -323,13 +323,13 @@ QUESTIONS = [
             'spec.typeName == "Cube"',
             'len(spec.attributes) == 1',
             'spec.attributes["size"].default == 5.0',
-            'caisse.GetAttribute("size").HasAuthoredValue() == True',
+            'crate.GetAttribute("size").HasAuthoredValue() == True',
         ],
         falsehoods=[
             'spec.typeName == "Crate"',
             'len(spec.attributes) == 2',
             'spec.attributes["size"].default == 3.0',
-            'caisse.GetAttribute("size").HasAuthoredValue() == False',
+            'crate.GetAttribute("size").HasAuthoredValue() == False',
         ],
         fr=dict(
             **API["fr"],
@@ -371,7 +371,7 @@ QUESTIONS = [
         source="practice",
         figure="opinionThenFallback",
         code=ABSENT_DU_TEXTE.replace("  # False", ""),
-        checks=['"radius" not in texte', 'balle.GetAttribute("radius").Get() == 1.0', 'not balle.GetAttribute("radius").HasAuthoredValue()'],
+        checks=['"radius" not in text', 'ball.GetAttribute("radius").Get() == 1.0', 'not ball.GetAttribute("radius").HasAuthoredValue()'],
         explanation_code=ABSENT_DU_TEXTE,
         fr=statements(
             context="Le graphiste ouvre le fichier dans un éditeur de texte pour changer le rayon de `Ball`. Il ne trouve aucune ligne `radius`, alors que `Ball` a bien un rayon dans la vue 3D.",
@@ -392,7 +392,7 @@ QUESTIONS = [
                 "ExportToString rend les prims du layer et laisse de côté leurs attributs.",
             ],
             card="Le texte d'un {{ciel:layer}} ne montre que ses opinions. Une {{rose:valeur}} qui vient du fallback du schéma n'a pas de ligne dans le fichier.",
-            explanation="Personne n'a écrit le rayon de `Ball` : le {{ciel:layer}} n'a pas d'opinion, donc pas de ligne `radius`. La vue 3D dessine quand même la sphère, avec le fallback du schéma Sphere. Pour changer le rayon, il suffit d'ajouter l'opinion : `balle.GetAttribute(\"radius\").Set(2.0)`, ou la ligne `double radius = 2` dans le fichier.",
+            explanation="Personne n'a écrit le rayon de `Ball` : le {{ciel:layer}} n'a pas d'opinion, donc pas de ligne `radius`. La vue 3D dessine quand même la sphère, avec le fallback du schéma Sphere. Pour changer le rayon, il suffit d'ajouter l'opinion : `ball.GetAttribute(\"radius\").Set(2.0)`, ou la ligne `double radius = 2` dans le fichier.",
         ),
         en=statements(
             context="The artist opens the file in a text editor to change the radius of `Ball`. They find no `radius` line, although `Ball` does have a radius in the 3D view.",
@@ -413,7 +413,7 @@ QUESTIONS = [
                 "ExportToString returns the prims of the layer and skips their attributes.",
             ],
             card="The text of a {{ciel:layer}} shows nothing but its opinions. A {{rose:value}} that comes from the fallback of the schema has no line in the file.",
-            explanation="Nobody wrote the radius of `Ball`: the {{ciel:layer}} has no opinion, so no `radius` line. The 3D view still draws the sphere, with the fallback of the Sphere schema. To change the radius, add the opinion: `balle.GetAttribute(\"radius\").Set(2.0)`, or the line `double radius = 2` in the file.",
+            explanation="Nobody wrote the radius of `Ball`: the {{ciel:layer}} has no opinion, so no `radius` line. The 3D view still draws the sphere, with the fallback of the Sphere schema. To change the radius, add the opinion: `ball.GetAttribute(\"radius\").Set(2.0)`, or the line `double radius = 2` in the file.",
         ),
     ),
     question(
@@ -422,7 +422,7 @@ QUESTIONS = [
         source="practice",
         figure="usdAndSdf",
         code=ABSENT_DU_SPEC.replace("  # False True", ""),
-        checks=['"radius" not in spec.attributes', 'balle.HasAttribute("radius")', 'spec.typeName == "Sphere"'],
+        checks=['"radius" not in spec.attributes', 'ball.HasAttribute("radius")', 'spec.typeName == "Sphere"'],
         explanation_code=ABSENT_DU_SPEC,
         fr=statements(
             context="Le graphiste demande le rayon au prim spec de `Ball` : le spec ne connaît pas `radius`. Le prim du stage, lui, le connaît.",
@@ -443,7 +443,7 @@ QUESTIONS = [
                 "Un `Set` sur `radius` l'écrirait dans le schéma et non dans le layer.",
             ],
             card="Le prim spec répond pour son {{ciel:layer}} : il ne connaît que les {{orange:attributs}} écrits. Le {{or:prim}} du stage ajoute ceux de son schéma.",
-            explanation="`DefinePrim` a écrit une seule opinion : `def Sphere \"Ball\"`. Le prim spec porte donc un {{violet:type}} et aucun {{orange:attribut}}. Le {{or:prim}} du stage, lui, sait qu'une Sphere a un `radius` : son schéma l'apporte, avec un fallback. Après `balle.GetAttribute(\"radius\").Set(2.0)`, le prim spec le porterait aussi.",
+            explanation="`DefinePrim` a écrit une seule opinion : `def Sphere \"Ball\"`. Le prim spec porte donc un {{violet:type}} et aucun {{orange:attribut}}. Le {{or:prim}} du stage, lui, sait qu'une Sphere a un `radius` : son schéma l'apporte, avec un fallback. Après `ball.GetAttribute(\"radius\").Set(2.0)`, le prim spec le porterait aussi.",
         ),
         en=statements(
             context="The artist asks the prim spec of `Ball` for the radius: the spec does not know `radius`. The prim of the stage does.",
@@ -464,7 +464,7 @@ QUESTIONS = [
                 "A `Set` on `radius` would write it in the schema and not in the layer.",
             ],
             card="The prim spec answers for its {{ciel:layer}}: it only knows the {{orange:attributes}} written. The {{or:prim}} of the stage adds those of its schema.",
-            explanation="`DefinePrim` wrote a single opinion: `def Sphere \"Ball\"`. So the prim spec holds a {{violet:type}} and no {{orange:attribute}}. The {{or:prim}} of the stage knows that a Sphere has a `radius`: its schema brings it, with a fallback. After `balle.GetAttribute(\"radius\").Set(2.0)`, the prim spec would hold it too.",
+            explanation="`DefinePrim` wrote a single opinion: `def Sphere \"Ball\"`. So the prim spec holds a {{violet:type}} and no {{orange:attribute}}. The {{or:prim}} of the stage knows that a Sphere has a `radius`: its schema brings it, with a fallback. After `ball.GetAttribute(\"radius\").Set(2.0)`, the prim spec would hold it too.",
         ),
     ),
 ]

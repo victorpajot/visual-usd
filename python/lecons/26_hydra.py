@@ -1,7 +1,7 @@
 from pxr import Sdf, Usd, UsdGeom
 from pxr import UsdLux, UsdRender, UsdShade
 
-#fr Open(fichier) rend le stage de shot.usda : la
+#fr Open(file) rend le stage de shot.usda : la
 #fr scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the
 #en scene the previous lesson left.

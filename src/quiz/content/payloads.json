@@ -275,8 +275,8 @@
     {
       "id": "payloads-apres-unload",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\nprint(copie.IsLoaded(), copie.GetTypeName() == \"\", len(copie.GetChildren()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\nprint(copie.IsLoaded(), copie.GetTypeName() == \"\", len(copie.GetChildren()))  # False True 0",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\nprint(tree1.IsLoaded(), tree1.GetTypeName() == \"\", len(tree1.GetChildren()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\nprint(tree1.IsLoaded(), tree1.GetTypeName() == \"\", len(tree1.GetChildren()))  # False True 0",
       "source": "practice",
       "figure": "unloadedPrim",
       "texts": {
@@ -302,15 +302,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`copie.IsValid() and copie.IsDefined()`",
-              "`copie.HasAuthoredPayloads()`",
-              "`len(copie.GetPrimStack()) == 1`",
+              "`tree1.IsValid() and tree1.IsDefined()`",
+              "`tree1.HasAuthoredPayloads()`",
+              "`len(tree1.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 1`"
             ],
             "falsehoods": [
-              "`copie.IsValid() and copie.IsLoaded()`",
-              "`not copie.HasAuthoredPayloads()`",
-              "`len(copie.GetPrimStack()) == 2`",
+              "`tree1.IsValid() and tree1.IsLoaded()`",
+              "`not tree1.HasAuthoredPayloads()`",
+              "`len(tree1.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 2`"
             ]
           },
@@ -350,15 +350,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`copie.IsValid() and copie.IsDefined()`",
-              "`copie.HasAuthoredPayloads()`",
-              "`len(copie.GetPrimStack()) == 1`",
+              "`tree1.IsValid() and tree1.IsDefined()`",
+              "`tree1.HasAuthoredPayloads()`",
+              "`len(tree1.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 1`"
             ],
             "falsehoods": [
-              "`copie.IsValid() and copie.IsLoaded()`",
-              "`not copie.HasAuthoredPayloads()`",
-              "`len(copie.GetPrimStack()) == 2`",
+              "`tree1.IsValid() and tree1.IsLoaded()`",
+              "`not tree1.HasAuthoredPayloads()`",
+              "`len(tree1.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 2`"
             ]
           },
@@ -381,8 +381,8 @@
     {
       "id": "payloads-opinions-du-plan",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nUsdGeom.Xformable(copie).AddTranslateOp().Set((4, 0, 0))\nstage.Unload(\"/Set/Tree1\")\nplace = copie.GetAttribute(\"xformOp:translate\").Get()\nprint(place, copie.HasAuthoredPayloads(), len(copie.GetPrimStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nUsdGeom.Xformable(copie).AddTranslateOp().Set((4, 0, 0))\nstage.Unload(\"/Set/Tree1\")\nplace = copie.GetAttribute(\"xformOp:translate\").Get()\nprint(place, copie.HasAuthoredPayloads(), len(copie.GetPrimStack()))  # (4, 0, 0) True 1",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nUsdGeom.Xformable(tree1).AddTranslateOp().Set((4, 0, 0))\nstage.Unload(\"/Set/Tree1\")\nposition = tree1.GetAttribute(\"xformOp:translate\").Get()\nprint(position, tree1.HasAuthoredPayloads(), len(tree1.GetPrimStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nUsdGeom.Xformable(tree1).AddTranslateOp().Set((4, 0, 0))\nstage.Unload(\"/Set/Tree1\")\nposition = tree1.GetAttribute(\"xformOp:translate\").Get()\nprint(position, tree1.HasAuthoredPayloads(), len(tree1.GetPrimStack()))  # (4, 0, 0) True 1",
       "source": "practice",
       "figure": "unloadedPrim",
       "texts": {
@@ -409,16 +409,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`copie.GetTypeName() == \"\"`",
-              "`copie.IsLoaded() == False`",
-              "`len(copie.GetAttributes()) == 2`",
-              "`len(copie.GetChildren()) == 0`"
+              "`tree1.GetTypeName() == \"\"`",
+              "`tree1.IsLoaded() == False`",
+              "`len(tree1.GetAttributes()) == 2`",
+              "`len(tree1.GetChildren()) == 0`"
             ],
             "falsehoods": [
-              "`copie.GetTypeName() == \"Xform\"`",
-              "`copie.IsLoaded() == True`",
-              "`len(copie.GetAttributes()) == 0`",
-              "`len(copie.GetChildren()) == 1`"
+              "`tree1.GetTypeName() == \"Xform\"`",
+              "`tree1.IsLoaded() == True`",
+              "`len(tree1.GetAttributes()) == 0`",
+              "`len(tree1.GetChildren()) == 1`"
             ]
           },
           "why": {
@@ -458,16 +458,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`copie.GetTypeName() == \"\"`",
-              "`copie.IsLoaded() == False`",
-              "`len(copie.GetAttributes()) == 2`",
-              "`len(copie.GetChildren()) == 0`"
+              "`tree1.GetTypeName() == \"\"`",
+              "`tree1.IsLoaded() == False`",
+              "`len(tree1.GetAttributes()) == 2`",
+              "`len(tree1.GetChildren()) == 0`"
             ],
             "falsehoods": [
-              "`copie.GetTypeName() == \"Xform\"`",
-              "`copie.IsLoaded() == True`",
-              "`len(copie.GetAttributes()) == 0`",
-              "`len(copie.GetChildren()) == 1`"
+              "`tree1.GetTypeName() == \"Xform\"`",
+              "`tree1.IsLoaded() == True`",
+              "`len(tree1.GetAttributes()) == 0`",
+              "`len(tree1.GetChildren()) == 1`"
             ]
           },
           "why": {
@@ -489,8 +489,8 @@
     {
       "id": "payloads-load-none",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\ntonneau = stage.DefinePrim(\"/Set/Barrel1\")\ntonneau.GetReferences().AddReference(asset.GetRootLayer().identifier)\nleger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\narbre_leger = leger.GetPrimAtPath(\"/Set/Tree1\")\ntonneau_leger = leger.GetPrimAtPath(\"/Set/Barrel1\")\nprint(len(arbre_leger.GetChildren()), len(tonneau_leger.GetChildren()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\ntonneau = stage.DefinePrim(\"/Set/Barrel1\")\ntonneau.GetReferences().AddReference(asset.GetRootLayer().identifier)\nleger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\narbre_leger = leger.GetPrimAtPath(\"/Set/Tree1\")\ntonneau_leger = leger.GetPrimAtPath(\"/Set/Barrel1\")\nprint(len(arbre_leger.GetChildren()), len(tonneau_leger.GetChildren()))  # 0 1",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nunloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\nunloaded_tree = unloaded.GetPrimAtPath(\"/Set/Tree1\")\nunloaded_barrel = unloaded.GetPrimAtPath(\"/Set/Barrel1\")\nprint(len(unloaded_tree.GetChildren()), len(unloaded_barrel.GetChildren()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nunloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\nunloaded_tree = unloaded.GetPrimAtPath(\"/Set/Tree1\")\nunloaded_barrel = unloaded.GetPrimAtPath(\"/Set/Barrel1\")\nprint(len(unloaded_tree.GetChildren()), len(unloaded_barrel.GetChildren()))  # 0 1",
       "source": "practice",
       "figure": "stageState",
       "texts": {
@@ -516,20 +516,20 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(list(leger.Traverse())) == 3`",
+              "`len(list(unloaded.Traverse())) == 3`",
               "`len(list(stage.Traverse())) == 5`",
-              "`len(leger.FindLoadable()) == 1`",
-              "`tonneau_leger.IsLoaded() == True`"
+              "`len(unloaded.FindLoadable()) == 1`",
+              "`unloaded_barrel.IsLoaded() == True`"
             ],
             "falsehoods": [
-              "`len(list(leger.Traverse())) == 5`",
+              "`len(list(unloaded.Traverse())) == 5`",
               "`len(list(stage.Traverse())) == 3`",
-              "`len(leger.FindLoadable()) == 0`",
-              "`arbre_leger.IsLoaded() == True`"
+              "`len(unloaded.FindLoadable()) == 0`",
+              "`unloaded_tree.IsLoaded() == True`"
             ]
           },
           "why": {
-            "prompt": "Pourquoi `Barrel1` garde-t-il son enfant dans le stage `leger` ?",
+            "prompt": "Pourquoi `Barrel1` garde-t-il son enfant dans le stage `unloaded` ?",
             "answer": "Barrel1 porte une reference et LoadNone laisse les references chargées.",
             "decoys": [
               "Barrel1 a été créé après Tree1 dans le plan.",
@@ -564,20 +564,20 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(list(leger.Traverse())) == 3`",
+              "`len(list(unloaded.Traverse())) == 3`",
               "`len(list(stage.Traverse())) == 5`",
-              "`len(leger.FindLoadable()) == 1`",
-              "`tonneau_leger.IsLoaded() == True`"
+              "`len(unloaded.FindLoadable()) == 1`",
+              "`unloaded_barrel.IsLoaded() == True`"
             ],
             "falsehoods": [
-              "`len(list(leger.Traverse())) == 5`",
+              "`len(list(unloaded.Traverse())) == 5`",
               "`len(list(stage.Traverse())) == 3`",
-              "`len(leger.FindLoadable()) == 0`",
-              "`arbre_leger.IsLoaded() == True`"
+              "`len(unloaded.FindLoadable()) == 0`",
+              "`unloaded_tree.IsLoaded() == True`"
             ]
           },
           "why": {
-            "prompt": "Why does `Barrel1` keep its child in the `leger` stage?",
+            "prompt": "Why does `Barrel1` keep its child in the `unloaded` stage?",
             "answer": "Barrel1 holds a reference and LoadNone leaves references loaded.",
             "decoys": [
               "Barrel1 was created after Tree1 in the shot.",
@@ -595,8 +595,8 @@
     {
       "id": "payloads-etat-non-ecrit",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\ntexte = stage.GetRootLayer().ExportToString()\nautre = Usd.Stage.Open(stage.GetRootLayer())\nprint(copie.IsLoaded(), autre.GetPrimAtPath(\"/Set/Tree1\").IsLoaded())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\ntexte = stage.GetRootLayer().ExportToString()\nautre = Usd.Stage.Open(stage.GetRootLayer())\nprint(copie.IsLoaded(), autre.GetPrimAtPath(\"/Set/Tree1\").IsLoaded())  # False True",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\ntext = stage.GetRootLayer().ExportToString()\nother = Usd.Stage.Open(stage.GetRootLayer())\nprint(tree1.IsLoaded(), other.GetPrimAtPath(\"/Set/Tree1\").IsLoaded())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Tree1\")\ntext = stage.GetRootLayer().ExportToString()\nother = Usd.Stage.Open(stage.GetRootLayer())\nprint(tree1.IsLoaded(), other.GetPrimAtPath(\"/Set/Tree1\").IsLoaded())  # False True",
       "source": "practice",
       "figure": "stageState",
       "texts": {
@@ -689,8 +689,8 @@
     {
       "id": "payloads-enfant-invalide",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nleger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\nfeuillage = leger.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(feuillage.IsValid())\nleger.Load(\"/Set/Tree1\")\nfeuillage = leger.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(feuillage.GetAttribute(\"height\").Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\narbre = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(arbre)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Tree1\")\ncopie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nleger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\nfeuillage = leger.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(feuillage.IsValid())  # False\nleger.Load(\"/Set/Tree1\")\nfeuillage = leger.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(feuillage.GetAttribute(\"height\").Get())  # 3.0",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nunloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\ncrown = unloaded.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(crown.IsValid())\nunloaded.Load(\"/Set/Tree1\")\ncrown = unloaded.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(crown.GetAttribute(\"height\").Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntree = asset.DefinePrim(\"/Tree\", \"Xform\")\nUsdGeom.Cone.Define(asset, \"/Tree/Crown\").CreateHeightAttr(3.0)\nasset.SetDefaultPrim(tree)\n\nstage = Usd.Stage.CreateInMemory()\ntree1 = stage.DefinePrim(\"/Set/Tree1\")\ntree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nunloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)\ncrown = unloaded.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(crown.IsValid())  # False\nunloaded.Load(\"/Set/Tree1\")\ncrown = unloaded.GetPrimAtPath(\"/Set/Tree1/Crown\")\nprint(crown.GetAttribute(\"height\").Get())  # 3.0",
       "source": "practice",
       "figure": "unloadedPrim",
       "texts": {
@@ -734,7 +734,7 @@
             ]
           },
           "card": "Un {{or:prim}} apporté par un payload n'existe pas sur le {{turquoise:stage}} tant que ce payload n'est pas chargé.",
-          "explanation": "Le plan n'écrit que `Tree1` et son payload : `Crown` vient du fichier de l'asset. Ouvert avec `Usd.Stage.LoadNone`, le {{turquoise:stage}} ne lit pas ce fichier : `GetPrimAtPath(\"/Set/Tree1/Crown\")` rend un prim invalide. `leger.Load(\"/Set/Tree1\")` charge le payload : le même path rend alors le prim, et sa hauteur se lit."
+          "explanation": "Le plan n'écrit que `Tree1` et son payload : `Crown` vient du fichier de l'asset. Ouvert avec `Usd.Stage.LoadNone`, le {{turquoise:stage}} ne lit pas ce fichier : `GetPrimAtPath(\"/Set/Tree1/Crown\")` rend un prim invalide. `unloaded.Load(\"/Set/Tree1\")` charge le payload : le même path rend alors le prim, et sa hauteur se lit."
         },
         "en": {
           "context": "A script reads the height of the crown. On a shot opened without its payloads, the prim `Crown` is invalid.",
@@ -776,7 +776,7 @@
             ]
           },
           "card": "A {{or:prim}} brought by a payload does not exist on the {{turquoise:stage}} as long as that payload is not loaded.",
-          "explanation": "The shot only writes `Tree1` and its payload: `Crown` comes from the file of the asset. Opened with `Usd.Stage.LoadNone`, the {{turquoise:stage}} does not read that file: `GetPrimAtPath(\"/Set/Tree1/Crown\")` returns an invalid prim. `leger.Load(\"/Set/Tree1\")` loads the payload: the same path then returns the prim, and its height reads."
+          "explanation": "The shot only writes `Tree1` and its payload: `Crown` comes from the file of the asset. Opened with `Usd.Stage.LoadNone`, the {{turquoise:stage}} does not read that file: `GetPrimAtPath(\"/Set/Tree1/Crown\")` returns an invalid prim. `unloaded.Load(\"/Set/Tree1\")` loads the payload: the same path then returns the prim, and its height reads."
         }
       }
     }

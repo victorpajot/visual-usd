@@ -275,8 +275,8 @@
     {
       "id": "lights-fallback",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nsoleil = sun.GetIntensityAttr().Get()\nlampe = lamp.GetIntensityAttr().Get()\nprint(soleil, lampe)",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nsoleil = sun.GetIntensityAttr().Get()\nlampe = lamp.GetIntensityAttr().Get()\nprint(soleil, lampe)  # 50000.0 1.0",
+      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nsun_intensity = sun.GetIntensityAttr().Get()\nlamp_intensity = lamp.GetIntensityAttr().Get()\nprint(sun_intensity, lamp_intensity)",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nsun_intensity = sun.GetIntensityAttr().Get()\nlamp_intensity = lamp.GetIntensityAttr().Get()\nprint(sun_intensity, lamp_intensity)  # 50000.0 1.0",
       "source": "practice",
       "figure": "lightPrims",
       "texts": {
@@ -304,12 +304,12 @@
             "truths": [
               "`sun.GetExposureAttr().Get() == 0`",
               "`sun.GetPrim().HasAPI(UsdLux.LightAPI)`",
-              "`not voiture.HasAPI(UsdLux.LightAPI)`",
+              "`not car.HasAPI(UsdLux.LightAPI)`",
               "`not sun.GetIntensityAttr().HasAuthoredValue()`"
             ],
             "falsehoods": [
               "`sun.GetExposureAttr().Get() == 1`",
-              "`voiture.HasAPI(UsdLux.LightAPI)`",
+              "`car.HasAPI(UsdLux.LightAPI)`",
               "`not sun.GetPrim().HasAPI(UsdLux.LightAPI)`",
               "`sun.GetIntensityAttr().HasAuthoredValue()`"
             ]
@@ -352,12 +352,12 @@
             "truths": [
               "`sun.GetExposureAttr().Get() == 0`",
               "`sun.GetPrim().HasAPI(UsdLux.LightAPI)`",
-              "`not voiture.HasAPI(UsdLux.LightAPI)`",
+              "`not car.HasAPI(UsdLux.LightAPI)`",
               "`not sun.GetIntensityAttr().HasAuthoredValue()`"
             ],
             "falsehoods": [
               "`sun.GetExposureAttr().Get() == 1`",
-              "`voiture.HasAPI(UsdLux.LightAPI)`",
+              "`car.HasAPI(UsdLux.LightAPI)`",
               "`not sun.GetPrim().HasAPI(UsdLux.LightAPI)`",
               "`sun.GetIntensityAttr().HasAuthoredValue()`"
             ]
@@ -381,8 +381,8 @@
     {
       "id": "lights-exposure",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlamp.CreateIntensityAttr(3)\nlamp.CreateExposureAttr(2)\nintensite = lamp.GetIntensityAttr().Get()\nexposition = lamp.GetExposureAttr().Get()\nprint(intensite * 2**exposition)",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlamp.CreateIntensityAttr(3)\nlamp.CreateExposureAttr(2)\nintensite = lamp.GetIntensityAttr().Get()\nexposition = lamp.GetExposureAttr().Get()\nprint(intensite * 2**exposition)  # 12.0",
+      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlamp.CreateIntensityAttr(3)\nlamp.CreateExposureAttr(2)\nintensity = lamp.GetIntensityAttr().Get()\nexposure = lamp.GetExposureAttr().Get()\nprint(intensity * 2**exposure)",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlamp.CreateIntensityAttr(3)\nlamp.CreateExposureAttr(2)\nintensity = lamp.GetIntensityAttr().Get()\nexposure = lamp.GetExposureAttr().Get()\nprint(intensity * 2**exposure)  # 12.0",
       "source": "practice",
       "figure": "lightInputs",
       "texts": {
@@ -487,8 +487,8 @@
     {
       "id": "lights-exclude",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlien.ExcludePath(\"/City/Road\")\nrequete = lien.ComputeMembershipQuery()\nchemins = [\"/City/Road\", \"/City/Road/Line\", \"/City/Car\"]\nprint(*[requete.IsPathIncluded(chemin) for chemin in chemins])",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlien.ExcludePath(\"/City/Road\")\nrequete = lien.ComputeMembershipQuery()\nchemins = [\"/City/Road\", \"/City/Road/Line\", \"/City/Car\"]\nprint(*[requete.IsPathIncluded(chemin) for chemin in chemins])  # False False True",
+      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlight_link.ExcludePath(\"/City/Road\")\nquery = light_link.ComputeMembershipQuery()\npaths = [\"/City/Road\", \"/City/Road/Line\", \"/City/Car\"]\nprint(*[query.IsPathIncluded(path) for path in paths])",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlight_link.ExcludePath(\"/City/Road\")\nquery = light_link.ComputeMembershipQuery()\npaths = [\"/City/Road\", \"/City/Road/Line\", \"/City/Car\"]\nprint(*[query.IsPathIncluded(path) for path in paths])  # False False True",
       "source": "practice",
       "figure": "lightLinks",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`lien.GetName() == \"lightLink\"`",
-              "`lien.GetIncludeRootAttr().Get() == True`",
-              "`len(lien.GetExcludesRel().GetTargets()) == 1`",
-              "`len(lien.GetIncludesRel().GetTargets()) == 0`"
+              "`light_link.GetName() == \"lightLink\"`",
+              "`light_link.GetIncludeRootAttr().Get() == True`",
+              "`len(light_link.GetExcludesRel().GetTargets()) == 1`",
+              "`len(light_link.GetIncludesRel().GetTargets()) == 0`"
             ],
             "falsehoods": [
-              "`lien.GetName() == \"shadowLink\"`",
-              "`lien.GetIncludeRootAttr().Get() == False`",
-              "`len(lien.GetExcludesRel().GetTargets()) == 2`",
-              "`len(lien.GetIncludesRel().GetTargets()) == 1`"
+              "`light_link.GetName() == \"shadowLink\"`",
+              "`light_link.GetIncludeRootAttr().Get() == False`",
+              "`len(light_link.GetExcludesRel().GetTargets()) == 2`",
+              "`len(light_link.GetIncludesRel().GetTargets()) == 1`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`lien.GetName() == \"lightLink\"`",
-              "`lien.GetIncludeRootAttr().Get() == True`",
-              "`len(lien.GetExcludesRel().GetTargets()) == 1`",
-              "`len(lien.GetIncludesRel().GetTargets()) == 0`"
+              "`light_link.GetName() == \"lightLink\"`",
+              "`light_link.GetIncludeRootAttr().Get() == True`",
+              "`len(light_link.GetExcludesRel().GetTargets()) == 1`",
+              "`len(light_link.GetIncludesRel().GetTargets()) == 0`"
             ],
             "falsehoods": [
-              "`lien.GetName() == \"shadowLink\"`",
-              "`lien.GetIncludeRootAttr().Get() == False`",
-              "`len(lien.GetExcludesRel().GetTargets()) == 2`",
-              "`len(lien.GetIncludesRel().GetTargets()) == 1`"
+              "`light_link.GetName() == \"shadowLink\"`",
+              "`light_link.GetIncludeRootAttr().Get() == False`",
+              "`len(light_link.GetExcludesRel().GetTargets()) == 2`",
+              "`len(light_link.GetIncludesRel().GetTargets()) == 1`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "lights-include-sans-effet",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nlien.IncludePath(\"/City/Car\")\nrequete = lien.ComputeMembershipQuery()\nprint(requete.IsPathIncluded(\"/City/Road\"))",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nlien.IncludePath(\"/City/Car\")\nrequete = lien.ComputeMembershipQuery()\nprint(requete.IsPathIncluded(\"/City/Road\"))  # True",
+      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nlight_link.IncludePath(\"/City/Car\")\nquery = light_link.ComputeMembershipQuery()\nprint(query.IsPathIncluded(\"/City/Road\"))",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nlight_link.IncludePath(\"/City/Car\")\nquery = light_link.ComputeMembershipQuery()\nprint(query.IsPathIncluded(\"/City/Road\"))  # True",
       "source": "code",
       "figure": "lightLinks",
       "texts": {
@@ -638,7 +638,7 @@
             ]
           },
           "card": "Une lampe éclaire tout par défaut : inclure un prim n'en retire aucun autre. Pour n'éclairer qu'un prim, passer `includeRoot` à False, puis l'inclure.",
-          "explanation": "L'`includeRoot` de `lightLink` vaut True : la collection contient déjà tout le stage, Car compris. `IncludePath(\"/City/Car\")` n'a rien à ajouter et n'écrit rien. Pour que Lamp n'éclaire que Car : `lien.GetIncludeRootAttr().Set(False)`, puis `IncludePath`."
+          "explanation": "L'`includeRoot` de `lightLink` vaut True : la collection contient déjà tout le stage, Car compris. `IncludePath(\"/City/Car\")` n'a rien à ajouter et n'écrit rien. Pour que Lamp n'éclaire que Car : `light_link.GetIncludeRootAttr().Set(False)`, puis `IncludePath`."
         },
         "en": {
           "context": "The script wants Lamp to light Car only. Yet Road stays lit.",
@@ -680,15 +680,15 @@
             ]
           },
           "card": "A light illuminates everything by default: including a prim removes no other. To light one prim only, set `includeRoot` to False, then include it.",
-          "explanation": "The `includeRoot` of `lightLink` is True: the collection already contains the whole stage, Car included. `IncludePath(\"/City/Car\")` has nothing to add and writes nothing. For Lamp to light Car only: `lien.GetIncludeRootAttr().Set(False)`, then `IncludePath`."
+          "explanation": "The `includeRoot` of `lightLink` is True: the collection already contains the whole stage, Car included. `IncludePath(\"/City/Car\")` has nothing to add and writes nothing. For Lamp to light Car only: `light_link.GetIncludeRootAttr().Set(False)`, then `IncludePath`."
         }
       }
     },
     {
       "id": "lights-deux-lampes",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlien.ExcludePath(\"/City/Road\")\nautre = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nrequete = autre.ComputeMembershipQuery()\nprint(requete.IsPathIncluded(\"/City/Road\"))",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroute = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nligne = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\nvoiture = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlien.ExcludePath(\"/City/Road\")\nautre = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nrequete = autre.ComputeMembershipQuery()\nprint(requete.IsPathIncluded(\"/City/Road\"))  # True",
+      "code": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlight_link.ExcludePath(\"/City/Road\")\nother = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nquery = other.ComputeMembershipQuery()\nprint(query.IsPathIncluded(\"/City/Road\"))",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdLux\n\nstage = Usd.Stage.CreateInMemory()\nroad = UsdGeom.Mesh.Define(stage, \"/City/Road\").GetPrim()\nline = UsdGeom.Cube.Define(stage, \"/City/Road/Line\").GetPrim()\ncar = UsdGeom.Cube.Define(stage, \"/City/Car\").GetPrim()\nsun = UsdLux.DistantLight.Define(stage, \"/City/Lights/Sun\")\nlamp = UsdLux.SphereLight.Define(stage, \"/City/Lights/Lamp\")\nlight_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()\nlight_link.ExcludePath(\"/City/Road\")\nother = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()\nquery = other.ComputeMembershipQuery()\nprint(query.IsPathIncluded(\"/City/Road\"))  # True",
       "source": "practice",
       "figure": "lightLinks",
       "texts": {

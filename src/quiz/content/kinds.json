@@ -275,8 +275,8 @@
     {
       "id": "kinds-sans-group",
       "level": 2,
-      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nprint(Usd.ModelAPI(table).GetKind(), table.IsModel(), decor.IsModel())",
-      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nprint(Usd.ModelAPI(table).GetKind(), table.IsModel(), decor.IsModel())  # component False True",
+      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nprint(Usd.ModelAPI(table).GetKind(), table.IsModel(), set_prim.IsModel())",
+      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nprint(Usd.ModelAPI(table).GetKind(), table.IsModel(), set_prim.IsModel())  # component False True",
       "source": "practice",
       "figure": "hierarchy",
       "texts": {
@@ -302,14 +302,14 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`decor.IsGroup()`",
+              "`set_prim.IsGroup()`",
               "`not props.IsModel()`",
               "`not table.IsComponent()`",
               "`Usd.ModelAPI(props).GetKind() == \"\"`"
             ],
             "falsehoods": [
               "`props.IsGroup()`",
-              "`not decor.IsModel()`",
+              "`not set_prim.IsModel()`",
               "`table.IsComponent()`",
               "`Usd.ModelAPI(props).GetKind() == \"group\"`"
             ]
@@ -350,14 +350,14 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`decor.IsGroup()`",
+              "`set_prim.IsGroup()`",
               "`not props.IsModel()`",
               "`not table.IsComponent()`",
               "`Usd.ModelAPI(props).GetKind() == \"\"`"
             ],
             "falsehoods": [
               "`props.IsGroup()`",
-              "`not decor.IsModel()`",
+              "`not set_prim.IsModel()`",
               "`table.IsComponent()`",
               "`Usd.ModelAPI(props).GetKind() == \"group\"`"
             ]
@@ -381,8 +381,8 @@
     {
       "id": "kinds-parcours-des-models",
       "level": 2,
-      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.group)\nmodels = [prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)]\nprint(models, len(list(stage.Traverse())))",
-      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.group)\nmodels = [prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)]\nprint(models, len(list(stage.Traverse())))  # ['Set', 'Props', 'Table'] 4",
+      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.group)\nmodels = [prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)]\nprint(models, len(list(stage.Traverse())))",
+      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.group)\nmodels = [prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)]\nprint(models, len(list(stage.Traverse())))  # ['Set', 'Props', 'Table'] 4",
       "source": "practice",
       "figure": "modelWalk",
       "texts": {
@@ -409,15 +409,15 @@
             ],
             "truths": [
               "`table.IsComponent()`",
-              "`not plateau.IsModel()`",
+              "`top.IsModel() == False`",
               "`props.IsGroup()`",
-              "`decor.IsGroup()`"
+              "`set_prim.IsGroup()`"
             ],
             "falsehoods": [
               "`table.IsGroup()`",
-              "`plateau.IsModel()`",
+              "`top.IsModel() == True`",
               "`props.IsComponent()`",
-              "`decor.IsComponent()`"
+              "`set_prim.IsComponent()`"
             ]
           },
           "why": {
@@ -457,15 +457,15 @@
             ],
             "truths": [
               "`table.IsComponent()`",
-              "`not plateau.IsModel()`",
+              "`top.IsModel() == False`",
               "`props.IsGroup()`",
-              "`decor.IsGroup()`"
+              "`set_prim.IsGroup()`"
             ],
             "falsehoods": [
               "`table.IsGroup()`",
-              "`plateau.IsModel()`",
+              "`top.IsModel() == True`",
               "`props.IsComponent()`",
-              "`decor.IsComponent()`"
+              "`set_prim.IsComponent()`"
             ]
           },
           "why": {
@@ -487,8 +487,8 @@
     {
       "id": "kinds-sous-un-component",
       "level": 2,
-      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.component)\nprint(props.IsModel(), table.IsModel(), Usd.ModelAPI(table).GetKind())",
-      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nplateau = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.component)\nprint(props.IsModel(), table.IsModel(), Usd.ModelAPI(table).GetKind())  # True False component",
+      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.component)\nprint(props.IsModel(), table.IsModel(), Usd.ModelAPI(table).GetKind())",
+      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\ntop = UsdGeom.Cube.Define(stage, \"/Set/Props/Table/Top\").GetPrim()\nUsd.ModelAPI(table).SetKind(Kind.Tokens.component)\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\nUsd.ModelAPI(props).SetKind(Kind.Tokens.component)\nprint(props.IsModel(), table.IsModel(), Usd.ModelAPI(table).GetKind())  # True False component",
       "source": "practice",
       "figure": "hierarchy",
       "texts": {
@@ -517,13 +517,13 @@
               "`props.IsComponent()`",
               "`not props.IsGroup()`",
               "`not table.IsComponent()`",
-              "`decor.IsGroup()`"
+              "`set_prim.IsGroup()`"
             ],
             "falsehoods": [
               "`props.IsGroup()`",
               "`not props.IsComponent()`",
               "`table.IsComponent()`",
-              "`decor.IsComponent()`"
+              "`set_prim.IsComponent()`"
             ]
           },
           "why": {
@@ -565,13 +565,13 @@
               "`props.IsComponent()`",
               "`not props.IsGroup()`",
               "`not table.IsComponent()`",
-              "`decor.IsGroup()`"
+              "`set_prim.IsGroup()`"
             ],
             "falsehoods": [
               "`props.IsGroup()`",
               "`not props.IsComponent()`",
               "`table.IsComponent()`",
-              "`decor.IsComponent()`"
+              "`set_prim.IsComponent()`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "kinds-kind-dans-le-payload",
       "level": 3,
-      "code": "from pxr import Kind, Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Xform.Define(asset, \"/Table\").GetPrim()\nUsd.ModelAPI(modele).SetKind(Kind.Tokens.component)\nasset.SetDefaultPrim(modele)\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\ntable = stage.DefinePrim(\"/Set/Table\")\ntable.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Table\")\nprint([prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)])",
-      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nmodele = UsdGeom.Xform.Define(asset, \"/Table\").GetPrim()\nUsd.ModelAPI(modele).SetKind(Kind.Tokens.component)\nasset.SetDefaultPrim(modele)\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nUsd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)\ntable = stage.DefinePrim(\"/Set/Table\")\ntable.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Table\")\nprint([prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)])  # ['Set']",
+      "code": "from pxr import Kind, Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_table = UsdGeom.Xform.Define(asset, \"/Table\").GetPrim()\nUsd.ModelAPI(asset_table).SetKind(Kind.Tokens.component)\nasset.SetDefaultPrim(asset_table)\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\ntable = stage.DefinePrim(\"/Set/Table\")\ntable.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Table\")\nprint([prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)])",
+      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nasset_table = UsdGeom.Xform.Define(asset, \"/Table\").GetPrim()\nUsd.ModelAPI(asset_table).SetKind(Kind.Tokens.component)\nasset.SetDefaultPrim(asset_table)\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nUsd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)\ntable = stage.DefinePrim(\"/Set/Table\")\ntable.GetPayloads().AddPayload(asset.GetRootLayer().identifier)\nstage.Unload(\"/Set/Table\")\nprint([prim.GetName() for prim in stage.Traverse(Usd.PrimIsModel)])  # ['Set']",
       "source": "practice",
       "figure": "modelWalk",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "kinds-kind-mal-ecrit",
       "level": 3,
-      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nUsd.ModelAPI(table).SetKind(\"component\")\nUsd.ModelAPI(decor).SetKind(\"assembly\")\nUsd.ModelAPI(props).SetKind(\"Group\")\nprint(props.IsModel(), table.IsModel())",
-      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nUsd.ModelAPI(table).SetKind(\"component\")\nUsd.ModelAPI(decor).SetKind(\"assembly\")\nUsd.ModelAPI(props).SetKind(\"Group\")\nprint(props.IsModel(), table.IsModel())  # False False",
+      "code": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nUsd.ModelAPI(table).SetKind(\"component\")\nUsd.ModelAPI(set_prim).SetKind(\"assembly\")\nUsd.ModelAPI(props).SetKind(\"Group\")\nprint(props.IsModel(), table.IsModel())",
+      "explanationCode": "from pxr import Kind, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = UsdGeom.Xform.Define(stage, \"/Set\").GetPrim()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\").GetPrim()\ntable = UsdGeom.Xform.Define(stage, \"/Set/Props/Table\").GetPrim()\nUsd.ModelAPI(table).SetKind(\"component\")\nUsd.ModelAPI(set_prim).SetKind(\"assembly\")\nUsd.ModelAPI(props).SetKind(\"Group\")\nprint(props.IsModel(), table.IsModel())  # False False",
       "source": "code",
       "figure": "hierarchy",
       "texts": {

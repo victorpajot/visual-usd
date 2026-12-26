@@ -1,6 +1,6 @@
 from pxr import Sdf, Usd
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
@@ -38,7 +38,7 @@ print(size_source)  # Usd.ResolveInfoSourceDefault
 print(radius_source)  # Usd.ResolveInfoSourceFallback
 print(translation_source)  # Usd.ResolveInfoSourceTimeSamples
 
-#fr Set(valeur) écrit une opinion dans le layer : le prim spec de Crate gagne un attribut.
+#fr Set(value) écrit une opinion dans le layer : le prim spec de Crate gagne un attribut.
 #en Set(value) writes an opinion in the layer: the prim spec of Crate gains an attribute.
 crate.GetAttribute("primvars:displayColor").Set([(0, 0, 1)])
 after = sorted(spec.attributes.keys())

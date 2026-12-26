@@ -13,56 +13,56 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-arbre = asset.DefinePrim("/Tree", "Xform")
-feuillage = UsdGeom.Cone.Define(asset, "/Tree/Crown")
-saisons = arbre.GetVariantSets().AddVariantSet("season")
-for nom, valeur in (("summer", 3.0), ("autumn", 4.0)):
-    saisons.AddVariant(nom)
-    saisons.SetVariantSelection(nom)
-    with saisons.GetVariantEditContext():
-        feuillage.CreateHeightAttr(valeur)
-saisons.SetVariantSelection("summer")
-asset.SetDefaultPrim(arbre)
+tree = asset.DefinePrim("/Tree", "Xform")
+crown = UsdGeom.Cone.Define(asset, "/Tree/Crown")
+seasons = tree.GetVariantSets().AddVariantSet("season")
+for name, value in (("summer", 3.0), ("autumn", 4.0)):
+    seasons.AddVariant(name)
+    seasons.SetVariantSelection(name)
+    with seasons.GetVariantEditContext():
+        crown.CreateHeightAttr(value)
+seasons.SetVariantSelection("summer")
+asset.SetDefaultPrim(tree)
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Tree1")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
-hauteur = stage.GetPrimAtPath("/Set/Tree1/Crown").GetAttribute("height")
-choix = copie.GetVariantSet("season")
+tree1 = stage.DefinePrim("/Set/Tree1")
+tree1.GetReferences().AddReference(asset.GetRootLayer().identifier)
+height = stage.GetPrimAtPath("/Set/Tree1/Crown").GetAttribute("height")
+choice = tree1.GetVariantSet("season")
 """
 
-CHOIX_DE_L_ASSET = ENTETE + """print(choix.GetVariantSelection(), hauteur.Get(), choix.GetVariantNames())
+CHOIX_DE_L_ASSET = ENTETE + """print(choice.GetVariantSelection(), height.Get(), choice.GetVariantNames())
 """
 
-CHOIX_DU_PLAN = ENTETE + """choix.SetVariantSelection("autumn")
-print(choix.GetVariantSelection(), hauteur.Get(), saisons.GetVariantSelection())
+CHOIX_DU_PLAN = ENTETE + """choice.SetVariantSelection("autumn")
+print(choice.GetVariantSelection(), height.Get(), seasons.GetVariantSelection())
 """
 
-OPINION_SUR_LE_PRIM = ENTETE + """hauteur.Set(6.0)
-choix.SetVariantSelection("autumn")
-print(choix.GetVariantSelection(), hauteur.Get(), len(hauteur.GetPropertyStack()))
+OPINION_SUR_LE_PRIM = ENTETE + """height.Set(6.0)
+choice.SetVariantSelection("autumn")
+print(choice.GetVariantSelection(), height.Get(), len(height.GetPropertyStack()))
 """
 
 SANS_BLOC_WITH = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-arbre = asset.DefinePrim("/Tree", "Xform")
-feuillage = UsdGeom.Cone.Define(asset, "/Tree/Crown")
-saisons = arbre.GetVariantSets().AddVariantSet("season")
-saisons.AddVariant("summer")
-saisons.AddVariant("autumn")
-saisons.SetVariantSelection("summer")
-feuillage.CreateHeightAttr(3.0)
-saisons.SetVariantSelection("autumn")
-feuillage.CreateHeightAttr(4.0)
-hauteur = feuillage.GetHeightAttr()
-saisons.SetVariantSelection("summer")
-print(hauteur.Get(), len(hauteur.GetPropertyStack()))  # 4.0 1
+tree = asset.DefinePrim("/Tree", "Xform")
+crown = UsdGeom.Cone.Define(asset, "/Tree/Crown")
+seasons = tree.GetVariantSets().AddVariantSet("season")
+seasons.AddVariant("summer")
+seasons.AddVariant("autumn")
+seasons.SetVariantSelection("summer")
+crown.CreateHeightAttr(3.0)
+seasons.SetVariantSelection("autumn")
+crown.CreateHeightAttr(4.0)
+height = crown.GetHeightAttr()
+seasons.SetVariantSelection("summer")
+print(height.Get(), len(height.GetPropertyStack()))  # 4.0 1
 """
 
-CHOIX_MAL_ECRIT = ENTETE + """choix.SetVariantSelection("automn")
-print(choix.GetVariantSelection(), hauteur.Get(), hauteur.HasAuthoredValue())  # automn 2.0 False
+CHOIX_MAL_ECRIT = ENTETE + """choice.SetVariantSelection("automn")
+print(choice.GetVariantSelection(), height.Get(), height.HasAuthoredValue())  # automn 2.0 False
 """
 
 QUESTIONS = [
@@ -222,15 +222,15 @@ QUESTIONS = [
             "summer 2.0 ['autumn', 'summer']",
         ],
         truths=[
-            'copie.HasVariantSets()',
-            'len(hauteur.GetPropertyStack()) == 1',
-            'len(copie.GetPrimStack()) == 3',
+            'tree1.HasVariantSets()',
+            'len(height.GetPropertyStack()) == 1',
+            'len(tree1.GetPrimStack()) == 3',
             '"variants" not in stage.GetRootLayer().ExportToString()',
         ],
         falsehoods=[
-            'not copie.HasVariantSets()',
-            'len(hauteur.GetPropertyStack()) == 2',
-            'len(copie.GetPrimStack()) == 2',
+            'not tree1.HasVariantSets()',
+            'len(height.GetPropertyStack()) == 2',
+            'len(tree1.GetPrimStack()) == 2',
             '"variants" in stage.GetRootLayer().ExportToString()',
         ],
         fr=dict(
@@ -247,7 +247,7 @@ QUESTIONS = [
                 ],
             ),
             card="Sans choix du plan, le variant retenu est celui que l'asset écrit : sa variant selection arrive avec la reference.",
-            explanation="L'asset finit par `saisons.SetVariantSelection(\"summer\")` : ce choix est écrit sur `Tree`, dans l'asset. La reference de `Tree1` apporte le prim spec de `Tree`, avec son variant set et ce choix. Le plan n'écrit aucune variant selection : celle de l'asset s'applique, et le feuillage lit `3.0` dans le variant `summer`. `GetVariantNames()` rend les noms par ordre alphabétique.",
+            explanation="L'asset finit par `seasons.SetVariantSelection(\"summer\")` : ce choix est écrit sur `Tree`, dans l'asset. La reference de `Tree1` apporte le prim spec de `Tree`, avec son variant set et ce choix. Le plan n'écrit aucune variant selection : celle de l'asset s'applique, et le feuillage lit `3.0` dans le variant `summer`. `GetVariantNames()` rend les noms par ordre alphabétique.",
         ),
         en=dict(
             **API["en"],
@@ -263,7 +263,7 @@ QUESTIONS = [
                 ],
             ),
             card="With no choice from the shot, the selected variant is the one the asset writes: its variant selection comes with the reference.",
-            explanation="The asset ends with `saisons.SetVariantSelection(\"summer\")`: that choice is written on `Tree`, in the asset. The reference of `Tree1` brings the prim spec of `Tree`, with its variant set and that choice. The shot writes no variant selection: the one of the asset applies, and the crown reads `3.0` in the variant `summer`. `GetVariantNames()` returns the names in alphabetical order.",
+            explanation="The asset ends with `seasons.SetVariantSelection(\"summer\")`: that choice is written on `Tree`, in the asset. The reference of `Tree1` brings the prim spec of `Tree`, with its variant set and that choice. The shot writes no variant selection: the one of the asset applies, and the crown reads `3.0` in the variant `summer`. `GetVariantNames()` returns the names in alphabetical order.",
         ),
     ),
     api_question(
@@ -275,20 +275,20 @@ QUESTIONS = [
         decoys=["autumn 4.0 autumn", "autumn 3.0 summer", "autumn 3.0 autumn", "summer 3.0 summer", "summer 4.0 summer", "summer 4.0 autumn", "autumn 2.0 summer"],
         truths=[
             '"autumn" in stage.GetRootLayer().ExportToString()',
-            'len(hauteur.GetPropertyStack()) == 1',
-            'len(copie.GetPrimStack()) == 3',
-            'feuillage.GetHeightAttr().Get() == 3.0',
+            'len(height.GetPropertyStack()) == 1',
+            'len(tree1.GetPrimStack()) == 3',
+            'crown.GetHeightAttr().Get() == 3.0',
         ],
         falsehoods=[
             '"summer" in stage.GetRootLayer().ExportToString()',
-            'len(hauteur.GetPropertyStack()) == 2',
-            'len(copie.GetPrimStack()) == 4',
-            'feuillage.GetHeightAttr().Get() == 4.0',
+            'len(height.GetPropertyStack()) == 2',
+            'len(tree1.GetPrimStack()) == 4',
+            'crown.GetHeightAttr().Get() == 4.0',
         ],
         fr=dict(
             **API["fr"],
             why=(
-                "Pourquoi `saisons.GetVariantSelection()` rend-il encore `summer` ?",
+                "Pourquoi `seasons.GetVariantSelection()` rend-il encore `summer` ?",
                 "Le choix du plan s'écrit dans le plan et laisse l'asset intact.",
                 [
                     "SetVariantSelection attend un Save pour s'appliquer.",
@@ -299,12 +299,12 @@ QUESTIONS = [
                 ],
             ),
             card="Le choix du plan s'écrit dans le plan, sur le {{or:prim}} qui porte la reference. L'asset garde son propre choix.",
-            explanation="`choix.SetVariantSelection(\"autumn\")` écrit `variants = { string season = \"autumn\" }` sur `Tree1`, dans le root layer du plan. Cette opinion est plus forte que celle de l'asset : le {{turquoise:stage}} du plan compose `autumn`, et le feuillage lit `4.0`. L'asset n'a pas changé : son propre stage retient toujours `summer`.",
+            explanation="`choice.SetVariantSelection(\"autumn\")` écrit `variants = { string season = \"autumn\" }` sur `Tree1`, dans le root layer du plan. Cette opinion est plus forte que celle de l'asset : le {{turquoise:stage}} du plan compose `autumn`, et le feuillage lit `4.0`. L'asset n'a pas changé : son propre stage retient toujours `summer`.",
         ),
         en=dict(
             **API["en"],
             why=(
-                "Why does `saisons.GetVariantSelection()` still return `summer`?",
+                "Why does `seasons.GetVariantSelection()` still return `summer`?",
                 "The choice of the shot is written in the shot and leaves the asset intact.",
                 [
                     "SetVariantSelection waits for a Save to apply.",
@@ -315,7 +315,7 @@ QUESTIONS = [
                 ],
             ),
             card="The choice of the shot is written in the shot, on the {{or:prim}} that holds the reference. The asset keeps its own choice.",
-            explanation="`choix.SetVariantSelection(\"autumn\")` writes `variants = { string season = \"autumn\" }` on `Tree1`, in the root layer of the shot. That opinion is stronger than the one of the asset: the {{turquoise:stage}} of the shot composes `autumn`, and the crown reads `4.0`. The asset did not change: its own stage still keeps `summer`.",
+            explanation="`choice.SetVariantSelection(\"autumn\")` writes `variants = { string season = \"autumn\" }` on `Tree1`, in the root layer of the shot. That opinion is stronger than the one of the asset: the {{turquoise:stage}} of the shot composes `autumn`, and the crown reads `4.0`. The asset did not change: its own stage still keeps `summer`.",
         ),
     ),
     api_question(
@@ -326,16 +326,16 @@ QUESTIONS = [
         code=OPINION_SUR_LE_PRIM,
         decoys=["autumn 4.0 2", "autumn 4.0 1", "autumn 6.0 1", "summer 6.0 2", "summer 3.0 2", "autumn 3.0 2", "summer 6.0 1"],
         truths=[
-            'hauteur.GetPropertyStack()[0].layer == stage.GetRootLayer()',
-            'str(hauteur.GetPropertyStack()[1].path.GetPrimPath()) == "/Tree{season=autumn}Crown"',
+            'height.GetPropertyStack()[0].layer == stage.GetRootLayer()',
+            'str(height.GetPropertyStack()[1].path.GetPrimPath()) == "/Tree{season=autumn}Crown"',
             'len(stage.GetPrimAtPath("/Set/Tree1/Crown").GetPrimStack()) == 3',
-            'feuillage.GetHeightAttr().Get() == 3.0',
+            'asset.GetPrimAtPath("/Tree/Crown").GetAttribute("height").Get() == 3.0',
         ],
         falsehoods=[
-            'hauteur.GetPropertyStack()[1].layer == stage.GetRootLayer()',
-            'str(hauteur.GetPropertyStack()[0].path.GetPrimPath()) == "/Tree{season=autumn}Crown"',
+            'height.GetPropertyStack()[1].layer == stage.GetRootLayer()',
+            'str(height.GetPropertyStack()[0].path.GetPrimPath()) == "/Tree{season=autumn}Crown"',
             'len(stage.GetPrimAtPath("/Set/Tree1/Crown").GetPrimStack()) == 2',
-            'feuillage.GetHeightAttr().Get() == 6.0',
+            'asset.GetPrimAtPath("/Tree/Crown").GetAttribute("height").Get() == 6.0',
         ],
         fr=dict(
             **API["fr"],
@@ -351,7 +351,7 @@ QUESTIONS = [
                 ],
             ),
             card="Une opinion du plan sur le {{or:prim}} cache celle du variant, quel que soit le variant retenu.",
-            explanation="`hauteur.Set(6.0)` écrit un `over` dans le root layer du plan, sur `/Set/Tree1/Crown` : une opinion locale. Le choix `autumn` est bien pris en compte, et le variant apporte toujours `4.0`, mais cette opinion est plus faible : `GetPropertyStack()` montre les deux, celle du plan en premier. L'ordre des appels ne compte pas.",
+            explanation="`height.Set(6.0)` écrit un `over` dans le root layer du plan, sur `/Set/Tree1/Crown` : une opinion locale. Le choix `autumn` est bien pris en compte, et le variant apporte toujours `4.0`, mais cette opinion est plus faible : `GetPropertyStack()` montre les deux, celle du plan en premier. L'ordre des appels ne compte pas.",
         ),
         en=dict(
             **API["en"],
@@ -367,7 +367,7 @@ QUESTIONS = [
                 ],
             ),
             card="An opinion of the shot on the {{or:prim}} hides the one of the variant, whichever variant is selected.",
-            explanation="`hauteur.Set(6.0)` writes an `over` in the root layer of the shot, on `/Set/Tree1/Crown`: a local opinion. The choice `autumn` is taken into account, and the variant still brings `4.0`, but that opinion is weaker: `GetPropertyStack()` shows both, the one of the shot first. The order of the calls does not matter.",
+            explanation="`height.Set(6.0)` writes an `over` in the root layer of the shot, on `/Set/Tree1/Crown`: a local opinion. The choice `autumn` is taken into account, and the variant still brings `4.0`, but that opinion is weaker: `GetPropertyStack()` shows both, the one of the shot first. The order of the calls does not matter.",
         ),
     ),
     # --- Niveau 3 : diagnostiquer -------------------------------------------------------------------------
@@ -377,7 +377,7 @@ QUESTIONS = [
         source="code",
         figure="versions",
         code=SANS_BLOC_WITH.replace("  # 4.0 1", ""),
-        checks=['hauteur.Get() == 4.0', 'len(hauteur.GetPropertyStack()) == 1', """'double height' not in asset.GetRootLayer().ExportToString().split('variantSet "season"')[1]"""],
+        checks=['height.Get() == 4.0', 'len(height.GetPropertyStack()) == 1', """'double height' not in asset.GetRootLayer().ExportToString().split('variantSet "season"')[1]"""],
         explanation_code=SANS_BLOC_WITH,
         fr=statements(
             context="Ce script devait donner une hauteur par saison. Le feuillage garde la même hauteur quel que soit le variant choisi.",
@@ -398,7 +398,7 @@ QUESTIONS = [
                 "Le stage compose les deux variants à la fois et retient la plus grande hauteur.",
             ],
             card="`SetVariantSelection` choisit un variant, il n'y écrit pas. Pour écrire dans un variant : `with variantSet.GetVariantEditContext():`.",
-            explanation="`SetVariantSelection` change le variant que le {{turquoise:stage}} compose, pas l'endroit où il écrit. Les deux `CreateHeightAttr` écrivent donc sur le {{or:prim}} du feuillage : la seconde valeur remplace la première, et les variants restent vides. Pour écrire dans le variant choisi, les appels vont dans un bloc `with saisons.GetVariantEditContext():`.",
+            explanation="`SetVariantSelection` change le variant que le {{turquoise:stage}} compose, pas l'endroit où il écrit. Les deux `CreateHeightAttr` écrivent donc sur le {{or:prim}} du feuillage : la seconde valeur remplace la première, et les variants restent vides. Pour écrire dans le variant choisi, les appels vont dans un bloc `with seasons.GetVariantEditContext():`.",
         ),
         en=statements(
             context="This script was meant to give one height per season. The crown keeps the same height whichever variant is selected.",
@@ -419,7 +419,7 @@ QUESTIONS = [
                 "The stage composes both variants at once and keeps the greater height.",
             ],
             card="`SetVariantSelection` selects a variant, it does not write into it. To write in a variant: `with variantSet.GetVariantEditContext():`.",
-            explanation="`SetVariantSelection` changes the variant the {{turquoise:stage}} composes, not the place where it writes. So both `CreateHeightAttr` calls write on the {{or:prim}} of the crown: the second value replaces the first, and the variants stay empty. To write in the selected variant, the calls go inside a `with saisons.GetVariantEditContext():` block.",
+            explanation="`SetVariantSelection` changes the variant the {{turquoise:stage}} composes, not the place where it writes. So both `CreateHeightAttr` calls write on the {{or:prim}} of the crown: the second value replaces the first, and the variants stay empty. To write in the selected variant, the calls go inside a `with seasons.GetVariantEditContext():` block.",
         ),
     ),
     question(
@@ -428,7 +428,7 @@ QUESTIONS = [
         source="practice",
         figure="oneVariant",
         code=CHOIX_MAL_ECRIT.replace("  # automn 2.0 False", ""),
-        checks=['choix.GetVariantSelection() == "automn"', 'not hauteur.HasAuthoredValue()', '"automn" not in choix.GetVariantNames()'],
+        checks=['choice.GetVariantSelection() == "automn"', 'not height.HasAuthoredValue()', '"automn" not in choice.GetVariantNames()'],
         explanation_code=CHOIX_MAL_ECRIT,
         fr=statements(
             context="Après ce choix, le feuillage ne prend ni la hauteur de l'été ni celle de l'automne : il lit le fallback de son schéma.",

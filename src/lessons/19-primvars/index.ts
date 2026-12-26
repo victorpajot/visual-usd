@@ -243,7 +243,7 @@ export const lesson: LessonModule = {
         { title: 'Un primvar pour les shaders', text: 'Une valeur écrite une fois sur Props, lue par toute la géométrie de Props.', worked: 'forShaders' },
       ],
       code:
-        "`UsdGeom.Mesh` porte les points et les faces. `CreateDisplayColorPrimvar(interpolation)` rend un `UsdGeom.Primvar` : `Set(valeurs)`, `Get()`, `GetInterpolation()`.\n\n`UsdGeom.PrimvarsAPI(prim)` crée et cherche les primvars d'un {{or:prim}} : `CreatePrimvar(nom, type)`, `HasPrimvar(nom)`, et `FindPrimvarWithInheritance(nom)` qui compte aussi les ancêtres.\n\n`Sdf.ValueTypeNames` porte les types de valeurs : `Float`, `Color3fArray`.",
+        "`UsdGeom.Mesh` porte les points et les faces. `CreateDisplayColorPrimvar(interpolation)` rend un `UsdGeom.Primvar` : `Set(values)`, `Get()`, `GetInterpolation()`.\n\n`UsdGeom.PrimvarsAPI(prim)` crée et cherche les primvars d'un {{or:prim}} : `CreatePrimvar(name, type)`, `HasPrimvar(name)`, et `FindPrimvarWithInheritance(name)` qui compte aussi les ancêtres.\n\n`Sdf.ValueTypeNames` porte les types de valeurs : `Float`, `Color3fArray`.",
       render:
         "Ground est choisi. Dans le tableau, `primvars:displayColor` a une pastille par valeur : change la couleur d'une face. Choisis ensuite Props et regarde `primvars:wetness`.",
       backstage:

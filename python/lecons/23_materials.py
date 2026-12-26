@@ -1,6 +1,6 @@
 from pxr import Sdf, Usd, UsdGeom, UsdShade
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
@@ -14,7 +14,7 @@ material = UsdShade.Material.Define(stage, "/Set/Looks/Wood")
 shader = UsdShade.Shader.Define(stage, "/Set/Looks/Wood/Surface")
 shader.CreateIdAttr("UsdPreviewSurface")
 
-#fr Ses réglages sont des attributs inputs: : CreateInput(nom, type de valeur).
+#fr Ses réglages sont des attributs inputs: : CreateInput(name, value type).
 #en Its settings are inputs: attributes: CreateInput(name, value type).
 diffuse_color = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
 diffuse_color.Set((0.75, 0.5, 0.25))

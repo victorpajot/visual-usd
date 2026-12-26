@@ -1,10 +1,10 @@
 from pxr import Usd, UsdGeom
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
-#fr Set(valeur, time code) écrit un time sample : la valeur de l'attribut à ce time code.
+#fr Set(value, time code) écrit un time sample : la valeur de l'attribut à ce time code.
 #fr Ball décolle de Crate, monte, puis se repose. GetTimeSamples() rend les time codes écrits.
 #en Set(value, time code) writes a time sample: the value of the attribute at that time code.
 #en Ball takes off from Crate, rises, then lands again. GetTimeSamples() returns the time codes written.

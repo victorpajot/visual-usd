@@ -13,43 +13,43 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-foret = UsdGeom.PointInstancer.Define(stage, "/Forest")
-pin = UsdGeom.Cone.Define(stage, "/Forest/Pine")
-chene = UsdGeom.Sphere.Define(stage, "/Forest/Oak")
-prototypes = foret.CreatePrototypesRel()
-prototypes.SetTargets([pin.GetPath(), chene.GetPath()])
-foret.CreateProtoIndicesAttr([0, 0, 1, 0])
-foret.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])
-temps = Usd.TimeCode.Default()
+forest = UsdGeom.PointInstancer.Define(stage, "/Forest")
+pine = UsdGeom.Cone.Define(stage, "/Forest/Pine")
+oak = UsdGeom.Sphere.Define(stage, "/Forest/Oak")
+prototypes = forest.CreatePrototypesRel()
+prototypes.SetTargets([pine.GetPath(), oak.GetPath()])
+forest.CreateProtoIndicesAttr([0, 0, 1, 0])
+forest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])
+time = Usd.TimeCode.Default()
 """
 
 COMPTES = ENTETE + """prims = len(list(stage.Traverse()))
-cibles = prototypes.GetTargets()
-print(foret.GetInstanceCount(), prims, len(cibles))
+targets = prototypes.GetTargets()
+print(forest.GetInstanceCount(), prims, len(targets))
 """
 
-QUEL_PROTOTYPE = ENTETE + """indices = foret.GetProtoIndicesAttr().Get()
-cibles = prototypes.GetTargets()
-noms = [cibles[rang].name for rang in indices]
-print(noms)
+QUEL_PROTOTYPE = ENTETE + """indices = forest.GetProtoIndicesAttr().Get()
+targets = prototypes.GetTargets()
+names = [targets[index].name for index in indices]
+print(names)
 """
 
-MASQUE = ENTETE + """foret.CreateIdsAttr([10, 11, 12, 13])
-foret.CreateInvisibleIdsAttr([2, 12])
-masque = list(foret.ComputeMaskAtTime(temps))
-print(masque, foret.GetInstanceCount())
+MASQUE = ENTETE + """forest.CreateIdsAttr([10, 11, 12, 13])
+forest.CreateInvisibleIdsAttr([2, 12])
+mask = list(forest.ComputeMaskAtTime(time))
+print(mask, forest.GetInstanceCount())
 """
 
-TAILLES = ENTETE + """foret.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])
-matrices = foret.ComputeInstanceTransformsAtTime(temps, temps)
-places = foret.GetPositionsAttr().Get()
-print(foret.GetInstanceCount(), len(places), len(matrices))  # 5 4 0
+TAILLES = ENTETE + """forest.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])
+matrices = forest.ComputeInstanceTransformsAtTime(time, time)
+positions = forest.GetPositionsAttr().Get()
+print(forest.GetInstanceCount(), len(positions), len(matrices))  # 5 4 0
 """
 
-PAR_RANG = ENTETE + """foret.CreateIdsAttr([10, 11, 12, 13])
-foret.CreateInvisibleIdsAttr([2])
-masque = list(foret.ComputeMaskAtTime(temps))
-print(masque)  # []
+PAR_RANG = ENTETE + """forest.CreateIdsAttr([10, 11, 12, 13])
+forest.CreateInvisibleIdsAttr([2])
+mask = list(forest.ComputeMaskAtTime(time))
+print(mask)  # []
 """
 
 QUESTIONS = [
@@ -201,16 +201,16 @@ QUESTIONS = [
         code=COMPTES,
         decoys=["4 7 2", "2 3 4", "4 5 2", "3 4 2", "4 3 4", "2 7 2", "3 3 2"],
         truths=[
-            'foret.GetInstanceCount() > prims',
-            'len(cibles) == prims - 1',
+            'forest.GetInstanceCount() > prims',
+            'len(targets) == prims - 1',
             'stage.GetPrimAtPath("/Forest/Pine").IsValid()',
-            'len(foret.GetPositionsAttr().Get()) == 4',
+            'len(forest.GetPositionsAttr().Get()) == 4',
         ],
         falsehoods=[
-            'foret.GetInstanceCount() < prims',
-            'len(cibles) == prims + 1',
+            'forest.GetInstanceCount() < prims',
+            'len(targets) == prims + 1',
             'stage.GetPrimAtPath("/Forest/Pine_1").IsValid()',
-            'len(foret.GetPositionsAttr().Get()) == 2',
+            'len(forest.GetPositionsAttr().Get()) == 2',
         ],
         fr=dict(
             **API["fr"],
@@ -261,16 +261,16 @@ QUESTIONS = [
             "['Pine', 'Pine', 'Oak', 'Oak']",
         ],
         truths=[
-            'noms.count("Oak") == 1',
-            'cibles[0].name == "Pine"',
-            'len(noms) == foret.GetInstanceCount()',
-            'cibles[indices[2]] == chene.GetPath()',
+            'names.count("Oak") == 1',
+            'targets[0].name == "Pine"',
+            'len(names) == forest.GetInstanceCount()',
+            'targets[indices[2]] == oak.GetPath()',
         ],
         falsehoods=[
-            'noms.count("Oak") == 2',
-            'cibles[0].name == "Oak"',
-            'len(noms) == len(prototypes.GetTargets())',
-            'cibles[indices[1]] == chene.GetPath()',
+            'names.count("Oak") == 2',
+            'targets[0].name == "Oak"',
+            'len(names) == len(prototypes.GetTargets())',
+            'targets[indices[1]] == oak.GetPath()',
         ],
         fr=dict(
             **API["fr"],
@@ -321,16 +321,16 @@ QUESTIONS = [
             "[True, False, False, True] 3",
         ],
         truths=[
-            'masque.count(True) == 3',
-            'len(masque) == foret.GetInstanceCount()',
-            'len(foret.GetPositionsAttr().Get()) == 4',
-            'list(foret.GetIdsAttr().Get())[2] == 12',
+            'mask.count(True) == 3',
+            'len(mask) == forest.GetInstanceCount()',
+            'len(forest.GetPositionsAttr().Get()) == 4',
+            'list(forest.GetIdsAttr().Get())[2] == 12',
         ],
         falsehoods=[
-            'masque.count(True) == 2',
-            'len(masque) < foret.GetInstanceCount()',
-            'len(foret.GetPositionsAttr().Get()) == 3',
-            'list(foret.GetIdsAttr().Get())[2] == 2',
+            'mask.count(True) == 2',
+            'len(mask) < forest.GetInstanceCount()',
+            'len(forest.GetPositionsAttr().Get()) == 3',
+            'list(forest.GetIdsAttr().Get())[2] == 2',
         ],
         fr=dict(
             **API["fr"],
@@ -372,7 +372,7 @@ QUESTIONS = [
         source="practice",
         figure="arrays",
         code=TAILLES.replace("  # 5 4 0", ""),
-        checks=['foret.GetInstanceCount() == 5', 'len(places) == 4', 'len(matrices) == 0', 'len(prototypes.GetTargets()) == 2'],
+        checks=['forest.GetInstanceCount() == 5', 'len(positions) == 4', 'len(matrices) == 0', 'len(prototypes.GetTargets()) == 2'],
         explanation_code=TAILLES,
         fr=statements(
             context="Le script ajoute une cinquième copie à la forêt. Plus une seule copie n'est dessinée.",
@@ -423,7 +423,7 @@ QUESTIONS = [
         source="code",
         figure="noPath",
         code=PAR_RANG.replace("  # []", ""),
-        checks=['masque == []', 'list(foret.GetIdsAttr().Get())[2] == 12', 'list(foret.GetInvisibleIdsAttr().Get()) == [2]', 'foret.GetInstanceCount() == 4'],
+        checks=['mask == []', 'list(forest.GetIdsAttr().Get())[2] == 12', 'list(forest.GetInvisibleIdsAttr().Get()) == [2]', 'forest.GetInstanceCount() == 4'],
         explanation_code=PAR_RANG,
         fr=statements(
             context="Le script veut cacher la troisième copie de la forêt. Elle reste visible.",

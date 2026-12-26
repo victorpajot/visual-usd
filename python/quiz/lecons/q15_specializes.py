@@ -15,74 +15,74 @@ from pxr import Usd, UsdGeom
 stage = Usd.Stage.CreateInMemory()
 base = UsdGeom.Sphere.Define(stage, "/Ball")
 base.CreateRadiusAttr(3.0)
-grande = stage.DefinePrim("/BigBall")
-grande.GetSpecializes().AddSpecialize("/Ball")
-rayon = grande.GetAttribute("radius")
-print(rayon.Get(), grande.IsA(UsdGeom.Sphere), len(rayon.GetPropertyStack()))
+big_ball = stage.DefinePrim("/BigBall")
+big_ball.GetSpecializes().AddSpecialize("/Ball")
+radius = big_ball.GetAttribute("radius")
+print(radius.Get(), big_ball.IsA(UsdGeom.Sphere), len(radius.GetPropertyStack()))
 """
 
 FACE_A_UNE_REFERENCE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.CreateRadiusAttr(2.0)
-asset.SetDefaultPrim(modele.GetPrim())
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.CreateRadiusAttr(2.0)
+asset.SetDefaultPrim(asset_ball.GetPrim())
 
 stage = Usd.Stage.CreateInMemory()
 base = UsdGeom.Sphere.Define(stage, "/Base")
 base.CreateRadiusAttr(5.0)
-balle_a = stage.DefinePrim("/Set/BallA")
-balle_a.GetReferences().AddReference(asset.GetRootLayer().identifier)
-balle_a.GetSpecializes().AddSpecialize("/Base")
-balle_b = stage.DefinePrim("/Set/BallB")
-balle_b.GetReferences().AddReference(asset.GetRootLayer().identifier)
-balle_b.GetInherits().AddInherit("/Base")
-rayon_a = balle_a.GetAttribute("radius")
-rayon_b = balle_b.GetAttribute("radius")
-print(rayon_a.Get(), rayon_b.Get(), len(rayon_a.GetPropertyStack()))
+ball_a = stage.DefinePrim("/Set/BallA")
+ball_a.GetReferences().AddReference(asset.GetRootLayer().identifier)
+ball_a.GetSpecializes().AddSpecialize("/Base")
+ball_b = stage.DefinePrim("/Set/BallB")
+ball_b.GetReferences().AddReference(asset.GetRootLayer().identifier)
+ball_b.GetInherits().AddInherit("/Base")
+radius_a = ball_a.GetAttribute("radius")
+radius_b = ball_b.GetAttribute("radius")
+print(radius_a.Get(), radius_b.Get(), len(radius_a.GetPropertyStack()))
 """
 
 ASSET = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.CreateRadiusAttr(2.0)
-grande = asset.DefinePrim("/BigBall")
-grande.ARC
-grande.GetAttribute("radius").Set(4.0)
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.CreateRadiusAttr(2.0)
+asset_big_ball = asset.DefinePrim("/BigBall")
+asset_big_ball.ARC
+asset_big_ball.GetAttribute("radius").Set(4.0)
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/BigBall")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier, "/BigBall")
-surcharge = UsdGeom.Sphere(stage.OverridePrim("/Ball"))
-surcharge.CreateRadiusAttr(6.0)
+big_ball = stage.DefinePrim("/Set/BigBall")
+big_ball.GetReferences().AddReference(asset.GetRootLayer().identifier, "/BigBall")
+ball_over = UsdGeom.Sphere(stage.OverridePrim("/Ball"))
+ball_over.CreateRadiusAttr(6.0)
 """
 
-OVER_DU_PLAN = ASSET.replace("ARC", 'GetSpecializes().AddSpecialize("/Ball")') + """surcharge.CreateVisibilityAttr("invisible")
-rayon = copie.GetAttribute("radius")
-print(rayon.Get(), copie.GetAttribute("visibility").Get(), len(rayon.GetPropertyStack()))
+OVER_DU_PLAN = ASSET.replace("ARC", 'GetSpecializes().AddSpecialize("/Ball")') + """ball_over.CreateVisibilityAttr("invisible")
+radius = big_ball.GetAttribute("radius")
+print(radius.Get(), big_ball.GetAttribute("visibility").Get(), len(radius.GetPropertyStack()))
 """
 
-INHERIT_A_LA_PLACE = ASSET.replace("ARC", 'GetInherits().AddInherit("/Ball")') + """rayon = copie.GetAttribute("radius")
-print(rayon.Get(), grande.GetAttribute("radius").Get())  # 6.0 4.0
+INHERIT_A_LA_PLACE = ASSET.replace("ARC", 'GetInherits().AddInherit("/Ball")') + """radius = big_ball.GetAttribute("radius")
+print(radius.Get(), asset_big_ball.GetAttribute("radius").Get())  # 6.0 4.0
 """
 
 REFERENCE_SEULE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.CreateRadiusAttr(2.0)
-asset.SetDefaultPrim(modele.GetPrim())
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.CreateRadiusAttr(2.0)
+asset.SetDefaultPrim(asset_ball.GetPrim())
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Ball")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
+ball = stage.DefinePrim("/Set/Ball")
+ball.GetReferences().AddReference(asset.GetRootLayer().identifier)
 UsdGeom.Sphere(stage.OverridePrim("/Ball")).CreateRadiusAttr(6.0)
-rayon = copie.GetAttribute("radius")
-print(rayon.Get(), len(rayon.GetPropertyStack()))  # 2.0 1
+radius = ball.GetAttribute("radius")
+print(radius.Get(), len(radius.GetPropertyStack()))  # 2.0 1
 """
 
 QUESTIONS = [
@@ -234,16 +234,16 @@ QUESTIONS = [
         code=UN_SPECIALIZE,
         decoys=["3.0 False 1", "1.0 True 1", "1.0 False 0", "3.0 True 2", "1.0 True 0", "3.0 False 2", "1.0 False 1"],
         truths=[
-            'grande.GetTypeName() == "Sphere"',
-            'grande.HasAuthoredSpecializes()',
-            'len(grande.GetPrimStack()) == 2',
-            'rayon.HasAuthoredValue()',
+            'big_ball.GetTypeName() == "Sphere"',
+            'big_ball.HasAuthoredSpecializes()',
+            'len(big_ball.GetPrimStack()) == 2',
+            'radius.HasAuthoredValue()',
         ],
         falsehoods=[
-            'grande.GetTypeName() == ""',
+            'big_ball.GetTypeName() == ""',
             'base.GetPrim().HasAuthoredSpecializes()',
-            'len(grande.GetPrimStack()) == 1',
-            'not rayon.HasAuthoredValue()',
+            'len(big_ball.GetPrimStack()) == 1',
+            'not radius.HasAuthoredValue()',
         ],
         fr=dict(
             **API["fr"],
@@ -286,16 +286,16 @@ QUESTIONS = [
         code=FACE_A_UNE_REFERENCE,
         decoys=["5.0 5.0 2", "2.0 2.0 2", "5.0 2.0 2", "2.0 5.0 1", "5.0 5.0 1", "2.0 2.0 1", "5.0 2.0 1"],
         truths=[
-            'str(rayon_a.GetPropertyStack()[1].path.GetPrimPath()) == "/Base"',
-            'str(rayon_b.GetPropertyStack()[0].path.GetPrimPath()) == "/Base"',
-            'len(rayon_b.GetPropertyStack()) == 2',
-            'rayon_a.GetPropertyStack()[0].layer == asset.GetRootLayer()',
+            'str(radius_a.GetPropertyStack()[1].path.GetPrimPath()) == "/Base"',
+            'str(radius_b.GetPropertyStack()[0].path.GetPrimPath()) == "/Base"',
+            'len(radius_b.GetPropertyStack()) == 2',
+            'radius_a.GetPropertyStack()[0].layer == asset.GetRootLayer()',
         ],
         falsehoods=[
-            'str(rayon_a.GetPropertyStack()[0].path.GetPrimPath()) == "/Base"',
-            'str(rayon_b.GetPropertyStack()[1].path.GetPrimPath()) == "/Base"',
-            'len(rayon_b.GetPropertyStack()) == 1',
-            'rayon_b.GetPropertyStack()[0].layer == asset.GetRootLayer()',
+            'str(radius_a.GetPropertyStack()[0].path.GetPrimPath()) == "/Base"',
+            'str(radius_b.GetPropertyStack()[1].path.GetPrimPath()) == "/Base"',
+            'len(radius_b.GetPropertyStack()) == 1',
+            'radius_b.GetPropertyStack()[0].layer == asset.GetRootLayer()',
         ],
         fr=dict(
             **API["fr"],
@@ -338,16 +338,16 @@ QUESTIONS = [
         code=OVER_DU_PLAN,
         decoys=["6.0 invisible 3", "4.0 inherited 2", "4.0 invisible 2", "6.0 inherited 3", "2.0 invisible 3", "4.0 inherited 3", "6.0 invisible 2"],
         truths=[
-            'str(rayon.GetPropertyStack()[0].path.GetPrimPath()) == "/BigBall"',
-            'rayon.GetPropertyStack()[1].layer == stage.GetRootLayer()',
-            'rayon.GetPropertyStack()[2].layer == asset.GetRootLayer()',
-            'grande.GetAttribute("visibility").Get() == "inherited"',
+            'str(radius.GetPropertyStack()[0].path.GetPrimPath()) == "/BigBall"',
+            'radius.GetPropertyStack()[1].layer == stage.GetRootLayer()',
+            'radius.GetPropertyStack()[2].layer == asset.GetRootLayer()',
+            'asset_big_ball.GetAttribute("visibility").Get() == "inherited"',
         ],
         falsehoods=[
-            'str(rayon.GetPropertyStack()[1].path.GetPrimPath()) == "/BigBall"',
-            'rayon.GetPropertyStack()[0].layer == stage.GetRootLayer()',
-            'rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()',
-            'grande.GetAttribute("visibility").Get() == "invisible"',
+            'str(radius.GetPropertyStack()[1].path.GetPrimPath()) == "/BigBall"',
+            'radius.GetPropertyStack()[0].layer == stage.GetRootLayer()',
+            'radius.GetPropertyStack()[1].layer == asset.GetRootLayer()',
+            'asset_big_ball.GetAttribute("visibility").Get() == "invisible"',
         ],
         fr=dict(
             **API["fr"],
@@ -389,7 +389,7 @@ QUESTIONS = [
         source="practice",
         figure="versusInherit",
         code=INHERIT_A_LA_PLACE.replace("  # 6.0 4.0", ""),
-        checks=['rayon.Get() == 6.0', 'rayon.GetPropertyStack()[0].layer == stage.GetRootLayer()', 'grande.GetAttribute("radius").Get() == 4.0'],
+        checks=['radius.Get() == 6.0', 'radius.GetPropertyStack()[0].layer == stage.GetRootLayer()', 'asset_big_ball.GetAttribute("radius").Get() == 4.0'],
         explanation_code=INHERIT_A_LA_PLACE,
         fr=statements(
             context="BigBall devait garder son rayon quoi que le plan écrive sur Ball. Dans le plan, elle prend le rayon écrit sur Ball.",
@@ -440,7 +440,7 @@ QUESTIONS = [
         source="practice",
         figure="shotOnBase",
         code=REFERENCE_SEULE.replace("  # 2.0 1", ""),
-        checks=['rayon.Get() == 2.0', 'len(rayon.GetPropertyStack()) == 1', 'not stage.GetPrimAtPath("/Ball").IsDefined()'],
+        checks=['radius.Get() == 2.0', 'len(radius.GetPropertyStack()) == 1', 'not stage.GetPrimAtPath("/Ball").IsDefined()'],
         explanation_code=REFERENCE_SEULE,
         fr=statements(
             context="Le plan écrit un rayon sur /Ball pour changer la balle qu'il référence. Elle garde le rayon de l'asset.",

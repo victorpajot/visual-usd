@@ -261,7 +261,7 @@ export const lesson: LessonModule = {
         { title: 'Relier la géométrie', text: 'Le binding, et ce qu\'il donne à chaque prim.', worked: 'bindCase' },
       ],
       code:
-        "`UsdShade.Material.Define` et `UsdShade.Shader.Define` créent les {{or:prims}}. `CreateIdAttr(nom)` écrit `info:id`, `CreateInput(nom, type)` crée un attribut `inputs:`.\n\n`CreateSurfaceOutput()` rend la sortie `surface` du material ; `ConnectToSource(shader.ConnectableAPI(), \"surface\")` la branche sur la sortie du shader.\n\n`UsdShade.MaterialBindingAPI.Apply(prim)` puis `Bind(material)` écrivent le binding. `ComputeBoundMaterial()` rend deux valeurs : le material du prim, et la relationship qui le lui donne.",
+        "`UsdShade.Material.Define` et `UsdShade.Shader.Define` créent les {{or:prims}}. `CreateIdAttr(name)` écrit `info:id`, `CreateInput(name, type)` crée un attribut `inputs:`.\n\n`CreateSurfaceOutput()` rend la sortie `surface` du material ; `ConnectToSource(shader.ConnectableAPI(), \"surface\")` la branche sur la sortie du shader.\n\n`UsdShade.MaterialBindingAPI.Apply(prim)` puis `Bind(material)` écrivent le binding. `ComputeBoundMaterial()` rend deux valeurs : le material du prim, et la relationship qui le lui donne.",
       render:
         "Surface est choisi : change `inputs:diffuseColor`, Crate change de couleur. Dans cette vue 3D, un prim relié à un material prend son `diffuseColor` ; sans material, il garde son `displayColor`. Touche Props dans l'arbre et relie-le à Wood : ses descendants prennent le material.",
       backstage:

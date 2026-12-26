@@ -17,27 +17,27 @@ full = UsdRender.Settings.Define(stage, "/Render/Full")
 half = UsdRender.Settings.Define(stage, "/Render/Half")
 half.CreateResolutionAttr(Gf.Vec2i(1280, 720))
 image = UsdRender.Product.Define(stage, "/Render/Image")
-noms = ["color", "diffuse", "alpha", "depth"]
-aovs = [UsdRender.Var.Define(stage, "/Render/Vars/" + nom) for nom in noms]
+names = ["color", "diffuse", "alpha", "depth"]
+aovs = [UsdRender.Var.Define(stage, "/Render/Vars/" + name) for name in names]
 """
 
 CHOISI = ENTETE + """stage.SetMetadata("renderSettingsPrimPath", "/Render/Half")
-choisi = UsdRender.Settings.GetStageRenderSettings(stage)
-print(choisi.GetPrim().GetName(), choisi.GetResolutionAttr().Get())
+chosen = UsdRender.Settings.GetStageRenderSettings(stage)
+print(chosen.GetPrim().GetName(), chosen.GetResolutionAttr().Get())
 """
 
 FALLBACKS = ENTETE + """color = aovs[0]
 print(color.GetSourceTypeAttr().Get(), color.GetDataTypeAttr().Get())
 """
 
-ORDRE = ENTETE + """vers_aovs = image.CreateOrderedVarsRel()
-vers_aovs.SetTargets([aov.GetPath() for aov in aovs])
-print(*[chemin.name for chemin in vers_aovs.GetTargets()])
+ORDRE = ENTETE + """ordered_vars = image.CreateOrderedVarsRel()
+ordered_vars.SetTargets([aov.GetPath() for aov in aovs])
+print(*[path.name for path in ordered_vars.GetTargets()])
 """
 
 SANS_RENDU = ENTETE + """half.CreateProductsRel().SetTargets([image.GetPath()])
-choisi = UsdRender.Settings.GetStageRenderSettings(stage)
-print(bool(choisi))  # False
+chosen = UsdRender.Settings.GetStageRenderSettings(stage)
+print(bool(chosen))  # False
 """
 
 LPE_RAW = ENTETE + """diffuse = aovs[1]
@@ -306,15 +306,15 @@ QUESTIONS = [
             "depth diffuse alpha color",
         ],
         truths=[
-            'len(vers_aovs.GetTargets()) == 4',
-            'vers_aovs.GetName() == "orderedVars"',
-            'vers_aovs.GetTargets()[0] == aovs[0].GetPath()',
+            'len(ordered_vars.GetTargets()) == 4',
+            'ordered_vars.GetName() == "orderedVars"',
+            'ordered_vars.GetTargets()[0] == aovs[0].GetPath()',
             'image.GetPrim().HasRelationship("orderedVars")',
         ],
         falsehoods=[
-            'len(vers_aovs.GetTargets()) == 1',
-            'vers_aovs.GetName() == "products"',
-            'vers_aovs.GetTargets()[0] == aovs[1].GetPath()',
+            'len(ordered_vars.GetTargets()) == 1',
+            'ordered_vars.GetName() == "products"',
+            'ordered_vars.GetTargets()[0] == aovs[1].GetPath()',
             'image.GetPrim().HasAttribute("orderedVars")',
         ],
         fr=dict(
@@ -357,7 +357,7 @@ QUESTIONS = [
         source="code",
         figure="renderPrims",
         code=SANS_RENDU.replace("  # False", ""),
-        checks=['not choisi', 'not stage.HasAuthoredMetadata("renderSettingsPrimPath")', 'len(half.GetProductsRel().GetTargets()) == 1'],
+        checks=['not chosen', 'not stage.HasAuthoredMetadata("renderSettingsPrimPath")', 'len(half.GetProductsRel().GetTargets()) == 1'],
         explanation_code=SANS_RENDU,
         fr=statements(
             context="Le script relie Half à son image. Le stage ne désigne pourtant aucun RenderSettings.",

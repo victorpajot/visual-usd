@@ -275,8 +275,8 @@
     {
       "id": "pointinstancer-comptes",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nprims = len(list(stage.Traverse()))\ncibles = prototypes.GetTargets()\nprint(foret.GetInstanceCount(), prims, len(cibles))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nprims = len(list(stage.Traverse()))\ncibles = prototypes.GetTargets()\nprint(foret.GetInstanceCount(), prims, len(cibles))  # 4 3 2",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nprims = len(list(stage.Traverse()))\ntargets = prototypes.GetTargets()\nprint(forest.GetInstanceCount(), prims, len(targets))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nprims = len(list(stage.Traverse()))\ntargets = prototypes.GetTargets()\nprint(forest.GetInstanceCount(), prims, len(targets))  # 4 3 2",
       "source": "practice",
       "figure": "onePrim",
       "texts": {
@@ -302,16 +302,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`foret.GetInstanceCount() > prims`",
-              "`len(cibles) == prims - 1`",
+              "`forest.GetInstanceCount() > prims`",
+              "`len(targets) == prims - 1`",
               "`stage.GetPrimAtPath(\"/Forest/Pine\").IsValid()`",
-              "`len(foret.GetPositionsAttr().Get()) == 4`"
+              "`len(forest.GetPositionsAttr().Get()) == 4`"
             ],
             "falsehoods": [
-              "`foret.GetInstanceCount() < prims`",
-              "`len(cibles) == prims + 1`",
+              "`forest.GetInstanceCount() < prims`",
+              "`len(targets) == prims + 1`",
               "`stage.GetPrimAtPath(\"/Forest/Pine_1\").IsValid()`",
-              "`len(foret.GetPositionsAttr().Get()) == 2`"
+              "`len(forest.GetPositionsAttr().Get()) == 2`"
             ]
           },
           "why": {
@@ -350,16 +350,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`foret.GetInstanceCount() > prims`",
-              "`len(cibles) == prims - 1`",
+              "`forest.GetInstanceCount() > prims`",
+              "`len(targets) == prims - 1`",
               "`stage.GetPrimAtPath(\"/Forest/Pine\").IsValid()`",
-              "`len(foret.GetPositionsAttr().Get()) == 4`"
+              "`len(forest.GetPositionsAttr().Get()) == 4`"
             ],
             "falsehoods": [
-              "`foret.GetInstanceCount() < prims`",
-              "`len(cibles) == prims + 1`",
+              "`forest.GetInstanceCount() < prims`",
+              "`len(targets) == prims + 1`",
               "`stage.GetPrimAtPath(\"/Forest/Pine_1\").IsValid()`",
-              "`len(foret.GetPositionsAttr().Get()) == 2`"
+              "`len(forest.GetPositionsAttr().Get()) == 2`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "pointinstancer-quel-prototype",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nindices = foret.GetProtoIndicesAttr().Get()\ncibles = prototypes.GetTargets()\nnoms = [cibles[rang].name for rang in indices]\nprint(noms)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nindices = foret.GetProtoIndicesAttr().Get()\ncibles = prototypes.GetTargets()\nnoms = [cibles[rang].name for rang in indices]\nprint(noms)  # ['Pine', 'Pine', 'Oak', 'Pine']",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nindices = forest.GetProtoIndicesAttr().Get()\ntargets = prototypes.GetTargets()\nnames = [targets[index].name for index in indices]\nprint(names)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nindices = forest.GetProtoIndicesAttr().Get()\ntargets = prototypes.GetTargets()\nnames = [targets[index].name for index in indices]\nprint(names)  # ['Pine', 'Pine', 'Oak', 'Pine']",
       "source": "practice",
       "figure": "arrays",
       "texts": {
@@ -408,16 +408,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`noms.count(\"Oak\") == 1`",
-              "`cibles[0].name == \"Pine\"`",
-              "`len(noms) == foret.GetInstanceCount()`",
-              "`cibles[indices[2]] == chene.GetPath()`"
+              "`names.count(\"Oak\") == 1`",
+              "`targets[0].name == \"Pine\"`",
+              "`len(names) == forest.GetInstanceCount()`",
+              "`targets[indices[2]] == oak.GetPath()`"
             ],
             "falsehoods": [
-              "`noms.count(\"Oak\") == 2`",
-              "`cibles[0].name == \"Oak\"`",
-              "`len(noms) == len(prototypes.GetTargets())`",
-              "`cibles[indices[1]] == chene.GetPath()`"
+              "`names.count(\"Oak\") == 2`",
+              "`targets[0].name == \"Oak\"`",
+              "`len(names) == len(prototypes.GetTargets())`",
+              "`targets[indices[1]] == oak.GetPath()`"
             ]
           },
           "why": {
@@ -456,16 +456,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`noms.count(\"Oak\") == 1`",
-              "`cibles[0].name == \"Pine\"`",
-              "`len(noms) == foret.GetInstanceCount()`",
-              "`cibles[indices[2]] == chene.GetPath()`"
+              "`names.count(\"Oak\") == 1`",
+              "`targets[0].name == \"Pine\"`",
+              "`len(names) == forest.GetInstanceCount()`",
+              "`targets[indices[2]] == oak.GetPath()`"
             ],
             "falsehoods": [
-              "`noms.count(\"Oak\") == 2`",
-              "`cibles[0].name == \"Oak\"`",
-              "`len(noms) == len(prototypes.GetTargets())`",
-              "`cibles[indices[1]] == chene.GetPath()`"
+              "`names.count(\"Oak\") == 2`",
+              "`targets[0].name == \"Oak\"`",
+              "`len(names) == len(prototypes.GetTargets())`",
+              "`targets[indices[1]] == oak.GetPath()`"
             ]
           },
           "why": {
@@ -487,8 +487,8 @@
     {
       "id": "pointinstancer-masque",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.CreateIdsAttr([10, 11, 12, 13])\nforet.CreateInvisibleIdsAttr([2, 12])\nmasque = list(foret.ComputeMaskAtTime(temps))\nprint(masque, foret.GetInstanceCount())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.CreateIdsAttr([10, 11, 12, 13])\nforet.CreateInvisibleIdsAttr([2, 12])\nmasque = list(foret.ComputeMaskAtTime(temps))\nprint(masque, foret.GetInstanceCount())  # [True, True, False, True] 4",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.CreateIdsAttr([10, 11, 12, 13])\nforest.CreateInvisibleIdsAttr([2, 12])\nmask = list(forest.ComputeMaskAtTime(time))\nprint(mask, forest.GetInstanceCount())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.CreateIdsAttr([10, 11, 12, 13])\nforest.CreateInvisibleIdsAttr([2, 12])\nmask = list(forest.ComputeMaskAtTime(time))\nprint(mask, forest.GetInstanceCount())  # [True, True, False, True] 4",
       "source": "practice",
       "figure": "noPath",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`masque.count(True) == 3`",
-              "`len(masque) == foret.GetInstanceCount()`",
-              "`len(foret.GetPositionsAttr().Get()) == 4`",
-              "`list(foret.GetIdsAttr().Get())[2] == 12`"
+              "`mask.count(True) == 3`",
+              "`len(mask) == forest.GetInstanceCount()`",
+              "`len(forest.GetPositionsAttr().Get()) == 4`",
+              "`list(forest.GetIdsAttr().Get())[2] == 12`"
             ],
             "falsehoods": [
-              "`masque.count(True) == 2`",
-              "`len(masque) < foret.GetInstanceCount()`",
-              "`len(foret.GetPositionsAttr().Get()) == 3`",
-              "`list(foret.GetIdsAttr().Get())[2] == 2`"
+              "`mask.count(True) == 2`",
+              "`len(mask) < forest.GetInstanceCount()`",
+              "`len(forest.GetPositionsAttr().Get()) == 3`",
+              "`list(forest.GetIdsAttr().Get())[2] == 2`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`masque.count(True) == 3`",
-              "`len(masque) == foret.GetInstanceCount()`",
-              "`len(foret.GetPositionsAttr().Get()) == 4`",
-              "`list(foret.GetIdsAttr().Get())[2] == 12`"
+              "`mask.count(True) == 3`",
+              "`len(mask) == forest.GetInstanceCount()`",
+              "`len(forest.GetPositionsAttr().Get()) == 4`",
+              "`list(forest.GetIdsAttr().Get())[2] == 12`"
             ],
             "falsehoods": [
-              "`masque.count(True) == 2`",
-              "`len(masque) < foret.GetInstanceCount()`",
-              "`len(foret.GetPositionsAttr().Get()) == 3`",
-              "`list(foret.GetIdsAttr().Get())[2] == 2`"
+              "`mask.count(True) == 2`",
+              "`len(mask) < forest.GetInstanceCount()`",
+              "`len(forest.GetPositionsAttr().Get()) == 3`",
+              "`list(forest.GetIdsAttr().Get())[2] == 2`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "pointinstancer-tailles",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])\nmatrices = foret.ComputeInstanceTransformsAtTime(temps, temps)\nplaces = foret.GetPositionsAttr().Get()\nprint(foret.GetInstanceCount(), len(places), len(matrices))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])\nmatrices = foret.ComputeInstanceTransformsAtTime(temps, temps)\nplaces = foret.GetPositionsAttr().Get()\nprint(foret.GetInstanceCount(), len(places), len(matrices))  # 5 4 0",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])\nmatrices = forest.ComputeInstanceTransformsAtTime(time, time)\npositions = forest.GetPositionsAttr().Get()\nprint(forest.GetInstanceCount(), len(positions), len(matrices))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.GetProtoIndicesAttr().Set([0, 0, 1, 0, 1])\nmatrices = forest.ComputeInstanceTransformsAtTime(time, time)\npositions = forest.GetPositionsAttr().Get()\nprint(forest.GetInstanceCount(), len(positions), len(matrices))  # 5 4 0",
       "source": "practice",
       "figure": "arrays",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "pointinstancer-par-rang",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.CreateIdsAttr([10, 11, 12, 13])\nforet.CreateInvisibleIdsAttr([2])\nmasque = list(foret.ComputeMaskAtTime(temps))\nprint(masque)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforet = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npin = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\nchene = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = foret.CreatePrototypesRel()\nprototypes.SetTargets([pin.GetPath(), chene.GetPath()])\nforet.CreateProtoIndicesAttr([0, 0, 1, 0])\nforet.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntemps = Usd.TimeCode.Default()\nforet.CreateIdsAttr([10, 11, 12, 13])\nforet.CreateInvisibleIdsAttr([2])\nmasque = list(foret.ComputeMaskAtTime(temps))\nprint(masque)  # []",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.CreateIdsAttr([10, 11, 12, 13])\nforest.CreateInvisibleIdsAttr([2])\nmask = list(forest.ComputeMaskAtTime(time))\nprint(mask)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nforest = UsdGeom.PointInstancer.Define(stage, \"/Forest\")\npine = UsdGeom.Cone.Define(stage, \"/Forest/Pine\")\noak = UsdGeom.Sphere.Define(stage, \"/Forest/Oak\")\nprototypes = forest.CreatePrototypesRel()\nprototypes.SetTargets([pine.GetPath(), oak.GetPath()])\nforest.CreateProtoIndicesAttr([0, 0, 1, 0])\nforest.CreatePositionsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)])\ntime = Usd.TimeCode.Default()\nforest.CreateIdsAttr([10, 11, 12, 13])\nforest.CreateInvisibleIdsAttr([2])\nmask = list(forest.ComputeMaskAtTime(time))\nprint(mask)  # []",
       "source": "code",
       "figure": "noPath",
       "texts": {

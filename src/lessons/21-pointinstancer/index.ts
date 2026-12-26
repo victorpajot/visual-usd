@@ -265,7 +265,7 @@ export const lesson: LessonModule = {
         { title: 'Une copie n\'est pas un prim', text: 'Ce que le stage compte, et comment cacher une copie.', worked: 'notPrim' },
       ],
       code:
-        "`UsdGeom.PointInstancer.Define(stage, path)` crée le {{or:prim}}. `CreatePrototypesRel()` rend sa relationship `prototypes` ; `SetTargets(paths)` lui donne ses cibles, `GetTargets()` les lit.\n\n`CreateProtoIndicesAttr`, `CreatePositionsAttr`, `CreateScalesAttr` et `CreateInvisibleIdsAttr` écrivent les tableaux. `GetInstanceCount()` compte les copies, `ComputeInstanceTransformsAtTime(temps, temps)` rend leurs matrices, `ComputeMaskAtTime(temps)` dit lesquelles sont visibles.\n\n`Usd.PrimRange(prim)` parcourt un prim et ses descendants, comme `Traverse()` parcourt le stage.",
+        "`UsdGeom.PointInstancer.Define(stage, path)` crée le {{or:prim}}. `CreatePrototypesRel()` rend sa relationship `prototypes` ; `SetTargets(paths)` lui donne ses cibles, `GetTargets()` les lit.\n\n`CreateProtoIndicesAttr`, `CreatePositionsAttr`, `CreateScalesAttr` et `CreateInvisibleIdsAttr` écrivent les tableaux. `GetInstanceCount()` compte les copies, `ComputeInstanceTransformsAtTime(time, time)` rend leurs matrices, `ComputeMaskAtTime(time)` dit lesquelles sont visibles.\n\n`Usd.PrimRange(prim)` parcourt un prim et ses descendants, comme `Traverse()` parcourt le stage.",
       render:
         "Rocks est choisi : quatre copies visibles, une cachée. Touche Pebble dans l'arbre et change son `radius` : les copies de ce prototype suivent toutes. Passe la `visibility` de Rocks à `invisible` : ses copies disparaissent ensemble.",
       backstage:

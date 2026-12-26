@@ -287,8 +287,8 @@
     {
       "id": "layer-attributs-du-spec",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nballe.GetAttribute(\"radius\").Set(2.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(sorted(spec.attributes.keys()))",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nballe.GetAttribute(\"radius\").Set(2.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(sorted(spec.attributes.keys()))  # ['radius']",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nball.GetAttribute(\"radius\").Set(2.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(sorted(spec.attributes.keys()))",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nball.GetAttribute(\"radius\").Set(2.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(sorted(spec.attributes.keys()))  # ['radius']",
       "source": "practice",
       "figure": "usdAndSdf",
       "texts": {
@@ -316,14 +316,14 @@
             "truths": [
               "`spec.typeName == \"Sphere\"`",
               "`spec.attributes[\"radius\"].default == 2.0`",
-              "`balle.GetAttribute(\"visibility\").Get() == \"inherited\"`",
-              "`len(balle.GetAttributes()) > len(spec.attributes)`"
+              "`ball.GetAttribute(\"visibility\").Get() == \"inherited\"`",
+              "`len(ball.GetAttributes()) > len(spec.attributes)`"
             ],
             "falsehoods": [
               "`spec.name == \"Sphere\"`",
               "`spec.attributes[\"radius\"].default == 1.0`",
               "`\"visibility\" in spec.attributes`",
-              "`len(balle.GetAttributes()) == len(spec.attributes)`"
+              "`len(ball.GetAttributes()) == len(spec.attributes)`"
             ]
           },
           "why": {
@@ -364,14 +364,14 @@
             "truths": [
               "`spec.typeName == \"Sphere\"`",
               "`spec.attributes[\"radius\"].default == 2.0`",
-              "`balle.GetAttribute(\"visibility\").Get() == \"inherited\"`",
-              "`len(balle.GetAttributes()) > len(spec.attributes)`"
+              "`ball.GetAttribute(\"visibility\").Get() == \"inherited\"`",
+              "`len(ball.GetAttributes()) > len(spec.attributes)`"
             ],
             "falsehoods": [
               "`spec.name == \"Sphere\"`",
               "`spec.attributes[\"radius\"].default == 1.0`",
               "`\"visibility\" in spec.attributes`",
-              "`len(balle.GetAttributes()) == len(spec.attributes)`"
+              "`len(ball.GetAttributes()) == len(spec.attributes)`"
             ]
           },
           "why": {
@@ -393,8 +393,8 @@
     {
       "id": "layer-source",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ntaille = caisse.GetAttribute(\"size\")\navant = taille.GetResolveInfo().GetSource()\ntaille.Set(2.0)\napres = taille.GetResolveInfo().GetSource()\nprint(avant == apres, taille.Get())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ntaille = caisse.GetAttribute(\"size\")\navant = taille.GetResolveInfo().GetSource()\ntaille.Set(2.0)\napres = taille.GetResolveInfo().GetSource()\nprint(avant == apres, taille.Get())  # False 2.0",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nsize = crate.GetAttribute(\"size\")\nbefore = size.GetResolveInfo().GetSource()\nsize.Set(2.0)\nafter = size.GetResolveInfo().GetSource()\nprint(before == after, size.Get())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nsize = crate.GetAttribute(\"size\")\nbefore = size.GetResolveInfo().GetSource()\nsize.Set(2.0)\nafter = size.GetResolveInfo().GetSource()\nprint(before == after, size.Get())  # False 2.0",
       "source": "practice",
       "figure": "opinionThenFallback",
       "texts": {
@@ -420,16 +420,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`avant == Usd.ResolveInfoSourceFallback`",
-              "`apres == Usd.ResolveInfoSourceDefault`",
-              "`taille.HasAuthoredValue() == True`",
-              "`taille.GetNumTimeSamples() == 0`"
+              "`before == Usd.ResolveInfoSourceFallback`",
+              "`after == Usd.ResolveInfoSourceDefault`",
+              "`size.HasAuthoredValue() == True`",
+              "`size.GetNumTimeSamples() == 0`"
             ],
             "falsehoods": [
-              "`avant == Usd.ResolveInfoSourceDefault`",
-              "`apres == Usd.ResolveInfoSourceFallback`",
-              "`taille.HasAuthoredValue() == False`",
-              "`taille.GetNumTimeSamples() == 1`"
+              "`before == Usd.ResolveInfoSourceDefault`",
+              "`after == Usd.ResolveInfoSourceFallback`",
+              "`size.HasAuthoredValue() == False`",
+              "`size.GetNumTimeSamples() == 1`"
             ]
           },
           "why": {
@@ -468,16 +468,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`avant == Usd.ResolveInfoSourceFallback`",
-              "`apres == Usd.ResolveInfoSourceDefault`",
-              "`taille.HasAuthoredValue() == True`",
-              "`taille.GetNumTimeSamples() == 0`"
+              "`before == Usd.ResolveInfoSourceFallback`",
+              "`after == Usd.ResolveInfoSourceDefault`",
+              "`size.HasAuthoredValue() == True`",
+              "`size.GetNumTimeSamples() == 0`"
             ],
             "falsehoods": [
-              "`avant == Usd.ResolveInfoSourceDefault`",
-              "`apres == Usd.ResolveInfoSourceFallback`",
-              "`taille.HasAuthoredValue() == False`",
-              "`taille.GetNumTimeSamples() == 1`"
+              "`before == Usd.ResolveInfoSourceDefault`",
+              "`after == Usd.ResolveInfoSourceFallback`",
+              "`size.HasAuthoredValue() == False`",
+              "`size.GetNumTimeSamples() == 1`"
             ]
           },
           "why": {
@@ -499,9 +499,9 @@
     {
       "id": "layer-ecrit-par-sdf",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ncaisse.GetAttribute(\"size\").Set(3.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Crate\")\nspec.attributes[\"size\"].default = 5.0\nprint(caisse.GetAttribute(\"size\").Get())",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\ncrate.GetAttribute(\"size\").Set(3.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Crate\")\nspec.attributes[\"size\"].default = 5.0\nprint(crate.GetAttribute(\"size\").Get())",
       "numeric": true,
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ncaisse.GetAttribute(\"size\").Set(3.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Crate\")\nspec.attributes[\"size\"].default = 5.0\nprint(caisse.GetAttribute(\"size\").Get())  # 5.0",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\ncrate.GetAttribute(\"size\").Set(3.0)\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Crate\")\nspec.attributes[\"size\"].default = 5.0\nprint(crate.GetAttribute(\"size\").Get())  # 5.0",
       "source": "code",
       "figure": "usdAndSdf",
       "texts": {
@@ -530,13 +530,13 @@
               "`spec.typeName == \"Cube\"`",
               "`len(spec.attributes) == 1`",
               "`spec.attributes[\"size\"].default == 5.0`",
-              "`caisse.GetAttribute(\"size\").HasAuthoredValue() == True`"
+              "`crate.GetAttribute(\"size\").HasAuthoredValue() == True`"
             ],
             "falsehoods": [
               "`spec.typeName == \"Crate\"`",
               "`len(spec.attributes) == 2`",
               "`spec.attributes[\"size\"].default == 3.0`",
-              "`caisse.GetAttribute(\"size\").HasAuthoredValue() == False`"
+              "`crate.GetAttribute(\"size\").HasAuthoredValue() == False`"
             ]
           },
           "why": {
@@ -578,13 +578,13 @@
               "`spec.typeName == \"Cube\"`",
               "`len(spec.attributes) == 1`",
               "`spec.attributes[\"size\"].default == 5.0`",
-              "`caisse.GetAttribute(\"size\").HasAuthoredValue() == True`"
+              "`crate.GetAttribute(\"size\").HasAuthoredValue() == True`"
             ],
             "falsehoods": [
               "`spec.typeName == \"Crate\"`",
               "`len(spec.attributes) == 2`",
               "`spec.attributes[\"size\"].default == 3.0`",
-              "`caisse.GetAttribute(\"size\").HasAuthoredValue() == False`"
+              "`crate.GetAttribute(\"size\").HasAuthoredValue() == False`"
             ]
           },
           "why": {
@@ -606,8 +606,8 @@
     {
       "id": "layer-absent-du-fichier",
       "level": 3,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntexte = stage.GetRootLayer().ExportToString()\nprint(\"radius\" in texte)",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntexte = stage.GetRootLayer().ExportToString()\nprint(\"radius\" in texte)  # False",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntext = stage.GetRootLayer().ExportToString()\nprint(\"radius\" in text)",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntext = stage.GetRootLayer().ExportToString()\nprint(\"radius\" in text)  # False",
       "source": "practice",
       "figure": "opinionThenFallback",
       "texts": {
@@ -651,7 +651,7 @@
             ]
           },
           "card": "Le texte d'un {{ciel:layer}} ne montre que ses opinions. Une {{rose:valeur}} qui vient du fallback du schéma n'a pas de ligne dans le fichier.",
-          "explanation": "Personne n'a écrit le rayon de `Ball` : le {{ciel:layer}} n'a pas d'opinion, donc pas de ligne `radius`. La vue 3D dessine quand même la sphère, avec le fallback du schéma Sphere. Pour changer le rayon, il suffit d'ajouter l'opinion : `balle.GetAttribute(\"radius\").Set(2.0)`, ou la ligne `double radius = 2` dans le fichier."
+          "explanation": "Personne n'a écrit le rayon de `Ball` : le {{ciel:layer}} n'a pas d'opinion, donc pas de ligne `radius`. La vue 3D dessine quand même la sphère, avec le fallback du schéma Sphere. Pour changer le rayon, il suffit d'ajouter l'opinion : `ball.GetAttribute(\"radius\").Set(2.0)`, ou la ligne `double radius = 2` dans le fichier."
         },
         "en": {
           "context": "The artist opens the file in a text editor to change the radius of `Ball`. They find no `radius` line, although `Ball` does have a radius in the 3D view.",
@@ -693,15 +693,15 @@
             ]
           },
           "card": "The text of a {{ciel:layer}} shows nothing but its opinions. A {{rose:value}} that comes from the fallback of the schema has no line in the file.",
-          "explanation": "Nobody wrote the radius of `Ball`: the {{ciel:layer}} has no opinion, so no `radius` line. The 3D view still draws the sphere, with the fallback of the Sphere schema. To change the radius, add the opinion: `balle.GetAttribute(\"radius\").Set(2.0)`, or the line `double radius = 2` in the file."
+          "explanation": "Nobody wrote the radius of `Ball`: the {{ciel:layer}} has no opinion, so no `radius` line. The 3D view still draws the sphere, with the fallback of the Sphere schema. To change the radius, add the opinion: `ball.GetAttribute(\"radius\").Set(2.0)`, or the line `double radius = 2` in the file."
         }
       }
     },
     {
       "id": "layer-absent-du-spec",
       "level": 3,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(\"radius\" in spec.attributes, balle.HasAttribute(\"radius\"))",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(\"radius\" in spec.attributes, balle.HasAttribute(\"radius\"))  # False True",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(\"radius\" in spec.attributes, ball.HasAttribute(\"radius\"))",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nspec = stage.GetRootLayer().GetPrimAtPath(\"/Ball\")\nprint(\"radius\" in spec.attributes, ball.HasAttribute(\"radius\"))  # False True",
       "source": "practice",
       "figure": "usdAndSdf",
       "texts": {
@@ -745,7 +745,7 @@
             ]
           },
           "card": "Le prim spec répond pour son {{ciel:layer}} : il ne connaît que les {{orange:attributs}} écrits. Le {{or:prim}} du stage ajoute ceux de son schéma.",
-          "explanation": "`DefinePrim` a écrit une seule opinion : `def Sphere \"Ball\"`. Le prim spec porte donc un {{violet:type}} et aucun {{orange:attribut}}. Le {{or:prim}} du stage, lui, sait qu'une Sphere a un `radius` : son schéma l'apporte, avec un fallback. Après `balle.GetAttribute(\"radius\").Set(2.0)`, le prim spec le porterait aussi."
+          "explanation": "`DefinePrim` a écrit une seule opinion : `def Sphere \"Ball\"`. Le prim spec porte donc un {{violet:type}} et aucun {{orange:attribut}}. Le {{or:prim}} du stage, lui, sait qu'une Sphere a un `radius` : son schéma l'apporte, avec un fallback. Après `ball.GetAttribute(\"radius\").Set(2.0)`, le prim spec le porterait aussi."
         },
         "en": {
           "context": "The artist asks the prim spec of `Ball` for the radius: the spec does not know `radius`. The prim of the stage does.",
@@ -787,7 +787,7 @@
             ]
           },
           "card": "The prim spec answers for its {{ciel:layer}}: it only knows the {{orange:attributes}} written. The {{or:prim}} of the stage adds those of its schema.",
-          "explanation": "`DefinePrim` wrote a single opinion: `def Sphere \"Ball\"`. So the prim spec holds a {{violet:type}} and no {{orange:attribute}}. The {{or:prim}} of the stage knows that a Sphere has a `radius`: its schema brings it, with a fallback. After `balle.GetAttribute(\"radius\").Set(2.0)`, the prim spec would hold it too."
+          "explanation": "`DefinePrim` wrote a single opinion: `def Sphere \"Ball\"`. So the prim spec holds a {{violet:type}} and no {{orange:attribute}}. The {{or:prim}} of the stage knows that a Sphere has a `radius`: its schema brings it, with a fallback. After `ball.GetAttribute(\"radius\").Set(2.0)`, the prim spec would hold it too."
         }
       }
     }

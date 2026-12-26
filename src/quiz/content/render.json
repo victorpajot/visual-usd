@@ -275,8 +275,8 @@
     {
       "id": "render-choisi",
       "level": 2,
-      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nstage.SetMetadata(\"renderSettingsPrimPath\", \"/Render/Half\")\nchoisi = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(choisi.GetPrim().GetName(), choisi.GetResolutionAttr().Get())",
-      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nstage.SetMetadata(\"renderSettingsPrimPath\", \"/Render/Half\")\nchoisi = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(choisi.GetPrim().GetName(), choisi.GetResolutionAttr().Get())  # Half (1280, 720)",
+      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nstage.SetMetadata(\"renderSettingsPrimPath\", \"/Render/Half\")\nchosen = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(chosen.GetPrim().GetName(), chosen.GetResolutionAttr().Get())",
+      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nstage.SetMetadata(\"renderSettingsPrimPath\", \"/Render/Half\")\nchosen = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(chosen.GetPrim().GetName(), chosen.GetResolutionAttr().Get())  # Half (1280, 720)",
       "source": "practice",
       "figure": "renderPrims",
       "texts": {
@@ -381,8 +381,8 @@
     {
       "id": "render-fallbacks",
       "level": 2,
-      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\ncolor = aovs[0]\nprint(color.GetSourceTypeAttr().Get(), color.GetDataTypeAttr().Get())",
-      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\ncolor = aovs[0]\nprint(color.GetSourceTypeAttr().Get(), color.GetDataTypeAttr().Get())  # raw color3f",
+      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\ncolor = aovs[0]\nprint(color.GetSourceTypeAttr().Get(), color.GetDataTypeAttr().Get())",
+      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\ncolor = aovs[0]\nprint(color.GetSourceTypeAttr().Get(), color.GetDataTypeAttr().Get())  # raw color3f",
       "source": "practice",
       "figure": "renderSources",
       "texts": {
@@ -487,8 +487,8 @@
     {
       "id": "render-ordre",
       "level": 2,
-      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nvers_aovs = image.CreateOrderedVarsRel()\nvers_aovs.SetTargets([aov.GetPath() for aov in aovs])\nprint(*[chemin.name for chemin in vers_aovs.GetTargets()])",
-      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nvers_aovs = image.CreateOrderedVarsRel()\nvers_aovs.SetTargets([aov.GetPath() for aov in aovs])\nprint(*[chemin.name for chemin in vers_aovs.GetTargets()])  # color diffuse alpha depth",
+      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nordered_vars = image.CreateOrderedVarsRel()\nordered_vars.SetTargets([aov.GetPath() for aov in aovs])\nprint(*[path.name for path in ordered_vars.GetTargets()])",
+      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nordered_vars = image.CreateOrderedVarsRel()\nordered_vars.SetTargets([aov.GetPath() for aov in aovs])\nprint(*[path.name for path in ordered_vars.GetTargets()])  # color diffuse alpha depth",
       "source": "practice",
       "figure": "renderChain",
       "texts": {
@@ -514,15 +514,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(vers_aovs.GetTargets()) == 4`",
-              "`vers_aovs.GetName() == \"orderedVars\"`",
-              "`vers_aovs.GetTargets()[0] == aovs[0].GetPath()`",
+              "`len(ordered_vars.GetTargets()) == 4`",
+              "`ordered_vars.GetName() == \"orderedVars\"`",
+              "`ordered_vars.GetTargets()[0] == aovs[0].GetPath()`",
               "`image.GetPrim().HasRelationship(\"orderedVars\")`"
             ],
             "falsehoods": [
-              "`len(vers_aovs.GetTargets()) == 1`",
-              "`vers_aovs.GetName() == \"products\"`",
-              "`vers_aovs.GetTargets()[0] == aovs[1].GetPath()`",
+              "`len(ordered_vars.GetTargets()) == 1`",
+              "`ordered_vars.GetName() == \"products\"`",
+              "`ordered_vars.GetTargets()[0] == aovs[1].GetPath()`",
               "`image.GetPrim().HasAttribute(\"orderedVars\")`"
             ]
           },
@@ -562,15 +562,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(vers_aovs.GetTargets()) == 4`",
-              "`vers_aovs.GetName() == \"orderedVars\"`",
-              "`vers_aovs.GetTargets()[0] == aovs[0].GetPath()`",
+              "`len(ordered_vars.GetTargets()) == 4`",
+              "`ordered_vars.GetName() == \"orderedVars\"`",
+              "`ordered_vars.GetTargets()[0] == aovs[0].GetPath()`",
               "`image.GetPrim().HasRelationship(\"orderedVars\")`"
             ],
             "falsehoods": [
-              "`len(vers_aovs.GetTargets()) == 1`",
-              "`vers_aovs.GetName() == \"products\"`",
-              "`vers_aovs.GetTargets()[0] == aovs[1].GetPath()`",
+              "`len(ordered_vars.GetTargets()) == 1`",
+              "`ordered_vars.GetName() == \"products\"`",
+              "`ordered_vars.GetTargets()[0] == aovs[1].GetPath()`",
               "`image.GetPrim().HasAttribute(\"orderedVars\")`"
             ]
           },
@@ -593,8 +593,8 @@
     {
       "id": "render-sans-rendu",
       "level": 3,
-      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nhalf.CreateProductsRel().SetTargets([image.GetPath()])\nchoisi = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(bool(choisi))",
-      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\nhalf.CreateProductsRel().SetTargets([image.GetPath()])\nchoisi = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(bool(choisi))  # False",
+      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nhalf.CreateProductsRel().SetTargets([image.GetPath()])\nchosen = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(bool(chosen))",
+      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\nhalf.CreateProductsRel().SetTargets([image.GetPath()])\nchosen = UsdRender.Settings.GetStageRenderSettings(stage)\nprint(bool(chosen))  # False",
       "source": "code",
       "figure": "renderPrims",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "render-lpe-raw",
       "level": 3,
-      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\ndiffuse = aovs[1]\ndiffuse.CreateSourceNameAttr(\"C<RD>[<L.>O]\")\nprint(diffuse.GetSourceTypeAttr().Get())",
-      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnoms = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + nom) for nom in noms]\ndiffuse = aovs[1]\ndiffuse.CreateSourceNameAttr(\"C<RD>[<L.>O]\")\nprint(diffuse.GetSourceTypeAttr().Get())  # raw",
+      "code": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\ndiffuse = aovs[1]\ndiffuse.CreateSourceNameAttr(\"C<RD>[<L.>O]\")\nprint(diffuse.GetSourceTypeAttr().Get())",
+      "explanationCode": "from pxr import Gf, Usd, UsdRender\n\nstage = Usd.Stage.CreateInMemory()\nfull = UsdRender.Settings.Define(stage, \"/Render/Full\")\nhalf = UsdRender.Settings.Define(stage, \"/Render/Half\")\nhalf.CreateResolutionAttr(Gf.Vec2i(1280, 720))\nimage = UsdRender.Product.Define(stage, \"/Render/Image\")\nnames = [\"color\", \"diffuse\", \"alpha\", \"depth\"]\naovs = [UsdRender.Var.Define(stage, \"/Render/Vars/\" + name) for name in names]\ndiffuse = aovs[1]\ndiffuse.CreateSourceNameAttr(\"C<RD>[<L.>O]\")\nprint(diffuse.GetSourceTypeAttr().Get())  # raw",
       "source": "practice",
       "figure": "renderSources",
       "texts": {

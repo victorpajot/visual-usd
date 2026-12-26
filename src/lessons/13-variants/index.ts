@@ -282,7 +282,7 @@ export const lesson: LessonModule = {
         { title: 'Une opinion sur le prim', text: 'Ici, le plan écrit en plus une couleur sur le feuillage de Tree1.', worked: 'localWins' },
       ],
       code:
-        "`prim.GetVariantSets().AddVariantSet(nom)` crée le {{terme:variant set}} et rend un `Usd.VariantSet` ; `prim.GetVariantSet(nom)` rend celui qui existe. `AddVariant(nom)` lui ajoute un {{terme:variant}}, `SetVariantSelection(nom)` en choisit un.\n\n`with variantSet.GetVariantEditContext():` déplace l'edit target dans le variant choisi : tout ce que le bloc écrit va dans ce variant. Sans lui, l'opinion s'écrit sur le prim.\n\n`RemoveProperty(nom)` retire un attribut du prim spec : la couleur du feuillage ne doit plus être écrite sur le prim, sinon elle gagnerait sur celle des variants.",
+        "`prim.GetVariantSets().AddVariantSet(name)` crée le {{terme:variant set}} et rend un `Usd.VariantSet` ; `prim.GetVariantSet(name)` rend celui qui existe. `AddVariant(name)` lui ajoute un {{terme:variant}}, `SetVariantSelection(name)` en choisit un.\n\n`with variantSet.GetVariantEditContext():` déplace l'edit target dans le variant choisi : tout ce que le bloc écrit va dans ce variant. Sans lui, l'opinion s'écrit sur le prim.\n\n`RemoveProperty(name)` retire un attribut du prim spec : la couleur du feuillage ne doit plus être écrite sur le prim, sinon elle gagnerait sur celle des variants.",
       render:
         "Tree1 est choisi : le cadre « Variant sets » propose ses variants. Touche `summer` : le feuillage change de couleur, et `shot.usda` écrit ce choix sur Tree1. Choisis ensuite Crown dans l'arbre et change sa couleur : le variant ne la change plus.",
       backstage:

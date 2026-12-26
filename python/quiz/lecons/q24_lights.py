@@ -13,43 +13,43 @@ ENTETE = """
 from pxr import Usd, UsdGeom, UsdLux
 
 stage = Usd.Stage.CreateInMemory()
-route = UsdGeom.Mesh.Define(stage, "/City/Road").GetPrim()
-ligne = UsdGeom.Cube.Define(stage, "/City/Road/Line").GetPrim()
-voiture = UsdGeom.Cube.Define(stage, "/City/Car").GetPrim()
+road = UsdGeom.Mesh.Define(stage, "/City/Road").GetPrim()
+line = UsdGeom.Cube.Define(stage, "/City/Road/Line").GetPrim()
+car = UsdGeom.Cube.Define(stage, "/City/Car").GetPrim()
 sun = UsdLux.DistantLight.Define(stage, "/City/Lights/Sun")
 lamp = UsdLux.SphereLight.Define(stage, "/City/Lights/Lamp")
 """
 
-FALLBACK = ENTETE + """soleil = sun.GetIntensityAttr().Get()
-lampe = lamp.GetIntensityAttr().Get()
-print(soleil, lampe)
+FALLBACK = ENTETE + """sun_intensity = sun.GetIntensityAttr().Get()
+lamp_intensity = lamp.GetIntensityAttr().Get()
+print(sun_intensity, lamp_intensity)
 """
 
 EXPOSURE = ENTETE + """lamp.CreateIntensityAttr(3)
 lamp.CreateExposureAttr(2)
-intensite = lamp.GetIntensityAttr().Get()
-exposition = lamp.GetExposureAttr().Get()
-print(intensite * 2**exposition)
+intensity = lamp.GetIntensityAttr().Get()
+exposure = lamp.GetExposureAttr().Get()
+print(intensity * 2**exposure)
 """
 
-EXCLUDE = ENTETE + """lien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()
-lien.ExcludePath("/City/Road")
-requete = lien.ComputeMembershipQuery()
-chemins = ["/City/Road", "/City/Road/Line", "/City/Car"]
-print(*[requete.IsPathIncluded(chemin) for chemin in chemins])
+EXCLUDE = ENTETE + """light_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()
+light_link.ExcludePath("/City/Road")
+query = light_link.ComputeMembershipQuery()
+paths = ["/City/Road", "/City/Road/Line", "/City/Car"]
+print(*[query.IsPathIncluded(path) for path in paths])
 """
 
-INCLUDE = ENTETE + """lien = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()
-lien.IncludePath("/City/Car")
-requete = lien.ComputeMembershipQuery()
-print(requete.IsPathIncluded("/City/Road"))  # True
+INCLUDE = ENTETE + """light_link = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()
+light_link.IncludePath("/City/Car")
+query = light_link.ComputeMembershipQuery()
+print(query.IsPathIncluded("/City/Road"))  # True
 """
 
-DEUX_LAMPES = ENTETE + """lien = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()
-lien.ExcludePath("/City/Road")
-autre = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()
-requete = autre.ComputeMembershipQuery()
-print(requete.IsPathIncluded("/City/Road"))  # True
+DEUX_LAMPES = ENTETE + """light_link = UsdLux.LightAPI(sun).GetLightLinkCollectionAPI()
+light_link.ExcludePath("/City/Road")
+other = UsdLux.LightAPI(lamp).GetLightLinkCollectionAPI()
+query = other.ComputeMembershipQuery()
+print(query.IsPathIncluded("/City/Road"))  # True
 """
 
 QUESTIONS = [
@@ -203,12 +203,12 @@ QUESTIONS = [
         truths=[
             'sun.GetExposureAttr().Get() == 0',
             'sun.GetPrim().HasAPI(UsdLux.LightAPI)',
-            'not voiture.HasAPI(UsdLux.LightAPI)',
+            'not car.HasAPI(UsdLux.LightAPI)',
             'not sun.GetIntensityAttr().HasAuthoredValue()',
         ],
         falsehoods=[
             'sun.GetExposureAttr().Get() == 1',
-            'voiture.HasAPI(UsdLux.LightAPI)',
+            'car.HasAPI(UsdLux.LightAPI)',
             'not sun.GetPrim().HasAPI(UsdLux.LightAPI)',
             'sun.GetIntensityAttr().HasAuthoredValue()',
         ],
@@ -305,16 +305,16 @@ QUESTIONS = [
         code=EXCLUDE,
         decoys=["True True True", "False True True", "True False True", "False False False", "True True False", "False True False", "True False False"],
         truths=[
-            'lien.GetName() == "lightLink"',
-            'lien.GetIncludeRootAttr().Get() == True',
-            'len(lien.GetExcludesRel().GetTargets()) == 1',
-            'len(lien.GetIncludesRel().GetTargets()) == 0',
+            'light_link.GetName() == "lightLink"',
+            'light_link.GetIncludeRootAttr().Get() == True',
+            'len(light_link.GetExcludesRel().GetTargets()) == 1',
+            'len(light_link.GetIncludesRel().GetTargets()) == 0',
         ],
         falsehoods=[
-            'lien.GetName() == "shadowLink"',
-            'lien.GetIncludeRootAttr().Get() == False',
-            'len(lien.GetExcludesRel().GetTargets()) == 2',
-            'len(lien.GetIncludesRel().GetTargets()) == 1',
+            'light_link.GetName() == "shadowLink"',
+            'light_link.GetIncludeRootAttr().Get() == False',
+            'len(light_link.GetExcludesRel().GetTargets()) == 2',
+            'len(light_link.GetIncludesRel().GetTargets()) == 1',
         ],
         fr=dict(
             **API["fr"],
@@ -356,7 +356,7 @@ QUESTIONS = [
         source="code",
         figure="lightLinks",
         code=INCLUDE.replace("  # True", ""),
-        checks=['requete.IsPathIncluded("/City/Road")', 'len(lien.GetIncludesRel().GetTargets()) == 0', 'lien.GetIncludeRootAttr().Get() == True'],
+        checks=['query.IsPathIncluded("/City/Road")', 'len(light_link.GetIncludesRel().GetTargets()) == 0', 'light_link.GetIncludeRootAttr().Get() == True'],
         explanation_code=INCLUDE,
         fr=statements(
             context="Le script veut que Lamp n'éclaire que Car. Road reste pourtant éclairé.",
@@ -377,7 +377,7 @@ QUESTIONS = [
                 "Le script doit écrire le light linking sur Car et non sur la lampe.",
             ],
             card="Une lampe éclaire tout par défaut : inclure un prim n'en retire aucun autre. Pour n'éclairer qu'un prim, passer `includeRoot` à False, puis l'inclure.",
-            explanation="L'`includeRoot` de `lightLink` vaut True : la collection contient déjà tout le stage, Car compris. `IncludePath(\"/City/Car\")` n'a rien à ajouter et n'écrit rien. Pour que Lamp n'éclaire que Car : `lien.GetIncludeRootAttr().Set(False)`, puis `IncludePath`.",
+            explanation="L'`includeRoot` de `lightLink` vaut True : la collection contient déjà tout le stage, Car compris. `IncludePath(\"/City/Car\")` n'a rien à ajouter et n'écrit rien. Pour que Lamp n'éclaire que Car : `light_link.GetIncludeRootAttr().Set(False)`, puis `IncludePath`.",
         ),
         en=statements(
             context="The script wants Lamp to light Car only. Yet Road stays lit.",
@@ -398,7 +398,7 @@ QUESTIONS = [
                 "The script has to write the light linking on Car and not on the light.",
             ],
             card="A light illuminates everything by default: including a prim removes no other. To light one prim only, set `includeRoot` to False, then include it.",
-            explanation="The `includeRoot` of `lightLink` is True: the collection already contains the whole stage, Car included. `IncludePath(\"/City/Car\")` has nothing to add and writes nothing. For Lamp to light Car only: `lien.GetIncludeRootAttr().Set(False)`, then `IncludePath`.",
+            explanation="The `includeRoot` of `lightLink` is True: the collection already contains the whole stage, Car included. `IncludePath(\"/City/Car\")` has nothing to add and writes nothing. For Lamp to light Car only: `light_link.GetIncludeRootAttr().Set(False)`, then `IncludePath`.",
         ),
     ),
     question(
@@ -407,7 +407,7 @@ QUESTIONS = [
         source="practice",
         figure="lightLinks",
         code=DEUX_LAMPES.replace("  # True", ""),
-        checks=['requete.IsPathIncluded("/City/Road")', 'not lien.ComputeMembershipQuery().IsPathIncluded("/City/Road")', 'len(autre.GetExcludesRel().GetTargets()) == 0'],
+        checks=['query.IsPathIncluded("/City/Road")', 'not light_link.ComputeMembershipQuery().IsPathIncluded("/City/Road")', 'len(other.GetExcludesRel().GetTargets()) == 0'],
         explanation_code=DEUX_LAMPES,
         fr=statements(
             context="Le script retire Road de ce que Sun éclaire. Road reste pourtant éclairé par Lamp.",

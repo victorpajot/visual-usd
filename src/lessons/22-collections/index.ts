@@ -253,7 +253,7 @@ export const lesson: LessonModule = {
         { title: 'Jusqu\'où va une inclusion', text: 'La règle d\'expansion de la collection.', worked: 'rule' },
       ],
       code:
-        "`Usd.CollectionAPI.Apply(prim, nom)` pose une collection sur le {{or:prim}} et rend l'objet qui la manipule. `IncludePath(path)` et `ExcludePath(path)` écrivent ses deux relationships.\n\n`ComputeMembershipQuery()` rend une requête : `query.IsPathIncluded(path)` dit si un {{vert:path}} est membre, `Usd.CollectionAPI.ComputeIncludedPaths(query, stage)` rend les paths de tous les membres.\n\n`GetExpansionRuleAttr()` rend l'attribut `expansionRule` ; ses valeurs sont dans `Usd.Tokens`.",
+        "`Usd.CollectionAPI.Apply(prim, name)` pose une collection sur le {{or:prim}} et rend l'objet qui la manipule. `IncludePath(path)` et `ExcludePath(path)` écrivent ses deux relationships.\n\n`ComputeMembershipQuery()` rend une requête : `query.IsPathIncluded(path)` dit si un {{vert:path}} est membre, `Usd.CollectionAPI.ComputeIncludedPaths(query, stage)` rend les paths de tous les membres.\n\n`GetExpansionRuleAttr()` rend l'attribut `expansionRule` ; ses valeurs sont dans `Usd.Tokens`.",
       render:
         "Set est choisi : dans l'arbre, l'étiquette `hero` marque les membres de sa collection. Dans le tableau, passe `collection:hero:expansionRule` à `explicitOnly` : seul Props reste membre. Touche une cible de `includes` ou de `excludes` pour aller au prim qu'elle désigne.",
       backstage:

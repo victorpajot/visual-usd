@@ -13,20 +13,20 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-ville = UsdGeom.Xform.Define(stage, "/City").GetPrim()
+city = UsdGeom.Xform.Define(stage, "/City").GetPrim()
 UsdGeom.Xform.Define(stage, "/City/Cars")
 UsdGeom.Cube.Define(stage, "/City/Cars/Bus")
 UsdGeom.Cube.Define(stage, "/City/Cars/Taxi")
 UsdGeom.Xform.Define(stage, "/City/Trees")
 UsdGeom.Cone.Define(stage, "/City/Trees/Oak")
-wet = Usd.CollectionAPI.Apply(ville, "wet")
+wet = Usd.CollectionAPI.Apply(city, "wet")
 """
 
 MEMBRES = ENTETE + """wet.IncludePath("/City/Cars")
 query = wet.ComputeMembershipQuery()
-membres = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
-cibles = wet.GetIncludesRel().GetTargets()
-print(len(membres), len(cibles))
+members = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
+targets = wet.GetIncludesRel().GetTargets()
+print(len(members), len(targets))
 """
 
 EXCLUSION = ENTETE + """wet.IncludePath("/City")
@@ -40,8 +40,8 @@ EXPLICITE = ENTETE + """wet.IncludePath("/City/Cars")
 wet.IncludePath("/City/Trees/Oak")
 wet.CreateExpansionRuleAttr(Usd.Tokens.explicitOnly)
 query = wet.ComputeMembershipQuery()
-membres = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
-print(len(membres), query.IsPathIncluded("/City/Cars/Bus"))
+members = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
+print(len(members), query.IsPathIncluded("/City/Cars/Bus"))
 """
 
 REQUETE = ENTETE + """wet.IncludePath("/City/Cars")

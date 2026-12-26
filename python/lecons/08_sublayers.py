@@ -1,10 +1,10 @@
 from pxr import Usd, UsdGeom
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
-#fr CreateNew(fichier) crée un second layer : anim.usda.
+#fr CreateNew(file) crée un second layer : anim.usda.
 #fr OverridePrim(path) y écrit un over : un prim spec qui ne définit pas le prim, il porte des opinions
 #fr sur un prim défini dans un autre layer.
 #en CreateNew(file) creates a second layer: anim.usda.

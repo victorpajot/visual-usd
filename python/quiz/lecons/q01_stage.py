@@ -25,9 +25,9 @@ ENFANT = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-parent = stage.DefinePrim("/Shot", "Xform")
-enfant = stage.DefinePrim(f"{parent.GetPath()}/Ball", "Sphere")
-print(enfant.GetPath(), enfant.GetTypeName())
+shot = stage.DefinePrim("/Shot", "Xform")
+ball = stage.DefinePrim(f"{shot.GetPath()}/Ball", "Sphere")
+print(ball.GetPath(), ball.GetTypeName())
 """
 
 DEUX_FOIS = """
@@ -359,17 +359,17 @@ QUESTIONS = [
         figure="pathAndType",
         code=ENFANT,
         decoys=["/Ball Sphere", "Shot/Ball Sphere", "/Shot/Ball Xform", "/Shot.Ball Sphere", "/Shot/Ball/Sphere", "/Xform/Ball Sphere", "/Shot/Sphere Ball"],
-        truths=['enfant.GetPath() == "/Shot/Ball"', 'parent.GetPath() == "/Shot"', 'enfant.GetTypeName() == "Sphere"', 'parent.GetTypeName() == "Xform"'],
-        falsehoods=['enfant.GetPath() == "/Ball"', 'enfant.GetTypeName() == "Xform"', 'parent.GetPath() == "/Shot/Ball"', 'parent.GetTypeName() == "Sphere"'],
+        truths=['ball.GetPath() == "/Shot/Ball"', 'shot.GetPath() == "/Shot"', 'ball.GetTypeName() == "Sphere"', 'shot.GetTypeName() == "Xform"'],
+        falsehoods=['ball.GetPath() == "/Ball"', 'ball.GetTypeName() == "Xform"', 'shot.GetPath() == "/Shot/Ball"', 'shot.GetTypeName() == "Sphere"'],
         fr=dict(
             **API["fr"],
             card="Le {{vert:path}} d'un enfant est le path de son parent, une barre oblique, puis son nom.",
-            explanation="Le {{vert:path}} d'un prim est le path de son parent, une barre oblique, puis son nom. `parent.GetPath()` rend `/Shot` : le script définit donc le prim `/Shot/Ball`. Le {{violet:type}} est une information à part, passée en second à `DefinePrim` : il ne figure pas dans le path.",
+            explanation="Le {{vert:path}} d'un prim est le path de son parent, une barre oblique, puis son nom. `shot.GetPath()` rend `/Shot` : le script définit donc le prim `/Shot/Ball`. Le {{violet:type}} est une information à part, passée en second à `DefinePrim` : il ne figure pas dans le path.",
         ),
         en=dict(
             **API["en"],
             card="The {{vert:path}} of a child is the path of its parent, a slash, then its name.",
-            explanation="The {{vert:path}} of a prim is the path of its parent, a slash, then its name. `parent.GetPath()` returns `/Shot`: so the script defines the prim `/Shot/Ball`. The {{violet:type}} is a separate piece of information, passed second to `DefinePrim`: it is not part of the path.",
+            explanation="The {{vert:path}} of a prim is the path of its parent, a slash, then its name. `shot.GetPath()` returns `/Shot`: so the script defines the prim `/Shot/Ball`. The {{violet:type}} is a separate piece of information, passed second to `DefinePrim`: it is not part of the path.",
         ),
     ),
     api_question(

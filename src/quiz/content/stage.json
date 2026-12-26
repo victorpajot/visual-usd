@@ -511,8 +511,8 @@
     {
       "id": "stage-enfant",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nparent = stage.DefinePrim(\"/Shot\", \"Xform\")\nenfant = stage.DefinePrim(f\"{parent.GetPath()}/Ball\", \"Sphere\")\nprint(enfant.GetPath(), enfant.GetTypeName())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nparent = stage.DefinePrim(\"/Shot\", \"Xform\")\nenfant = stage.DefinePrim(f\"{parent.GetPath()}/Ball\", \"Sphere\")\nprint(enfant.GetPath(), enfant.GetTypeName())  # /Shot/Ball Sphere",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nshot = stage.DefinePrim(\"/Shot\", \"Xform\")\nball = stage.DefinePrim(f\"{shot.GetPath()}/Ball\", \"Sphere\")\nprint(ball.GetPath(), ball.GetTypeName())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nshot = stage.DefinePrim(\"/Shot\", \"Xform\")\nball = stage.DefinePrim(f\"{shot.GetPath()}/Ball\", \"Sphere\")\nprint(ball.GetPath(), ball.GetTypeName())  # /Shot/Ball Sphere",
       "source": "practice",
       "figure": "pathAndType",
       "texts": {
@@ -538,20 +538,20 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`enfant.GetPath() == \"/Shot/Ball\"`",
-              "`parent.GetPath() == \"/Shot\"`",
-              "`enfant.GetTypeName() == \"Sphere\"`",
-              "`parent.GetTypeName() == \"Xform\"`"
+              "`ball.GetPath() == \"/Shot/Ball\"`",
+              "`shot.GetPath() == \"/Shot\"`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`shot.GetTypeName() == \"Xform\"`"
             ],
             "falsehoods": [
-              "`enfant.GetPath() == \"/Ball\"`",
-              "`enfant.GetTypeName() == \"Xform\"`",
-              "`parent.GetPath() == \"/Shot/Ball\"`",
-              "`parent.GetTypeName() == \"Sphere\"`"
+              "`ball.GetPath() == \"/Ball\"`",
+              "`ball.GetTypeName() == \"Xform\"`",
+              "`shot.GetPath() == \"/Shot/Ball\"`",
+              "`shot.GetTypeName() == \"Sphere\"`"
             ]
           },
           "card": "Le {{vert:path}} d'un enfant est le path de son parent, une barre oblique, puis son nom.",
-          "explanation": "Le {{vert:path}} d'un prim est le path de son parent, une barre oblique, puis son nom. `parent.GetPath()` rend `/Shot` : le script définit donc le prim `/Shot/Ball`. Le {{violet:type}} est une information à part, passée en second à `DefinePrim` : il ne figure pas dans le path."
+          "explanation": "Le {{vert:path}} d'un prim est le path de son parent, une barre oblique, puis son nom. `shot.GetPath()` rend `/Shot` : le script définit donc le prim `/Shot/Ball`. Le {{violet:type}} est une information à part, passée en second à `DefinePrim` : il ne figure pas dans le path."
         },
         "en": {
           "prompts": [
@@ -575,20 +575,20 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`enfant.GetPath() == \"/Shot/Ball\"`",
-              "`parent.GetPath() == \"/Shot\"`",
-              "`enfant.GetTypeName() == \"Sphere\"`",
-              "`parent.GetTypeName() == \"Xform\"`"
+              "`ball.GetPath() == \"/Shot/Ball\"`",
+              "`shot.GetPath() == \"/Shot\"`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`shot.GetTypeName() == \"Xform\"`"
             ],
             "falsehoods": [
-              "`enfant.GetPath() == \"/Ball\"`",
-              "`enfant.GetTypeName() == \"Xform\"`",
-              "`parent.GetPath() == \"/Shot/Ball\"`",
-              "`parent.GetTypeName() == \"Sphere\"`"
+              "`ball.GetPath() == \"/Ball\"`",
+              "`ball.GetTypeName() == \"Xform\"`",
+              "`shot.GetPath() == \"/Shot/Ball\"`",
+              "`shot.GetTypeName() == \"Sphere\"`"
             ]
           },
           "card": "The {{vert:path}} of a child is the path of its parent, a slash, then its name.",
-          "explanation": "The {{vert:path}} of a prim is the path of its parent, a slash, then its name. `parent.GetPath()` returns `/Shot`: so the script defines the prim `/Shot/Ball`. The {{violet:type}} is a separate piece of information, passed second to `DefinePrim`: it is not part of the path."
+          "explanation": "The {{vert:path}} of a prim is the path of its parent, a slash, then its name. `shot.GetPath()` returns `/Shot`: so the script defines the prim `/Shot/Ball`. The {{violet:type}} is a separate piece of information, passed second to `DefinePrim`: it is not part of the path."
         }
       }
     },

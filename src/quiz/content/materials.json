@@ -275,8 +275,8 @@
     {
       "id": "materials-input",
       "level": 2,
-      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncouleur = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncouleur.Set((1, 0, 0))\nprint(couleur.GetFullName(), couleur.GetBaseName())",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncouleur = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncouleur.Set((1, 0, 0))\nprint(couleur.GetFullName(), couleur.GetBaseName())  # inputs:diffuseColor diffuseColor",
+      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncolor = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncolor.Set((1, 0, 0))\nprint(color.GetFullName(), color.GetBaseName())",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncolor = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncolor.Set((1, 0, 0))\nprint(color.GetFullName(), color.GetBaseName())  # inputs:diffuseColor diffuseColor",
       "source": "practice",
       "figure": "materialPrim",
       "texts": {
@@ -381,8 +381,8 @@
     {
       "id": "materials-source",
       "level": 2,
-      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\nsortie = paint.CreateSurfaceOutput()\navant = bool(paint.ComputeSurfaceSource()[0])\nsortie.ConnectToSource(shader.ConnectableAPI(), \"surface\")\nsource = paint.ComputeSurfaceSource()[0]\nprint(avant, source.GetPrim().GetName())",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\nsortie = paint.CreateSurfaceOutput()\navant = bool(paint.ComputeSurfaceSource()[0])\nsortie.ConnectToSource(shader.ConnectableAPI(), \"surface\")\nsource = paint.ComputeSurfaceSource()[0]\nprint(avant, source.GetPrim().GetName())  # False Surface",
+      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\noutput = paint.CreateSurfaceOutput()\nbefore = bool(paint.ComputeSurfaceSource()[0])\noutput.ConnectToSource(shader.ConnectableAPI(), \"surface\")\nsource = paint.ComputeSurfaceSource()[0]\nprint(before, source.GetPrim().GetName())",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\noutput = paint.CreateSurfaceOutput()\nbefore = bool(paint.ComputeSurfaceSource()[0])\noutput.ConnectToSource(shader.ConnectableAPI(), \"surface\")\nsource = paint.ComputeSurfaceSource()[0]\nprint(before, source.GetPrim().GetName())  # False Surface",
       "source": "practice",
       "figure": "wires",
       "texts": {
@@ -409,14 +409,14 @@
             ],
             "truths": [
               "`source.GetPath() == shader.GetPath()`",
-              "`sortie.GetFullName() == \"outputs:surface\"`",
-              "`len(sortie.GetAttr().GetConnections()) == 1`",
+              "`output.GetFullName() == \"outputs:surface\"`",
+              "`len(output.GetAttr().GetConnections()) == 1`",
               "`shader.GetPrim().HasAttribute(\"outputs:surface\")`"
             ],
             "falsehoods": [
               "`source.GetPath() == paint.GetPath()`",
-              "`sortie.GetFullName() == \"inputs:surface\"`",
-              "`len(sortie.GetAttr().GetConnections()) == 2`",
+              "`output.GetFullName() == \"inputs:surface\"`",
+              "`len(output.GetAttr().GetConnections()) == 2`",
               "`paint.GetPrim().HasAttribute(\"inputs:surface\")`"
             ]
           },
@@ -457,14 +457,14 @@
             ],
             "truths": [
               "`source.GetPath() == shader.GetPath()`",
-              "`sortie.GetFullName() == \"outputs:surface\"`",
-              "`len(sortie.GetAttr().GetConnections()) == 1`",
+              "`output.GetFullName() == \"outputs:surface\"`",
+              "`len(output.GetAttr().GetConnections()) == 1`",
               "`shader.GetPrim().HasAttribute(\"outputs:surface\")`"
             ],
             "falsehoods": [
               "`source.GetPath() == paint.GetPath()`",
-              "`sortie.GetFullName() == \"inputs:surface\"`",
-              "`len(sortie.GetAttr().GetConnections()) == 2`",
+              "`output.GetFullName() == \"inputs:surface\"`",
+              "`len(output.GetAttr().GetConnections()) == 2`",
               "`paint.GetPrim().HasAttribute(\"inputs:surface\")`"
             ]
           },
@@ -487,8 +487,8 @@
     {
       "id": "materials-heritage",
       "level": 2,
-      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_de(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)\nUsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)\nprint(material_de(caisse), material_de(roue))",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_de(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)\nUsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)\nprint(material_de(caisse), material_de(roue))  # Paint Rubber",
+      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_of(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(car).Bind(paint)\nUsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)\nprint(material_of(body), material_of(wheel))",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_of(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(car).Bind(paint)\nUsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)\nprint(material_of(body), material_of(wheel))  # Paint Rubber",
       "source": "practice",
       "figure": "bound",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`material_de(voiture) == \"Paint\"`",
-              "`roue.HasRelationship(\"material:binding\")`",
-              "`voiture.HasRelationship(\"material:binding\")`",
-              "`not caisse.HasRelationship(\"material:binding\")`"
+              "`material_of(car) == \"Paint\"`",
+              "`wheel.HasRelationship(\"material:binding\")`",
+              "`car.HasRelationship(\"material:binding\")`",
+              "`not body.HasRelationship(\"material:binding\")`"
             ],
             "falsehoods": [
-              "`material_de(voiture) == \"Rubber\"`",
-              "`caisse.HasRelationship(\"material:binding\")`",
-              "`not roue.HasRelationship(\"material:binding\")`",
-              "`not voiture.HasRelationship(\"material:binding\")`"
+              "`material_of(car) == \"Rubber\"`",
+              "`body.HasRelationship(\"material:binding\")`",
+              "`not wheel.HasRelationship(\"material:binding\")`",
+              "`not car.HasRelationship(\"material:binding\")`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`material_de(voiture) == \"Paint\"`",
-              "`roue.HasRelationship(\"material:binding\")`",
-              "`voiture.HasRelationship(\"material:binding\")`",
-              "`not caisse.HasRelationship(\"material:binding\")`"
+              "`material_of(car) == \"Paint\"`",
+              "`wheel.HasRelationship(\"material:binding\")`",
+              "`car.HasRelationship(\"material:binding\")`",
+              "`not body.HasRelationship(\"material:binding\")`"
             ],
             "falsehoods": [
-              "`material_de(voiture) == \"Rubber\"`",
-              "`caisse.HasRelationship(\"material:binding\")`",
-              "`not roue.HasRelationship(\"material:binding\")`",
-              "`not voiture.HasRelationship(\"material:binding\")`"
+              "`material_of(car) == \"Rubber\"`",
+              "`body.HasRelationship(\"material:binding\")`",
+              "`not wheel.HasRelationship(\"material:binding\")`",
+              "`not car.HasRelationship(\"material:binding\")`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "materials-sans-connexion",
       "level": 3,
-      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncouleur = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncouleur.Set((1, 0, 0))\nUsdShade.MaterialBindingAPI.Apply(caisse).Bind(paint)\nsource = paint.ComputeSurfaceSource()[0]\nprint(bool(source))",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncouleur = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncouleur.Set((1, 0, 0))\nUsdShade.MaterialBindingAPI.Apply(caisse).Bind(paint)\nsource = paint.ComputeSurfaceSource()[0]\nprint(bool(source))  # False",
+      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncolor = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncolor.Set((1, 0, 0))\nUsdShade.MaterialBindingAPI.Apply(body).Bind(paint)\nsource = paint.ComputeSurfaceSource()[0]\nprint(bool(source))",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\ncolor = shader.CreateInput(\"diffuseColor\", Sdf.ValueTypeNames.Color3f)\ncolor.Set((1, 0, 0))\nUsdShade.MaterialBindingAPI.Apply(body).Bind(paint)\nsource = paint.ComputeSurfaceSource()[0]\nprint(bool(source))  # False",
       "source": "code",
       "figure": "wires",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "materials-enfant",
       "level": 3,
-      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_de(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)\nUsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)\nprint(material_de(roue))",
-      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nvoiture = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\ncaisse = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nroue = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_de(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(roue).Bind(rubber)\nUsdShade.MaterialBindingAPI.Apply(voiture).Bind(paint)\nprint(material_de(roue))  # Rubber",
+      "code": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_of(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)\nUsdShade.MaterialBindingAPI.Apply(car).Bind(paint)\nprint(material_of(wheel))",
+      "explanationCode": "from pxr import Sdf, Usd, UsdGeom, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\ncar = UsdGeom.Xform.Define(stage, \"/Car\").GetPrim()\nbody = UsdGeom.Cube.Define(stage, \"/Car/Body\").GetPrim()\nwheel = UsdGeom.Sphere.Define(stage, \"/Car/Wheel\").GetPrim()\npaint = UsdShade.Material.Define(stage, \"/Car/Looks/Paint\")\nrubber = UsdShade.Material.Define(stage, \"/Car/Looks/Rubber\")\nshader = UsdShade.Shader.Define(stage, \"/Car/Looks/Paint/Surface\")\nshader.CreateIdAttr(\"UsdPreviewSurface\")\n\n\ndef material_of(prim):\n    api = UsdShade.MaterialBindingAPI(prim)\n    return api.ComputeBoundMaterial()[0].GetPrim().GetName()\n\nUsdShade.MaterialBindingAPI.Apply(wheel).Bind(rubber)\nUsdShade.MaterialBindingAPI.Apply(car).Bind(paint)\nprint(material_of(wheel))  # Rubber",
       "source": "practice",
       "figure": "bound",
       "texts": {

@@ -27,8 +27,8 @@ COMPTER = """
 from pxr import Sdf
 
 path = Sdf.Path("/Set/Props")
-path_du_rayon = path.AppendChild("Ball").AppendProperty("radius")
-print(path_du_rayon.GetPrimPath().pathElementCount)
+radius_path = path.AppendChild("Ball").AppendProperty("radius")
+print(radius_path.GetPrimPath().pathElementCount)
 """
 
 SCENE = """
@@ -43,22 +43,22 @@ stage.DefinePrim("/Set/Pole", "Cylinder")
 """
 
 ENFANTS = SCENE + """
-decor = stage.GetPrimAtPath("/Set")
-print(decor.GetChildrenNames())
+set_prim = stage.GetPrimAtPath("/Set")
+print(set_prim.GetChildrenNames())
 """
 
 SOUS_ARBRE = SCENE + """
-groupe = stage.GetPrimAtPath("/Set/Props")
-print([prim.GetName() for prim in Usd.PrimRange(groupe)])
+props = stage.GetPrimAtPath("/Set/Props")
+print([prim.GetName() for prim in Usd.PrimRange(props)])
 """
 
 VISIBILITE = SCENE + """
-groupe = stage.GetPrimAtPath("/Set/Props")
-balle = stage.GetPrimAtPath("/Set/Props/Ball")
-groupe.GetAttribute("visibility").Set("invisible")
-visibilite = balle.GetAttribute("visibility").Get()
-calculee = UsdGeom.Imageable(balle).ComputeVisibility()
-print(visibilite, calculee)
+props = stage.GetPrimAtPath("/Set/Props")
+ball = stage.GetPrimAtPath("/Set/Props/Ball")
+props.GetAttribute("visibility").Set("invisible")
+visibility = ball.GetAttribute("visibility").Get()
+computed = UsdGeom.Imageable(ball).ComputeVisibility()
+print(visibility, computed)
 """
 
 RESTE_CACHE = """
@@ -66,19 +66,19 @@ from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
 stage.DefinePrim("/Set", "Xform")
-groupe = stage.DefinePrim("/Set/Props", "Xform")
-balle = stage.DefinePrim("/Set/Props/Ball", "Sphere")
-groupe.GetAttribute("visibility").Set("invisible")
-balle.GetAttribute("visibility").Set("inherited")
-print(UsdGeom.Imageable(balle).ComputeVisibility())  # invisible
+props = stage.DefinePrim("/Set/Props", "Xform")
+ball = stage.DefinePrim("/Set/Props/Ball", "Sphere")
+props.GetAttribute("visibility").Set("invisible")
+ball.GetAttribute("visibility").Set("inherited")
+print(UsdGeom.Imageable(ball).ComputeVisibility())  # invisible
 """
 
 MAUVAIS_PATH = """
 from pxr import Sdf
 
 path = Sdf.Path("/Set/Ball")
-path_du_rayon = path.AppendChild("radius")
-print(path_du_rayon)  # /Set/Ball/radius
+radius_path = path.AppendChild("radius")
+print(radius_path)  # /Set/Ball/radius
 """
 
 QUESTIONS = [
@@ -352,7 +352,7 @@ QUESTIONS = [
                     "AppendProperty ne change que le nom du prim.",
                 ],
             ),
-            card="`AppendChild(nom)` descend d'un niveau, `AppendProperty(nom)` ajoute un point et le nom de l'{{orange:attribut}}. Chaque appel rend un nouveau {{vert:path}}.",
+            card="`AppendChild(name)` descend d'un niveau, `AppendProperty(name)` ajoute un point et le nom de l'{{orange:attribut}}. Chaque appel rend un nouveau {{vert:path}}.",
             explanation="`AppendChild(\"Ball\")` descend d'un niveau : `/Set/Ball`. `AppendProperty(\"radius\")` désigne un {{orange:attribut}} de ce prim : le {{vert:path}} du prim, un point, le nom de l'attribut. Chaque appel rend un nouveau path : `path` vaut encore `/Set/Ball` après le `print`.",
         ),
         en=dict(
@@ -380,8 +380,8 @@ QUESTIONS = [
         code=COMPTER,
         numeric=True,
         decoys=["0", "1", "2", "4", "5", "6"],
-        truths=['path == "/Set/Props"', 'path_du_rayon.name == "radius"', 'path_du_rayon.GetPrimPath().name == "Ball"', 'path.pathElementCount == 2'],
-        falsehoods=['path == "/Set/Props/Ball"', 'path_du_rayon.name == "Ball"', 'path.pathElementCount == 3', 'path_du_rayon.GetPrimPath().name == "Set"'],
+        truths=['path == "/Set/Props"', 'radius_path.name == "radius"', 'radius_path.GetPrimPath().name == "Ball"', 'path.pathElementCount == 2'],
+        falsehoods=['path == "/Set/Props/Ball"', 'radius_path.name == "Ball"', 'path.pathElementCount == 3', 'radius_path.GetPrimPath().name == "Set"'],
         fr=dict(
             prompts=["Quel nombre ce script affiche-t-il ?", "Combien de noms contient le {{vert:path}} que rend `GetPrimPath()` à la fin de ce script ?"],
             reverse=API["fr"]["reverse"],
@@ -402,8 +402,8 @@ QUESTIONS = [
         figure="parentChildren",
         code=ENFANTS,
         decoys=["['Props', 'Ball', 'Pole']", "['Pole', 'Props']", "['Props', 'Ball']", "['/Set/Props', '/Set/Pole']", "['Ball', 'Pole']", "['Set', 'Props', 'Pole']", "['Ball', 'Crate']"],
-        truths=['decor.GetParent().GetPath() == "/"', 'decor.GetChild("Props").GetPath() == "/Set/Props"', 'len(decor.GetChildren()) == 2', 'decor.GetChild("Pole").GetParent() == decor'],
-        falsehoods=['decor.GetParent().GetPath() == "/Set"', 'len(decor.GetChildren()) == 3', 'decor.GetChild("Pole").GetPath() == "/Pole"'],
+        truths=['set_prim.GetParent().GetPath() == "/"', 'set_prim.GetChild("Props").GetPath() == "/Set/Props"', 'len(set_prim.GetChildren()) == 2', 'set_prim.GetChild("Pole").GetParent() == set_prim'],
+        falsehoods=['set_prim.GetParent().GetPath() == "/Set"', 'len(set_prim.GetChildren()) == 3', 'set_prim.GetChild("Pole").GetPath() == "/Pole"'],
         fr=dict(
             **API["fr"],
             why=(
@@ -444,17 +444,17 @@ QUESTIONS = [
         figure="parentChildren",
         code=SOUS_ARBRE,
         decoys=["['Ball', 'Crate']", "['Set', 'Props', 'Ball', 'Crate']", "['Props', 'Ball', 'Crate', 'Pole']", "['Props', 'Crate', 'Ball']", "['Ball', 'Crate', 'Pole']", "['Set', 'Props', 'Pole']", "['Ball', 'Crate', 'Props']"],
-        truths=['len(list(Usd.PrimRange(groupe))) == 3', 'groupe.GetParent().GetPath() == "/Set"', 'groupe.GetChildrenNames() == ["Ball", "Crate"]', 'groupe.GetPath().pathElementCount == 2'],
-        falsehoods=['len(list(Usd.PrimRange(groupe))) == 2', 'groupe.GetParent().GetPath() == "/"', 'groupe.GetChildrenNames() == ["Props", "Ball"]', 'groupe.GetPath().pathElementCount == 3'],
+        truths=['len(list(Usd.PrimRange(props))) == 3', 'props.GetParent().GetPath() == "/Set"', 'props.GetChildrenNames() == ["Ball", "Crate"]', 'props.GetPath().pathElementCount == 2'],
+        falsehoods=['len(list(Usd.PrimRange(props))) == 2', 'props.GetParent().GetPath() == "/"', 'props.GetChildrenNames() == ["Props", "Ball"]', 'props.GetPath().pathElementCount == 3'],
         fr=dict(
             **API["fr"],
             card="`Usd.PrimRange(prim)` parcourt le {{or:prim}} lui-même, puis tous ses descendants.",
-            explanation="`Usd.PrimRange(groupe)` parcourt le {{or:prim}} `Props` lui-même, puis tous ses descendants : `Ball` et `Crate`, dans l'ordre où ils ont été définis. `Set` est son parent et `Pole` est un autre enfant de `Set` : ils ne sont pas sous `Props`, le parcours ne les donne pas.",
+            explanation="`Usd.PrimRange(props)` parcourt le {{or:prim}} `Props` lui-même, puis tous ses descendants : `Ball` et `Crate`, dans l'ordre où ils ont été définis. `Set` est son parent et `Pole` est un autre enfant de `Set` : ils ne sont pas sous `Props`, le parcours ne les donne pas.",
         ),
         en=dict(
             **API["en"],
             card="`Usd.PrimRange(prim)` visits the {{or:prim}} itself, then all of its descendants.",
-            explanation="`Usd.PrimRange(groupe)` visits the {{or:prim}} `Props` itself, then all of its descendants: `Ball` and `Crate`, in the order they were defined. `Set` is its parent and `Pole` is another child of `Set`: they are not under `Props`, so the walk does not yield them.",
+            explanation="`Usd.PrimRange(props)` visits the {{or:prim}} `Props` itself, then all of its descendants: `Ball` and `Crate`, in the order they were defined. `Set` is its parent and `Pole` is another child of `Set`: they are not under `Props`, so the walk does not yield them.",
         ),
     ),
     api_question(
@@ -464,8 +464,8 @@ QUESTIONS = [
         figure="inheritedVisibility",
         code=VISIBILITE,
         decoys=["invisible invisible", "inherited inherited", "invisible inherited", "inherited visible", "visible invisible", "None invisible", "inherited None"],
-        truths=['visibilite == "inherited"', 'calculee == "invisible"', 'groupe.GetPath() == "/Set/Props"', 'balle.GetParent() == groupe'],
-        falsehoods=['visibilite == "invisible"', 'calculee == "inherited"', 'groupe.GetPath() == "/Set"', 'balle.GetPath() == "/Set/Ball"'],
+        truths=['visibility == "inherited"', 'computed == "invisible"', 'props.GetPath() == "/Set/Props"', 'ball.GetParent() == props'],
+        falsehoods=['visibility == "invisible"', 'computed == "inherited"', 'props.GetPath() == "/Set"', 'ball.GetPath() == "/Set/Ball"'],
         fr=dict(
             **API["fr"],
             why=(
@@ -506,7 +506,7 @@ QUESTIONS = [
         source="practice",
         figure="inheritedVisibility",
         code=RESTE_CACHE.replace("  # invisible", ""),
-        checks=['UsdGeom.Imageable(balle).ComputeVisibility() == "invisible"', 'balle.GetAttribute("visibility").Get() == "inherited"'],
+        checks=['UsdGeom.Imageable(ball).ComputeVisibility() == "invisible"', 'ball.GetAttribute("visibility").Get() == "inherited"'],
         explanation_code=RESTE_CACHE,
         fr=statements(
             context="Le graphiste a caché `Props`. Pour revoir `Ball`, il écrit `inherited` sur sa `visibility`. `Ball` reste caché.",
@@ -561,7 +561,7 @@ QUESTIONS = [
         source="practice",
         figure="attributePath",
         code=MAUVAIS_PATH.replace("  # /Set/Ball/radius", ""),
-        checks=['path_du_rayon == "/Set/Ball/radius"', "path_du_rayon.IsPrimPath()", 'path.AppendProperty("radius") == "/Set/Ball.radius"'],
+        checks=['radius_path == "/Set/Ball/radius"', "radius_path.IsPrimPath()", 'path.AppendProperty("radius") == "/Set/Ball.radius"'],
         explanation_code=MAUVAIS_PATH,
         fr=statements(
             context="Le graphiste veut le path de l'attribut `radius` de `Ball`. Avec ce path, `stage.GetAttributeAtPath` ne trouve pas d'attribut.",

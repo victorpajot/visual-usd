@@ -18,12 +18,12 @@ anim = Usd.Stage.CreateInMemory()
 UsdGeom.Sphere(anim.OverridePrim("/Ball")).CreateRadiusAttr(3.0)
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(lighting.GetRootLayer().identifier)
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-rayon = balle.GetAttribute("radius")
-print(rayon.Get())
+ball = stage.DefinePrim("/Ball", "Sphere")
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+radius = ball.GetAttribute("radius")
+print(radius.Get())
 """
 
 RACINE_ET_SUBLAYER = """
@@ -33,12 +33,12 @@ anim = Usd.Stage.CreateInMemory()
 UsdGeom.Sphere(anim.OverridePrim("/Ball")).CreateRadiusAttr(3.0)
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-rayon = balle.GetAttribute("radius")
-rayon.Set(4.0)
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-print(rayon.Get())
+ball = stage.DefinePrim("/Ball", "Sphere")
+radius = ball.GetAttribute("radius")
+radius.Set(4.0)
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+print(radius.Get())
 """
 
 FUSION = """
@@ -48,13 +48,13 @@ anim = Usd.Stage.CreateInMemory()
 UsdGeom.Imageable(anim.OverridePrim("/Ball")).CreateVisibilityAttr("invisible")
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-rayon = balle.GetAttribute("radius")
-rayon.Set(2.0)
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-visibilite = balle.GetAttribute("visibility")
-print(rayon.Get(), visibilite.Get())
+ball = stage.DefinePrim("/Ball", "Sphere")
+radius = ball.GetAttribute("radius")
+radius.Set(2.0)
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+visibility = ball.GetAttribute("visibility")
+print(radius.Get(), visibility.Get())
 """
 
 ANIM_IGNOREE = """
@@ -64,11 +64,11 @@ anim = Usd.Stage.CreateInMemory()
 UsdGeom.Xformable(anim.OverridePrim("/Ball")).AddTranslateOp().Set((3, 0, 0))
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-UsdGeom.Xformable(balle).AddTranslateOp().Set((0, 2, 0))
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-translation = balle.GetAttribute("xformOp:translate")
+ball = stage.DefinePrim("/Ball", "Sphere")
+UsdGeom.Xformable(ball).AddTranslateOp().Set((0, 2, 0))
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+translation = ball.GetAttribute("xformOp:translate")
 print(translation.Get())  # (0, 2, 0)
 """
 
@@ -81,12 +81,12 @@ lighting = Usd.Stage.CreateInMemory()
 UsdGeom.Imageable(lighting.OverridePrim("/Pole")).CreateVisibilityAttr("inherited")
 
 stage = Usd.Stage.CreateInMemory()
-poteau = stage.DefinePrim("/Pole", "Cylinder")
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-racine.subLayerPaths.append(lighting.GetRootLayer().identifier)
-visibilite = poteau.GetAttribute("visibility")
-print(visibilite.Get())  # invisible
+pole = stage.DefinePrim("/Pole", "Cylinder")
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+root_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)
+visibility = pole.GetAttribute("visibility")
+print(visibility.Get())  # invisible
 """
 
 QUESTIONS = [
@@ -240,15 +240,15 @@ QUESTIONS = [
         decoys=["3.0", "1.0", "2.5", "5.0", "6.0", "0.0", "1.5"],
         truths=[
             'len(stage.GetLayerStack(False)) == 3',
-            'len(rayon.GetPropertyStack()) == 2',
-            'rayon.HasAuthoredValue() == True',
-            'len(racine.subLayerPaths) == 2',
+            'len(radius.GetPropertyStack()) == 2',
+            'radius.HasAuthoredValue() == True',
+            'len(root_layer.subLayerPaths) == 2',
         ],
         falsehoods=[
             'len(stage.GetLayerStack(False)) == 2',
-            'len(rayon.GetPropertyStack()) == 3',
-            'rayon.HasAuthoredValue() == False',
-            'len(racine.subLayerPaths) == 3',
+            'len(radius.GetPropertyStack()) == 3',
+            'radius.HasAuthoredValue() == False',
+            'len(root_layer.subLayerPaths) == 3',
         ],
         fr=dict(
             **API["fr"],
@@ -292,16 +292,16 @@ QUESTIONS = [
         numeric=True,
         decoys=["3.0", "1.0", "3.5", "7.0", "12.0", "5.0", "2.0"],
         truths=[
-            'len(rayon.GetPropertyStack()) == 2',
-            'rayon.GetPropertyStack()[0].layer == racine',
-            'rayon.GetPropertyStack()[0].default == 4.0',
-            'rayon.GetPropertyStack()[1].default == 3.0',
+            'len(radius.GetPropertyStack()) == 2',
+            'radius.GetPropertyStack()[0].layer == root_layer',
+            'radius.GetPropertyStack()[0].default == 4.0',
+            'radius.GetPropertyStack()[1].default == 3.0',
         ],
         falsehoods=[
-            'len(rayon.GetPropertyStack()) == 1',
-            'rayon.GetPropertyStack()[1].layer == racine',
-            'rayon.GetPropertyStack()[0].default == 3.0',
-            'rayon.GetPropertyStack()[1].default == 4.0',
+            'len(radius.GetPropertyStack()) == 1',
+            'radius.GetPropertyStack()[1].layer == root_layer',
+            'radius.GetPropertyStack()[0].default == 3.0',
+            'radius.GetPropertyStack()[1].default == 4.0',
         ],
         fr=dict(
             **API["fr"],
@@ -344,16 +344,16 @@ QUESTIONS = [
         code=FUSION,
         decoys=["2.0 inherited", "1.0 invisible", "1.0 inherited", "None invisible", "2.0 None", "1.0 None", "None inherited"],
         truths=[
-            'len(rayon.GetPropertyStack()) == 1',
-            'len(visibilite.GetPropertyStack()) == 1',
-            'len(balle.GetPrimStack()) == 2',
-            'visibilite.HasAuthoredValue() == True',
+            'len(radius.GetPropertyStack()) == 1',
+            'len(visibility.GetPropertyStack()) == 1',
+            'len(ball.GetPrimStack()) == 2',
+            'visibility.HasAuthoredValue() == True',
         ],
         falsehoods=[
-            'len(rayon.GetPropertyStack()) == 2',
-            'len(visibilite.GetPropertyStack()) == 2',
-            'len(balle.GetPrimStack()) == 1',
-            'visibilite.HasAuthoredValue() == False',
+            'len(radius.GetPropertyStack()) == 2',
+            'len(visibility.GetPropertyStack()) == 2',
+            'len(ball.GetPrimStack()) == 1',
+            'visibility.HasAuthoredValue() == False',
         ],
         fr=dict(
             **API["fr"],
@@ -395,7 +395,7 @@ QUESTIONS = [
         source="practice",
         figure="layerStack",
         code=ANIM_IGNOREE.replace("  # (0, 2, 0)", ""),
-        checks=['translation.Get() == (0, 2, 0)', 'len(translation.GetPropertyStack()) == 2', 'translation.GetPropertyStack()[0].layer == racine'],
+        checks=['translation.Get() == (0, 2, 0)', 'len(translation.GetPropertyStack()) == 2', 'translation.GetPropertyStack()[0].layer == root_layer'],
         explanation_code=ANIM_IGNOREE,
         fr=statements(
             context="L'animateur livre un layer d'animation qui déplace `Ball`. Le layer est bien cité dans le plan, mais `Ball` ne bouge pas.",
@@ -446,7 +446,7 @@ QUESTIONS = [
         source="practice",
         figure="strongestWins",
         code=MAUVAIS_ORDRE.replace("  # invisible", ""),
-        checks=['visibilite.Get() == "invisible"', 'len(visibilite.GetPropertyStack()) == 2', 'racine.subLayerPaths[0] == anim.GetRootLayer().identifier'],
+        checks=['visibility.Get() == "invisible"', 'len(visibility.GetPropertyStack()) == 2', 'root_layer.subLayerPaths[0] == anim.GetRootLayer().identifier'],
         explanation_code=MAUVAIS_ORDRE,
         fr=statements(
             context="Le layer d'animation cache `Pole`, le layer de lighting le montre de nouveau. Dans le plan, `Pole` reste caché.",

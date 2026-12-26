@@ -242,7 +242,7 @@ export const lesson: LessonModule = {
         { title: 'Ouvrir sans charger', text: 'Le même plan, ouvert une seconde fois, sans ses payloads.', worked: 'loadNone' },
       ],
       code:
-        "`prim.GetPayloads()` rend l'objet qui gère la liste de {{terme:payload}} du {{or:prim}} ; `AddPayload(fichier)` s'emploie comme `AddReference`.\n\n`stage.Unload(path)` décharge les payloads de ce prim et de ses descendants, `stage.Load(path)` les recharge. `prim.IsLoaded()` dit où en est le prim.\n\n`Usd.Stage.Open(fichier, Usd.Stage.LoadNone)` ouvre le plan sans charger aucun payload ; `stage.FindLoadable()` rend les paths des prims qui en portent un.",
+        "`prim.GetPayloads()` rend l'objet qui gère la liste de {{terme:payload}} du {{or:prim}} ; `AddPayload(file)` s'emploie comme `AddReference`.\n\n`stage.Unload(path)` décharge les payloads de ce prim et de ses descendants, `stage.Load(path)` les recharge. `prim.IsLoaded()` dit où en est le prim.\n\n`Usd.Stage.Open(file, Usd.Stage.LoadNone)` ouvre le plan sans charger aucun payload ; `stage.FindLoadable()` rend les paths des prims qui en portent un.",
       render:
         "Le cadre « Payloads du stage » liste les prims qui en portent un. Touche `Unload()` : Tree1 perd son type et ses enfants, l'arbre quitte la vue 3D. Dans le cadre « Dans les layers », `shot.usda` ne change pas : rien n'y est écrit.",
       backstage:

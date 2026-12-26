@@ -13,56 +13,56 @@ ENTETE = """
 from pxr import Sdf, Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-decor = UsdGeom.Xform.Define(stage, "/Set")
-toit = UsdGeom.Mesh.Define(stage, "/Set/Roof")
-toit.CreatePointsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (0, 0, 2), (2, 0, 2), (4, 0, 2)])
-toit.CreateFaceVertexCountsAttr([4, 4])
-toit.CreateFaceVertexIndicesAttr([0, 3, 4, 1, 1, 4, 5, 2])
+set_prim = UsdGeom.Xform.Define(stage, "/Set")
+roof = UsdGeom.Mesh.Define(stage, "/Set/Roof")
+roof.CreatePointsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (0, 0, 2), (2, 0, 2), (4, 0, 2)])
+roof.CreateFaceVertexCountsAttr([4, 4])
+roof.CreateFaceVertexIndicesAttr([0, 3, 4, 1, 1, 4, 5, 2])
 """
 
-TAILLES = ENTETE + """points = len(toit.GetPointsAttr().Get())
-coins = len(toit.GetFaceVertexIndicesAttr().Get())
-print(points, toit.GetFaceCount(), coins)
+TAILLES = ENTETE + """points = len(roof.GetPointsAttr().Get())
+corners = len(roof.GetFaceVertexIndicesAttr().Get())
+print(points, roof.GetFaceCount(), corners)
 """
 
-UNE_PAR_FACE = ENTETE + """couleur = toit.CreateDisplayColorPrimvar(UsdGeom.Tokens.uniform)
-couleur.Set([(1, 0, 0), (0, 0, 1)])
-print(couleur.GetInterpolation(), len(couleur.Get()), couleur.GetName())
+UNE_PAR_FACE = ENTETE + """color = roof.CreateDisplayColorPrimvar(UsdGeom.Tokens.uniform)
+color.Set([(1, 0, 0), (0, 0, 1)])
+print(color.GetInterpolation(), len(color.Get()), color.GetName())
 """
 
-HERITAGE = ENTETE + """api = UsdGeom.PrimvarsAPI(decor)
+HERITAGE = ENTETE + """api = UsdGeom.PrimvarsAPI(set_prim)
 api.CreatePrimvar("dust", Sdf.ValueTypeNames.Float).Set(0.25)
-recu = UsdGeom.PrimvarsAPI(toit)
-trouve = recu.FindPrimvarWithInheritance("dust")
-print(recu.HasPrimvar("dust"), trouve.Get(), trouve.GetInterpolation())
+received = UsdGeom.PrimvarsAPI(roof)
+found = received.FindPrimvarWithInheritance("dust")
+print(received.HasPrimvar("dust"), found.Get(), found.GetInterpolation())
 """
 
 MAUVAIS_NOMBRE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-toit = UsdGeom.Mesh.Define(stage, "/Roof")
-toit.CreatePointsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (0, 0, 2), (2, 0, 2), (4, 0, 2)])
-toit.CreateFaceVertexCountsAttr([4, 4])
-toit.CreateFaceVertexIndicesAttr([0, 3, 4, 1, 1, 4, 5, 2])
-couleur = toit.CreateDisplayColorPrimvar(UsdGeom.Tokens.vertex)
-couleur.Set([(1, 0, 0), (0, 0, 1)])
-points = len(toit.GetPointsAttr().Get())
-print(couleur.GetInterpolation(), len(couleur.Get()), points)  # vertex 2 6
+roof = UsdGeom.Mesh.Define(stage, "/Roof")
+roof.CreatePointsAttr([(0, 0, 0), (2, 0, 0), (4, 0, 0), (0, 0, 2), (2, 0, 2), (4, 0, 2)])
+roof.CreateFaceVertexCountsAttr([4, 4])
+roof.CreateFaceVertexIndicesAttr([0, 3, 4, 1, 1, 4, 5, 2])
+color = roof.CreateDisplayColorPrimvar(UsdGeom.Tokens.vertex)
+color.Set([(1, 0, 0), (0, 0, 1)])
+points = len(roof.GetPointsAttr().Get())
+print(color.GetInterpolation(), len(color.Get()), points)  # vertex 2 6
 """
 
 PAS_CONSTANT = """
 from pxr import Sdf, Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-decor = UsdGeom.Xform.Define(stage, "/Set")
-toit = UsdGeom.Mesh.Define(stage, "/Set/Roof")
-api = UsdGeom.PrimvarsAPI(decor)
-poussiere = api.CreatePrimvar("dust", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
-poussiere.Set([0.25])
-recu = UsdGeom.PrimvarsAPI(toit)
-trouve = recu.FindPrimvarWithInheritance("dust")
-print(bool(trouve), poussiere.GetInterpolation())  # False vertex
+set_prim = UsdGeom.Xform.Define(stage, "/Set")
+roof = UsdGeom.Mesh.Define(stage, "/Set/Roof")
+api = UsdGeom.PrimvarsAPI(set_prim)
+dust = api.CreatePrimvar("dust", Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
+dust.Set([0.25])
+received = UsdGeom.PrimvarsAPI(roof)
+found = received.FindPrimvarWithInheritance("dust")
+print(bool(found), dust.GetInterpolation())  # False vertex
 """
 
 QUESTIONS = [
@@ -214,16 +214,16 @@ QUESTIONS = [
         code=TAILLES,
         decoys=["6 2 4", "6 4 8", "8 2 6", "6 2 6", "4 2 8", "6 8 2", "8 2 8"],
         truths=[
-            'toit.GetFaceCount() == 2',
-            'coins == points + 2',
-            'points == 3 * toit.GetFaceCount()',
-            'coins == 4 * toit.GetFaceCount()',
+            'roof.GetFaceCount() == 2',
+            'corners == points + 2',
+            'points == 3 * roof.GetFaceCount()',
+            'corners == 4 * roof.GetFaceCount()',
         ],
         falsehoods=[
-            'toit.GetFaceCount() == 4',
-            'coins == points + 4',
-            'points == 4 * toit.GetFaceCount()',
-            'coins == 3 * toit.GetFaceCount()',
+            'roof.GetFaceCount() == 4',
+            'corners == points + 4',
+            'points == 4 * roof.GetFaceCount()',
+            'corners == 3 * roof.GetFaceCount()',
         ],
         fr=dict(
             **API["fr"],
@@ -274,16 +274,16 @@ QUESTIONS = [
             "uniform 2 color3f[]",
         ],
         truths=[
-            'toit.GetFaceCount() == len(couleur.Get())',
-            'couleur.GetPrimvarName() == "displayColor"',
-            'couleur.HasAuthoredInterpolation()',
-            'couleur.GetInterpolation() != "constant"',
+            'roof.GetFaceCount() == len(color.Get())',
+            'color.GetPrimvarName() == "displayColor"',
+            'color.HasAuthoredInterpolation()',
+            'color.GetInterpolation() != "constant"',
         ],
         falsehoods=[
-            'toit.GetFaceCount() != len(couleur.Get())',
-            'couleur.GetPrimvarName() == "primvars"',
-            'not couleur.HasAuthoredInterpolation()',
-            'couleur.GetInterpolation() == "constant"',
+            'roof.GetFaceCount() != len(color.Get())',
+            'color.GetPrimvarName() == "primvars"',
+            'not color.HasAuthoredInterpolation()',
+            'color.GetInterpolation() == "constant"',
         ],
         fr=dict(
             **API["fr"],
@@ -327,15 +327,15 @@ QUESTIONS = [
         decoys=["True 0.25 constant", "False None constant", "False 0.25 vertex", "True 0.25 vertex", "False 0.25 faceVarying", "False 0.25 uniform", "True None constant"],
         truths=[
             'api.GetPrimvar("dust").IsDefined()',
-            'not recu.GetPrimvar("dust").IsDefined()',
-            'recu.HasPossiblyInheritedPrimvar("dust")',
-            'trouve.GetAttr().GetPrim().GetName() == "Set"',
+            'not received.GetPrimvar("dust").IsDefined()',
+            'received.HasPossiblyInheritedPrimvar("dust")',
+            'found.GetAttr().GetPrim().GetName() == "Set"',
         ],
         falsehoods=[
             'not api.GetPrimvar("dust").IsDefined()',
-            'recu.GetPrimvar("dust").IsDefined()',
-            'not recu.HasPossiblyInheritedPrimvar("dust")',
-            'trouve.GetAttr().GetPrim().GetName() == "Roof"',
+            'received.GetPrimvar("dust").IsDefined()',
+            'not received.HasPossiblyInheritedPrimvar("dust")',
+            'found.GetAttr().GetPrim().GetName() == "Roof"',
         ],
         fr=dict(
             **API["fr"],
@@ -350,7 +350,7 @@ QUESTIONS = [
                     "Roof est le premier enfant de Set et reçoit ses attributs.",
                 ],
             ),
-            card="`FindPrimvarWithInheritance(nom)` rend le primvar du {{or:prim}}, ou celui du plus proche ancêtre qui l'écrit en `constant`. `HasPrimvar(nom)` ne regarde que le prim.",
+            card="`FindPrimvarWithInheritance(name)` rend le primvar du {{or:prim}}, ou celui du plus proche ancêtre qui l'écrit en `constant`. `HasPrimvar(name)` ne regarde que le prim.",
             explanation="`dust` est écrit sur `Set`, sans interpolation : il est `constant`. `Roof` ne l'écrit pas, `HasPrimvar` rend `False`. `FindPrimvarWithInheritance` remonte les ancêtres et rend le primvar de `Set` : sa valeur, et son attribut `/Set.primvars:dust`. Rien n'est écrit sur `Roof`.",
         ),
         en=dict(
@@ -377,7 +377,7 @@ QUESTIONS = [
         source="practice",
         figure="fourWays",
         code=MAUVAIS_NOMBRE.replace("  # vertex 2 6", ""),
-        checks=['couleur.GetInterpolation() == "vertex"', 'len(couleur.Get()) == 2', 'points == 6', 'toit.GetFaceCount() == 2'],
+        checks=['color.GetInterpolation() == "vertex"', 'len(color.Get()) == 2', 'points == 6', 'roof.GetFaceCount() == 2'],
         explanation_code=MAUVAIS_NOMBRE,
         fr=statements(
             context="Le script veut une couleur par face du toit. Le script tourne sans erreur, mais le moteur de rendu refuse ce primvar.",
@@ -428,7 +428,7 @@ QUESTIONS = [
         source="code",
         figure="received",
         code=PAS_CONSTANT.replace("  # False vertex", ""),
-        checks=['not trouve', 'poussiere.GetInterpolation() == "vertex"', 'api.HasPrimvar("dust")', 'not recu.HasPrimvar("dust")'],
+        checks=['not found', 'dust.GetInterpolation() == "vertex"', 'api.HasPrimvar("dust")', 'not received.HasPrimvar("dust")'],
         explanation_code=PAS_CONSTANT,
         fr=statements(
             context="Le script écrit dust sur Set pour que toute la géométrie du décor le reçoive. Roof ne reçoit rien.",

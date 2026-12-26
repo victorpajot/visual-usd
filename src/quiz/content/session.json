@@ -275,8 +275,8 @@
     {
       "id": "session-cible-au-depart",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nballe.CreateRadiusAttr(2.0)\ncible = stage.GetEditTarget().GetLayer()\nprint(cible == racine, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nballe.CreateRadiusAttr(2.0)\ncible = stage.GetEditTarget().GetLayer()\nprint(cible == racine, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))  # True 0 3",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nball.CreateRadiusAttr(2.0)\ntarget = stage.GetEditTarget().GetLayer()\nprint(target == root_layer, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nball.CreateRadiusAttr(2.0)\ntarget = stage.GetEditTarget().GetLayer()\nprint(target == root_layer, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))  # True 0 3",
       "source": "practice",
       "figure": "editTarget",
       "texts": {
@@ -305,13 +305,13 @@
               "`stage.GetLayerStack()[0] == stage.GetSessionLayer()`",
               "`len(stage.GetLayerStack(includeSessionLayers=False)) == 2`",
               "`stage.GetSessionLayer().anonymous == True`",
-              "`len(racine.rootPrims) == 1`"
+              "`len(root_layer.rootPrims) == 1`"
             ],
             "falsehoods": [
               "`stage.GetLayerStack()[0] == stage.GetRootLayer()`",
               "`len(stage.GetLayerStack(includeSessionLayers=False)) == 3`",
               "`stage.GetSessionLayer().anonymous == False`",
-              "`len(racine.rootPrims) == 0`"
+              "`len(root_layer.rootPrims) == 0`"
             ]
           },
           "why": {
@@ -353,13 +353,13 @@
               "`stage.GetLayerStack()[0] == stage.GetSessionLayer()`",
               "`len(stage.GetLayerStack(includeSessionLayers=False)) == 2`",
               "`stage.GetSessionLayer().anonymous == True`",
-              "`len(racine.rootPrims) == 1`"
+              "`len(root_layer.rootPrims) == 1`"
             ],
             "falsehoods": [
               "`stage.GetLayerStack()[0] == stage.GetRootLayer()`",
               "`len(stage.GetLayerStack(includeSessionLayers=False)) == 3`",
               "`stage.GetSessionLayer().anonymous == False`",
-              "`len(racine.rootPrims) == 0`"
+              "`len(root_layer.rootPrims) == 0`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "session-session-gagne",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nrayon = balle.CreateRadiusAttr(2.0)\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nrayon.Set(5.0)\ntexte = stage.GetRootLayer().ExportToString()\nprint(rayon.Get(), \"radius = 5\" in texte)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nrayon = balle.CreateRadiusAttr(2.0)\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nrayon.Set(5.0)\ntexte = stage.GetRootLayer().ExportToString()\nprint(rayon.Get(), \"radius = 5\" in texte)  # 5.0 False",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nradius = ball.CreateRadiusAttr(2.0)\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nradius.Set(5.0)\ntext = stage.GetRootLayer().ExportToString()\nprint(radius.Get(), \"radius = 5\" in text)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nradius = ball.CreateRadiusAttr(2.0)\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nradius.Set(5.0)\ntext = stage.GetRootLayer().ExportToString()\nprint(radius.Get(), \"radius = 5\" in text)  # 5.0 False",
       "source": "practice",
       "figure": "sessionLayer",
       "texts": {
@@ -408,14 +408,14 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.GetPropertyStack()[0].layer == session`",
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.GetPropertyStack()[0].layer == session`",
               "`stage.GetEditTarget().GetLayer() == session`",
               "`\"radius = 5\" in session.ExportToString()`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`rayon.GetPropertyStack()[1].layer == session`",
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`radius.GetPropertyStack()[1].layer == session`",
               "`stage.GetEditTarget().GetLayer() != session`",
               "`\"radius = 2\" in session.ExportToString()`"
             ]
@@ -456,14 +456,14 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.GetPropertyStack()[0].layer == session`",
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.GetPropertyStack()[0].layer == session`",
               "`stage.GetEditTarget().GetLayer() == session`",
               "`\"radius = 5\" in session.ExportToString()`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`rayon.GetPropertyStack()[1].layer == session`",
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`radius.GetPropertyStack()[1].layer == session`",
               "`stage.GetEditTarget().GetLayer() != session`",
               "`\"radius = 2\" in session.ExportToString()`"
             ]
@@ -487,8 +487,8 @@
     {
       "id": "session-define-suit-la-cible",
       "level": 2,
-      "code": "from pxr import Usd\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nstage.DefinePrim(\"/Set\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Ball\", \"Sphere\")\nprint(len(list(stage.Traverse())), len(list(anim.Traverse())), len(racine.rootPrims))",
-      "explanationCode": "from pxr import Usd\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nstage.DefinePrim(\"/Set\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Ball\", \"Sphere\")\nprint(len(list(stage.Traverse())), len(list(anim.Traverse())), len(racine.rootPrims))  # 2 2 0",
+      "code": "from pxr import Usd\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nstage.DefinePrim(\"/Set\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Ball\", \"Sphere\")\nprint(len(list(stage.Traverse())), len(list(anim.Traverse())), len(root_layer.rootPrims))",
+      "explanationCode": "from pxr import Usd\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nstage.DefinePrim(\"/Set\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Ball\", \"Sphere\")\nprint(len(list(stage.Traverse())), len(list(anim.Traverse())), len(root_layer.rootPrims))  # 2 2 0",
       "source": "practice",
       "figure": "chooseTarget",
       "texts": {
@@ -514,14 +514,14 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`len(balle.GetPrimStack()) == 1`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`len(ball.GetPrimStack()) == 1`",
               "`anim.GetPrimAtPath(\"/Set/Ball\").IsDefined()`",
               "`len(anim.GetRootLayer().rootPrims) == 1`"
             ],
             "falsehoods": [
-              "`balle.GetTypeName() == \"Xform\"`",
-              "`len(balle.GetPrimStack()) == 2`",
+              "`ball.GetTypeName() == \"Xform\"`",
+              "`len(ball.GetPrimStack()) == 2`",
               "`not anim.GetPrimAtPath(\"/Set/Ball\").IsDefined()`",
               "`len(anim.GetRootLayer().rootPrims) == 0`"
             ]
@@ -562,14 +562,14 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`len(balle.GetPrimStack()) == 1`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`len(ball.GetPrimStack()) == 1`",
               "`anim.GetPrimAtPath(\"/Set/Ball\").IsDefined()`",
               "`len(anim.GetRootLayer().rootPrims) == 1`"
             ],
             "falsehoods": [
-              "`balle.GetTypeName() == \"Xform\"`",
-              "`len(balle.GetPrimStack()) == 2`",
+              "`ball.GetTypeName() == \"Xform\"`",
+              "`len(ball.GetPrimStack()) == 2`",
               "`not anim.GetPrimAtPath(\"/Set/Ball\").IsDefined()`",
               "`len(anim.GetRootLayer().rootPrims) == 0`"
             ]
@@ -593,13 +593,13 @@
     {
       "id": "session-cache-puis-perdu",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nballe.GetVisibilityAttr().Set(\"invisible\")\nenregistre = stage.GetRootLayer().ExportToString()\nprint(balle.GetVisibilityAttr().Get(), \"invisible\" in enregistre)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nballe.GetVisibilityAttr().Set(\"invisible\")\nenregistre = stage.GetRootLayer().ExportToString()\nprint(balle.GetVisibilityAttr().Get(), \"invisible\" in enregistre)  # invisible False",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nball.GetVisibilityAttr().Set(\"invisible\")\nsaved = stage.GetRootLayer().ExportToString()\nprint(ball.GetVisibilityAttr().Get(), \"invisible\" in saved)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nsession = stage.GetSessionLayer()\nstage.SetEditTarget(session)\nball.GetVisibilityAttr().Set(\"invisible\")\nsaved = stage.GetRootLayer().ExportToString()\nprint(ball.GetVisibilityAttr().Get(), \"invisible\" in saved)  # invisible False",
       "source": "practice",
       "figure": "sessionLayer",
       "texts": {
         "fr": {
-          "context": "La graphiste cache `Ball` et enregistre le fichier. À la réouverture, `Ball` est de nouveau visible. `enregistre` est le texte que le fichier reçoit.",
+          "context": "La graphiste cache `Ball` et enregistre le fichier. À la réouverture, `Ball` est de nouveau visible. `saved` est le texte que le fichier reçoit.",
           "prompts": [
             "Laquelle de ces affirmations sur ce script est vraie ?",
             "Une seule de ces phrases explique pourquoi `Ball` redevient visible. Laquelle ?"
@@ -641,7 +641,7 @@
           "explanation": "L'edit target est le session layer : `Set(\"invisible\")` y écrit son opinion, qui gagne tant que ce {{turquoise:stage}} est ouvert. Le texte du root layer, lui, ne contient pas `invisible` : le fichier enregistré ne garde rien du changement. Pour le garder, l'edit target doit être un {{ciel:layer}} qui a un fichier."
         },
         "en": {
-          "context": "The artist hides `Ball` and saves the file. When it is reopened, `Ball` is visible again. `enregistre` is the text the file receives.",
+          "context": "The artist hides `Ball` and saves the file. When it is reopened, `Ball` is visible again. `saved` is the text the file receives.",
           "prompts": [
             "Which of these statements about this script is true?",
             "Only one of these sentences explains why `Ball` becomes visible again. Which one?"
@@ -687,8 +687,8 @@
     {
       "id": "session-ecrit-sans-effet",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nrayon = balle.CreateRadiusAttr(2.0)\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nrayon.Set(5.0)\nprint(rayon.Get(), len(rayon.GetPropertyStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nracine = stage.GetRootLayer()\nballe = UsdGeom.Sphere.Define(stage, \"/Ball\")\nrayon = balle.CreateRadiusAttr(2.0)\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nrayon.Set(5.0)\nprint(rayon.Get(), len(rayon.GetPropertyStack()))  # 2.0 2",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nradius = ball.CreateRadiusAttr(2.0)\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nradius.Set(5.0)\nprint(radius.Get(), len(radius.GetPropertyStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nstage = Usd.Stage.CreateInMemory()\nroot_layer = stage.GetRootLayer()\nball = UsdGeom.Sphere.Define(stage, \"/Ball\")\nradius = ball.CreateRadiusAttr(2.0)\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nstage.SetEditTarget(anim.GetRootLayer())\nradius.Set(5.0)\nprint(radius.Get(), len(radius.GetPropertyStack()))  # 2.0 2",
       "source": "practice",
       "figure": "targetNotWinner",
       "texts": {

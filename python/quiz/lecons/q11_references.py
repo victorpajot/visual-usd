@@ -13,15 +13,15 @@ REFERENCE_APPORTE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-tonneau = asset.DefinePrim("/Barrel", "Xform")
+barrel = asset.DefinePrim("/Barrel", "Xform")
 UsdGeom.Cylinder.Define(asset, "/Barrel/Body").CreateRadiusAttr(2.0)
-asset.SetDefaultPrim(tonneau)
+asset.SetDefaultPrim(barrel)
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Barrel1")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
-corps = stage.GetPrimAtPath("/Set/Barrel1/Body")
-print(copie.GetTypeName(), corps.GetAttribute("radius").Get(), len(copie.GetPrimStack()))
+barrel1 = stage.DefinePrim("/Set/Barrel1")
+barrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)
+body = stage.GetPrimAtPath("/Set/Barrel1/Body")
+print(barrel1.GetTypeName(), body.GetAttribute("radius").Get(), len(barrel1.GetPrimStack()))
 """
 
 SANS_DEFAULT_PRIM = """
@@ -32,46 +32,46 @@ asset.DefinePrim("/Barrel", "Xform")
 asset.DefinePrim("/Barrel/Body", "Cylinder")
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Barrel1")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
-print(copie.GetTypeName() == "", len(copie.GetChildren()), copie.HasAuthoredReferences())
+barrel1 = stage.DefinePrim("/Set/Barrel1")
+barrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)
+print(barrel1.GetTypeName() == "", len(barrel1.GetChildren()), barrel1.HasAuthoredReferences())
 """
 
 OPINION_LOCALE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-corps = UsdGeom.Cylinder.Define(asset, "/Barrel/Body")
-corps.CreateRadiusAttr(2.0)
+body = UsdGeom.Cylinder.Define(asset, "/Barrel/Body")
+body.CreateRadiusAttr(2.0)
 asset.SetDefaultPrim(asset.GetPrimAtPath("/Barrel"))
 
 stage = Usd.Stage.CreateInMemory()
-fichier = asset.GetRootLayer().identifier
-stage.DefinePrim("/Set/Barrel1").GetReferences().AddReference(fichier)
-stage.DefinePrim("/Set/Barrel2").GetReferences().AddReference(fichier)
-rayon_1 = stage.GetPrimAtPath("/Set/Barrel1/Body").GetAttribute("radius")
-rayon_2 = stage.GetPrimAtPath("/Set/Barrel2/Body").GetAttribute("radius")
-rayon_2.Set(5.0)
-print(rayon_1.Get(), rayon_2.Get(), corps.GetRadiusAttr().Get())
+asset_file = asset.GetRootLayer().identifier
+stage.DefinePrim("/Set/Barrel1").GetReferences().AddReference(asset_file)
+stage.DefinePrim("/Set/Barrel2").GetReferences().AddReference(asset_file)
+radius1 = stage.GetPrimAtPath("/Set/Barrel1/Body").GetAttribute("radius")
+radius2 = stage.GetPrimAtPath("/Set/Barrel2/Body").GetAttribute("radius")
+radius2.Set(5.0)
+print(radius1.Get(), radius2.Get(), body.GetRadiusAttr().Get())
 """
 
 ASSET_MODIFIE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-corps = UsdGeom.Cylinder.Define(asset, "/Barrel/Body")
-corps.CreateRadiusAttr(2.0)
+body = UsdGeom.Cylinder.Define(asset, "/Barrel/Body")
+body.CreateRadiusAttr(2.0)
 asset.SetDefaultPrim(asset.GetPrimAtPath("/Barrel"))
 
 stage = Usd.Stage.CreateInMemory()
-fichier = asset.GetRootLayer().identifier
-stage.DefinePrim("/Set/Barrel1").GetReferences().AddReference(fichier)
-stage.DefinePrim("/Set/Barrel2").GetReferences().AddReference(fichier)
-rayon_1 = stage.GetPrimAtPath("/Set/Barrel1/Body").GetAttribute("radius")
-rayon_2 = stage.GetPrimAtPath("/Set/Barrel2/Body").GetAttribute("radius")
-rayon_2.Set(5.0)
-corps.GetRadiusAttr().Set(3.0)
-print(rayon_1.Get(), rayon_2.Get())  # 3.0 5.0
+asset_file = asset.GetRootLayer().identifier
+stage.DefinePrim("/Set/Barrel1").GetReferences().AddReference(asset_file)
+stage.DefinePrim("/Set/Barrel2").GetReferences().AddReference(asset_file)
+radius1 = stage.GetPrimAtPath("/Set/Barrel1/Body").GetAttribute("radius")
+radius2 = stage.GetPrimAtPath("/Set/Barrel2/Body").GetAttribute("radius")
+radius2.Set(5.0)
+body.GetRadiusAttr().Set(3.0)
+print(radius1.Get(), radius2.Get())  # 3.0 5.0
 """
 
 DEFAULT_PRIM_PERIME = """
@@ -83,9 +83,9 @@ asset.DefinePrim("/Barrel_v2/Body", "Cylinder")
 asset.GetRootLayer().defaultPrim = "Barrel"
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Barrel1")
-copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
-print(copie.GetTypeName() == "", len(copie.GetChildren()))  # True 0
+barrel1 = stage.DefinePrim("/Set/Barrel1")
+barrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)
+print(barrel1.GetTypeName() == "", len(barrel1.GetChildren()))  # True 0
 """
 
 QUESTIONS = [
@@ -237,16 +237,16 @@ QUESTIONS = [
         code=REFERENCE_APPORTE,
         decoys=["Xform 2.0 1", "Xform 1.0 2", "Xform 1.0 1", "Xform None 2", "Cylinder 2.0 2", "Cylinder 2.0 1", "Cylinder 1.0 2"],
         truths=[
-            'corps.GetTypeName() == "Cylinder"',
-            'str(copie.GetPrimStack()[1].path) == "/Barrel"',
+            'body.GetTypeName() == "Cylinder"',
+            'str(barrel1.GetPrimStack()[1].path) == "/Barrel"',
             'len(list(stage.Traverse())) == 3',
-            'copie.HasAuthoredReferences()',
+            'barrel1.HasAuthoredReferences()',
         ],
         falsehoods=[
-            'copie.GetTypeName() == "Cylinder"',
-            'str(copie.GetPrimStack()[1].path) == "/Set"',
+            'barrel1.GetTypeName() == "Cylinder"',
+            'str(barrel1.GetPrimStack()[1].path) == "/Set"',
             'len(list(stage.Traverse())) == 2',
-            'not copie.HasAuthoredReferences()',
+            'not barrel1.HasAuthoredReferences()',
         ],
         fr=dict(
             **API["fr"],
@@ -290,14 +290,14 @@ QUESTIONS = [
         decoys=["True 1 True", "True 2 True", "True 3 True", "True 0 False", "False 1 True", "False 0 True", "True 1 False"],
         truths=[
             'asset.HasDefaultPrim() == False',
-            'copie.IsDefined() == True',
-            'len(copie.GetPrimStack()) == 1',
+            'barrel1.IsDefined() == True',
+            'len(barrel1.GetPrimStack()) == 1',
             'len(list(stage.Traverse())) == 2',
         ],
         falsehoods=[
             'asset.HasDefaultPrim() == True',
-            'copie.IsDefined() == False',
-            'len(copie.GetPrimStack()) == 2',
+            'barrel1.IsDefined() == False',
+            'len(barrel1.GetPrimStack()) == 2',
             'len(list(stage.Traverse())) == 3',
         ],
         fr=dict(
@@ -314,7 +314,7 @@ QUESTIONS = [
                 ],
             ),
             card="Une reference qui ne cite que le fichier dépend de son default prim : sans lui, elle n'apporte rien.",
-            explanation="L'asset a un prim `Barrel`, mais aucun default prim : sa métadonnée `defaultPrim` n'est pas écrite. La reference de `Barrel1` ne cite que le fichier : le {{turquoise:stage}} ne sait pas quel prim prendre, et affiche un avertissement. La reference reste écrite, `Barrel1` reste un prim vide. `AddReference(fichier, \"/Barrel\")` aurait suffi.",
+            explanation="L'asset a un prim `Barrel`, mais aucun default prim : sa métadonnée `defaultPrim` n'est pas écrite. La reference de `Barrel1` ne cite que le fichier : le {{turquoise:stage}} ne sait pas quel prim prendre, et affiche un avertissement. La reference reste écrite, `Barrel1` reste un prim vide. `AddReference(asset_file, \"/Barrel\")` aurait suffi.",
         ),
         en=dict(
             **API["en"],
@@ -341,15 +341,15 @@ QUESTIONS = [
         code=OPINION_LOCALE,
         decoys=["5.0 5.0 5.0", "5.0 5.0 2.0", "2.0 5.0 5.0", "2.0 2.0 2.0", "2.0 2.0 5.0", "5.0 2.0 2.0", "5.0 2.0 5.0"],
         truths=[
-            'len(rayon_2.GetPropertyStack()) == 2',
-            'len(rayon_1.GetPropertyStack()) == 1',
-            'rayon_2.GetPropertyStack()[0].layer == stage.GetRootLayer()',
+            'len(radius2.GetPropertyStack()) == 2',
+            'len(radius1.GetPropertyStack()) == 1',
+            'radius2.GetPropertyStack()[0].layer == stage.GetRootLayer()',
             '"radius = 5" in stage.GetRootLayer().ExportToString()',
         ],
         falsehoods=[
-            'len(rayon_2.GetPropertyStack()) == 1',
-            'len(rayon_1.GetPropertyStack()) == 2',
-            'rayon_2.GetPropertyStack()[0].layer == asset.GetRootLayer()',
+            'len(radius2.GetPropertyStack()) == 1',
+            'len(radius1.GetPropertyStack()) == 2',
+            'radius2.GetPropertyStack()[0].layer == asset.GetRootLayer()',
             '"radius = 5" in asset.GetRootLayer().ExportToString()',
         ],
         fr=dict(
@@ -366,7 +366,7 @@ QUESTIONS = [
                 ],
             ),
             card="Une opinion du plan sur un {{or:prim}} référencé ne touche ni l'asset ni les autres prims qui le référencent.",
-            explanation="`rayon_2.Set(5.0)` écrit un `over` dans le root layer du plan, sous `Barrel2` : c'est une opinion locale, plus forte que celle de l'asset. Le fichier de l'asset garde `2.0`, et `Barrel1`, qui n'a pas d'opinion locale, lit toujours cette valeur.",
+            explanation="`radius2.Set(5.0)` écrit un `over` dans le root layer du plan, sous `Barrel2` : c'est une opinion locale, plus forte que celle de l'asset. Le fichier de l'asset garde `2.0`, et `Barrel1`, qui n'a pas d'opinion locale, lit toujours cette valeur.",
         ),
         en=dict(
             **API["en"],
@@ -382,7 +382,7 @@ QUESTIONS = [
                 ],
             ),
             card="An opinion of the shot about a referenced {{or:prim}} touches neither the asset nor the other prims that reference it.",
-            explanation="`rayon_2.Set(5.0)` writes an `over` in the root layer of the shot, under `Barrel2`: it is a local opinion, stronger than the one of the asset. The file of the asset keeps `2.0`, and `Barrel1`, which has no local opinion, still reads that value.",
+            explanation="`radius2.Set(5.0)` writes an `over` in the root layer of the shot, under `Barrel2`: it is a local opinion, stronger than the one of the asset. The file of the asset keeps `2.0`, and `Barrel1`, which has no local opinion, still reads that value.",
         ),
     ),
     # --- Niveau 3 : diagnostiquer -------------------------------------------------------------------------
@@ -392,7 +392,7 @@ QUESTIONS = [
         source="practice",
         figure="localWins",
         code=ASSET_MODIFIE.replace("  # 3.0 5.0", ""),
-        checks=['rayon_1.Get() == 3.0', 'rayon_2.Get() == 5.0', 'len(rayon_2.GetPropertyStack()) == 2'],
+        checks=['radius1.Get() == 3.0', 'radius2.Get() == 5.0', 'len(radius2.GetPropertyStack()) == 2'],
         explanation_code=ASSET_MODIFIE,
         fr=statements(
             context="La modeleuse élargit le tonneau dans le fichier de l'asset. Dans le plan, `Barrel1` suit, mais `Barrel2` garde son ancien rayon.",
@@ -413,7 +413,7 @@ QUESTIONS = [
                 "Le Set du plan a changé le rayon dans le fichier de l'asset pour les deux tonneaux.",
             ],
             card="Un {{or:prim}} référencé suit son asset tant que le plan n'écrit pas d'opinion sur lui. Une opinion du plan gagne, quoi que devienne l'asset.",
-            explanation="Les deux tonneaux référencent le même fichier, et le {{turquoise:stage}} le relit : `Barrel1` passe à `3.0`. `Barrel2`, lui, porte une opinion du plan, `5.0`, écrite par `rayon_2.Set(5.0)`. Une opinion locale est plus forte que celle d'une reference : la nouvelle valeur de l'asset ne l'atteint pas. `GetPropertyStack()` montre les deux opinions.",
+            explanation="Les deux tonneaux référencent le même fichier, et le {{turquoise:stage}} le relit : `Barrel1` passe à `3.0`. `Barrel2`, lui, porte une opinion du plan, `5.0`, écrite par `radius2.Set(5.0)`. Une opinion locale est plus forte que celle d'une reference : la nouvelle valeur de l'asset ne l'atteint pas. `GetPropertyStack()` montre les deux opinions.",
         ),
         en=statements(
             context="The modeller widens the barrel in the file of the asset. In the shot, `Barrel1` follows, but `Barrel2` keeps its old radius.",
@@ -434,7 +434,7 @@ QUESTIONS = [
                 "The Set of the shot changed the radius in the file of the asset for both barrels.",
             ],
             card="A referenced {{or:prim}} follows its asset as long as the shot writes no opinion about it. An opinion of the shot wins, whatever the asset becomes.",
-            explanation="Both barrels reference the same file, and the {{turquoise:stage}} reads it again: `Barrel1` moves to `3.0`. `Barrel2` holds an opinion of the shot, `5.0`, written by `rayon_2.Set(5.0)`. A local opinion is stronger than the one of a reference: the new value of the asset does not reach it. `GetPropertyStack()` shows both opinions.",
+            explanation="Both barrels reference the same file, and the {{turquoise:stage}} reads it again: `Barrel1` moves to `3.0`. `Barrel2` holds an opinion of the shot, `5.0`, written by `radius2.Set(5.0)`. A local opinion is stronger than the one of a reference: the new value of the asset does not reach it. `GetPropertyStack()` shows both opinions.",
         ),
     ),
     question(
@@ -443,7 +443,7 @@ QUESTIONS = [
         source="practice",
         figure="defaultPrim",
         code=DEFAULT_PRIM_PERIME.replace("  # True 0", ""),
-        checks=['copie.GetTypeName() == ""', 'len(copie.GetChildren()) == 0', 'not asset.GetDefaultPrim().IsValid()'],
+        checks=['barrel1.GetTypeName() == ""', 'len(barrel1.GetChildren()) == 0', 'not asset.GetDefaultPrim().IsValid()'],
         explanation_code=DEFAULT_PRIM_PERIME,
         fr=statements(
             context="Le prim de l'asset a été renommé `Barrel_v2`. Depuis, dans le plan, `Barrel1` est vide : ni type ni enfant.",

@@ -13,9 +13,9 @@ VALIDE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Set/Ball", "Sphere")
-cube = UsdGeom.Cube(balle)
-print(bool(cube), balle.IsA(UsdGeom.Gprim))
+ball = stage.DefinePrim("/Set/Ball", "Sphere")
+cube = UsdGeom.Cube(ball)
+print(bool(cube), ball.IsA(UsdGeom.Gprim))
 """
 
 TRANSFORMABLES = """
@@ -24,40 +24,40 @@ from pxr import Usd, UsdGeom
 stage = Usd.Stage.CreateInMemory()
 stage.DefinePrim("/Set", "Xform")
 stage.DefinePrim("/Set/Ball", "Sphere")
-lumieres = stage.DefinePrim("/Set/Lights", "Scope")
+lights = stage.DefinePrim("/Set/Lights", "Scope")
 stage.DefinePrim("/Set/Pole", "Cylinder")
-noms = [prim.GetName() for prim in stage.Traverse() if prim.IsA(UsdGeom.Xformable)]
-print(noms)
+names = [prim.GetName() for prim in stage.Traverse() if prim.IsA(UsdGeom.Xformable)]
+print(names)
 """
 
 APPLY = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Set/Ball", "Sphere")
-avant = len(balle.GetAttributes())
-UsdGeom.VisibilityAPI.Apply(balle)
-apres = len(balle.GetAttributes())
-print(balle.GetTypeName(), balle.GetAppliedSchemas(), apres - avant)
+ball = stage.DefinePrim("/Set/Ball", "Sphere")
+before = len(ball.GetAttributes())
+UsdGeom.VisibilityAPI.Apply(ball)
+after = len(ball.GetAttributes())
+print(ball.GetTypeName(), ball.GetAppliedSchemas(), after - before)
 """
 
 RIEN_ECRIT = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Set/Ball", "Sphere")
-sphere = UsdGeom.Sphere(balle)
-rayon = sphere.GetRadiusAttr()
-print(rayon.Get(), rayon.HasAuthoredValue())  # 1.0 False
+ball = stage.DefinePrim("/Set/Ball", "Sphere")
+sphere = UsdGeom.Sphere(ball)
+radius = sphere.GetRadiusAttr()
+print(radius.Get(), radius.HasAuthoredValue())  # 1.0 False
 """
 
 SCOPE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-lumieres = UsdGeom.Scope.Define(stage, "/Set/Lights").GetPrim()
-xform = UsdGeom.Xformable(lumieres)
-print(bool(xform), lumieres.IsA(UsdGeom.Imageable))  # False True
+lights = UsdGeom.Scope.Define(stage, "/Set/Lights").GetPrim()
+xform = UsdGeom.Xformable(lights)
+print(bool(xform), lights.IsA(UsdGeom.Imageable))  # False True
 """
 
 QUESTIONS = [
@@ -116,46 +116,46 @@ QUESTIONS = [
         source="concept",
         figure="schemaObject",
         fr=statements(
-            prompts=["Laquelle de ces affirmations sur `cube = UsdGeom.Cube(caisse)` est vraie ?", "Une seule de ces phrases décrit ce que fait `cube = UsdGeom.Cube(caisse)`. Laquelle ?"],
-            reverse="Laquelle de ces affirmations sur `cube = UsdGeom.Cube(caisse)` est fausse ?",
+            prompts=["Laquelle de ces affirmations sur `cube = UsdGeom.Cube(crate)` est vraie ?", "Une seule de ces phrases décrit ce que fait `cube = UsdGeom.Cube(crate)`. Laquelle ?"],
+            reverse="Laquelle de ces affirmations sur `cube = UsdGeom.Cube(crate)` est fausse ?",
             truths=[
                 "Cette ligne construit un objet Python.",
-                "L'objet obtenu pointe vers le prim caisse.",
+                "L'objet obtenu pointe vers le prim crate.",
                 "Cette ligne laisse le fichier du stage inchangé.",
                 "L'objet obtenu porte les fonctions du schéma Cube.",
             ],
             falsehoods=[
                 "Cette ligne crée un nouveau prim.",
-                "Cette ligne change le type du prim caisse.",
-                "L'objet obtenu est une copie du prim caisse.",
+                "Cette ligne change le type du prim crate.",
+                "L'objet obtenu est une copie du prim crate.",
                 "Cette ligne écrit l'attribut size dans le fichier.",
-                "L'objet obtenu remplace le prim caisse dans le stage.",
-                "Cette ligne ajoute au prim caisse un enfant nommé cube.",
-                "L'objet obtenu reste valide quel que soit le type du prim caisse.",
+                "L'objet obtenu remplace le prim crate dans le stage.",
+                "Cette ligne ajoute au prim crate un enfant nommé cube.",
+                "L'objet obtenu reste valide quel que soit le type du prim crate.",
             ],
-            card="`Classe(prim)` construit un objet Python qui pointe vers le {{or:prim}}. Le {{ciel:fichier}} ne change pas : ce sont les fonctions de l'objet qui écrivent.",
-            explanation="`UsdGeom.Cube(caisse)` appelle le constructeur de la classe `Cube` : il rend un objet Python qui pointe vers le même {{or:prim}} et porte les fonctions du {{violet:schéma}}, comme `GetSizeAttr()`. Aucun prim n'est créé et le {{ciel:fichier}} ne change pas. Si le prim n'est pas un Cube, l'objet est invalide.",
+            card="`Class(prim)` construit un objet Python qui pointe vers le {{or:prim}}. Le {{ciel:fichier}} ne change pas : ce sont les fonctions de l'objet qui écrivent.",
+            explanation="`UsdGeom.Cube(crate)` appelle le constructeur de la classe `Cube` : il rend un objet Python qui pointe vers le même {{or:prim}} et porte les fonctions du {{violet:schéma}}, comme `GetSizeAttr()`. Aucun prim n'est créé et le {{ciel:fichier}} ne change pas. Si le prim n'est pas un Cube, l'objet est invalide.",
         ),
         en=statements(
-            prompts=["Which of these statements about `cube = UsdGeom.Cube(caisse)` is true?", "Only one of these sentences describes what `cube = UsdGeom.Cube(caisse)` does. Which one?"],
-            reverse="Which of these statements about `cube = UsdGeom.Cube(caisse)` is false?",
+            prompts=["Which of these statements about `cube = UsdGeom.Cube(crate)` is true?", "Only one of these sentences describes what `cube = UsdGeom.Cube(crate)` does. Which one?"],
+            reverse="Which of these statements about `cube = UsdGeom.Cube(crate)` is false?",
             truths=[
                 "This line builds a Python object.",
-                "The object obtained points to the prim caisse.",
+                "The object obtained points to the prim crate.",
                 "This line leaves the file of the stage unchanged.",
                 "The object obtained has the functions of the Cube schema.",
             ],
             falsehoods=[
                 "This line creates a new prim.",
-                "This line changes the type of the prim caisse.",
-                "The object obtained is a copy of the prim caisse.",
+                "This line changes the type of the prim crate.",
+                "The object obtained is a copy of the prim crate.",
                 "This line writes the size attribute to the file.",
-                "The object obtained replaces the prim caisse on the stage.",
-                "This line adds to the prim caisse a new child named cube.",
-                "The object obtained stays valid whatever the type of the prim caisse.",
+                "The object obtained replaces the prim crate on the stage.",
+                "This line adds to the prim crate a new child named cube.",
+                "The object obtained stays valid whatever the type of the prim crate.",
             ],
             card="`Class(prim)` builds a Python object that points to the {{or:prim}}. The {{ciel:file}} does not change: the functions of the object are what write.",
-            explanation="`UsdGeom.Cube(caisse)` calls the constructor of the `Cube` class: it returns a Python object that points to the same {{or:prim}} and carries the functions of the {{violet:schema}}, such as `GetSizeAttr()`. No prim is created and the {{ciel:file}} does not change. If the prim is not a Cube, the object is invalid.",
+            explanation="`UsdGeom.Cube(crate)` calls the constructor of the `Cube` class: it returns a Python object that points to the same {{or:prim}} and carries the functions of the {{violet:schema}}, such as `GetSizeAttr()`. No prim is created and the {{ciel:file}} does not change. If the prim is not a Cube, the object is invalid.",
         ),
     ),
     question(
@@ -181,7 +181,7 @@ QUESTIONS = [
                 "Une classe de base comme Gprim s'écrit après def dans le fichier.",
                 "Un prim de type Sphere perd les attributs de Imageable dans l'arbre.",
             ],
-            card="Les {{violet:schémas}} héritent les uns des autres. `prim.IsA(Classe)` répond `True` pour le type du prim et pour toutes les classes dont il hérite.",
+            card="Les {{violet:schémas}} héritent les uns des autres. `prim.IsA(Class)` répond `True` pour le type du prim et pour toutes les classes dont il hérite.",
             explanation="Les {{violet:schémas}} forment un arbre. Une `Sphere` hérite de `Gprim`, `Boundable`, `Xformable` et `Imageable` : elle cumule les {{orange:attributs}} de chaque étage, et `IsA` répond `True` pour chacun. Un `Scope` hérite de `Imageable` sans passer par `Xformable` : il a une visibilité, pas de transformation. Seuls les types concrets s'écrivent après `def`.",
         ),
         en=statements(
@@ -230,7 +230,7 @@ QUESTIONS = [
                 "Un API schema reste dans le script sans rien inscrire dans le fichier.",
             ],
             card="Un {{violet:API schema}} s'ajoute à côté du type : le {{or:prim}} garde son type, gagne des {{orange:attributs}}, et le {{ciel:fichier}} l'inscrit dans `apiSchemas`.",
-            explanation="Un {{or:prim}} n'a qu'un {{violet:type}}, écrit après `def`. Un API schema s'ajoute à côté : `Apply` l'inscrit dans la liste `apiSchemas` du prim, dans le {{ciel:fichier}}, et il apporte ses {{orange:attributs}}. Un même prim peut en recevoir plusieurs. `prim.HasAPI(Classe)` dit s'il l'a reçu.",
+            explanation="Un {{or:prim}} n'a qu'un {{violet:type}}, écrit après `def`. Un API schema s'ajoute à côté : `Apply` l'inscrit dans la liste `apiSchemas` du prim, dans le {{ciel:fichier}}, et il apporte ses {{orange:attributs}}. Un même prim peut en recevoir plusieurs. `prim.HasAPI(Class)` dit s'il l'a reçu.",
         ),
         en=statements(
             prompts=["Which of these statements about an {{violet:API schema}} is true?", "Only one of these sentences describes an {{violet:API schema}} correctly. Which one?"],
@@ -263,16 +263,16 @@ QUESTIONS = [
         code=VALIDE,
         decoys=["True True", "False False", "True False", "None True", "False Sphere", "Cube True", "Sphere True"],
         truths=[
-            'cube.GetPrim() == balle',
-            'balle.GetTypeName() == "Sphere"',
-            'bool(UsdGeom.Sphere(balle)) == True',
-            'balle.IsA(UsdGeom.Xformable) == True',
+            'cube.GetPrim() == ball',
+            'ball.GetTypeName() == "Sphere"',
+            'bool(UsdGeom.Sphere(ball)) == True',
+            'ball.IsA(UsdGeom.Xformable) == True',
         ],
         falsehoods=[
             'cube.GetPrim() == None',
-            'balle.GetTypeName() == "Cube"',
-            'bool(UsdGeom.Gprim(balle)) == False',
-            'balle.IsA(UsdGeom.Cube) == True',
+            'ball.GetTypeName() == "Cube"',
+            'bool(UsdGeom.Gprim(ball)) == False',
+            'ball.IsA(UsdGeom.Cube) == True',
         ],
         fr=dict(
             **API["fr"],
@@ -287,8 +287,8 @@ QUESTIONS = [
                     "IsA a été appelé après la construction de l'objet au lieu de l'être avant.",
                 ],
             ),
-            card="`Classe(prim)` rend un objet valide si le {{violet:type}} du prim est cette classe ou en hérite. `bool(objet)` le dit.",
-            explanation="`UsdGeom.Cube(balle)` construit un objet même si `Ball` n'est pas un Cube : il est alors invalide, et `bool(cube)` vaut `False`. `IsA` remonte la lignée du {{violet:type}} : une Sphere est un Gprim, un Boundable, un Xformable et un Imageable. `balle.IsA(UsdGeom.Gprim)` vaut donc `True`.",
+            card="`Class(prim)` rend un objet valide si le {{violet:type}} du prim est cette classe ou en hérite. `bool(object)` le dit.",
+            explanation="`UsdGeom.Cube(ball)` construit un objet même si `Ball` n'est pas un Cube : il est alors invalide, et `bool(cube)` vaut `False`. `IsA` remonte la lignée du {{violet:type}} : une Sphere est un Gprim, un Boundable, un Xformable et un Imageable. `ball.IsA(UsdGeom.Gprim)` vaut donc `True`.",
         ),
         en=dict(
             **API["en"],
@@ -304,7 +304,7 @@ QUESTIONS = [
                 ],
             ),
             card="`Class(prim)` returns a valid object if the {{violet:type}} of the prim is that class or inherits from it. `bool(object)` tells.",
-            explanation="`UsdGeom.Cube(balle)` builds an object even though `Ball` is not a Cube: it is then invalid, and `bool(cube)` is `False`. `IsA` walks up the lineage of the {{violet:type}}: a Sphere is a Gprim, a Boundable, an Xformable and an Imageable. So `balle.IsA(UsdGeom.Gprim)` is `True`.",
+            explanation="`UsdGeom.Cube(ball)` builds an object even though `Ball` is not a Cube: it is then invalid, and `bool(cube)` is `False`. `IsA` walks up the lineage of the {{violet:type}}: a Sphere is a Gprim, a Boundable, an Xformable and an Imageable. So `ball.IsA(UsdGeom.Gprim)` is `True`.",
         ),
     ),
     api_question(
@@ -315,16 +315,16 @@ QUESTIONS = [
         code=TRANSFORMABLES,
         decoys=["['Set', 'Ball', 'Lights', 'Pole']", "['Ball', 'Pole']", "['Set', 'Lights']", "['Ball', 'Lights', 'Pole']", "['Set', 'Ball', 'Lights']", "['Lights', 'Pole']", "['Set', 'Pole']"],
         truths=[
-            'noms == ["Set", "Ball", "Pole"]',
-            '("Lights" in noms) == False',
-            'lumieres.IsA(UsdGeom.Imageable) == True',
-            'lumieres.IsA(UsdGeom.Xformable) == False',
+            'names == ["Set", "Ball", "Pole"]',
+            '("Lights" in names) == False',
+            'lights.IsA(UsdGeom.Imageable) == True',
+            'lights.IsA(UsdGeom.Xformable) == False',
         ],
         falsehoods=[
-            'noms == ["Set", "Lights", "Pole"]',
-            '("Pole" in noms) == False',
-            'lumieres.IsA(UsdGeom.Imageable) == False',
-            'lumieres.IsA(UsdGeom.Xformable) == True',
+            'names == ["Set", "Lights", "Pole"]',
+            '("Pole" in names) == False',
+            'lights.IsA(UsdGeom.Imageable) == False',
+            'lights.IsA(UsdGeom.Xformable) == True',
         ],
         fr=dict(
             **API["fr"],
@@ -339,7 +339,7 @@ QUESTIONS = [
                     "IsA répond False pour un prim dont le parent est un prim de type Xform.",
                 ],
             ),
-            card="`prim.IsA(Classe)` répond `True` si le {{violet:type}} du prim est cette classe ou en hérite. Un Scope n'hérite pas de `Xformable`.",
+            card="`prim.IsA(Class)` répond `True` si le {{violet:type}} du prim est cette classe ou en hérite. Un Scope n'hérite pas de `Xformable`.",
             explanation="`Xform`, `Sphere` et `Cylinder` héritent tous de `Xformable` : `Set`, `Ball` et `Pole` répondent `True`. `Scope` hérite de `Imageable` sans passer par `Xformable` : `Lights` répond `False`. C'est la différence entre un Scope et un Xform : le premier regroupe, le second regroupe et se transforme.",
         ),
         en=dict(
@@ -375,16 +375,16 @@ QUESTIONS = [
             "Sphere ['Sphere', 'VisibilityAPI'] 3",
         ],
         truths=[
-            'len(balle.GetAppliedSchemas()) == 1',
-            'balle.IsA(UsdGeom.Sphere) == True',
-            'balle.HasAPI(UsdGeom.VisibilityAPI) == True',
-            'balle.HasAttribute("guideVisibility") == True',
+            'len(ball.GetAppliedSchemas()) == 1',
+            'ball.IsA(UsdGeom.Sphere) == True',
+            'ball.HasAPI(UsdGeom.VisibilityAPI) == True',
+            'ball.HasAttribute("guideVisibility") == True',
         ],
         falsehoods=[
-            'len(balle.GetAppliedSchemas()) == 0',
-            'balle.IsA(UsdGeom.VisibilityAPI) == True',
-            'balle.HasAPI(UsdGeom.VisibilityAPI) == False',
-            'balle.HasAttribute("radius") == False',
+            'len(ball.GetAppliedSchemas()) == 0',
+            'ball.IsA(UsdGeom.VisibilityAPI) == True',
+            'ball.HasAPI(UsdGeom.VisibilityAPI) == False',
+            'ball.HasAttribute("radius") == False',
         ],
         fr=dict(
             **API["fr"],
@@ -400,7 +400,7 @@ QUESTIONS = [
                 ],
             ),
             card="`Apply` inscrit l'API schema sur le {{or:prim}} : il garde son {{violet:type}} et gagne les {{orange:attributs}} de l'API schema.",
-            explanation="`UsdGeom.VisibilityAPI.Apply(balle)` inscrit `VisibilityAPI` dans la liste `apiSchemas` de `Ball`. Le {{violet:type}} du prim reste `Sphere` : un API schema s'ajoute à côté du type. Il apporte trois {{orange:attributs}} : `guideVisibility`, `proxyVisibility` et `renderVisibility`. `GetAppliedSchemas()` liste les API schemas reçus.",
+            explanation="`UsdGeom.VisibilityAPI.Apply(ball)` inscrit `VisibilityAPI` dans la liste `apiSchemas` de `Ball`. Le {{violet:type}} du prim reste `Sphere` : un API schema s'ajoute à côté du type. Il apporte trois {{orange:attributs}} : `guideVisibility`, `proxyVisibility` et `renderVisibility`. `GetAppliedSchemas()` liste les API schemas reçus.",
         ),
         en=dict(
             **API["en"],
@@ -416,7 +416,7 @@ QUESTIONS = [
                 ],
             ),
             card="`Apply` records the API schema on the {{or:prim}}: it keeps its {{violet:type}} and gains the {{orange:attributes}} of the API schema.",
-            explanation="`UsdGeom.VisibilityAPI.Apply(balle)` records `VisibilityAPI` in the `apiSchemas` list of `Ball`. The {{violet:type}} of the prim is still `Sphere`: an API schema is added next to the type. It brings three {{orange:attributes}}: `guideVisibility`, `proxyVisibility` and `renderVisibility`. `GetAppliedSchemas()` lists the API schemas received.",
+            explanation="`UsdGeom.VisibilityAPI.Apply(ball)` records `VisibilityAPI` in the `apiSchemas` list of `Ball`. The {{violet:type}} of the prim is still `Sphere`: an API schema is added next to the type. It brings three {{orange:attributes}}: `guideVisibility`, `proxyVisibility` and `renderVisibility`. `GetAppliedSchemas()` lists the API schemas received.",
         ),
     ),
     # --- Niveau 3 : diagnostiquer -------------------------------------------------------------------------
@@ -426,7 +426,7 @@ QUESTIONS = [
         source="practice",
         figure="schemaObject",
         code=RIEN_ECRIT.replace("  # 1.0 False", ""),
-        checks=['rayon.Get() == 1.0', 'rayon.HasAuthoredValue() == False', '("radius" in stage.GetRootLayer().ExportToString()) == False'],
+        checks=['radius.Get() == 1.0', 'radius.HasAuthoredValue() == False', '("radius" in stage.GetRootLayer().ExportToString()) == False'],
         explanation_code=RIEN_ECRIT,
         fr=statements(
             context="Le graphiste construit l'objet `sphere`, puis cherche la ligne `radius` dans le fichier exporté. Elle n'y est pas.",
@@ -447,8 +447,8 @@ QUESTIONS = [
                 "L'objet sphere garde le rayon pour lui tant que le script ne l'exporte pas.",
                 "GetRadiusAttr crée un attribut neuf que le prim Ball ne connaît pas encore.",
             ],
-            card="`Classe(prim)` et `Get…Attr()` n'écrivent rien. Le {{ciel:fichier}} reçoit une ligne au `Set`.",
-            explanation="`UsdGeom.Sphere(balle)` construit un objet Python : rien n'est écrit dans le {{ciel:fichier}}. `GetRadiusAttr()` rend l'{{orange:attribut}} `radius` du prim, le même que `balle.GetAttribute(\"radius\")`. `Get()` lit le fallback du schéma, `1.0`, et `HasAuthoredValue()` vaut `False`. La ligne `double radius` apparaît après un `Set`.",
+            card="`Class(prim)` et `Get…Attr()` n'écrivent rien. Le {{ciel:fichier}} reçoit une ligne au `Set`.",
+            explanation="`UsdGeom.Sphere(ball)` construit un objet Python : rien n'est écrit dans le {{ciel:fichier}}. `GetRadiusAttr()` rend l'{{orange:attribut}} `radius` du prim, le même que `ball.GetAttribute(\"radius\")`. `Get()` lit le fallback du schéma, `1.0`, et `HasAuthoredValue()` vaut `False`. La ligne `double radius` apparaît après un `Set`.",
         ),
         en=statements(
             context="The artist builds the `sphere` object, then looks for the `radius` line in the exported file. It is not there.",
@@ -470,7 +470,7 @@ QUESTIONS = [
                 "GetRadiusAttr creates a new attribute that the prim Ball does not know yet.",
             ],
             card="`Class(prim)` and `Get…Attr()` write nothing. The {{ciel:file}} gets a line at `Set`.",
-            explanation="`UsdGeom.Sphere(balle)` builds a Python object: nothing is written to the {{ciel:file}}. `GetRadiusAttr()` returns the `radius` {{orange:attribute}} of the prim, the same one as `balle.GetAttribute(\"radius\")`. `Get()` reads the fallback of the schema, `1.0`, and `HasAuthoredValue()` is `False`. The `double radius` line shows up after a `Set`.",
+            explanation="`UsdGeom.Sphere(ball)` builds a Python object: nothing is written to the {{ciel:file}}. `GetRadiusAttr()` returns the `radius` {{orange:attribute}} of the prim, the same one as `ball.GetAttribute(\"radius\")`. `Get()` reads the fallback of the schema, `1.0`, and `HasAuthoredValue()` is `False`. The `double radius` line shows up after a `Set`.",
         ),
     ),
     question(
@@ -479,7 +479,7 @@ QUESTIONS = [
         source="practice",
         figure="schemaTree",
         code=SCOPE.replace("  # False True", ""),
-        checks=['bool(xform) == False', 'lumieres.IsA(UsdGeom.Imageable) == True', 'lumieres.GetTypeName() == "Scope"'],
+        checks=['bool(xform) == False', 'lights.IsA(UsdGeom.Imageable) == True', 'lights.GetTypeName() == "Scope"'],
         explanation_code=SCOPE,
         fr=statements(
             context="Le graphiste veut déplacer le groupe `Lights` d'un bloc. L'objet `xform` est invalide.",
@@ -501,7 +501,7 @@ QUESTIONS = [
                 "Un Scope devient un Xformable quand son parent est un prim de type Xform.",
             ],
             card="Un `Scope` regroupe des {{or:prims}} sans transformation : il n'hérite pas de `Xformable`. Pour un groupe qui se déplace, le {{violet:type}} est `Xform`.",
-            explanation="`Lights` est de {{violet:type}} `Scope`. Dans l'arbre des schémas, `Scope` hérite de `Imageable` : il a une visibilité, pas de transformation. `UsdGeom.Xformable(lumieres)` rend donc un objet invalide, et `bool(xform)` vaut `False`. Pour déplacer le groupe d'un bloc, il faut le créer avec le type `Xform`.",
+            explanation="`Lights` est de {{violet:type}} `Scope`. Dans l'arbre des schémas, `Scope` hérite de `Imageable` : il a une visibilité, pas de transformation. `UsdGeom.Xformable(lights)` rend donc un objet invalide, et `bool(xform)` vaut `False`. Pour déplacer le groupe d'un bloc, il faut le créer avec le type `Xform`.",
         ),
         en=statements(
             context="The artist wants to move the `Lights` group as a whole. The `xform` object is invalid.",
@@ -523,7 +523,7 @@ QUESTIONS = [
                 "A Scope becomes an Xformable when its parent is a prim of type Xform.",
             ],
             card="A `Scope` groups {{or:prims}} with no transform: it does not inherit from `Xformable`. For a group that moves, the {{violet:type}} is `Xform`.",
-            explanation="`Lights` is of {{violet:type}} `Scope`. In the tree of schemas, `Scope` inherits from `Imageable`: it has a visibility, no transform. So `UsdGeom.Xformable(lumieres)` returns an invalid object, and `bool(xform)` is `False`. To move the group as a whole, create it with the type `Xform`.",
+            explanation="`Lights` is of {{violet:type}} `Scope`. In the tree of schemas, `Scope` inherits from `Imageable`: it has a visibility, no transform. So `UsdGeom.Xformable(lights)` returns an invalid object, and `bool(xform)` is `False`. To move the group as a whole, create it with the type `Xform`.",
         ),
     ),
 ]
