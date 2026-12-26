@@ -6,7 +6,7 @@
  * `exportToString` rend, caractère pour caractère, ce que rend `stage.GetRootLayer().ExportToString()`
  * avec usd-core : la CI le vérifie (python/tests).
  */
-import { Stage, isValidName, type Attribute, type Prim, type Reference, type Specifier } from './stage';
+import { Stage, childPath, isValidName, type Attribute, type Prim, type Reference, type Specifier, type VariantSet } from './stage';
 import { formatValue, isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
@@ -19,11 +19,12 @@ function writeAttribute(a: Attribute, pad: string): string {
   return `${a.value !== undefined ? `${pad}${head} = ${a.value}\n` : ''}${pad}${head}.timeSamples = {\n${samples}${pad}}\n`;
 }
 
-function writePrim(prim: Prim, depth: number): string {
-  const pad = INDENT.repeat(depth);
-  let head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
-  // Les métadonnées du prim, entre parenthèses, par ordre alphabétique de leur champ comme pxr les écrit :
-  // les API schemas (`Apply`), puis les arcs de composition (inherits, payload, references, specializes).
+/**
+ * Les métadonnées d'un prim spec, une par ligne, par ordre alphabétique de leur champ comme pxr les écrit :
+ * les API schemas (`Apply`), les arcs de composition (inherits, payload, references, specializes), puis le
+ * variant choisi pour chaque variant set et la liste des variant sets.
+ */
+function writeMetadata(prim: Prim, pad: string): string {
   const inner = pad + INDENT;
   const listOp = (name: string, items: string[]) => (items.length === 1 ? `${inner}prepend ${name} = ${items[0]}\n` : `${inner}prepend ${name} = [\n${items.map((item) => `${inner}${INDENT}${item}`).join(',\n')}\n${inner}]\n`);
   const target = (r: Reference) => `${r.asset ? `@${r.asset}@` : ''}${r.primPath ? `<${r.primPath}>` : ''}`;
@@ -33,15 +34,57 @@ function writePrim(prim: Prim, depth: number): string {
   if (prim.payloads?.length) metadata += listOp('payload', prim.payloads.map(target));
   if (prim.references?.length) metadata += listOp('references', prim.references.map(target));
   if (prim.specializes?.length) metadata += listOp('specializes', prim.specializes.map((path) => `<${path}>`));
+  const selections = Object.entries(prim.variantSelections ?? {}).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (selections.length) metadata += `${inner}variants = {\n${selections.map(([set, name]) => `${inner}${INDENT}string ${set} = "${name}"\n`).join('')}${inner}}\n`;
+  const sets = (prim.variantSetNames ?? []).map((name) => `"${name}"`);
+  if (sets.length) metadata += `${inner}prepend variantSets = ${sets.length === 1 ? sets[0] : `[${sets.join(', ')}]`}\n`;
+  return metadata;
+}
+
+/** Les attributs, par ordre alphabétique comme USD les écrit, quel que soit l'ordre où ils ont été créés. */
+function writeAttributes(prim: Prim, pad: string): string {
+  const attributes = [...prim.attributes].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return attributes.map((a) => writeAttribute(a, pad)).join('');
+}
+
+/**
+ * Les variant sets d'un prim spec, à la suite de ses enfants : un bloc par variant set, dans l'ordre de leur
+ * liste, ses variants par ordre alphabétique. Chaque variant écrit ses attributs puis ses enfants, comme un prim.
+ */
+function writeVariantSets(prim: Prim, depth: number): string {
+  const pad = INDENT.repeat(depth);
+  const order = prim.variantSetNames ?? [];
+  const sets = [...(prim.variantSets ?? [])].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  let out = '';
+  for (const set of sets) {
+    out += `${pad}variantSet "${set.name}" = {\n`;
+    for (const variant of [...set.variants].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const metadata = writeMetadata(variant.spec, pad + INDENT);
+      out += `${pad}${INDENT}"${variant.name}"${metadata ? ` (\n${metadata}${pad}${INDENT})` : ''} {\n`;
+      const attributes = writeAttributes(variant.spec, pad + INDENT + INDENT);
+      const children = variant.spec.children.map((c) => writePrim(c, depth + 2) + '\n').join('');
+      out += attributes + (attributes ? '\n' : '') + children + writeVariantSets(variant.spec, depth + 2);
+      if (!attributes && !children) out += '\n';
+      out += `${pad}${INDENT}}\n`;
+    }
+    out += `${pad}}\n`;
+  }
+  return out;
+}
+
+function writePrim(prim: Prim, depth: number): string {
+  const pad = INDENT.repeat(depth);
+  let head = [prim.specifier, prim.typeName, `"${prim.name}"`].filter(Boolean).join(' ');
+  const metadata = writeMetadata(prim, pad);
   if (metadata) head += ` (\n${metadata}${pad})`;
   let body = '';
-  // USD écrit les attributs d'un prim par ordre alphabétique, quel que soit l'ordre où ils ont été créés.
-  const attributes = [...prim.attributes].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  for (const a of attributes) body += writeAttribute(a, pad + INDENT);
+  body += writeAttributes(prim, pad + INDENT);
   // Une ligne vide sépare les attributs des prims enfants, et les prims enfants entre eux.
   const children = prim.children.map((c) => writePrim(c, depth + 1));
   if (prim.attributes.length && children.length) body += '\n';
   body += children.join('\n');
+  // Les variant sets suivent les enfants, sans ligne vide.
+  body += writeVariantSets(prim, depth + 1);
   return `${pad}${head}\n${pad}{\n${body}${pad}}\n`;
 }
 
@@ -133,6 +176,8 @@ const TIME_SAMPLES = '.timeSamples';
 const LAYER_NUMBERS = ['startTimeCode', 'endTimeCode', 'timeCodesPerSecond', 'framesPerSecond'] as const;
 
 /** Lit un texte .usda et rend le stage. Lève `UsdaError` (avec la ligne) si le texte n'est pas lisible. */
+type PrimMetadata = Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes' | 'variantSetNames' | 'variantSelections'>;
+
 export function parseUsda(source: string): Stage {
   if (!/^#usda \d+\.\d+/.test(source)) throw new UsdaError('La première ligne doit être « #usda 1.0 »', 1);
   const tokens = tokenize(source);
@@ -162,11 +207,11 @@ export function parseUsda(source: string): Stage {
    * (`references`, `payload`, `inherits`, `specializes`). `prepend`, `append`, `add` ou rien devant : les
    * éléments listés rejoignent la liste, dans l'ordre du fichier ; `delete` les retire. Le reste est lu et ignoré.
    */
-  function primMetadata(): Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes'> {
+  function primMetadata(): PrimMetadata {
     const start = pos;
     group();
     const end = pos - 1;
-    const out: Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes'> = { apiSchemas: [] };
+    const out: PrimMetadata = { apiSchemas: [] };
     const pathOf = (tok: Token): string => {
       if (tok.kind !== 'word' || !/^<\/[^<>]*>$/.test(tok.text)) throw new UsdaError('Un path de prim s\'écrit entre chevrons : </Set/Props>', tok.line);
       return tok.text.slice(1, -1);
@@ -208,9 +253,27 @@ export function parseUsda(source: string): Stage {
         out[field] = merge(out[field], items.map(referenceOf), (r) => `${r.asset}|${r.primPath}`);
       } else if (tok.text === 'inherits' || tok.text === 'specializes') {
         out[tok.text] = merge(out[tok.text], items.map(pathOf), String);
+      } else if (tok.text === 'variantSets') {
+        const names = items.map((item) => {
+          if (item.kind !== 'string') throw new UsdaError('Un nom de variant set s\'écrit entre guillemets', item.line);
+          return item.text.slice(1, -1);
+        });
+        out.variantSetNames = merge(out.variantSetNames, names, String);
+      } else if (tok.text === 'variants') {
+        // `variants = { string season = "summer" }` : un choix par variant set.
+        if (tokens[k + 2]?.text !== '{' || tokens[k + 2].kind !== 'punct') throw new UsdaError('variants attend un dictionnaire : { string season = "summer" }', tok.line);
+        const selections: Record<string, string> = {};
+        let j = k + 3;
+        for (; j < end && !(tokens[j].kind === 'punct' && tokens[j].text === '}'); j++) {
+          if (tokens[j].kind === 'word' && tokens[j + 1]?.kind === 'word' && tokens[j + 2]?.text === '=' && tokens[j + 3]?.kind === 'string') {
+            selections[tokens[j + 1].text] = tokens[j + 3].text.slice(1, -1);
+            j += 3;
+          }
+        }
+        if (Object.keys(selections).length) out.variantSelections = selections;
       }
     }
-    for (const field of ['references', 'payloads', 'inherits', 'specializes'] as const) if (!out[field]?.length) delete out[field];
+    for (const field of ['references', 'payloads', 'inherits', 'specializes', 'variantSetNames'] as const) if (!out[field]?.length) delete out[field];
     return out;
   }
 
@@ -254,14 +317,15 @@ export function parseUsda(source: string): Stage {
     return [...samples].sort((a, b) => a[0] - b[0]);
   }
 
-  function prims(parent: string, closing: boolean): { prims: Prim[]; attributes: Attribute[] } {
+  function prims(parent: string, closing: boolean): { prims: Prim[]; attributes: Attribute[]; variantSets: VariantSet[] } {
     const out: Prim[] = [];
     const attributes: Attribute[] = [];
+    const variantSets: VariantSet[] = [];
     while (pos < tokens.length) {
       const t = peek();
       if (is('}')) {
         if (!closing) throw new UsdaError('« } » en trop', t.line);
-        return { prims: out, attributes };
+        return { prims: out, attributes, variantSets };
       }
       if (is(';')) {
         pos++;
@@ -278,11 +342,37 @@ export function parseUsda(source: string): Stage {
         const metadata = is('(') ? primMetadata() : { apiSchemas: [] };
         if (!is('{')) throw new UsdaError(`« { » attendu après le prim « ${name} »`, lineHere());
         const open = tokens[pos++];
-        const path = `${parent === '/' ? '' : parent}/${name}`;
+        const path = childPath(parent, name);
         const inner = prims(path, true);
         if (!is('}')) throw new UsdaError(`« { » du prim « ${name} » jamais refermé`, open.line);
         pos++;
-        out.push({ name, path, typeName, specifier: t.text as Specifier, ...metadata, attributes: inner.attributes, children: inner.prims });
+        out.push({ name, path, typeName, specifier: t.text as Specifier, ...metadata, attributes: inner.attributes, children: inner.prims, ...(inner.variantSets.length ? { variantSets: inner.variantSets } : {}) });
+      } else if (t.kind === 'word' && t.text === 'variantSet' && closing) {
+        // `variantSet "season" = { "autumn" { … } "summer" { … } }` : chaque variant se lit comme le corps d'un prim.
+        pos++;
+        const setTok = peek();
+        if (setTok?.kind !== 'string') throw new UsdaError('Nom du variant set attendu, entre guillemets', setTok?.line ?? t.line);
+        pos++;
+        if (!is('=') || tokens[pos + 1]?.text !== '{') throw new UsdaError('Un variant set s\'écrit : variantSet "nom" = { "variant" { … } }', setTok.line);
+        const openSet = tokens[(pos += 2) - 1];
+        const set: VariantSet = { name: setTok.text.slice(1, -1), variants: [] };
+        while (pos < tokens.length && !is('}')) {
+          const variantTok = peek();
+          if (variantTok.kind !== 'string') throw new UsdaError(`Nom de variant attendu, entre guillemets (« ${variantTok.text} » trouvé)`, variantTok.line);
+          pos++;
+          const name = variantTok.text.slice(1, -1);
+          const metadata = is('(') ? primMetadata() : { apiSchemas: [] };
+          if (!is('{')) throw new UsdaError(`« { » attendu après le variant « ${name} »`, lineHere());
+          const openVariant = tokens[pos++];
+          const path = `${parent}{${set.name}=${name}}`;
+          const inner = prims(path, true);
+          if (!is('}')) throw new UsdaError(`« { » du variant « ${name} » jamais refermé`, openVariant.line);
+          pos++;
+          set.variants.push({ name, spec: { name, path, typeName: '', specifier: 'over', ...metadata, attributes: inner.attributes, children: inner.prims, ...(inner.variantSets.length ? { variantSets: inner.variantSets } : {}) } });
+        }
+        if (pos >= tokens.length) throw new UsdaError(`« { » du variant set « ${set.name} » jamais refermé`, openSet.line);
+        pos++;
+        variantSets.push(set);
       } else if (t.kind === 'word' && closing) {
         // Une propriété : [custom] [uniform] type nom [= valeur] [(métadonnées)]. Les relations (`rel`) se lisent pareil.
         const qualifiers: string[] = [];
@@ -323,8 +413,7 @@ export function parseUsda(source: string): Stage {
         throw new UsdaError(`« ${t.text} » inattendu : un prim commence par def, over ou class`, t.line);
       }
     }
-    if (closing) return { prims: out, attributes };
-    return { prims: out, attributes };
+    return { prims: out, attributes, variantSets };
   }
 
   // Les métadonnées du layer, entre parenthèses en tête de fichier : `defaultPrim`, la plage du plan et sa cadence.

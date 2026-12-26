@@ -9,6 +9,17 @@
   import Blocks from '../figures/Blocks.svelte';
 
   let { prim, file = 'shot.usda' }: { prim: Prim; /** Le nom du layer. */ file?: string } = $props();
+
+  /** Le variant où un prim spec est écrit, tel que son path le porte : `{season=autumn}` ; vide hors d'un variant. */
+  const variantOf = (path = '') => (path.match(/\{[^}]*\}/g) ?? []).join('');
+  /**
+   * Le texte d'un prim spec. Les blocs `variantSet` du prim n'y sont pas répétés : le variant retenu a son
+   * propre cadre, à sa place dans la pile. Le prim spec d'un variant s'écrit comme dans le fichier : `"autumn" {`.
+   */
+  function specText(spec: Prim, path?: string): string {
+    const text = exportPrimToString({ ...spec, variantSets: undefined });
+    return path?.endsWith('}') ? text.replace(/^over ("[^"]*")\n\{/, '$1 {') : text;
+  }
 </script>
 
-<Blocks blocks={prim.stack ? prim.stack.map((s) => ({ kind: 'usda' as const, file: s.layer, text: exportPrimToString(s.spec) })) : [{ kind: 'usda', file, text: exportPrimToString(prim) }]} locale="fr" ui={{}} />
+<Blocks blocks={prim.stack ? prim.stack.map((s) => ({ kind: 'usda' as const, file: [s.layer, variantOf(s.path)].filter(Boolean).join(' '), text: specText(s.spec, s.path) })) : [{ kind: 'usda', file, text: specText(prim) }]} locale="fr" ui={{}} />

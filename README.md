@@ -37,7 +37,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `schemas.ts` : les classes de schémas et leur arbre d'héritage (`IsA`), les attributs que chaque étage apporte, les API schemas (`Apply`, `HasAPI`).
   - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (tous les types d'ops, sans suffixe ni op inversé).
   - `attributes.ts`, `values.ts`, `time.ts` : les attributs et leurs valeurs, lus à un time code (time samples, interpolation linear ou held, valeur par défaut, fallback) ; la plage du stage.
-  - `compose.ts` : la composition de plusieurs layers en un stage (layer stack, opinion la plus forte, prim stack et property stack) et les arcs de composition (references, payloads, inherits, specializes, classes reprises par le plan) ; `arcs.ts` : les écrire sur un prim, comme `GetReferences().AddReference`.
+  - `compose.ts` : la composition de plusieurs layers en un stage (layer stack, opinion la plus forte, prim stack et property stack) et les arcs de composition (references, payloads, inherits, specializes, classes reprises par le plan, variant sets) ; `arcs.ts` et `variants.ts` : les écrire sur un prim, comme `GetReferences().AddReference` et `GetVariantSets().AddVariantSet`.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -88,6 +88,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 10. Session layer et edit target | dans `anim.usda`, deux time samples sur la rotation de Crate, écrits depuis le stage (`SetEditTarget`) ; rien dans `shot.usda`, rien du session layer |
 | 11. References | l'asset `assets/barrel.usda` et son default prim ; sous Props, `Barrel1` et `Barrel2` le référencent, `Barrel2` avec une couleur écrite dans `shot.usda` |
 | 12. Payloads | l'asset `assets/tree.usda` ; `/Set/Tree1` le reçoit par un payload, placé par une opinion de `shot.usda` ; charger ou non n'écrit rien |
+| 13. Variant sets | dans `assets/tree.usda`, le variant set `season` (`summer`, `autumn`) qui porte la couleur du feuillage ; dans `shot.usda`, le choix `autumn` sur `Tree1` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
