@@ -951,6 +951,54 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'kind',
+    api: 'Usd.ModelAPI(prim).SetKind(Kind.Tokens.component)',
+    texts: {
+      fr: {
+        term: 'kind',
+        what: 'Une métadonnée d\'un prim qui dit son rôle dans la scène : `component` (un asset complet), `group` et `assembly` (un prim qui rassemble des assets), `subcomponent` (une partie nommée d\'un component).',
+        prod: 'Un assembly est un group : le kind d\'un ensemble publié, un décor par exemple.',
+      },
+      en: {
+        term: 'kind',
+        what: 'A metadata of a prim that states its role in the scene: `component` (a complete asset), `group` and `assembly` (a prim that gathers assets), `subcomponent` (a named part of a component).',
+        prod: 'An assembly is a group: the kind of a published aggregate, a set for example.',
+      },
+    },
+  },
+  {
+    id: 'component',
+    api: 'prim.IsComponent()',
+    texts: {
+      fr: {
+        term: 'component',
+        what: 'Le kind d\'un asset complet : un model qui ne contient pas d\'autre model. Le parcours de la model hierarchy s\'arrête à lui.',
+        prod: 'Les components d\'un plan sont ses assets : `prim.IsComponent()` les reconnaît.',
+      },
+      en: {
+        term: 'component',
+        what: 'The kind of a complete asset: a model that contains no other model. The walk of the model hierarchy stops at it.',
+        prod: 'The components of a shot are its assets: `prim.IsComponent()` recognizes them.',
+      },
+    },
+  },
+  {
+    id: 'modelHierarchy',
+    api: 'stage.Traverse(Usd.PrimIsModel)',
+    texts: {
+      fr: {
+        term: 'model hierarchy',
+        what: 'Les prims qui portent un kind de model, du root jusqu\'aux components, sans trou : un prim est un model si son parent est le root ou un group.',
+        prod: 'Elle se parcourt sans descendre dans la géométrie des assets : `prim.IsModel()`, `stage.Traverse(Usd.PrimIsModel)`.',
+      },
+      en: {
+        term: 'model hierarchy',
+        what: 'The prims that hold a model kind, from the root down to the components, with no gap: a prim is a model if its parent is the root or a group.',
+        prod: 'It can be walked without going down into the geometry of the assets: `prim.IsModel()`, `stage.Traverse(Usd.PrimIsModel)`.',
+      },
+    },
+  },
+  {
     id: 'variantSet',
     api: 'prim.GetVariantSets().AddVariantSet(name)',
     texts: {

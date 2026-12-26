@@ -69,6 +69,11 @@ export interface Prim {
   variantSetNames?: string[];
   variantSelections?: Record<string, string>;
   variantSets?: VariantSet[];
+  /**
+   * Le kind : le rôle du prim dans la model hierarchy (`kind = "component"`), écrit parmi ses métadonnées.
+   * Sur un stage composé : celui de l'opinion la plus forte. Absent pour un prim sans kind.
+   */
+  kind?: string;
   /** Sur un stage composé : les prim specs de ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */
   stack?: PrimSite[];
   /**

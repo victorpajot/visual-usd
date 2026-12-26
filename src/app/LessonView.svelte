@@ -12,8 +12,9 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
+  import { composeStage, editAttribute, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
   import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
+  import { getKind, isModel, KINDS } from '../engine/model';
   import { Stage, type Prim } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
@@ -56,7 +57,7 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
@@ -85,6 +86,7 @@
         // Un stage de plusieurs layers : l'opinion s'écrit dans le layer de l'edit target, puis le stage se recompose.
         edited.scene.editTarget = e.target;
         if (e.variant) editVariantSelection(edited.scene, e.path, e.variant.set, e.variant.name);
+        else if (e.kind !== undefined) editKind(edited.scene, e.path, e.kind);
         else if (!getAttribute(prim, e.name)) continue;
         else editAttribute(edited.scene, prim, e.name, e.value);
         edited = composeStage(edited.scene);
@@ -121,6 +123,12 @@
     const call = `stage.GetPrimAtPath("${path}").GetVariantSet("${set}").${name === null ? 'ClearVariantSelection()' : `SetVariantSelection("${name}")`}`;
     edits = [...edits.filter((e) => e.path !== path || e.variant?.set !== set || e.target !== target), { path, name: `=variant:${set}`, value: null, call, variant: { set, name }, target }];
   }
+  /** Écrit le kind du prim, comme `Usd.ModelAPI(prim).SetKind(kind)` ; `null` efface l'opinion du layer où le tableau écrit. */
+  function setKindOf(path: string, kind: string | null) {
+    const get = `prim = stage.GetPrimAtPath("${path}")\n`;
+    const call = get + (kind === null ? 'prim.ClearMetadata("kind")' : `Usd.ModelAPI(prim).SetKind("${kind}")`);
+    edits = [...edits.filter((e) => e.path !== path || e.kind === undefined || e.target !== target), { path, name: '=kind', value: null, call, kind, target }];
+  }
   /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
   function load(path: string, loaded: boolean) {
     unloaded = loaded ? unloaded.filter((u) => u !== path) : [...unloaded, path];
@@ -156,6 +164,17 @@
   // Les attributs qui se changent dans le tableau du Rendu, et ce que l'arbre dit des prims cachés.
   const editable = $derived(lesson.editableAttributes ?? [...DRAWN_ATTRIBUTES].sort());
   const marks = $derived(lesson.showHierarchy ? visibilityMarks(stage, locale) : undefined);
+  // Les kinds dans l'arbre : en clair pour un model, discret pour un kind hors de la model hierarchy.
+  const kindBadges = $derived(
+    lesson.showKind
+      ? Object.fromEntries(
+          stage
+            .traverse()
+            .filter((p) => getKind(p))
+            .map((p) => [p.path, { text: getKind(p), tone: isModel(stage, p) ? ('role' as const) : ('quiet' as const) }]),
+        )
+      : undefined,
+  );
 
   /** Une puce de l'idée : la phrase clé (premier paragraphe), puis le reste. */
   const ideas = $derived(tx.ideas.map((idea) => {
@@ -183,6 +202,15 @@
       <button class={{ sel: getVariantSelection(prim, set) === name }} aria-pressed={getVariantSelection(prim, set) === name} onclick={() => selectVariant(prim.path, set, name)}>"{name}"</button>
     {/each}
     <button class="none" onclick={() => selectVariant(prim.path, set, null)}>{t('noSelection')}</button>
+  </div>
+{/snippet}
+
+{#snippet kindRow(prim: Prim)}
+  <div class="targets" role="group" aria-label="kind">
+    {#each KINDS as kind (kind)}
+      <button class={{ sel: getKind(prim) === kind }} aria-pressed={getKind(prim) === kind} onclick={() => setKindOf(prim.path, kind)}>"{kind}"</button>
+    {/each}
+    <button class="none" onclick={() => setKindOf(prim.path, null)}>{t('noKind')}</button>
   </div>
 {/snippet}
 
@@ -251,7 +279,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
           {#if lesson.showHierarchy}
             <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
             <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>
@@ -318,6 +346,18 @@
             {/each}
           {:else}
             <p class="pick">{t('pickPrimVariant')}</p>
+          {/if}
+        </div>
+      {/if}
+      {#if lesson.showKind && stage.scene}
+        <!-- Le kind du prim choisi : il s'écrit dans l'edit target, sur ce prim. -->
+        <div class="pane">
+          <h4>{t('kindOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim}
+            {@render kindRow(selectedPrim)}
+            <p class="call"><code>prim.IsModel() → {isModel(stage, selectedPrim) ? 'True' : 'False'}</code></p>
+          {:else}
+            <p class="pick">{t('pickPrimKind')}</p>
           {/if}
         </div>
       {/if}

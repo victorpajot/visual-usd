@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « kinds » : l'onglet Meta Data de /Set/Props/Barrel1, avec son kind ;
  - leçon « livrps » : l'onglet Composition de /Set/Props/Sign, ses six arcs du plus fort au plus faible ;
  - leçon « specializes » : l'onglet Composition de /Set/Props/Barrel3/Body, avec les arcs specialize ;
  - leçon « inherits » : l'onglet Composition de /Set/Props/Cone, avec l'arc inherit vers /_class_Prop ;
@@ -279,6 +280,8 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "kinds":
+        shoot_metadata(appController, "kinds-metadata.png", "[path]", "typeName")
     elif LESSON == "livrps":
         shoot_composition(appController, "livrps-composition.png")
     elif LESSON == "specializes":

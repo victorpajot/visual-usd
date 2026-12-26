@@ -31,6 +31,7 @@ function writeMetadata(prim: Prim, pad: string): string {
   let metadata = '';
   if (prim.apiSchemas.length) metadata += `${inner}prepend apiSchemas = [${prim.apiSchemas.map((s) => `"${s}"`).join(', ')}]\n`;
   if (prim.inherits?.length) metadata += listOp('inherits', prim.inherits.map((path) => `<${path}>`));
+  if (prim.kind) metadata += `${inner}kind = "${prim.kind}"\n`;
   if (prim.payloads?.length) metadata += listOp('payload', prim.payloads.map(target));
   if (prim.references?.length) metadata += listOp('references', prim.references.map(target));
   if (prim.specializes?.length) metadata += listOp('specializes', prim.specializes.map((path) => `<${path}>`));
@@ -176,7 +177,7 @@ const TIME_SAMPLES = '.timeSamples';
 const LAYER_NUMBERS = ['startTimeCode', 'endTimeCode', 'timeCodesPerSecond', 'framesPerSecond'] as const;
 
 /** Lit un texte .usda et rend le stage. Lève `UsdaError` (avec la ligne) si le texte n'est pas lisible. */
-type PrimMetadata = Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes' | 'variantSetNames' | 'variantSelections'>;
+type PrimMetadata = Pick<Prim, 'apiSchemas' | 'references' | 'payloads' | 'inherits' | 'specializes' | 'variantSetNames' | 'variantSelections' | 'kind'>;
 
 export function parseUsda(source: string): Stage {
   if (!/^#usda \d+\.\d+/.test(source)) throw new UsdaError('La première ligne doit être « #usda 1.0 »', 1);
@@ -253,6 +254,10 @@ export function parseUsda(source: string): Stage {
         out[field] = merge(out[field], items.map(referenceOf), (r) => `${r.asset}|${r.primPath}`);
       } else if (tok.text === 'inherits' || tok.text === 'specializes') {
         out[tok.text] = merge(out[tok.text], items.map(pathOf), String);
+      } else if (tok.text === 'kind') {
+        // `kind = "component"` : un seul nom, entre guillemets.
+        if (items[0]?.kind !== 'string') throw new UsdaError('kind attend un nom entre guillemets : "component"', tok.line);
+        out.kind = items[0].text.slice(1, -1);
       } else if (tok.text === 'variantSets') {
         const names = items.map((item) => {
           if (item.kind !== 'string') throw new UsdaError('Un nom de variant set s\'écrit entre guillemets', item.line);

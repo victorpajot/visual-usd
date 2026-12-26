@@ -366,6 +366,8 @@ class Composer {
     const children: string[] = [];
     for (const s of [...stack].reverse()) for (const p of s.spec.children) if (!children.includes(p.name)) children.push(p.name);
     const withSpecs = sites.filter((site) => site.specs.length);
+    // Le kind : une métadonnée, celle de l'opinion la plus forte.
+    const kind = stack.find((s) => s.spec.kind)?.spec.kind;
     // Les variant sets du prim, et le variant que l'opinion la plus forte nomme pour chacun.
     const variantSetNames = listOf(stack, (spec) => spec.variantSetNames).map((entry) => entry.item);
     const variantSelections: Record<string, string> = {};
@@ -383,6 +385,7 @@ class Composer {
       children: children.map((child) => this.compose(child, joinPath(path, child), this.child(index, child, depth + 1), depth + 1)),
       stack,
       ...(variantSetNames.length ? { variantSetNames, variantSelections } : {}),
+      ...(kind ? { kind } : {}),
       ...(withSpecs.length > 1 ? { arcs: withSpecs.map((site): ArcSite => ({ arc: site.arc, layer: site.layers.root, path: site.path })) } : {}),
     };
   }
@@ -541,6 +544,15 @@ export function editVariantSelection(scene: Scene, path: string, set: string, na
   const { layer } = editLayer(scene);
   const spec = name === null ? layer.getPrimAtPath(path) : layer.overridePrim(path);
   if (spec) setVariantSelection(spec, set, name);
+}
+
+/** Écrit le kind d'un prim dans l'edit target, comme `Usd.ModelAPI(prim).SetKind(kind)` ; `null` efface cette opinion. */
+export function editKind(scene: Scene, path: string, kind: string | null): void {
+  const { layer } = editLayer(scene);
+  const spec = kind === null ? layer.getPrimAtPath(path) : layer.overridePrim(path);
+  if (!spec) return;
+  if (kind === null) delete spec.kind;
+  else spec.kind = kind;
 }
 
 /** Les noms des layers qui écrivent un prim spec pour ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */

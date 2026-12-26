@@ -186,6 +186,11 @@ export interface LessonModule {
    * et se décharge (`stage.Load`, `stage.Unload`).
    */
   showLoad?: boolean;
+  /**
+   * La leçon montre les kinds : dans le Rendu, l'arbre porte le kind de chaque prim, et celui du prim choisi
+   * se change (`Usd.ModelAPI(prim).SetKind`), écrit dans l'edit target.
+   */
+  showKind?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**
