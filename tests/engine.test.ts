@@ -4,7 +4,7 @@ import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
 import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
 import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
-import { API_SCHEMAS, SCHEMAS, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors } from '../src/engine/schemas';
+import { API_SCHEMAS, SCHEMAS, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors, schemaAttributes } from '../src/engine/schemas';
 import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
@@ -162,7 +162,7 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS)].flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh')].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();

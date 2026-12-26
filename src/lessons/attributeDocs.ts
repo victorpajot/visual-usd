@@ -7,9 +7,33 @@
 import type { Locale } from './types';
 
 export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
+  accelerations: {
+    fr: "L'accélération de chaque point, pour un flou de mouvement courbe entre deux time samples.",
+    en: 'The acceleration of each point, for a curved motion blur between two time samples.',
+  },
   axis: {
     fr: "L'axe le long duquel la forme est dressée : `X`, `Y` ou `Z`.",
     en: 'The axis along which the shape stands: `X`, `Y` or `Z`.',
+  },
+  cornerIndices: {
+    fr: 'Les points que la subdivision garde pointus, par leur numéro dans `points`.',
+    en: 'The points that subdivision keeps sharp, by their index in `points`.',
+  },
+  cornerSharpnesses: {
+    fr: 'La dureté de chaque point de `cornerIndices` : plus elle est grande, plus le coin reste pointu.',
+    en: 'The sharpness of each point of `cornerIndices`: the larger, the sharper the corner stays.',
+  },
+  creaseIndices: {
+    fr: 'Les arêtes que la subdivision garde vives : pour chaque pli, les numéros des points qu\'il suit.',
+    en: 'The edges that subdivision keeps sharp: for each crease, the indices of the points it follows.',
+  },
+  creaseLengths: {
+    fr: 'Le nombre de points de chaque pli de `creaseIndices`.',
+    en: 'The number of points of each crease of `creaseIndices`.',
+  },
+  creaseSharpnesses: {
+    fr: 'La dureté de chaque pli de `creaseIndices`.',
+    en: 'The sharpness of each crease of `creaseIndices`.',
   },
   doubleSided: {
     fr: '`True` : la surface se voit des deux côtés. `False` : un moteur de rendu peut ignorer les faces vues de dos.',
@@ -19,13 +43,41 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "La boîte englobante de la géométrie dans son espace local, donnée par deux coins. Les logiciels s'en servent pour cadrer et pour écarter ce qui est hors champ, sans lire la géométrie. `Set` sur `radius` ne la recalcule pas.",
     en: 'The bounding box of the geometry in its local space, given by two corners. Applications use it to frame and to cull what is out of view, without reading the geometry. `Set` on `radius` does not recompute it.',
   },
+  faceVaryingLinearInterpolation: {
+    fr: 'Comment la subdivision traite les primvars `faceVarying`, des UV par exemple, près des bords et des coins.',
+    en: 'How subdivision treats `faceVarying` primvars, UVs for example, near boundaries and corners.',
+  },
+  faceVertexCounts: {
+    fr: 'Le nombre de coins de chaque face. Sa longueur est le nombre de faces du mesh.',
+    en: 'The number of corners of each face. Its length is the number of faces of the mesh.',
+  },
+  faceVertexIndices: {
+    fr: 'Pour chaque coin de chaque face, le numéro de son point dans `points`. Les faces se suivent, dans l\'ordre de `faceVertexCounts`.',
+    en: 'For each corner of each face, the index of its point in `points`. Faces follow one another, in the order of `faceVertexCounts`.',
+  },
   guideVisibility: {
     fr: "Dit si la géométrie de `purpose` `guide`, sur ce prim et dessous, est visible : `inherited`, `invisible` ou `visible`. Son fallback est `invisible`. Apporté par l'API schema `VisibilityAPI`.",
     en: 'Tells whether geometry of `purpose` `guide`, on this prim and below, is visible: `inherited`, `invisible` or `visible`. Its fallback is `invisible`. Brought by the `VisibilityAPI` API schema.',
   },
+  holeIndices: {
+    fr: 'Les faces traitées comme des trous, par leur numéro : elles ne sont pas rendues.',
+    en: 'The faces treated as holes, by their index: they are not rendered.',
+  },
+  interpolateBoundary: {
+    fr: 'Comment la subdivision traite le bord d\'un mesh ouvert : `edgeAndCorner` garde les bords et les coins, `edgeOnly` arrondit les coins, `none` laisse le bord se rétracter.',
+    en: 'How subdivision treats the boundary of an open mesh: `edgeAndCorner` keeps edges and corners, `edgeOnly` rounds the corners, `none` lets the boundary shrink.',
+  },
+  normals: {
+    fr: 'Une normale par point, pour un mesh polygonal. Sur un mesh subdivisé, la subdivision calcule les normales et celles-ci ne servent pas.',
+    en: 'One normal per point, for a polygonal mesh. On a subdivided mesh, subdivision computes the normals and these are not used.',
+  },
   height: {
     fr: 'La longueur de la forme le long de son axe.',
     en: 'The length of the shape along its axis.',
+  },
+  points: {
+    fr: 'La position de chaque point du mesh, dans son espace local. Les faces les désignent par leur numéro.',
+    en: 'The position of each point of the mesh, in its local space. Faces refer to them by index.',
   },
   orientation: {
     fr: 'Le sens dans lequel les faces sont décrites, donc le côté vers lequel pointe la normale. `leftHanded` retourne la surface, comme « Opposite » sur une shape Maya.',
@@ -58,6 +110,18 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
   size: {
     fr: "La longueur d'un côté du cube.",
     en: 'The length of one side of the cube.',
+  },
+  subdivisionScheme: {
+    fr: 'La subdivision appliquée au rendu : `catmullClark` (le fallback) lisse le mesh, `none` le garde polygonal, `loop` et `bilinear` sont deux autres règles.',
+    en: 'The subdivision applied at render time: `catmullClark` (the fallback) smooths the mesh, `none` keeps it polygonal, `loop` and `bilinear` are two other rules.',
+  },
+  triangleSubdivisionRule: {
+    fr: 'La règle appliquée aux triangles d\'un mesh subdivisé en `catmullClark` : `catmullClark` ou `smooth`.',
+    en: 'The rule applied to the triangles of a mesh subdivided with `catmullClark`: `catmullClark` or `smooth`.',
+  },
+  velocities: {
+    fr: 'La vitesse de chaque point, en unités par seconde : le flou de mouvement s\'en sert quand les points changent de nombre d\'un time sample à l\'autre.',
+    en: 'The velocity of each point, in units per second: motion blur uses it when the point count changes from one time sample to the next.',
   },
   visibility: {
     fr: "`invisible` masque le prim et tous ses descendants. `inherited` suit le parent : le prim se voit tant qu'aucun de ses ancêtres n'est invisible.",

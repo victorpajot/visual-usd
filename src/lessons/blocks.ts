@@ -5,6 +5,7 @@
  * `worked` pour les lignes des cas pratiques, recalculés quand le lecteur change un réglage (`controls`).
  */
 import type { Purpose } from '../engine/hierarchy';
+import type { MeshTopology, PrimvarInterpolation, Vec3 } from '../engine/primvars';
 import type { Stage } from '../engine/stage';
 import type { Locale } from './types';
 
@@ -54,6 +55,11 @@ export type Block =
   | { kind: 'rows'; rows: Row[]; title?: string }
   | { kind: 'layers'; layers: LayerRow[]; /** Ce que le stage retient, sous la pile. */ result?: string; title?: string }
   | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number; purposes?: Purpose[] }
+  /**
+   * Un Mesh vu de dessus (X vers la droite, Z vers le bas) : ses faces, colorées par les valeurs d'un primvar
+   * ramenées aux coins (`colors`), les endroits où ces valeurs se posent (`where`), et des numéros.
+   */
+  | { kind: 'mesh'; topology: MeshTopology; colors?: Vec3[][]; where?: PrimvarInterpolation; numbers?: 'points' | 'corners' | 'faces'; title?: string }
   | { kind: 'flow'; steps: FlowStep[]; vertical?: boolean }
   | { kind: 'stepper'; id: string; label: string; min: number; max: number; step?: number }
   | { kind: 'choice'; id: string; label: string; options: { value: string; label: string }[] }

@@ -12,7 +12,7 @@ import { allValues, endStage, lessonResult, otherLayers, scriptResults, stageRes
 import { composeStage } from '../src/engine/compose';
 import { COMPOSE_CASES } from './composeCases';
 import { exportToString, parseUsda } from '../src/engine/usda';
-import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES, getAppliedSchemas } from '../src/engine/schemas';
+import { API_SCHEMAS, SCHEMAS, SCHEMA_CLASSES, getAppliedSchemas, schemaAttributes } from '../src/engine/schemas';
 import { addXformOp, getLocalTransformation, setXformOpOrder, opName, OP_VALUE_TYPES, type XformOpType } from '../src/engine/xform';
 import type { Value } from '../src/engine/values';
 import { Stage } from '../src/engine/stage';
@@ -65,7 +65,8 @@ const FILE = resolve(import.meta.dirname, '../fixtures/lecons.json');
 test('fixtures/lecons.json est à jour', () => {
   const data = {
     // La table des schémas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés].
-    schemas: Object.fromEntries(Object.entries(SCHEMAS).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    // Mesh s'y ajoute : l'arbre de la leçon « Schémas » le range parmi les types à venir, mais ses attributs sont détaillés.
+    schemas: Object.fromEntries(Object.entries({ ...SCHEMAS, Mesh: schemaAttributes('Mesh') }).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
     // L'arbre des classes de schémas : [nom, module, parent, concret, attributs de cet étage (pour les classes détaillées)].
     schemaClasses: SCHEMA_CLASSES.map((c) => [c.name, c.module, c.parent ?? null, c.concrete, c.later ? null : c.attributes.map((a) => a.name).sort()]),
     // Les API schemas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés] pour chaque attribut.

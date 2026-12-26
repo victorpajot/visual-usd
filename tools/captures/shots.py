@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « primvars » : l'onglet Meta Data de l'attribut primvars:displayColor de /Set/Ground, avec son interpolation ;
  - leçon « purpose » : le menu Display Purposes (Guide, Proxy, Render), tel qu'il est à l'ouverture ;
  - leçon « kinds » : l'onglet Meta Data de /Set/Props/Barrel1, avec son kind ;
  - leçon « livrps » : l'onglet Composition de /Set/Props/Sign, ses six arcs du plus fort au plus faible ;
@@ -291,6 +292,12 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "primvars":
+        # L'attribut primvars:displayColor de Ground, puis son onglet Meta Data : la ligne interpolation.
+        view = appController._ui.propertyView
+        view.setCurrentItem(rows_of(view)["primvars:displayColor"])
+        settle(0.8)
+        shoot_metadata(appController, "primvars-interpolation.png", "[path]", "interpolation")
     elif LESSON == "purpose":
         shoot_purposes(appController)
     elif LESSON == "kinds":

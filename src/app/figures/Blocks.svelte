@@ -7,6 +7,7 @@
   import TreeFigure from './TreeFigure.svelte';
   import UsdaSnippet from './UsdaSnippet.svelte';
   import XformSketch from './XformSketch.svelte';
+  import MeshTopView from './MeshTopView.svelte';
 
   let { blocks, locale, ui }: { blocks: Block[]; locale: Locale; /** Les réglages de la leçon : les blocs `stepper` et `choice` y écrivent. */ ui: Record<string, number | string> } = $props();
 </script>
@@ -49,6 +50,8 @@
       </div>
     {:else if b.kind === 'sketch'}
       <XformSketch stage={b.stage} ghost={b.ghost} {locale} mark={b.mark} bounds={b.bounds} time={b.time} purposes={b.purposes} />
+    {:else if b.kind === 'mesh'}
+      <MeshTopView topology={b.topology} colors={b.colors} where={b.where} numbers={b.numbers} title={b.title} />
     {:else if b.kind === 'flow'}
       <div class={['flow', { vertical: b.vertical }]}>
         {#each b.steps as s, k (k)}
