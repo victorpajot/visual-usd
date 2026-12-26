@@ -563,6 +563,74 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'renderSettings',
+    color: 'or',
+    api: 'UsdRender.Settings.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'RenderSettings',
+        what: "Un prim qui décrit un rendu : sa caméra (relationship `camera`), sa résolution, et les images à produire (relationship `products`). Rangé sous `/Render`. La métadonnée `renderSettingsPrimPath` du layer dit lequel rendre.",
+        prod: "Les réglages de rendu d'un plan, écrits dans la scène : une passe beauty, une passe en demi-résolution, chacune son RenderSettings.",
+      },
+      en: {
+        term: 'RenderSettings',
+        what: 'A prim that describes a render: its camera (`camera` relationship), its resolution, and the images to produce (`products` relationship). Stored under `/Render`. The `renderSettingsPrimPath` metadata of the layer tells which one to render.',
+        prod: 'The render settings of a shot, written in the scene: a beauty pass, a half resolution pass, each one its RenderSettings.',
+      },
+    },
+  },
+  {
+    id: 'renderProduct',
+    color: 'or',
+    api: 'UsdRender.Product.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'RenderProduct',
+        what: "Un prim qui décrit une image à écrire : son nom (`productName`) et ses AOV dans l'ordre (relationship `orderedVars`).",
+        prod: "Un EXR multicouche : un RenderProduct, et un RenderVar par couche.",
+      },
+      en: {
+        term: 'RenderProduct',
+        what: 'A prim that describes an image to write: its name (`productName`) and its AOVs in order (`orderedVars` relationship).',
+        prod: 'A multilayer EXR: one RenderProduct, and one RenderVar per layer.',
+      },
+    },
+  },
+  {
+    id: 'renderVar',
+    color: 'or',
+    api: 'UsdRender.Var.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'RenderVar',
+        what: "Un prim qui décrit un AOV : `sourceName` nomme ce que le moteur de rendu calcule, `sourceType` dit comment lire ce nom (`raw`, `primvar`, `lpe`), `dataType` donne le type de ses valeurs.",
+        prod: "Un AOV : la beauty, l'alpha, une passe de diffus direct.",
+      },
+      en: {
+        term: 'RenderVar',
+        what: 'A prim that describes an AOV: `sourceName` names what the renderer computes, `sourceType` tells how to read this name (`raw`, `primvar`, `lpe`), `dataType` gives the type of its values.',
+        prod: 'An AOV: the beauty, the alpha, a direct diffuse pass.',
+      },
+    },
+  },
+  {
+    id: 'lpe',
+    color: 'rose',
+    api: 'var.CreateSourceTypeAttr("lpe")',
+    texts: {
+      fr: {
+        term: 'LPE',
+        what: "Light path expression : une expression qui décrit des chemins de lumière, de la caméra à la source. Dans USD, c'est le `sourceName` d'un RenderVar dont `sourceType` vaut `lpe`.",
+        prod: "Séparer le diffus direct, le spéculaire, l'indirect, ou la contribution d'un groupe de lampes, pour le compositing.",
+      },
+      en: {
+        term: 'LPE',
+        what: 'Light path expression: an expression that describes light paths, from the camera to the source. In USD, it is the `sourceName` of a RenderVar whose `sourceType` is `lpe`.',
+        prod: 'Splitting direct diffuse, specular, indirect, or the contribution of a group of lights, for compositing.',
+      },
+    },
+  },
+  {
     id: 'collection',
     color: 'violet',
     api: 'Usd.CollectionAPI.Apply(prim, nom)',

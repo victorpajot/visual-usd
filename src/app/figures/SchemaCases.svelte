@@ -20,7 +20,7 @@
   let { which, locale }: { which: 'schemaObjectCase' | 'rightType' | 'inheritance' | 'applyApi'; locale: Locale } = $props();
 
   const py = (b: boolean) => `{{rose:${b ? 'True' : 'False'}}}`;
-  const call = (name: string) => `${schemaClass(name)?.module ?? API_MODULES[name]}.${name}`;
+  const call = (name: string) => `${schemaClass(name)?.module ?? API_MODULES[name]}.${schemaClass(name)?.python ?? name}`;
 
   // Cas 1 : Crate avant et après le Set fait par l'objet.
   const start = buildStage(0);

@@ -137,6 +137,7 @@ export function exportToString(stage: Stage): string {
     ['defaultPrim', stage.defaultPrimName ? `"${stage.defaultPrimName}"` : undefined],
     ['endTimeCode', stage.endTimeCode],
     ['framesPerSecond', stage.framesPerSecond],
+    ['renderSettingsPrimPath', stage.renderSettingsPrimPath ? `"${stage.renderSettingsPrimPath}"` : undefined],
     ['startTimeCode', stage.startTimeCode],
     ['subLayers', subLayers],
     ['timeCodesPerSecond', stage.timeCodesPerSecond],
@@ -487,6 +488,11 @@ export function parseUsda(source: string): Stage {
         const name = tokens[k + 2];
         if (name?.kind !== 'string') throw new UsdaError('defaultPrim attend un nom de prim entre guillemets', tokens[k].line);
         stage.defaultPrimName = name.text.slice(1, -1);
+      }
+      if (tokens[k].kind === 'word' && tokens[k].text === 'renderSettingsPrimPath' && tokens[k + 1]?.text === '=') {
+        const path = tokens[k + 2];
+        if (path?.kind !== 'string') throw new UsdaError('renderSettingsPrimPath attend un path entre guillemets', tokens[k].line);
+        stage.renderSettingsPrimPath = path.text.slice(1, -1);
       }
       for (const field of LAYER_NUMBERS) {
         if (tokens[k].kind !== 'word' || tokens[k].text !== field || tokens[k + 1]?.text !== '=') continue;

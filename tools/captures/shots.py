@@ -327,6 +327,22 @@ def testUsdviewInputFunction(appController):
         save(view, "lights-inputs.png")
         fit_height(view, rows["collection:lightLink"], rows["collection:lightLink:mode"])
         save(view, "lights-lightlink.png")
+    elif LESSON == "render":
+        # Les propriétés de Settings (ses relationships, sa résolution), puis celles du RenderVar diffuse.
+        view = appController._ui.propertyView
+        view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setFixedWidth(430)
+        view.setColumnWidth(0, 34)
+        view.setColumnWidth(1, 216)
+        rows = rows_of(view)
+        fit_height(view, rows["aspectRatioConformPolicy"], rows["resolution"])
+        save(view, "render-settings.png")
+        appController._dataModel.selection.setPrimPath("/Render/Vars/diffuse")
+        settle(0.8)
+        rows = rows_of(view)
+        fit_height(view, rows["dataType"], rows["sourceType"])
+        save(view, "render-var.png")
     elif LESSON == "collections":
         # Les propriétés de Set : la collection hero, ses deux relationships et ses attributs.
         view = appController._ui.propertyView

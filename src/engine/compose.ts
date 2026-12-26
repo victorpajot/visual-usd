@@ -496,6 +496,7 @@ export function composeStage(scene: Scene): Stage {
   if (!root) throw new Error(`Le root layer « ${scene.root} » manque`);
   const stage = new Stage();
   stage.defaultPrimName = root.defaultPrimName;
+  stage.renderSettingsPrimPath = root.renderSettingsPrimPath;
   stage.startTimeCode = root.startTimeCode;
   stage.endTimeCode = root.endTimeCode;
   stage.timeCodesPerSecond = root.timeCodesPerSecond;
@@ -627,6 +628,7 @@ export function cloneLayer(layer: Stage): Stage {
   // Un layer ne porte que des données : ses prim specs se copient en profondeur, arcs compris.
   const clonePrim = (p: Prim): Prim => structuredClone(p);
   copy.defaultPrimName = layer.defaultPrimName;
+  copy.renderSettingsPrimPath = layer.renderSettingsPrimPath;
   copy.startTimeCode = layer.startTimeCode;
   copy.endTimeCode = layer.endTimeCode;
   copy.timeCodesPerSecond = layer.timeCodesPerSecond;

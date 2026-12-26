@@ -66,9 +66,9 @@ test('fixtures/lecons.json est à jour', () => {
   const data = {
     // La table des schémas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés].
     // Mesh s'y ajoute : l'arbre de la leçon « Schémas » le range parmi les types à venir, mais ses attributs sont détaillés.
-    schemas: Object.fromEntries(Object.entries({ ...SCHEMAS, Mesh: schemaAttributes('Mesh'), PointInstancer: schemaAttributes('PointInstancer'), Material: schemaAttributes('Material'), Shader: schemaAttributes('Shader'), DistantLight: schemaAttributes('DistantLight'), SphereLight: schemaAttributes('SphereLight') }).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
-    // L'arbre des classes de schémas : [nom, module, parent, concret, attributs de cet étage (pour les classes détaillées)].
-    schemaClasses: SCHEMA_CLASSES.map((c) => [c.name, c.module, c.parent ?? null, c.concrete, c.later ? null : c.attributes.map((a) => a.name).sort()]),
+    schemas: Object.fromEntries(Object.entries({ ...SCHEMAS, Mesh: schemaAttributes('Mesh'), PointInstancer: schemaAttributes('PointInstancer'), Material: schemaAttributes('Material'), Shader: schemaAttributes('Shader'), DistantLight: schemaAttributes('DistantLight'), SphereLight: schemaAttributes('SphereLight'), RenderSettings: schemaAttributes('RenderSettings'), RenderProduct: schemaAttributes('RenderProduct'), RenderVar: schemaAttributes('RenderVar') }).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    // L'arbre des classes de schémas : [nom, module, parent, concret, attributs de cet étage (pour les classes détaillées), nom de la classe Python].
+    schemaClasses: SCHEMA_CLASSES.map((c) => [c.name, c.module, c.parent ?? null, c.concrete, c.later ? null : c.attributes.map((a) => a.name).sort(), c.python ?? c.name]),
     // Les API schemas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés] pour chaque attribut.
     // `CollectionAPI:hero` : un API schema appliqué sous un nom, que ses attributs portent.
     apiSchemas: Object.fromEntries(Object.entries({ ...API_SCHEMAS, 'CollectionAPI:hero': appliedSchemaAttributes('CollectionAPI:hero'), MaterialBindingAPI: appliedSchemaAttributes('MaterialBindingAPI') }).map(([name, attributes]) => [name, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),

@@ -25,7 +25,7 @@ import runpy
 from pathlib import Path
 
 import pytest
-from pxr import Gf, Pcp, Sdf, Usd, UsdGeom, UsdLux, UsdShade
+from pxr import Gf, Pcp, Sdf, Usd, UsdGeom, UsdLux, UsdRender, UsdShade
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = json.loads((ROOT / "fixtures" / "lecons.json").read_text())
@@ -271,7 +271,17 @@ def bindings_of(stage):
     return out
 
 
+def render_of(stage):
+    """Le rendu que le stage désigne : [path du RenderSettings, path de sa caméra ou None, paths de ses images]."""
+    settings = UsdRender.Settings.GetStageRenderSettings(stage)
+    if not settings:
+        return None
+    camera = settings.GetCameraRel().GetTargets()
+    return [str(settings.GetPath()), str(camera[0]) if camera else None, [str(path) for path in settings.GetProductsRel().GetTargets()]]
+
+
 def check_instances(stage, ref, context=None):
+    assert render_of(stage) == ref["render"], context
     assert relationships_of(stage) == ref["relationships"], context
     assert connections_of(stage) == ref["connections"], context
     assert bindings_of(stage) == ref["bindings"], context
@@ -302,22 +312,22 @@ def test_schema_identique_a_pxr(type_name):
     assert plain(found) == plain(SCHEMAS[type_name])
 
 
-MODULES = {"Usd": Usd, "UsdGeom": UsdGeom, "UsdLux": UsdLux, "UsdShade": UsdShade}
+MODULES = {"Usd": Usd, "UsdGeom": UsdGeom, "UsdLux": UsdLux, "UsdRender": UsdRender, "UsdShade": UsdShade}
 
 
-@pytest.mark.parametrize("name,module,parent,concrete,own", FIXTURES["schemaClasses"], ids=lambda value: value if isinstance(value, str) else None)
-def test_classe_de_schema_identique_a_pxr(name, module, parent, concrete, own):
-    """La place d'une classe dans l'arbre, son module Python, et les attributs que son étage apporte."""
+@pytest.mark.parametrize("name,module,parent,concrete,own,python", FIXTURES["schemaClasses"], ids=lambda value: value if isinstance(value, str) else None)
+def test_classe_de_schema_identique_a_pxr(name, module, parent, concrete, own, python):
+    """La place d'une classe dans l'arbre, son module et sa classe Python, et les attributs que son étage apporte."""
     registry = Usd.SchemaRegistry
     schema_type = registry.GetTypeFromSchemaTypeName(name)
-    assert schema_type == Tf_type_of(getattr(MODULES[module], name))
+    assert schema_type == Tf_type_of(getattr(MODULES[module], python))
     assert registry.IsConcrete(schema_type) == concrete
     ancestors = [registry.GetSchemaTypeName(ancestor) for ancestor in schema_type.GetAllAncestorTypes()]
     assert ancestors[0] == name
     # Typed est la base des types : au-dessus, il ne reste que la base commune à tous les schémas.
     assert (None if ancestors[1] == "SchemaBase" else ancestors[1]) == parent
     if own is not None:
-        cls = getattr(MODULES[module], name)
+        cls = getattr(MODULES[module], python)
         inherited = set(cls.GetSchemaAttributeNames(True)) - set(cls.GetSchemaAttributeNames(False))
         # Une forme redéclare `extent` pour lui donner un fallback : l'attribut vient de plus haut.
         assert sorted(set(cls.GetSchemaAttributeNames(False)) - inherited - ({"extent"} if parent == "Gprim" else set())) == own

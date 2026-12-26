@@ -16,6 +16,9 @@ const INTEGERS = new Set(['int', 'int64']);
 const TEXTS = new Set(['token', 'string']);
 /** Les bases à trois composantes. */
 const TRIPLETS = new Set(['color3f', 'color3d', 'float3', 'double3', 'point3f', 'normal3f', 'vector3f']);
+/** Les bases à deux composantes (`int2` : une résolution) et à quatre (`float4` : une fenêtre). */
+const PAIRS = new Set(['int2', 'float2', 'double2']);
+const QUADS = new Set(['float4', 'double4']);
 /** Les quaternions : la partie réelle, puis les trois imaginaires. */
 const QUATERNIONS = new Set(['quatf', 'quatd', 'quath']);
 const MATRIX = 'matrix4d';
@@ -29,7 +32,7 @@ export function baseType(typeName: string): string {
 }
 export function isKnownType(typeName: string): boolean {
   const base = baseType(typeName);
-  return NUMBERS.has(base) || TEXTS.has(base) || TRIPLETS.has(base) || QUATERNIONS.has(base) || base === MATRIX || base === 'bool';
+  return NUMBERS.has(base) || TEXTS.has(base) || TRIPLETS.has(base) || PAIRS.has(base) || QUADS.has(base) || QUATERNIONS.has(base) || base === MATRIX || base === 'bool';
 }
 
 /** Le nom du type d'une valeur, tel que pxr le donne dans ses messages d'erreur. */
@@ -46,7 +49,8 @@ function checkBase(base: string, value: Value): boolean {
   if (base === 'bool') return typeof value === 'boolean';
   const numbers = (v: Value, count: number) => Array.isArray(v) && v.length === count && v.every((c) => typeof c === 'number');
   if (base === MATRIX) return Array.isArray(value) && value.length === 4 && value.every((row) => numbers(row, 4));
-  return numbers(value, QUATERNIONS.has(base) ? 4 : 3);
+  if (base === 'int2') return numbers(value, 2) && (value as number[]).every(Number.isInteger);
+  return numbers(value, PAIRS.has(base) ? 2 : QUATERNIONS.has(base) || QUADS.has(base) ? 4 : 3);
 }
 
 /** Vrai si la valeur convient au type : `2` pour `double`, `[[1, 0, 0]]` pour `color3f[]`. */

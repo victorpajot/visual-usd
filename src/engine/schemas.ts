@@ -21,11 +21,13 @@ export interface SchemaAttribute {
 }
 
 /** Le module Python de la librairie qui porte la classe d'un schéma : `UsdGeom.Sphere`. */
-export type SchemaModule = 'Usd' | 'UsdGeom' | 'UsdLux' | 'UsdShade';
+export type SchemaModule = 'Usd' | 'UsdGeom' | 'UsdLux' | 'UsdRender' | 'UsdShade';
 
 export interface SchemaClass {
   name: string;
   module: SchemaModule;
+  /** Le nom de la classe dans son module Python, quand il diffère du nom du schéma : `UsdRender.Settings` pour `RenderSettings`. */
+  python?: string;
   /** La classe dont celle-ci hérite ; absente pour `Typed`, la base de tous les types. */
   parent?: string;
   /** Un type concret s'écrit après `def` ; une classe de base, non. */
@@ -230,6 +232,65 @@ export const SCHEMA_CLASSES: SchemaClass[] = [
     attributes: [
       { name: 'info:id', typeName: 'token', uniform: true },
       { name: 'info:implementationSource', typeName: 'token', fallback: 'id', allowedTokens: ['id', 'sourceAsset', 'sourceCode'], uniform: true },
+    ],
+  },
+  {
+    // RenderSettingsBase : ce qu'un rendu et une image ont en commun, la résolution et le cadrage.
+    name: 'RenderSettingsBase',
+    python: 'SettingsBase',
+    module: 'UsdRender',
+    parent: 'Typed',
+    concrete: false,
+    later: true,
+    attributes: [
+      { name: 'aspectRatioConformPolicy', typeName: 'token', fallback: 'expandAperture', allowedTokens: ['expandAperture', 'cropAperture', 'adjustApertureWidth', 'adjustApertureHeight', 'adjustPixelAspectRatio'], uniform: true },
+      { name: 'dataWindowNDC', typeName: 'float4', fallback: [0, 0, 1, 1], uniform: true },
+      { name: 'disableDepthOfField', typeName: 'bool', fallback: false, uniform: true },
+      { name: 'disableMotionBlur', typeName: 'bool', fallback: false, uniform: true },
+      { name: 'instantaneousShutter', typeName: 'bool', fallback: false, uniform: true },
+      { name: 'pixelAspectRatio', typeName: 'float', fallback: 1, uniform: true },
+      { name: 'resolution', typeName: 'int2', fallback: [2048, 1080], uniform: true },
+    ],
+  },
+  {
+    // RenderSettings : un rendu. Sa caméra, sa résolution, les images à produire (`products`).
+    name: 'RenderSettings',
+    python: 'Settings',
+    module: 'UsdRender',
+    parent: 'RenderSettingsBase',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'includedPurposes', typeName: 'token[]', fallback: ['default', 'render'], uniform: true },
+      { name: 'materialBindingPurposes', typeName: 'token[]', fallback: ['full', ''], allowedTokens: ['full', 'preview', ''], uniform: true },
+      { name: 'renderingColorSpace', typeName: 'token', uniform: true },
+    ],
+  },
+  {
+    // RenderProduct : une image à écrire. Son nom, et ses AOV dans l'ordre (`orderedVars`).
+    name: 'RenderProduct',
+    python: 'Product',
+    module: 'UsdRender',
+    parent: 'RenderSettingsBase',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'productName', typeName: 'token', fallback: '' },
+      { name: 'productType', typeName: 'token', fallback: 'raster', allowedTokens: ['raster', 'deepRaster'], uniform: true },
+    ],
+  },
+  {
+    // RenderVar : un AOV. `sourceName` nomme ce que le moteur de rendu calcule, `sourceType` dit comment lire ce nom.
+    name: 'RenderVar',
+    python: 'Var',
+    module: 'UsdRender',
+    parent: 'Typed',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'dataType', typeName: 'token', fallback: 'color3f', uniform: true },
+      { name: 'sourceName', typeName: 'string', fallback: '', uniform: true },
+      { name: 'sourceType', typeName: 'token', fallback: 'raw', allowedTokens: ['raw', 'primvar', 'lpe', 'intrinsic'], uniform: true },
     ],
   },
 ];
