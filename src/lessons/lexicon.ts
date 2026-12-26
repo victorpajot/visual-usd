@@ -887,6 +887,54 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'variantSet',
+    api: 'prim.GetVariantSets().AddVariantSet(name)',
+    texts: {
+      fr: {
+        term: 'variant set',
+        what: 'Un ensemble nommé de versions d\'un prim, écrit sur ce prim. Le stage n\'en compose qu\'une à la fois.',
+        prod: 'Dans usdview, l\'onglet Meta Data du prim choisi montre chaque variant set avec une liste déroulante de ses variants.',
+      },
+      en: {
+        term: 'variant set',
+        what: 'A named set of versions of a prim, written on that prim. The stage composes only one of them at a time.',
+        prod: 'In usdview, the Meta Data tab of the selected prim shows each variant set with a drop-down list of its variants.',
+      },
+    },
+  },
+  {
+    id: 'variant',
+    api: 'variantSet.AddVariant(name)',
+    texts: {
+      fr: {
+        term: 'variant',
+        what: 'Une version d\'un prim dans un variant set : des opinions (attributs, enfants, arcs) que le stage ne compose que si ce variant est choisi.',
+        prod: 'Les opinions d\'un variant sont plus faibles que celles écrites sur le prim, et plus fortes que celles d\'une reference.',
+      },
+      en: {
+        term: 'variant',
+        what: 'One version of a prim in a variant set: opinions (attributes, children, arcs) the stage composes only if that variant is selected.',
+        prod: 'The opinions of a variant are weaker than those written on the prim, and stronger than those of a reference.',
+      },
+    },
+  },
+  {
+    id: 'variantSelection',
+    api: 'variantSet.SetVariantSelection(name)',
+    texts: {
+      fr: {
+        term: 'variant selection',
+        what: 'Le nom du variant choisi pour un variant set, écrit parmi les métadonnées d\'un prim. C\'est une opinion : celle du layer le plus fort l\'emporte.',
+        prod: 'Dans un .usda : `variants = { string season = "autumn" }`.',
+      },
+      en: {
+        term: 'variant selection',
+        what: 'The name of the variant selected for a variant set, written among the metadata of a prim. It is an opinion: the one of the strongest layer wins.',
+        prod: 'In a .usda: `variants = { string season = "autumn" }`.',
+      },
+    },
+  },
+  {
     id: 'defaultPrim',
     color: 'or',
     api: 'stage.SetDefaultPrim(prim)',

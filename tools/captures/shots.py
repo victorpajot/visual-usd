@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « variants » : l'onglet Meta Data de /Set/Tree1, où le variant choisi se lit dans une liste déroulante ;
  - leçon « payloads » : l'arbre des prims après Unload sur /Set/Tree1 ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
    par défaut) de /Set/Props/Ball, puis la barre de temps du bas de la fenêtre.
@@ -231,6 +232,26 @@ def shoot_composition(app, name):
     save(view, name)
 
 
+def shoot_metadata(app, name, first, last, width=430):
+    """L'onglet Meta Data du prim sélectionné, des lignes `first` à `last` (textes de la première colonne)."""
+    app._ui.propertyInspector.setCurrentIndex(1)
+    settle(0.8)
+    view = app._ui.metadataView
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setFixedWidth(width)
+    view.setColumnWidth(0, 150)
+    names = [view.item(row, 0).text() if view.item(row, 0) else "" for row in range(view.rowCount())]
+    print("metadata", names)
+    top, bottom = names.index(first), names.index(last)
+    height = sum(view.rowHeight(row) for row in range(top, bottom + 1))
+    view.setFixedHeight(view.horizontalHeader().height() + height + 2 * view.frameWidth())
+    settle(0.2)
+    view.scrollToItem(view.item(top, 0), QtWidgets.QAbstractItemView.ScrollHint.PositionAtTop)
+    settle(0.3)
+    save(view, name)
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -255,6 +276,8 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "variants":
+        shoot_metadata(appController, "variants-selection.png", "[path]", "payload")
     elif LESSON == "payloads":
         # Unload sur le prim sélectionné (Tree1) : il reste dans l'arbre, sans type et sans enfant.
         appController.unloadSelectedPrims()

@@ -177,6 +177,11 @@ export interface LessonModule {
    */
   showEditTarget?: boolean;
   /**
+   * La leçon montre les variant sets : dans le Rendu, les variants du prim choisi, et le choix du variant
+   * (`SetVariantSelection`), écrit dans l'edit target.
+   */
+  showVariants?: boolean;
+  /**
    * La leçon montre le chargement des payloads : dans le Rendu, chaque prim qui porte un payload se charge
    * et se décharge (`stage.Load`, `stage.Unload`).
    */

@@ -61,6 +61,14 @@ export interface Prim {
   payloads?: Reference[];
   inherits?: string[];
   specializes?: string[];
+  /**
+   * Les variant sets : leurs noms dans l'ordre du fichier (`prepend variantSets = "season"`), le variant
+   * choisi pour chacun (`variants = { string season = "summer" }`), et le contenu de chaque variant.
+   * Sur un stage composé : les noms des variant sets du prim, et le variant que le stage retient pour chacun.
+   */
+  variantSetNames?: string[];
+  variantSelections?: Record<string, string>;
+  variantSets?: VariantSet[];
   /** Sur un stage composé : les prim specs de ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */
   stack?: PrimSite[];
   /**
@@ -68,6 +76,24 @@ export interface Prim {
    * avec l'arc qui mène à chacun. Comme les nœuds de `prim.GetPrimIndex()` qui portent des specs.
    */
   arcs?: ArcSite[];
+}
+
+/** Un variant set d'un prim spec : son nom, et ses variants. */
+export interface VariantSet {
+  name: string;
+  variants: Variant[];
+}
+
+/** Un variant : son nom, et ce qu'il écrit pour le prim (attributs, enfants), rangé comme un prim spec. */
+export interface Variant {
+  name: string;
+  spec: Prim;
+}
+
+/** Le path d'un enfant : sous un variant (`/Tree{season=autumn}`), le nom suit l'accolade sans barre oblique. */
+export function childPath(parent: string, name: string): string {
+  if (parent.endsWith('}')) return parent + name;
+  return `${parent === '/' ? '' : parent}/${name}`;
 }
 
 /** La cible d'une reference ou d'un payload : un fichier (vide pour le layer lui-même) et le path d'un prim (vide pour le default prim). */

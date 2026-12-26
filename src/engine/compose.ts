@@ -16,9 +16,10 @@
  *    vise, plus faibles que les specs locaux, dans l'ordre LIVRPS.
  */
 import { primSchemaAttributes } from './schemas';
-import { Stage, parentPath, pathNames, type ArcSite, type ArcType, type Attribute, type Prim, type PrimSite } from './stage';
+import { Stage, childPath, parentPath, pathNames, type ArcSite, type ArcType, type Attribute, type Prim, type PrimSite } from './stage';
 import { clearAttribute, setAttribute } from './attributes';
 import type { Value } from './values';
+import { setVariantSelection } from './variants';
 
 /** Les fichiers d'un plan. Chaque layer se range dans un `Stage` : ses prim specs et ses métadonnées. */
 export interface Scene {
@@ -105,10 +106,12 @@ interface Site {
   map?: [string, string];
   /** Pour la classe d'un asset reprise dans un layer stack plus proche du prim : l'arc d'où elle vient. */
   origin?: Site;
+  /** Pour un variant : choisi au niveau de ce prim. Faux ou absent : il vient d'un ancêtre, son choix est fait. */
+  own?: boolean;
 }
 
 const ARC_RANK: Record<ArcType, number> = { root: 0, inherit: 1, variant: 2, reference: 3, payload: 4, specialize: 5 };
-const joinPath = (parent: string, name: string) => `${parent === '/' ? '' : parent}/${name}`;
+const joinPath = childPath;
 
 /** Le fichier qu'un arc désigne, vu du layer qui l'écrit : `assets/barrel.usda` cité depuis `shot.usda`. */
 export function resolveAsset(asset: string, fromLayer: string): string {
@@ -176,6 +179,7 @@ class Composer {
         depth: 1,
       };
       this.expand(site, 1);
+      this.selectVariants(site, 1);
     } else if (names.length > 1) {
       const parent = this.index(layers, parentPath(path));
       if (parent) site = this.child(parent, names[names.length - 1], names.length);
@@ -211,7 +215,54 @@ class Composer {
     const root = derive(parent);
     for (const site of copies.values()) if (site.origin) site.origin = copies.get(site.origin);
     for (const site of flatten(root)) this.expand(site, depth);
+    this.selectVariants(root, depth);
     return root;
+  }
+
+  /**
+   * Les variants d'un prim. Le variant retenu pour un variant set est celui que nomme l'opinion la plus forte
+   * de tout l'index : un layer du plan peut choisir un autre variant que celui que l'asset propose. Les
+   * variants choisis par un index greffé (une reference, un payload) sont donc repris ici, avec tout l'index.
+   */
+  private selectVariants(root: Site, depth: number): void {
+    const mine = new Set<Site>();
+    const done = new Map<Site, Set<string>>();
+    const strip = (site: Site) => {
+      site.children = site.children.filter((c) => !(c.arc === 'variant' && c.own && !mine.has(c)));
+      site.children.forEach(strip);
+    };
+    for (let pass = 0; pass < 32; pass++) {
+      strip(root);
+      const sites = flatten(root);
+      let added = false;
+      for (const site of sites) {
+        for (const { item: name } of listOf(site.specs, (spec) => spec.variantSetNames)) {
+          const seen = done.get(site) ?? new Set<string>();
+          done.set(site, seen);
+          if (seen.has(name)) continue;
+          seen.add(name);
+          // L'opinion la plus forte sur ce variant set, parmi tous les sites du prim.
+          let selection: string | undefined;
+          for (const other of sites) {
+            for (const s of other.specs) selection ??= s.spec.variantSelections?.[name];
+            if (selection !== undefined) break;
+          }
+          if (!selection) continue;
+          const specs: PrimSite[] = site.specs.flatMap((s) => {
+            const variant = s.spec.variantSets?.find((set) => set.name === name)?.variants.find((v) => v.name === selection);
+            return variant ? [{ layer: s.layer, spec: variant.spec }] : [];
+          });
+          if (!specs.length) continue;
+          const variant: Site = { arc: 'variant', layers: site.layers, path: `${site.path}{${name}=${selection}}`, specs, children: [], parent: site, depth: site.depth, map: site.map, own: true };
+          site.children.push(variant);
+          mine.add(variant);
+          // Un variant peut écrire ses propres arcs : une reference, un inherit.
+          this.expand(variant, depth);
+          added = true;
+        }
+      }
+      if (!added) break;
+    }
   }
 
   /** Une copie de l'index d'un prim, pour le greffer sous un site par un arc. */
@@ -307,6 +358,13 @@ class Composer {
     const children: string[] = [];
     for (const s of [...stack].reverse()) for (const p of s.spec.children) if (!children.includes(p.name)) children.push(p.name);
     const withSpecs = sites.filter((site) => site.specs.length);
+    // Les variant sets du prim, et le variant que l'opinion la plus forte nomme pour chacun.
+    const variantSetNames = listOf(stack, (spec) => spec.variantSetNames).map((entry) => entry.item);
+    const variantSelections: Record<string, string> = {};
+    for (const set of variantSetNames) {
+      const chosen = stack.find((s) => s.spec.variantSelections?.[set])?.spec.variantSelections?.[set];
+      if (chosen) variantSelections[set] = chosen;
+    }
     return {
       name,
       path,
@@ -316,6 +374,7 @@ class Composer {
       attributes,
       children: children.map((child) => this.compose(child, joinPath(path, child), this.child(index, child, depth + 1), depth + 1)),
       stack,
+      ...(variantSetNames.length ? { variantSetNames, variantSelections } : {}),
       ...(withSpecs.length > 1 ? { arcs: withSpecs.map((site): ArcSite => ({ arc: site.arc, layer: site.layers.root, path: site.path })) } : {}),
     };
   }
@@ -464,6 +523,16 @@ export function editAttribute(scene: Scene, prim: Prim, name: string, value: Val
   const spec = layer.overridePrim(prim.path);
   if (!spec.attributes.some((a) => a.name === name)) spec.attributes.push({ name, typeName, qualifiers: schema?.uniform ? ['uniform'] : [] });
   setAttribute(spec, name, value);
+}
+
+/**
+ * Comme `prim.GetVariantSet(set).SetVariantSelection(name)` sur un stage : le choix s'écrit sur le prim spec
+ * de ce prim dans l'edit target. `null` l'efface (`ClearVariantSelection`).
+ */
+export function editVariantSelection(scene: Scene, path: string, set: string, name: string | null): void {
+  const { layer } = editLayer(scene);
+  const spec = name === null ? layer.getPrimAtPath(path) : layer.overridePrim(path);
+  if (spec) setVariantSelection(spec, set, name);
 }
 
 /** Les noms des layers qui écrivent un prim spec pour ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */

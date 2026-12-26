@@ -12,8 +12,9 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editLayer, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
-  import { Stage } from '../engine/stage';
+  import { composeStage, editAttribute, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
+  import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
+  import { Stage, type Prim } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
   import { lessonUi } from './ui.svelte';
@@ -55,7 +56,7 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
@@ -82,9 +83,10 @@
       if (!prim) continue;
       if (edited.scene) {
         // Un stage de plusieurs layers : l'opinion s'écrit dans le layer de l'edit target, puis le stage se recompose.
-        if (!getAttribute(prim, e.name)) continue;
         edited.scene.editTarget = e.target;
-        editAttribute(edited.scene, prim, e.name, e.value);
+        if (e.variant) editVariantSelection(edited.scene, e.path, e.variant.set, e.variant.name);
+        else if (!getAttribute(prim, e.name)) continue;
+        else editAttribute(edited.scene, prim, e.name, e.value);
         edited = composeStage(edited.scene);
       } else if (e.typeName !== undefined) setTypeName(prim, e.typeName);
       else if (e.api) applyAPI(prim, e.api);
@@ -113,6 +115,11 @@
   function addOp(path: string, type: EditableOpType) {
     const call = `UsdGeom.Xformable(stage.GetPrimAtPath("${path}")).${addOpName(type)}()`;
     edits = [...edits, { path, name: `+${type}`, value: null, call, add: type }];
+  }
+  /** Choisit un variant pour le prim, comme `SetVariantSelection` ; `null` efface le choix du layer où le tableau écrit. */
+  function selectVariant(path: string, set: string, name: string | null) {
+    const call = `stage.GetPrimAtPath("${path}").GetVariantSet("${set}").${name === null ? 'ClearVariantSelection()' : `SetVariantSelection("${name}")`}`;
+    edits = [...edits.filter((e) => e.path !== path || e.variant?.set !== set || e.target !== target), { path, name: `=variant:${set}`, value: null, call, variant: { set, name }, target }];
   }
   /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
   function load(path: string, loaded: boolean) {
@@ -167,6 +174,16 @@
 
 {#snippet targetButton(name: string, root: string)}
   <button class={{ sel: (target ?? root) === name }} aria-pressed={(target ?? root) === name} onclick={() => (target = name === root ? undefined : name)}>{name}</button>
+{/snippet}
+
+{#snippet variantRow(prim: Prim, set: string)}
+  <div class="targets" role="group" aria-label={set}>
+    <span class="set">{set}</span>
+    {#each getVariantNames(prim, set) as name (name)}
+      <button class={{ sel: getVariantSelection(prim, set) === name }} aria-pressed={getVariantSelection(prim, set) === name} onclick={() => selectVariant(prim.path, set, name)}>"{name}"</button>
+    {/each}
+    <button class="none" onclick={() => selectVariant(prim.path, set, null)}>{t('noSelection')}</button>
+  </div>
 {/snippet}
 
 {#snippet loadRow(path: string, on: boolean)}
@@ -291,6 +308,19 @@
           <p class="call"><code>{targetCall(stage.scene)}</code></p>
         </div>
       {/if}
+      {#if lesson.showVariants && stage.scene}
+        <!-- Les variant sets du prim choisi : le choix d'un variant s'écrit dans l'edit target, sur ce prim. -->
+        <div class="pane">
+          <h4>{t('variantsOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim && getVariantSetNames(selectedPrim).length}
+            {#each getVariantSetNames(selectedPrim) as set (set)}
+              {@render variantRow(selectedPrim, set)}
+            {/each}
+          {:else}
+            <p class="pick">{t('pickPrimVariant')}</p>
+          {/if}
+        </div>
+      {/if}
       {#if lesson.showLoad && stage.scene}
         <!-- Les prims qui portent un payload : chacun se charge et se décharge, sans rien écrire dans un layer. -->
         <div class="pane">
@@ -388,6 +418,9 @@
   .targets { display: flex; flex-wrap: wrap; gap: 6px; }
   .targets button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ciel); font: 600 0.8rem var(--font-mono); cursor: pointer; }
   .targets button.sel { border-color: var(--text); background: var(--surface-2); }
+  .targets { align-items: center; }
+  .targets .set { color: var(--text-dim); font: 600 0.8rem var(--font-mono); }
+  .targets button.none { color: var(--text-dim); font-family: inherit; font-weight: 400; }
   .loads { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .loads li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .loadable { margin-right: auto; padding: 0; border: 0; background: none; color: var(--vert); font: 600 0.85rem var(--font-mono); cursor: pointer; overflow-wrap: anywhere; text-align: left; }
