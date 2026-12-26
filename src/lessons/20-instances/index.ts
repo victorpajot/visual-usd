@@ -185,7 +185,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Avec les instance proxies', 'With the instance proxies'),
-          value: `tout = Usd.TraverseInstanceProxies()\n\nlen(list(stage.Traverse(tout))) → {{rose:${stage.traverse(true).length}}}\n\ncorps1.IsInstanceProxy() → {{rose:${python(isInstanceProxy(stage.getPrimAtPath(BODY1)!))}}}`,
+          value: `with_proxies = Usd.TraverseInstanceProxies()\n\nlen(list(stage.Traverse(with_proxies))) → {{rose:${stage.traverse(true).length}}}\n\nbody1.IsInstanceProxy() → {{rose:${python(isInstanceProxy(stage.getPrimAtPath(BODY1)!))}}}`,
           note: t('Un instance proxy se lit comme un prim : son type, ses attributs, sa position. `stage.GetPrimAtPath` le rend aussi.', 'An instance proxy reads like a prim: its type, its attributes, its position. `stage.GetPrimAtPath` returns it too.'),
           blocks: [{ kind: 'rows', rows: proxies(stage).map((p) => ({ left: `{{vert:${p.path}}}`, right: p.typeName, tag: 'instance proxy', tone: 'violet' as const })) }],
         },
@@ -196,7 +196,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('L\'opinion sous Barrel2', 'The opinion under Barrel2'),
-          value: `corps2.GetDisplayColorAttr().Get()\n\n→ {{rose:${pythonText('color3f[]', [colorOf(stage, BODY2)])}}}`,
+          value: `body2.GetDisplayColorAttr().Get()\n\n→ {{rose:${pythonText('color3f[]', [colorOf(stage, BODY2)])}}}`,
           note: t(
             'Le `over "Body"` vert reste dans shot.usda. Une instance ne lit pas les opinions écrites sous elle : son Body est celui du prototype.',
             'The green `over "Body"` stays in shot.usda. An instance does not read the opinions written under it: its Body is the one of the prototype.',
@@ -217,7 +217,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Écrire sur un instance proxy', 'Writing on an instance proxy'),
-          value: `corps1.GetAttribute("radius").Set(2)\n\n→ {{rouge:${refused(buildStage(), BODY1) ? 'Tf.ErrorException' : 'True'}}}`,
+          value: `body1.GetAttribute("radius").Set(2)\n\n→ {{rouge:${refused(buildStage(), BODY1) ? 'Tf.ErrorException' : 'True'}}}`,
           note: t(
             '« authoring to an instance proxy is not allowed » : pxr refuse. Pour changer un seul Barrel, `SetInstanceable(False)` lui rend ses propres descendants.',
             '"authoring to an instance proxy is not allowed": pxr refuses. To change a single Barrel, `SetInstanceable(False)` gives it back its own descendants.',

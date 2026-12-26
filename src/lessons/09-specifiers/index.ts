@@ -127,13 +127,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Le specifier de chaque prim spec de Crate', 'The specifier of each prim spec of Crate'),
-          value: `[spec.specifier for spec in caisse.GetPrimStack()]\n\n→ ${crate.stack!.map((s) => specifierName(s.spec.specifier)).join(', ')}`,
+          value: `[spec.specifier for spec in crate.GetPrimStack()]\n\n→ ${crate.stack!.map((s) => specifierName(s.spec.specifier)).join(', ')}`,
           note: t('Un `def` dans shot.usda, un `over` dans anim.usda.', 'A `def` in shot.usda, an `over` in anim.usda.'),
           blocks: crate.stack!.map((s) => ({ kind: 'usda' as const, file: s.layer, text: exportPrimToString(s.spec), mark: s.spec.specifier === 'def' ? 'def Cube' : 'over' })),
         },
         {
           name: t('Le specifier du prim du stage', 'The specifier of the prim of the stage'),
-          value: `caisse.GetSpecifier() → ${specifierName(crate.specifier)}`,
+          value: `crate.GetSpecifier() → ${specifierName(crate.specifier)}`,
           note: t('Un seul `def` suffit, dans n\'importe quel layer du layer stack : le prim est défini.', 'A single `def` is enough, in any layer of the layer stack: the prim is defined.'),
           blocks: [{ kind: 'tree', stage, highlight: CRATE }],
         },
@@ -145,7 +145,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un over sur un prim que personne ne définit', 'An over on a prim nobody defines'),
-          value: `anim = Usd.Stage.Open("${ANIM}")\n\ncone_anim = anim.\u200bOverridePrim({{vert:"${CONE}"}})`,
+          value: `anim = Usd.Stage.Open("${ANIM}")\n\ncone_anim = anim\u200b.OverridePrim(\u200b{{vert:"${CONE}"}})`,
           note: t('anim.usda place déjà Cone, que le plan ne contient pas encore.', 'anim.usda already places Cone, which the shot does not contain yet.'),
           blocks: [{ kind: 'usda', file: ANIM, text: specText(stage, ANIM, CONE), mark: 'over' }],
         },
@@ -191,13 +191,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une class dans shot.usda', 'A class in shot.usda'),
-          value: `classe = stage.CreateClassPrim({{vert:"${CLASS}"}})\n\nUsdGeom.Gprim(classe).\u200bCreateDisplayColorAttr([(1, 1, 0)])`,
+          value: `class_prop = stage.CreateClassPrim({{vert:"${CLASS}"}})\n\nUsdGeom.Gprim(class_prop)\u200b.CreateDisplayColorAttr([(1, 1, 0)])`,
           note: t('Un prim modèle, avec une opinion : une couleur.', 'A template prim, with one opinion: a colour.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: specText(stage, ROOT_LAYER, CLASS), mark: 'class' }],
         },
         {
           name: t('Définie, mais abstraite', 'Defined, but abstract'),
-          value: `classe.IsDefined() → ${py(isDefined(stage, model))}\n\nclasse.IsAbstract() → ${py(isAbstract(stage, model))}\n\n"_class_Prop" in parcours → ${py(names(stage).includes('_class_Prop'))}`,
+          value: `class_prop.IsDefined() → ${py(isDefined(stage, model))}\n\nclass_prop.IsAbstract() → ${py(isAbstract(stage, model))}\n\n"_class_Prop" in traversal → ${py(names(stage).includes('_class_Prop'))}`,
           note: t('`Traverse()` saute les prims abstraits. Sa couleur ne touche aucun prim de la scène.', '`Traverse()` skips abstract prims. Its colour touches no prim of the scene.'),
           blocks: [{ kind: 'tree', stage, highlight: CLASS }],
         },

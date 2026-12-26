@@ -191,18 +191,18 @@ export const lesson: LessonModule = {
         {
           name: t('Cinq arcs et une opinion locale', 'Five arcs and a local opinion'),
           value: [
-            `panneau.GetInherits()\u200b.AddInherit({{vert:"${CLASS}"}})`,
-            'teinte.SetVariantSelection("yellow")',
-            `panneau.GetReferences()\u200b.AddReference(\u200b{{ciel:"${SIGN_FILE}"}})`,
-            `panneau.GetPayloads()\u200b.AddPayload(\u200b{{ciel:"${SIGN_PAYLOAD}"}})`,
-            `panneau.GetSpecializes()\u200b.AddSpecialize({{vert:"${BASE}"}})`,
+            `sign.GetInherits()\u200b.AddInherit({{vert:"${CLASS}"}})`,
+            'tint.SetVariantSelection("yellow")',
+            `sign.GetReferences()\u200b.AddReference(\u200b{{ciel:"${SIGN_FILE}"}})`,
+            `sign.GetPayloads()\u200b.AddPayload(\u200b{{ciel:"${SIGN_PAYLOAD}"}})`,
+            `sign.GetSpecializes()\u200b.AddSpecialize({{vert:"${BASE}"}})`,
           ].join('\n\n'),
           note: t('Sign, dans shot.usda. Chaque arc mène à une couleur ; le prim écrit aussi la sienne.', 'Sign, in shot.usda. Each arc leads to a colour; the prim also writes its own.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(files[ROOT_LAYER].getPrimAtPath(SIGN)!) }],
         },
         {
           name: t('Les arcs de Sign', 'The arcs of Sign'),
-          value: 'Usd.PrimCompositionQuery(panneau)\u200b.GetCompositionArcs()',
+          value: 'Usd.PrimCompositionQuery(sign)\u200b.GetCompositionArcs()',
           note: t('Du plus fort au plus faible. `root` est le prim lui-même dans le plan : ses opinions locales.', 'From strongest to weakest. `root` is the prim itself in the shot: its local opinions.'),
           blocks: [{ kind: 'rows', rows: arcRows(stage.getPrimAtPath(SIGN)!.arcs!) }],
         },
@@ -214,13 +214,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Les opinions sur la couleur', 'The opinions on the colour'),
-          value: `couleur.GetPropertyStack()\n\ncouleur.Get() → {{rose:${read(buildStage(), SIGN, COLOR)}}}`,
+          value: `color.GetPropertyStack()\n\ncolor.Get() → {{rose:${read(buildStage(), SIGN, COLOR)}}}`,
           note: t('Six opinions, dans l\'ordre des arcs. La première gagne.', 'Six opinions, in the order of the arcs. The first one wins.'),
           blocks: [{ kind: 'rows', rows: colorRows() }],
         },
         {
           name: t('Sans les plus fortes', 'Without the strongest ones'),
-          value: `couleur.Get() → {{rose:${read(stage, SIGN, COLOR)}}}`,
+          value: `color.Get() → {{rose:${read(stage, SIGN, COLOR)}}}`,
           note: t('Retire les opinions une à une, de la plus forte à la plus faible : la suivante s\'applique.', 'Remove the opinions one by one, from strongest to weakest: the next one applies.'),
           blocks: [
             { kind: 'stepper', id: 'removed', label: t('Opinions retirées', 'Opinions removed'), min: 0, max: 5 },
@@ -235,13 +235,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Les arcs de Tree1', 'The arcs of Tree1'),
-          value: 'Usd.PrimCompositionQuery(arbre)\u200b.GetCompositionArcs()',
+          value: 'Usd.PrimCompositionQuery(tree1)\u200b.GetCompositionArcs()',
           note: t('Le variant est écrit dans l\'asset : il arrive avec le payload, après lui.', 'The variant is written in the asset: it comes with the payload, after it.'),
           blocks: [{ kind: 'rows', rows: arcRows(stage.getPrimAtPath(TREE1)!.arcs!, 2) }],
         },
         {
           name: t('Les arcs du Body de Barrel3', 'The arcs of the Body of Barrel3'),
-          value: 'Usd.PrimCompositionQuery(corps)\u200b.GetCompositionArcs()',
+          value: 'Usd.PrimCompositionQuery(body)\u200b.GetCompositionArcs()',
           note: t('La class de Barrel arrive avec le specialize vers Barrel : après la reference.', 'The class of Barrel comes with the specialize to Barrel: after the reference.'),
           blocks: [{ kind: 'rows', rows: arcRows(stage.getPrimAtPath(BODY3)!.arcs!, 2) }],
         },

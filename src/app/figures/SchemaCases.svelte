@@ -48,7 +48,7 @@
       samePrim: 'le même prim',
       write: "Écrire par l'objet",
       size: 'Taille',
-      sameAttr: '`GetSizeAttr()` rend le même {{orange:attribut}} que `caisse.GetAttribute("size")`.',
+      sameAttr: '`GetSizeAttr()` rend le même {{orange:attribut}} que `crate.GetAttribute("size")`.',
       build: 'Construire sur un autre prim',
       pick: 'Touche un prim, choisis une classe.',
       klass: 'Classe',
@@ -75,7 +75,7 @@
       samePrim: 'the same prim',
       write: 'Write through the object',
       size: 'Size',
-      sameAttr: '`GetSizeAttr()` returns the same {{orange:attribute}} as `caisse.GetAttribute("size")`.',
+      sameAttr: '`GetSizeAttr()` returns the same {{orange:attribute}} as `crate.GetAttribute("size")`.',
       build: 'Build on another prim',
       pick: 'Tap a prim, choose a class.',
       klass: 'Class',
@@ -109,16 +109,16 @@
 
 <div class="worked">
   {#if which === 'schemaObjectCase'}
-    <WorkedLine name={l.object} value={`caisse = stage.\u200bGetPrimAtPath({{vert:"${CRATE}"}})\n\ncube = UsdGeom.Cube(caisse)\n\ncube.GetPrim() == caisse → ${py(true)}`} note={l.twoObjects}>
-      <div class="ptrs">{@render pointer('caisse', 'Usd.Prim')}{@render pointer('cube', 'UsdGeom.Cube', l.samePrim)}</div>
+    <WorkedLine name={l.object} value={`crate = stage\u200b.GetPrimAtPath(\u200b{{vert:"${CRATE}"}})\n\ncube = UsdGeom.Cube(crate)\n\ncube.GetPrim() == crate → ${py(true)}`} note={l.twoObjects}>
+      <div class="ptrs">{@render pointer('crate', 'Usd.Prim')}{@render pointer('cube', 'UsdGeom.Cube', l.samePrim)}</div>
       <UsdaSnippet text={exportPrimToString(start.getPrimAtPath(CRATE)!)} wrap />
     </WorkedLine>
-    <WorkedLine name={l.write} value={`taille = cube.GetSizeAttr()\n\ntaille.Get() → {{rose:${sizeBefore.toFixed(1)}}}\n\ntaille.Set({{rose:${schemasUi.size}}})`} note={l.sameAttr}>
+    <WorkedLine name={l.write} value={`size = cube.GetSizeAttr()\n\nsize.Get() → {{rose:${sizeBefore.toFixed(1)}}}\n\nsize.Set({{rose:${schemasUi.size}}})`} note={l.sameAttr}>
       <div class="ctl"><span>{l.size}</span><Stepper value={schemasUi.size} min={1} max={4} label={l.size} onchange={(size) => (schemasUi.size = size)} /></div>
       <UsdaSnippet text={exportPrimToString(sized.getPrimAtPath(CRATE)!)} mark="size" wrap />
     </WorkedLine>
   {:else if which === 'rightType'}
-    <WorkedLine name={l.build} value={`prim = stage.\u200bGetPrimAtPath({{vert:"${pickedPrim.path}"}})\n\nobjet = ${call(schemasUi.klass)}(prim)\n\nbool(objet) → ${py(valid)}`} note={l.pick}>
+    <WorkedLine name={l.build} value={`prim = stage\u200b.GetPrimAtPath(\u200b{{vert:"${pickedPrim.path}"}})\n\nschema_object = ${call(schemasUi.klass)}(prim)\n\nbool(schema_object) → ${py(valid)}`} note={l.pick}>
       <div class="ctl wrap">
         <span>{l.klass}</span>
         {#each KLASSES as name (name)}<button class={['choice', { on: schemasUi.klass === name }]} aria-pressed={schemasUi.klass === name} onclick={() => (schemasUi.klass = name)}>{name}</button>{/each}
@@ -132,10 +132,10 @@
       </div>
     </WorkedLine>
   {:else if which === 'inheritance'}
-    <WorkedLine name={l.scope} value={`lumieres = UsdGeom.Scope.Define(stage, {{vert:"${LIGHTS}"}})`} note={l.define}>
+    <WorkedLine name={l.scope} value={`lights = UsdGeom.Scope.Define(stage, {{vert:"${LIGHTS}"}})`} note={l.define}>
       <TreeFigure prims={withScope.rootPrims} {locale} showType compact highlight={LIGHTS} />
     </WorkedLine>
-    <WorkedLine name={l.who} value={`trouves = [prim for prim in stage.Traverse() if prim.IsA(${call(schemasUi.asked)})]\n\nlen(trouves) → {{rose:${found.length}}}`} note={l.touch}>
+    <WorkedLine name={l.who} value={`found = [prim for prim in stage.Traverse() if prim.IsA(${call(schemasUi.asked)})]\n\nlen(found) → {{rose:${found.length}}}`} note={l.touch}>
       <div class="pair">
         <SchemaTree {locale} asked={schemasUi.asked} onask={(name) => (schemasUi.asked = name)} attributes={false} />
         <TreeFigure prims={withScope.rootPrims} {locale} showType compact highlight={found.map((p) => p.path)} />
@@ -144,7 +144,7 @@
   {:else}
     <WorkedLine
       name={l.apply}
-      value={`balle.HasAPI(UsdGeom.${API}) → ${py(false)}${schemasUi.applied ? `\n\nUsdGeom.${API}.Apply(balle)\n\nballe.HasAPI(UsdGeom.${API}) → ${py(true)}` : ''}`}
+      value={`ball.HasAPI(UsdGeom.${API}) → ${py(false)}${schemasUi.applied ? `\n\nUsdGeom.${API}.Apply(ball)\n\nball.HasAPI(UsdGeom.${API}) → ${py(true)}` : ''}`}
       note={schemasUi.applied ? l.oneLine : l.before}
     >
       <label class="ctl"><span>{l.applied}</span><input type="checkbox" checked={schemasUi.applied} onchange={(e) => (schemasUi.applied = e.currentTarget.checked)} /></label>
@@ -152,7 +152,7 @@
     </WorkedLine>
     <WorkedLine
       name={l.gains}
-      value={`visibilites = UsdGeom.${API}(balle)\n\n${hasAPI(ball, API) ? `guide = visibilites.GetGuideVisibilityAttr()\n\nguide.Get() → {{rose:${getAttribute(ball, 'guideVisibility')?.value}}}` : `bool(visibilites) → ${py(false)}`}`}
+      value={`visibility_api = UsdGeom.${API}(ball)\n\n${hasAPI(ball, API) ? `guide = visibility_api.GetGuideVisibilityAttr()\n\nguide.Get() → {{rose:${getAttribute(ball, 'guideVisibility')?.value}}}` : `bool(visibility_api) → ${py(false)}`}`}
       note={hasAPI(ball, API) ? l.three : l.notYet}
     >
       <AttributeTable prim={ball} {locale} names={['guideVisibility', 'proxyVisibility', 'renderVisibility']} showSource />

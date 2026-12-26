@@ -184,7 +184,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Pole, un repère', 'Pole, a marker'),
-          value: 'poteau = UsdGeom.Imageable.Get(\u200bstage, "/Set/Pole")\n\npoteau.CreatePurposeAttr(\u200bUsdGeom.Tokens.guide)',
+          value: 'pole = UsdGeom.Imageable.Get(\u200bstage, "/Set/Pole")\n\npole.CreatePurposeAttr(\u200bUsdGeom.Tokens.guide)',
           note: t('Dans shot.usda.', 'In shot.usda.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(scene.files[ROOT_LAYER].getPrimAtPath(POLE)!), mark: PURPOSE }],
         },
@@ -252,7 +252,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Tree1 invisible', 'Tree1 invisible'),
-          value: `arbre.MakeInvisible()\n\ncrown.ComputeVisibility() → {{rose:"${visibility(CROWN)}"}}\n\nproxy.ComputeVisibility() → {{rose:"${visibility(PROXY)}"}}`,
+          value: `tree1.MakeInvisible()\n\ncrown.ComputeVisibility() → {{rose:"${visibility(CROWN)}"}}\n\nproxy.ComputeVisibility() → {{rose:"${visibility(PROXY)}"}}`,
           note: t('La visibility passe avant le purpose : quel que soit le choix de l\'outil, rien de Tree1 n\'est dessiné.', 'The visibility comes before the purpose: whatever the tool chooses, nothing of Tree1 is drawn.'),
           blocks: [{ kind: 'sketch', stage: hidden, bounds: BOUNDS, purposes: ['default', view] }],
         },

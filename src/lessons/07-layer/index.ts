@@ -165,7 +165,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Les attributs du prim, sur le stage', 'The attributes of the prim, on the stage'),
-          value: `caisse = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\nlen(caisse.GetAttributes()) → {{rose:${views.length}}}`,
+          value: `crate = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\nlen(crate.GetAttributes()) → {{rose:${views.length}}}`,
           note: t('Le stage ajoute ceux du schéma Cube, avec leurs fallbacks.', 'The stage adds those of the Cube schema, with their fallbacks.'),
           blocks: [
             {
@@ -182,19 +182,19 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une valeur par défaut écrite dans le layer', 'A default value written in the layer'),
-          value: `taille = caisse.GetAttribute("size")\n\ntaille.GetResolveInfo().GetSource()\n\n→ ${resolveInfoSource(getAttribute(crate, 'size')!)}`,
+          value: `size = crate.GetAttribute("size")\n\nsize.GetResolveInfo().GetSource()\n\n→ ${resolveInfoSource(getAttribute(crate, 'size')!)}`,
           note: t('`Default` : une opinion du layer, hors animation.', '`Default`: an opinion of the layer, outside of any animation.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(crate), mark: 'size' }],
         },
         {
           name: t('Une valeur que le layer n\'écrit pas', 'A value the layer does not write'),
-          value: `rayon = balle.GetAttribute("radius")\n\nrayon.GetResolveInfo().GetSource()\n\n→ ${resolveInfoSource(getAttribute(ball, 'radius')!)}`,
+          value: `radius = ball.GetAttribute("radius")\n\nradius.GetResolveInfo().GetSource()\n\n→ ${resolveInfoSource(getAttribute(ball, 'radius')!)}`,
           note: t('Aucune ligne `radius` dans le layer : la valeur vient du schéma Sphere.', 'No `radius` line in the layer: the value comes from the Sphere schema.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(ball) }],
         },
         {
           name: t('Une valeur lue à un time code', 'A value read at a time code'),
-          value: `translation = balle.\u200bGetAttribute("${TRANSLATE}")\n\ntranslation.\u200bGetResolveInfo(4).GetSource()\n\n→ ${resolveInfoSource(getAttribute(ball, TRANSLATE, 4)!)}`,
+          value: `translation = ball\u200b.GetAttribute(\u200b"${TRANSLATE}")\n\ntranslation\u200b.GetResolveInfo(\u200b4).GetSource()\n\n→ ${resolveInfoSource(getAttribute(ball, TRANSLATE, 4)!)}`,
           note: t('Les time samples sont aussi des opinions du layer.', 'Time samples are opinions of the layer too.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(ball), markBlock: 'timeSamples' }],
         },
@@ -207,7 +207,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une couleur pour Crate', 'A colour for Crate'),
-          value: `couleur = caisse.\u200bGetAttribute("${COLOR}")\n\ncouleur.Set({{rose:${pythonText('color3f[]', [COLORS[color]])}}})`,
+          value: `color = crate\u200b.GetAttribute(\u200b"${COLOR}")\n\ncolor.Set({{rose:${pythonText('color3f[]', [COLORS[color]])}}})`,
           note: t('`Set` écrit l\'opinion dans le root layer.', '`Set` writes the opinion in the root layer.'),
           blocks: [
             { kind: 'choice', id: 'color', label: t('Couleur', 'Colour'), options: [{ value: 'blue', label: t('bleu', 'blue') }, { value: 'yellow', label: t('jaune', 'yellow') }, { value: 'green', label: t('vert', 'green') }] },

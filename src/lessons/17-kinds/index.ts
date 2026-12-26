@@ -136,13 +136,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Le default prim de l\'asset', 'The default prim of the asset'),
-          value: 'modele = Usd.ModelAPI(\u200basset.GetDefaultPrim())\n\nmodele.SetKind(Kind.Tokens.component)',
+          value: 'model_api = Usd.ModelAPI(\u200basset.GetDefaultPrim())\n\nmodel_api.SetKind(Kind.Tokens.component)',
           note: t('Dans barrel.usda, puis dans tree.usda. `Kind.Tokens.component` vaut `"component"`.', 'In barrel.usda, then in tree.usda. `Kind.Tokens.component` is `"component"`.'),
           blocks: [{ kind: 'usda', file: BARREL_FILE, text: exportPrimToString(stage.scene!.files[BARREL_FILE].getPrimAtPath('/Barrel')!), mark: 'kind' }],
         },
         {
           name: t('Barrel1, dans le plan', 'Barrel1, in the shot'),
-          value: `Usd.ModelAPI(tonneau)\u200b.GetKind() → {{rose:"${kindOf(stage, BARREL1)}"}}\n\ntonneau.IsModel() → {{rose:${python(modelAt(stage, BARREL1))}}}`,
+          value: `Usd.ModelAPI(barrel1)\u200b.GetKind() → {{rose:"${kindOf(stage, BARREL1)}"}}\n\nbarrel1.IsModel() → {{rose:${python(modelAt(stage, BARREL1))}}}`,
           note: t('Le kind arrive avec la reference. Mais ni Set ni Props n\'ont de kind : Barrel1 n\'est pas un model.', 'The kind comes with the reference. But neither Set nor Props has a kind: Barrel1 is not a model.'),
           blocks: [{ kind: 'rows', rows: chainRows(stage, BARREL1, t) }],
         },
@@ -154,13 +154,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un kind sur Set et sur Props', 'A kind on Set and on Props'),
-          value: 'decor = Usd.ModelAPI(\u200bstage.GetPrimAtPath("/Set"))\n\ndecor.SetKind(Kind.Tokens.assembly)\n\nprops.SetKind(Kind.Tokens.group)',
-          note: t('`props` : le même objet, pour Props. `assembly` pour le décor entier, `group` pour un prim qui range des assets. Un assembly est un group.', '`props`: the same object, for Props. `assembly` for the whole set, `group` for a prim that holds assets. An assembly is a group.'),
+          value: 'set_model = Usd.ModelAPI(\u200bstage.GetPrimAtPath("/Set"))\n\nset_model.SetKind(Kind.Tokens.assembly)\n\nprops_model.SetKind(Kind.Tokens.group)',
+          note: t('`props_model` : le même objet, pour Props. `assembly` pour le décor entier, `group` pour un prim qui range des assets. Un assembly est un group.', '`props_model`: the same object, for Props. `assembly` for the whole set, `group` for a prim that holds assets. An assembly is a group.'),
           blocks: [{ kind: 'rows', rows: chainRows(buildStage(), BARREL1, t) }],
         },
         {
           name: t('Barrel1 est un model', 'Barrel1 is a model'),
-          value: `tonneau.IsModel() → {{rose:${python(modelAt(stage, BARREL1))}}}`,
+          value: `barrel1.IsModel() → {{rose:${python(modelAt(stage, BARREL1))}}}`,
           note: t('Change le kind de Props. Sous un component ou sous un prim sans kind, Barrel1 sort de la model hierarchy.', 'Change the kind of Props. Under a component or under a prim with no kind, Barrel1 leaves the model hierarchy.'),
           blocks: [
             {
@@ -197,7 +197,7 @@ export const lesson: LessonModule = {
         },
         {
           name: ui.tree === 'unloaded' ? t('Tree1, payload non chargé', 'Tree1, payload unloaded') : t('Tree1, payload chargé', 'Tree1, payload loaded'),
-          value: `Usd.ModelAPI(arbre)\u200b.GetKind() → {{rose:"${kindOf(unloaded, TREE1)}"}}\n\narbre.IsModel() → {{rose:${python(modelAt(unloaded, TREE1))}}}`,
+          value: `Usd.ModelAPI(tree1)\u200b.GetKind() → {{rose:"${kindOf(unloaded, TREE1)}"}}\n\ntree1.IsModel() → {{rose:${python(modelAt(unloaded, TREE1))}}}`,
           note: t('Le kind de Tree1 est écrit dans le fichier de son payload : non chargé, il n\'est plus lisible.', 'The kind of Tree1 is written in the file of its payload: unloaded, it can no longer be read.'),
           blocks: [
             {

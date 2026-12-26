@@ -167,13 +167,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un specialize sur TallBarrel', 'A specialize on TallBarrel'),
-          value: `grand = asset.DefinePrim({{vert:"${TALL}"}})\n\ngrand.GetSpecializes()\u200b.AddSpecialize({{vert:"${BASE}"}})`,
+          value: `tall_barrel = asset.DefinePrim({{vert:"${TALL}"}})\n\ntall_barrel.GetSpecializes()\u200b.AddSpecialize({{vert:"${BASE}"}})`,
           note: t('Dans barrel.usda, un nouveau prim nomme Barrel par son path. Il n\'écrit rien d\'autre.', 'In barrel.usda, a new prim names Barrel by its path. It writes nothing else.'),
           blocks: [{ kind: 'usda', file: BARREL_FILE, text: specText(first, TALL, BARREL_FILE), mark: 'specializes' }],
         },
         {
           name: t('Sa propre hauteur', 'Its own height'),
-          value: `corps_grand = asset.GetPrimAtPath(\u200b{{vert:"${TALL}/Body"}})\n\ncorps_grand.GetAttribute("height")\u200b.Set({{rose:3}})`,
+          value: `tall_body = asset.GetPrimAtPath(\u200b{{vert:"${TALL}/Body"}})\n\ntall_body.GetAttribute("height")\u200b.Set({{rose:3}})`,
           note: t('Body est déjà là : il vient de Barrel. `Set` écrit un `over` sous TallBarrel.', 'Body is already there: it comes from Barrel. `Set` writes an `over` under TallBarrel.'),
           blocks: [{ kind: 'usda', file: BARREL_FILE, text: withBody(stage, TALL, BARREL_FILE), mark: 'height' }],
         },
@@ -194,13 +194,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Barrel3 référence TallBarrel', 'Barrel3 references TallBarrel'),
-          value: `tonneau.GetReferences()\u200b.AddReference(\u200b{{ciel:"${BARREL_FILE}"}}, {{vert:"${TALL}"}})`,
+          value: `barrel3.GetReferences()\u200b.AddReference(\u200b{{ciel:"${BARREL_FILE}"}}, {{vert:"${TALL}"}})`,
           note: t('Un troisième tonneau dans le plan, plus haut que les deux autres.', 'A third barrel in the shot, taller than the other two.'),
           blocks: [{ kind: 'sketch', stage: before, mark: [BODY3], bounds: BOUNDS }],
         },
         {
           name: t('Le plan écrit sur Barrel', 'The shot writes on Barrel'),
-          value: `corps_base = UsdGeom.Cylinder(\u200bstage.OverridePrim(\u200b{{vert:"${BASE}/Body"}}))\n\ncorps_base.CreateRadiusAttr({{rose:1}})\n\ncorps_base.CreateHeightAttr({{rose:5}})`,
+          value: `barrel_body = UsdGeom.Cylinder(\u200bstage.OverridePrim(\u200b{{vert:"${BASE}/Body"}}))\n\nbarrel_body.CreateRadiusAttr({{rose:1}})\n\nbarrel_body.CreateHeightAttr({{rose:5}})`,
           note: t('Un `over` dans shot.usda, au path du prim de base, comme pour une class.', 'An `over` in shot.usda, at the path of the base prim, as for a class.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: withBody(stage, BASE, ROOT_LAYER), markBlock: 'over "Body"' }],
         },
@@ -212,13 +212,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Le rayon de Barrel3', 'The radius of Barrel3'),
-          value: `rayon.Get() → {{rose:${read(stage, BODY3, 'radius')}}}`,
+          value: `radius.Get() → {{rose:${read(stage, BODY3, 'radius')}}}`,
           note: t('TallBarrel n\'écrit pas de rayon : l\'opinion du plan sur Barrel s\'applique.', 'TallBarrel writes no radius: the opinion of the shot on Barrel applies.'),
           blocks: [{ kind: 'layers', layers: opinionRows(stage.getPrimAtPath(BODY3)!, 'radius') }],
         },
         {
           name: t('Sa hauteur', 'Its height'),
-          value: `hauteur.Get() → {{rose:${read(compared, BODY3, 'height')}}}`,
+          value: `height.Get() → {{rose:${read(compared, BODY3, 'height')}}}`,
           note: t(
             'TallBarrel écrit sa hauteur : elle passe avant celle du plan sur Barrel. Remplace le specialize par un inherit.',
             'TallBarrel writes its height: it comes before the one of the shot on Barrel. Replace the specialize with an inherit.',

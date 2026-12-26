@@ -174,7 +174,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Le dessiner ?', 'Draw it?'),
-          value: `dessin = UsdGeom.Imageable(crate)\n\ndessin.ComputePurpose() → {{rose:"${computePurpose(stage, crate)}"}}\n\ndessin.ComputeVisibility() → {{rose:"${computeVisibility(stage, crate)}"}}`,
+          value: `imageable = UsdGeom.Imageable(crate)\n\nimageable.ComputePurpose() → {{rose:"${computePurpose(stage, crate)}"}}\n\nimageable.ComputeVisibility() → {{rose:"${computeVisibility(stage, crate)}"}}`,
           note: t(
             'Un prim invisible n\'est pas dessiné. Un prim dont l\'application n\'a pas demandé le purpose non plus.',
             'An invisible prim is not drawn. Neither is a prim whose purpose the application did not ask for.',
@@ -183,7 +183,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Où ?', 'Where?'),
-          value: `place = UsdGeom.Xformable(crate)\n\nmonde = place\u200b.ComputeLocalToWorldTransform(\u200btemps)\n\nmonde.ExtractTranslation() → {{rose:${pythonText('double3', where)}}}`,
+          value: `xformable = UsdGeom.Xformable(crate)\n\nworld = xformable\u200b.ComputeLocalToWorldTransform(\u200btime)\n\nworld.ExtractTranslation() → {{rose:${pythonText('double3', where)}}}`,
           note: t('La matrice du prim dans le monde, celles de ses ancêtres comprises.', 'The matrix of the prim in the world, those of its ancestors included.'),
           blocks: [{ kind: 'rows', rows: [{ left: `{{vert:${CRATE}}}`, right: `{{rose:${pythonText('double3', where)}}}`, tag: t('dans le monde', 'in the world'), tone: 'vert' }] }],
         },
@@ -195,7 +195,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Quelles lampes ?', 'Which lights?'),
-          value: `question = membres\u200b.ComputeMembershipQuery()\n\nquestion.IsPathIncluded(chemin)`,
+          value: `query = link\u200b.ComputeMembershipQuery()\n\nquery.IsPathIncluded(path)`,
           note: t('Chaque lampe répond par sa collection `lightLink`.', 'Each light answers through its `lightLink` collection.'),
           blocks: [
             {
@@ -216,7 +216,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: 'Viewport',
-          value: `viewport = UsdShade.Shader.Define(\u200bstage, {{vert:"${VIEWPORT}"}})\n\ncouleur.Set({{rose:${pythonText('color3f', TINT)}}})`,
+          value: `viewport = UsdShade.Shader.Define(\u200bstage, {{vert:"${VIEWPORT}"}})\n\ncolor.Set({{rose:${pythonText('color3f', TINT)}}})`,
           note: t(
             'Un second shader dans le material Wood, d\'une autre couleur que `Surface`, pour voir lequel est lu.',
             'A second shader in the Wood material, of another colour than `Surface`, to see which one is read.',
@@ -225,7 +225,7 @@ export const lesson: LessonModule = {
         },
         {
           name: surfaceOutputName(STORM),
-          value: `sortie = wood.CreateSurfaceOutput(\u200b{{rose:"${STORM}"}})\n\nsource = viewport.ConnectableAPI()\n\nsortie.ConnectToSource(\u200bsource, "surface")`,
+          value: `output = wood.CreateSurfaceOutput(\u200b{{rose:"${STORM}"}})\n\nsource = viewport.ConnectableAPI()\n\noutput.ConnectToSource(\u200bsource, "surface")`,
           note: t(
             'La sortie d\'un render context porte son nom. `glslfx` est celui de Storm.',
             'The output of a render context carries its name. `glslfx` is the one of Storm.',

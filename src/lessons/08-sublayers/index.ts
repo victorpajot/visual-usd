@@ -149,13 +149,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un second layer : anim.usda', 'A second layer: anim.usda'),
-          value: `anim = Usd.Stage.CreateNew("${ANIM}")\n\ncaisse_anim = anim.\u200bOverridePrim({{vert:"${CRATE}"}})`,
+          value: `anim = Usd.Stage.CreateNew("${ANIM}")\n\ncrate_anim = anim\u200b.OverridePrim(\u200b{{vert:"${CRATE}"}})`,
           note: t('`over` : ce layer ne définit pas Crate. Il porte des opinions sur un prim défini ailleurs.', '`over`: this layer does not define Crate. It carries opinions about a prim defined elsewhere.'),
           blocks: [{ kind: 'usda', file: ANIM, text: exportToString(scene.files[ANIM]).trimEnd(), mark: 'over "Crate"', wrap: false }],
         },
         {
           name: t('La liste des sublayers', 'The list of sublayers'),
-          value: `racine = stage.GetRootLayer()\n\nracine.subLayerPaths.\u200bappend("${LIGHTING}")\n\nracine.subLayerPaths.\u200bappend("${ANIM}")`,
+          value: `root = stage.GetRootLayer()\n\nroot.subLayerPaths\u200b.append(\u200b"${LIGHTING}")\n\nroot.subLayerPaths\u200b.append(\u200b"${ANIM}")`,
           note: t('Une métadonnée du root layer : des noms de fichiers.', 'A metadata of the root layer: file names.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: header(exportToString(scene.files[ROOT_LAYER])) + '\n…', markBlock: 'subLayers', wrap: false }],
         },
@@ -173,7 +173,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Qui parle de la rotation de Crate', 'Who talks about the rotation of Crate'),
-          value: `rotation = caisse.\u200bGetAttribute("${ROTATE}")\n\nrotation.GetPropertyStack()\n\n→ ${propertyStackLayers(crate, ROTATE).length} spec, ${t('dans', 'in')} {{ciel:${propertyStackLayers(crate, ROTATE)[0]}}}`,
+          value: `rotation = crate\u200b.GetAttribute(\u200b"${ROTATE}")\n\nrotation.GetPropertyStack()\n\n→ ${propertyStackLayers(crate, ROTATE).length} spec, ${t('dans', 'in')} {{ciel:${propertyStackLayers(crate, ROTATE)[0]}}}`,
           note: t('Un spec par layer qui écrit l\'attribut.', 'One spec per layer that writes the attribute.'),
           blocks: [{ kind: 'layers', layers: layerRows(stage, CRATE, ROTATE) }],
         },
@@ -193,7 +193,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Deux opinions sur la visibility de Pole', 'Two opinions about the visibility of Pole'),
-          value: `visibilite = poteau.\u200bGetAttribute("${VISIBILITY}")\n\nvisibilite.GetPropertyStack()\n\n→ ${propertyStackLayers(pole, VISIBILITY).map((l) => `{{ciel:${l}}}`).join(', ')}`,
+          value: `visibility = pole\u200b.GetAttribute(\u200b"${VISIBILITY}")\n\nvisibility.GetPropertyStack()\n\n→ ${propertyStackLayers(pole, VISIBILITY).map((l) => `{{ciel:${l}}}`).join(', ')}`,
           note: t('Le plus fort d\'abord : celui que la liste cite en premier.', 'Strongest first: the one the list names first.'),
           blocks: [
             { kind: 'choice', id: 'first', label: t('En tête de liste', 'First in the list'), options: [{ value: LIGHTING, label: LIGHTING }, { value: ANIM, label: ANIM }] },
@@ -202,7 +202,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('La valeur lue sur le stage', 'The value read on the stage'),
-          value: `visibilite.Get() → {{rose:${value}}}`,
+          value: `visibility.Get() → {{rose:${value}}}`,
           note: value === 'inherited' ? t('L\'opinion de lighting.usda gagne : Pole se dessine.', 'The opinion of lighting.usda wins: Pole is drawn.') : t('L\'opinion de anim.usda gagne : Pole ne se dessine plus.', 'The opinion of anim.usda wins: Pole is no longer drawn.'),
           blocks: [
             { kind: 'layers', layers: layerRows(stage, POLE, VISIBILITY), result: `visibility → ${value}` },
@@ -217,7 +217,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Deux opinions sur la translation de Ball', 'Two opinions about the translation of Ball'),
-          value: `translation = balle.\u200bGetAttribute("${TRANSLATE}")\n\ntranslation.GetPropertyStack()\n\n→ ${propertyStackLayers(ball, TRANSLATE).map((l) => `{{ciel:${l}}}`).join(', ')}`,
+          value: `translation = ball\u200b.GetAttribute(\u200b"${TRANSLATE}")\n\ntranslation.GetPropertyStack()\n\n→ ${propertyStackLayers(ball, TRANSLATE).map((l) => `{{ciel:${l}}}`).join(', ')}`,
           note: t('shot.usda écrit cette translation depuis la leçon Transformations.', 'shot.usda has written this translation since the Transforms lesson.'),
           blocks: [{ kind: 'layers', layers: layerRows(stage, BALL, TRANSLATE) }],
         },

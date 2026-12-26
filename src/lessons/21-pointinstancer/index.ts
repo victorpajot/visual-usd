@@ -200,7 +200,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'positions',
-          value: 'rocks.CreatePositionsAttr(places)',
+          value: 'rocks.CreatePositionsAttr(positions)',
           note: t('Une position par copie, au même rang, dans l\'espace local de Rocks.', 'One position per copy, at the same rank, in the local space of Rocks.'),
           blocks: [
             { kind: 'usda', file: ROOT_LAYER, text: specText(placed), mark: 'positions' },
@@ -209,7 +209,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'scales',
-          value: `matrices = rocks\u200b.ComputeInstanceTransformsAtTime(\u200btemps, temps)\n\nmatrices[2] → {{rose:${matrixText(computeInstanceTransforms(rocksOf(scaled))[2])}}}`,
+          value: `matrices = rocks\u200b.ComputeInstanceTransformsAtTime(\u200btime, time)\n\nmatrices[2] → {{rose:${matrixText(computeInstanceTransforms(rocksOf(scaled))[2])}}}`,
           note: t(
             'Une échelle par copie. `ComputeInstanceTransformsAtTime` rend la matrice de chaque copie : son échelle, son orientation, sa position.',
             'One scale per copy. `ComputeInstanceTransformsAtTime` returns the matrix of each copy: its scale, its orientation, its position.',
@@ -234,7 +234,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'invisibleIds',
-          value: `rocks.CreateInvisibleIdsAttr([{{rose:${hidden}}}])\n\nrocks.ComputeMaskAtTime(temps)\n\n→ {{rose:[${computeMask(rocks).map((visible) => (visible ? 'True' : 'False')).join(', ')}]}}`,
+          value: `rocks.CreateInvisibleIdsAttr([{{rose:${hidden}}}])\n\nrocks.ComputeMaskAtTime(time)\n\n→ {{rose:[${computeMask(rocks).map((visible) => (visible ? 'True' : 'False')).join(', ')}]}}`,
           note: t(
             'Sans `ids` écrits, l\'id d\'une copie est son rang. La copie cachée garde sa place dans les tableaux.',
             'With no `ids` written, the id of a copy is its rank. The hidden copy keeps its place in the arrays.',

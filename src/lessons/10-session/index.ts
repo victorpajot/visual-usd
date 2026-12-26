@@ -152,7 +152,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('L\'edit target à l\'ouverture', 'The edit target when the stage opens'),
-          value: `stage.GetEditTarget().\u200bGetLayer().GetDisplayName()\n\n→ ${ROOT_LAYER}`,
+          value: `stage.GetEditTarget()\u200b.GetLayer().GetDisplayName()\n\n→ ${ROOT_LAYER}`,
           note: t('Le stage écrit dans le root layer.', 'The stage writes into the root layer.'),
           blocks: [{ kind: 'layers', layers: withTarget(layerRows(stage), ROOT_LAYER) }],
         },
@@ -198,8 +198,8 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une opinion dans le layer choisi', 'An opinion in the chosen layer'),
-          value: `${TARGET_CALLS[target]}\n\ntaille.Set({{rose:4}})`,
-          note: t('`taille` est l\'attribut `size` de Crate, que shot.usda écrit déjà.', '`taille` is the `size` attribute of Crate, which shot.usda already writes.'),
+          value: `${TARGET_CALLS[target]}\n\nsize.Set({{rose:4}})`,
+          note: t('`size` est l\'attribut du même nom sur Crate, que shot.usda écrit déjà.', '`size` is the attribute of the same name on Crate, which shot.usda already writes.'),
           blocks: [
             {
               kind: 'choice',
@@ -216,7 +216,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('La valeur lue', 'The value read'),
-          value: `taille.Get() → {{rose:${value}}}`,
+          value: `size.Get() → {{rose:${value}}}`,
           note: notes[target],
           blocks: [{ kind: 'layers', layers: withTarget(layerRows(stage, CRATE, SIZE), target), result: `size → ${value}` }],
         },
@@ -228,13 +228,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une opinion dans le session layer', 'An opinion in the session layer'),
-          value: `session = stage.GetSessionLayer()\n\nstage.SetEditTarget(session)\n\nvisibilite.Set({{rose:"invisible"}})`,
-          note: t('`visibilite` est l\'attribut `visibility` de Pole. L\'opinion part dans un layer en mémoire, sans fichier.', '`visibilite` is the `visibility` attribute of Pole. The opinion goes into a layer in memory, with no file.'),
+          value: `session = stage.GetSessionLayer()\n\nstage.SetEditTarget(session)\n\nvisibility.Set({{rose:"invisible"}})`,
+          note: t('`visibility` est l\'attribut du même nom sur Pole. L\'opinion part dans un layer en mémoire, sans fichier.', '`visibility` is the attribute of the same name on Pole. The opinion goes into a layer in memory, with no file.'),
           blocks: [{ kind: 'usda', file: SESSION, text: exportToString(live.scene!.session!).trimEnd(), mark: 'visibility' }],
         },
         {
           name: t('La valeur lue', 'The value read'),
-          value: `visibilite.Get() → {{rose:${read(live, POLE, VISIBILITY)}}}`,
+          value: `visibility.Get() → {{rose:${read(live, POLE, VISIBILITY)}}}`,
           note: t('Le session layer est en haut du layer stack : il gagne sur lighting.usda.', 'The session layer is on top of the layer stack: it wins over lighting.usda.'),
           blocks: [
             { kind: 'layers', layers: layerRows(live, POLE, VISIBILITY) },
@@ -243,7 +243,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Après Save(), dans un stage ouvert à neuf', 'After Save(), in a freshly opened stage'),
-          value: `stage.Save()\n\nrouvert = Usd.Stage.Open("${ROOT_LAYER}")\n\nrouvert.GetPrimAtPath({{vert:"${POLE}"}}).\u200bGetAttribute("visibility").Get()\n\n→ {{rose:${read(reopened, POLE, VISIBILITY)}}}`,
+          value: `stage.Save()\n\nreopened = Usd.Stage.Open("${ROOT_LAYER}")\n\nreopened.GetPrimAtPath({{vert:"${POLE}"}})\u200b.GetAttribute("visibility").Get()\n\n→ {{rose:${read(reopened, POLE, VISIBILITY)}}}`,
           note: t('`Save()` a écrit shot.usda et anim.usda. L\'opinion du session layer n\'est dans aucun fichier : le nouveau stage ne la connaît pas.', '`Save()` wrote shot.usda and anim.usda. The opinion of the session layer is in no file: the new stage does not know it.'),
           blocks: [
             { kind: 'layers', layers: layerRows(reopened, POLE, VISIBILITY) },

@@ -6,46 +6,46 @@ stage = Usd.Stage.Open("shot.usda")
 
 #fr GetPrimAtPath(path) rend le prim qui se trouve à ce path du stage.
 #en GetPrimAtPath(path) returns the prim found at that path on the stage.
-caisse = stage.GetPrimAtPath("/Set/Props/Crate")
+crate = stage.GetPrimAtPath("/Set/Props/Crate")
 
 #fr GetAttribute(nom) rend l'attribut du prim qui porte ce nom.
 #en GetAttribute(name) returns the attribute of the prim that has this name.
-taille = caisse.GetAttribute("size")
+size = crate.GetAttribute("size")
 
 #fr Le fichier n'écrit rien pour size : Get() rend le fallback du schéma Cube.
 #en The file writes nothing for size: Get() returns the fallback of the Cube schema.
-print(taille.Get(), taille.HasAuthoredValue())  # 2.0 False
+print(size.Get(), size.HasAuthoredValue())  # 2.0 False
 
 #fr Set(valeur) écrit la valeur dans le fichier. Elle passe avant le fallback.
 #en Set(value) writes the value into the file. It comes before the fallback.
-taille.Set(3)
-print(taille.Get(), taille.HasAuthoredValue())  # 3.0 True
+size.Set(3)
+print(size.Get(), size.HasAuthoredValue())  # 3.0 True
 
 #fr Chaque attribut a son type de valeur, et Set attend une valeur de ce type.
 #en Each attribute has its value type, and Set expects a value of that type.
-balle = stage.GetPrimAtPath("/Set/Props/Ball")
-couleur = balle.GetAttribute("primvars:displayColor")
-couleur.Set([(1, 0, 0)])
-poteau = stage.GetPrimAtPath("/Set/Pole")
-axe = poteau.GetAttribute("axis")
-axe.Set("Y")
-print(taille.GetTypeName(), couleur.GetTypeName(), axe.GetTypeName())  # double color3f[] token
+ball = stage.GetPrimAtPath("/Set/Props/Ball")
+color = ball.GetAttribute("primvars:displayColor")
+color.Set([(1, 0, 0)])
+pole = stage.GetPrimAtPath("/Set/Pole")
+axis = pole.GetAttribute("axis")
+axis.Set("Y")
+print(size.GetTypeName(), color.GetTypeName(), axis.GetTypeName())  # double color3f[] token
 
 #fr Deux nombres de plus, et le cylindre devient un poteau : haut et fin.
 #en Two more numbers, and the cylinder becomes a pole: tall and thin.
-poteau.GetAttribute("height").Set(4)
-poteau.GetAttribute("radius").Set(0.25)
+pole.GetAttribute("height").Set(4)
+pole.GetAttribute("radius").Set(0.25)
 
 #fr GetAttributes() rend tous les attributs du prim : ceux que son schéma apporte.
 #en GetAttributes() returns every attribute of the prim: the ones its schema brings.
 results = []
-for attribut in caisse.GetAttributes():
-    nom = attribut.GetName()
-    type_de_valeur = str(attribut.GetTypeName())
-    valeur = attribut.Get()
-    ecrite_dans_le_fichier = attribut.HasAuthoredValue()
-    results.append([nom, type_de_valeur, valeur, ecrite_dans_le_fichier])
-    print(nom, type_de_valeur, valeur, ecrite_dans_le_fichier)
+for attribute in crate.GetAttributes():
+    name = attribute.GetName()
+    value_type = str(attribute.GetTypeName())
+    value = attribute.Get()
+    authored = attribute.HasAuthoredValue()
+    results.append([name, value_type, value, authored])
+    print(name, value_type, value, authored)
 
 usda = stage.GetRootLayer().ExportToString()
 print(usda)

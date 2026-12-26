@@ -17,18 +17,18 @@ crate = stage.GetPrimAtPath("/Set/Props/Crate")
 
 #fr Le dessiner ? Son purpose, sa visibilité.
 #en Draw it? Its purpose, its visibility.
-dessin = UsdGeom.Imageable(crate)
-purpose = dessin.ComputePurpose()
-visibilite = dessin.ComputeVisibility()
-print(purpose, visibilite)  # default inherited
+imageable = UsdGeom.Imageable(crate)
+purpose = imageable.ComputePurpose()
+visibility = imageable.ComputeVisibility()
+print(purpose, visibility)  # default inherited
 
 #fr Où ? Sa matrice dans le monde.
 #en Where? Its matrix in the world.
-temps = Usd.TimeCode.Default()
-place = UsdGeom.Xformable(crate)
-monde = place.ComputeLocalToWorldTransform(
-    temps)
-position = monde.ExtractTranslation()
+time = Usd.TimeCode.Default()
+xformable = UsdGeom.Xformable(crate)
+world = xformable.ComputeLocalToWorldTransform(
+    time)
+position = world.ExtractTranslation()
 print(position)  # (-2, 0, 0)
 
 #fr Avec quel material ?
@@ -41,17 +41,17 @@ print(wood.GetPath())  # /Set/Looks/Wood
 #fr répond par sa collection lightLink.
 #en Lit by which lights? Each light answers
 #en through its lightLink collection.
-chemin = crate.GetPath()
-lampes = ["/Set/Lights/Key", "/Set/Lights/Fill"]
-eclaire = []
-for chemin_lampe in lampes:
-    lampe = stage.GetPrimAtPath(chemin_lampe)
-    lien = UsdLux.LightAPI(lampe)
-    membres = lien.GetLightLinkCollectionAPI()
-    question = membres.ComputeMembershipQuery()
-    oui = question.IsPathIncluded(chemin)
-    eclaire.append(oui)
-print(eclaire)  # [True, True]
+path = crate.GetPath()
+lights = ["/Set/Lights/Key", "/Set/Lights/Fill"]
+lit = []
+for light_path in lights:
+    light = stage.GetPrimAtPath(light_path)
+    light_api = UsdLux.LightAPI(light)
+    link = light_api.GetLightLinkCollectionAPI()
+    query = link.ComputeMembershipQuery()
+    included = query.IsPathIncluded(path)
+    lit.append(included)
+print(lit)  # [True, True]
 
 #fr Un render delegate branche un moteur de rendu
 #fr sur Hydra, et nomme son render context :
@@ -68,14 +68,14 @@ print(eclaire)  # [True, True]
 viewport = UsdShade.Shader.Define(
     stage, "/Set/Looks/Wood/Viewport")
 viewport.CreateIdAttr("UsdPreviewSurface")
-couleur = viewport.CreateInput(
+color = viewport.CreateInput(
     "diffuseColor", Sdf.ValueTypeNames.Color3f)
-couleur.Set((0.25, 0.5, 0.75))
-sortie = wood.CreateSurfaceOutput("glslfx")
+color.Set((0.25, 0.5, 0.75))
+output = wood.CreateSurfaceOutput("glslfx")
 source = viewport.ConnectableAPI()
-sortie.ConnectToSource(source, "surface")
-nom = sortie.GetFullName()
-print(nom)  # outputs:glslfx:surface
+output.ConnectToSource(source, "surface")
+name = output.GetFullName()
+print(name)  # outputs:glslfx:surface
 
 #fr ComputeSurfaceSource(render context) rend le
 #fr shader que ce moteur lit. Sans sortie à son
@@ -87,8 +87,8 @@ print(nom)  # outputs:glslfx:surface
 #en outputs:surface answers.
 storm = wood.ComputeSurfaceSource("glslfx")[0]
 print(storm.GetPrim().GetName())  # Viewport
-autre = wood.ComputeSurfaceSource("ri")[0]
-print(autre.GetPrim().GetName())  # Surface
+other = wood.ComputeSurfaceSource("ri")[0]
+print(other.GetPrim().GetName())  # Surface
 
 #fr L'application choisit les purposes à
 #fr dessiner. Pour l'image finale, le
@@ -96,23 +96,23 @@ print(autre.GetPrim().GetName())  # Surface
 #en The application chooses the purposes to
 #en draw. For the final image, the
 #en RenderSettings lists them.
-rendu = UsdRender.Settings
-settings = rendu.GetStageRenderSettings(stage)
-liste = settings.GetIncludedPurposesAttr()
-purposes = liste.Get()
+schema = UsdRender.Settings
+settings = schema.GetStageRenderSettings(stage)
+attr = settings.GetIncludedPurposesAttr()
+purposes = attr.Get()
 print(purposes)  # [default, render]
 
 stage.Save()
 
 results = [
     purpose,
-    visibilite,
+    visibility,
     list(position),
     str(wood.GetPath()),
-    eclaire,
-    nom,
+    lit,
+    name,
     str(storm.GetPath()),
-    str(autre.GetPath()),
+    str(other.GetPath()),
     list(purposes),
 ]
 usda = stage.GetRootLayer().ExportToString()

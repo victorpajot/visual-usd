@@ -180,7 +180,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'camera',
-          value: `vers_camera = settings.CreateCameraRel()\n\nvers_camera.SetTargets([{{vert:"${CAMERA}"}}])`,
+          value: `camera_rel = settings.CreateCameraRel()\n\ncamera_rel.SetTargets([{{vert:"${CAMERA}"}}])`,
           note: t('Une relationship désigne la caméra du rendu : un prim Camera, placé dans la scène.', 'A relationship points at the render camera: a Camera prim, placed in the scene.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(spec(aimed, SETTINGS)), mark: 'rel camera' }],
         },
@@ -202,7 +202,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: 'RenderProduct',
-          value: `product = UsdRender.Product.Define(\u200bstage, {{vert:"${BEAUTY}"}})\n\nproduct.CreateProductNameAttr(\u200b{{rose:"${IMAGE}"}})\n\nvers_images = settings.CreateProductsRel()\n\nvers_images.SetTargets(\u200b[{{vert:"${BEAUTY}"}}])`,
+          value: `product = UsdRender.Product.Define(\u200bstage, {{vert:"${BEAUTY}"}})\n\nproduct.CreateProductNameAttr(\u200b{{rose:"${IMAGE}"}})\n\nproducts_rel = settings.CreateProductsRel()\n\nproducts_rel.SetTargets(\u200b[{{vert:"${BEAUTY}"}}])`,
           note: t(
             'Une image à écrire est un prim. `productName` porte son nom ; la relationship `products` du RenderSettings la désigne.',
             'An image to write is a prim. `productName` holds its name; the `products` relationship of the RenderSettings points at it.',

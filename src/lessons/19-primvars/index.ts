@@ -164,13 +164,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Les points', 'The points'),
-          value: `sol = UsdGeom.Mesh.Define(\u200bstage, "/Set/Ground")\n\nsol.CreatePointsAttr(\u200b[(-10, 0, -2), (0, 0, -2), …])\n\nlen(sol.GetPointsAttr().Get()) → {{rose:${topology.points.length}}}`,
+          value: `ground = UsdGeom.Mesh.Define(\u200bstage, "/Set/Ground")\n\nground.CreatePointsAttr(\u200b[(-10, 0, -2), (0, 0, -2), …])\n\nlen(ground.GetPointsAttr().Get()) → {{rose:${topology.points.length}}}`,
           note: t('Le sol vu de dessus : X vers la droite, Z vers le bas. Chaque point a un numéro, son rang dans la liste.', 'The ground seen from above: X to the right, Z downwards. Each point has an index, its rank in the list.'),
           blocks: [{ kind: 'mesh', topology, numbers: 'points' }],
         },
         {
           name: t('Les faces', 'The faces'),
-          value: `sol.CreateFaceVertexCountsAttr([4, 4])\n\nsol.CreateFaceVertexIndicesAttr(\u200b[0, 3, 4, 1, 1, 4, 5, 2])\n\nsol.GetFaceCount() → {{rose:${topology.faces.length}}}`,
+          value: `ground.CreateFaceVertexCountsAttr([4, 4])\n\nground.CreateFaceVertexIndicesAttr(\u200b[0, 3, 4, 1, 1, 4, 5, 2])\n\nground.GetFaceCount() → {{rose:${topology.faces.length}}}`,
           note: t(`Deux faces de quatre coins. Les quatre premiers numéros sont les points de la première face : ${cornerCount(topology)} coins en tout, numérotés en rose.`, `Two faces of four corners. The first four indices are the points of the first face: ${cornerCount(topology)} corners in all, numbered in pink.`),
           blocks: [{ kind: 'mesh', topology, numbers: 'corners' }],
         },
@@ -185,7 +185,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('L\'interpolation', 'The interpolation'),
-          value: `couleur = sol.CreateDisplayColorPrimvar(\u200bUsdGeom.Tokens.${interpolation})`,
+          value: `color = ground.CreateDisplayColorPrimvar(\u200bUsdGeom.Tokens.${interpolation})`,
           note: t('Elle dit combien de valeurs le primvar porte sur ce sol.', 'It states how many values the primvar holds on this ground.'),
           blocks: [
             { kind: 'choice', id: 'interpolation', label: 'interpolation', options: SHOWN.map((value) => ({ value, label: value })) },
@@ -194,13 +194,13 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Les valeurs', 'The values'),
-          value: `couleur.Set(valeurs)\n\nlen(couleur.Get()) → {{rose:${count}}}`,
+          value: `color.Set(values)\n\nlen(color.Get()) → {{rose:${count}}}`,
           note: t('Une pastille par valeur, là où elle se pose. Entre deux valeurs, le moteur de rendu fait un dégradé.', 'One dot per value, where it sits. Between two values, the renderer makes a gradient.'),
           blocks: [groundView(stage, { where: interpolation })],
         },
         {
           name: t('Dans le fichier', 'In the file'),
-          value: `couleur.GetInterpolation() → {{rose:"${interpolation}"}}`,
+          value: `color.GetInterpolation() → {{rose:"${interpolation}"}}`,
           note: t('L\'interpolation est une métadonnée de l\'attribut, entre parenthèses après sa valeur.', 'The interpolation is a metadata of the attribute, between parentheses after its value.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: `color3f[] primvars:displayColor = ${attribute.value} (\n    interpolation = "${interpolation}"\n)`, mark: 'interpolation', wrap: true }],
         },
@@ -212,13 +212,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('wetness, sur Props', 'wetness, on Props'),
-          value: 'props = UsdGeom.PrimvarsAPI(\u200bstage.GetPrimAtPath("/Set/Props"))\n\nhumidite = props.CreatePrimvar(\u200b"wetness", Sdf.ValueTypeNames.Float)\n\nhumidite.Set(0.5)',
+          value: 'props_api = UsdGeom.PrimvarsAPI(\u200bstage.GetPrimAtPath("/Set/Props"))\n\nwetness = props_api.CreatePrimvar(\u200b"wetness", Sdf.ValueTypeNames.Float)\n\nwetness.Set(0.5)',
           note: t('Un primvar au nom libre, pour un shader. Sans interpolation écrite, il est `constant`.', 'A primvar with a free name, for a shader. With no written interpolation, it is `constant`.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString(stage.scene!.files[ROOT_LAYER].getPrimAtPath(PROPS)!), mark: 'wetness' }],
         },
         {
           name: t('Ball le reçoit', 'Ball receives it'),
-          value: `api = UsdGeom.PrimvarsAPI(balle)\n\napi.HasPrimvar("wetness") → {{rose:${hasPrimvar(stage.getPrimAtPath(BALL)!, 'wetness') ? 'True' : 'False'}}}\n\napi.FindPrimvarWithInheritance(\u200b"wetness").Get() → {{rose:${pythonText('float', found.view.value!)}}}`,
+          value: `api = UsdGeom.PrimvarsAPI(ball)\n\napi.HasPrimvar("wetness") → {{rose:${hasPrimvar(stage.getPrimAtPath(BALL)!, 'wetness') ? 'True' : 'False'}}}\n\napi.FindPrimvarWithInheritance(\u200b"wetness").Get() → {{rose:${pythonText('float', found.view.value!)}}}`,
           note: t('Ball n\'écrit pas wetness : il reçoit celui de Props, comme tous les descendants de Props. Ground, hors de Props, n\'a rien.', 'Ball does not write wetness: it receives the one of Props, like all the descendants of Props. Ground, outside Props, has nothing.'),
           blocks: [{ kind: 'rows', rows: wetnessRows(stage, t) }],
         },

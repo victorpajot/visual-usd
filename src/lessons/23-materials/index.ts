@@ -173,7 +173,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'inputs',
-          value: `teinte = shader.CreateInput(\u200b"diffuseColor", Sdf.ValueTypeNames.Color3f)\n\nteinte.Set({{rose:${pythonText('color3f', getAttribute(set.getPrimAtPath(SURFACE)!, DIFFUSE)!.value)}}})\n\nteinte.GetFullName() → {{orange:${DIFFUSE}}}`,
+          value: `diffuse_color = shader.CreateInput(\u200b"diffuseColor", Sdf.ValueTypeNames.Color3f)\n\ndiffuse_color.Set({{rose:${pythonText('color3f', getAttribute(set.getPrimAtPath(SURFACE)!, DIFFUSE)!.value)}}})\n\ndiffuse_color.GetFullName() → {{orange:${DIFFUSE}}}`,
           note: t(
             'Un réglage du shader est un attribut dont le nom commence par `inputs:`. `CreateInput` prend son nom et son type de valeur.',
             'A setting of the shader is an attribute whose name starts with `inputs:`. `CreateInput` takes its name and its value type.',
@@ -188,7 +188,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('La connexion', 'The connection'),
-          value: 'sortie = material.CreateSurfaceOutput()\n\nsortie.ConnectToSource(\u200bshader.ConnectableAPI(), "surface")',
+          value: 'output = material.CreateSurfaceOutput()\n\noutput.ConnectToSource(\u200bshader.ConnectableAPI(), "surface")',
           note: t(
             'La connexion s\'écrit sur l\'attribut qui reçoit, avec `.connect` : la sortie `surface` du material lit celle du shader.',
             'The connection is written on the attribute that receives, with `.connect`: the `surface` output of the material reads the one of the shader.',
@@ -197,7 +197,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Le shader de surface', 'The surface shader'),
-          value: `sortie.GetAttr().GetConnections() → {{vert:[${getConnections(wood, OUTPUT).join(', ').replaceAll('.', '.\u200b')}]}}\n\nmaterial.ComputeSurfaceSource()[0].GetPath() → {{vert:${computeSurfaceSource(stage, wood)?.shader.path}}}`,
+          value: `output.GetAttr().GetConnections() → {{vert:[${getConnections(wood, OUTPUT).join(', ').replaceAll('.', '.\u200b')}]}}\n\nmaterial.ComputeSurfaceSource()[0].GetPath() → {{vert:${computeSurfaceSource(stage, wood)?.shader.path}}}`,
           note: t(
             '`GetConnections` rend les paths écrits. `ComputeSurfaceSource` suit la connexion jusqu\'au shader.',
             '`GetConnections` returns the written paths. `ComputeSurfaceSource` follows the connection down to the shader.',

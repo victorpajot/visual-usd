@@ -182,7 +182,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Son default prim', 'Its default prim'),
-          value: 'asset.SetDefaultPrim(tonneau.GetPrim())',
+          value: 'asset.SetDefaultPrim(barrel.GetPrim())',
           note: t('Une métadonnée du layer : le prim que ce fichier propose à qui le référence.', 'A metadata of the layer: the prim this file offers to whoever references it.'),
           blocks: [{ kind: 'usda', file: BARREL_FILE, text: header(exportToString(asset)) + '\n\ndef Xform "Barrel"\n…', mark: 'defaultPrim' }],
         },
@@ -194,19 +194,19 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une reference sur un prim du plan', 'A reference on a prim of the shot'),
-          value: `tonneau_1 = stage.DefinePrim({{vert:"${BARREL1}"}})\n\ntonneau_1.GetReferences().\u200bAddReference("${BARREL_FILE}")`,
+          value: `barrel1 = stage.DefinePrim({{vert:"${BARREL1}"}})\n\nbarrel1.GetReferences()\u200b.AddReference("${BARREL_FILE}")`,
           note: t('shot.usda n\'écrit qu\'une ligne : le nom du fichier.', 'shot.usda writes a single line: the name of the file.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: specText(stage, BARREL1), mark: 'references' }],
         },
         {
           name: t('Ce que le prim reçoit', 'What the prim receives'),
-          value: `tonneau_1.GetTypeName() → {{violet:${first.typeName}}}\n\n[str(enfant.GetPath()) for enfant in tonneau_1.GetChildren()]\n\n→ {{vert:${first.children.map((c) => c.path).join(', ')}}}`,
+          value: `barrel1.GetTypeName() → {{violet:${first.typeName}}}\n\n[str(child.GetPath()) for child in barrel1.GetChildren()]\n\n→ {{vert:${first.children.map((c) => c.path).join(', ')}}}`,
           note: t('Le type et l\'enfant viennent de l\'asset. Son `/Barrel/Body` se lit ici sous Barrel1.', 'The type and the child come from the asset. Its `/Barrel/Body` reads here under Barrel1.'),
           blocks: [{ kind: 'tree', stage, highlight: [BARREL1, BODY1] }],
         },
         {
           name: t('Les prim specs de Barrel1', 'The prim specs of Barrel1'),
-          value: `[[spec.layer.GetDisplayName(), str(spec.path)] for spec in tonneau_1.GetPrimStack()]`,
+          value: `[[spec.layer.GetDisplayName(), str(spec.path)] for spec in barrel1.GetPrimStack()]`,
           note: t('Deux prim specs : celui du plan, plus fort, puis celui de l\'asset.', 'Two prim specs: the one of the shot, stronger, then the one of the asset.'),
           blocks: [
             {
@@ -250,7 +250,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Ce que la reference apporte à Barrel1', 'What the reference brings to Barrel1'),
-          value: `tonneau_1.GetTypeName() → {{violet:${first.typeName ? first.typeName : '""'}}}\n\nlen(tonneau_1.GetChildren()) → ${first.children.length}`,
+          value: `barrel1.GetTypeName() → {{violet:${first.typeName ? first.typeName : '""'}}}\n\nlen(barrel1.GetChildren()) → ${first.children.length}`,
           note: notes[name],
           blocks: [{ kind: 'tree', stage, highlight: [BARREL1, ...first.children.map((c) => c.path)] }],
         },
@@ -261,13 +261,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Le même fichier, une seconde fois', 'The same file, a second time'),
-          value: `tonneau_2.GetReferences().\u200bAddReference("${BARREL_FILE}", {{vert:"/Barrel"}})`,
+          value: `barrel2.GetReferences()\u200b.AddReference("${BARREL_FILE}", {{vert:"/Barrel"}})`,
           note: t('Le path du prim visé est écrit : cette reference ne dépend pas du default prim.', 'The path of the target prim is written: this reference does not depend on the default prim.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: specText(stage, BARREL2), mark: 'references' }],
         },
         {
           name: t('Une opinion du plan sur Barrel2', 'An opinion of the shot about Barrel2'),
-          value: `couleur_2.Set({{rose:[(0, 0.5, 0)]}})\n\ncouleur_1.Get() → {{rose:${read(stage, BODY1, COLOR)}}}\n\ncouleur_2.Get() → {{rose:${read(stage, BODY2, COLOR)}}}`,
+          value: `color2.Set({{rose:[(0, 0.5, 0)]}})\n\ncolor1.Get() → {{rose:${read(stage, BODY1, COLOR)}}}\n\ncolor2.Get() → {{rose:${read(stage, BODY2, COLOR)}}}`,
           note: t('L\'opinion du plan gagne pour Barrel2. Le fichier de l\'asset n\'a pas changé : Barrel1 garde sa couleur.', 'The opinion of the shot wins for Barrel2. The file of the asset did not change: Barrel1 keeps its colour.'),
           blocks: [
             { kind: 'layers', layers: opinionRows(stage.getPrimAtPath(BODY2)!, COLOR, { [ROOT_LAYER]: t('le plan', 'the shot'), [BARREL_FILE]: t('le fichier référencé', 'the referenced file') }) },

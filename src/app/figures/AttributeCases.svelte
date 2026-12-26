@@ -14,6 +14,7 @@
   import TreeFigure from './TreeFigure.svelte';
   import UsdaSnippet from './UsdaSnippet.svelte';
   import WorkedLine from './WorkedLine.svelte';
+  import XformSketch from './XformSketch.svelte';
 
   let { which, locale, values }: { which: 'readFallback' | 'writeValue' | 'valueTypes' | 'schemaAttributes'; locale: Locale; values: ParamValues } = $props();
 
@@ -60,7 +61,7 @@
       typeOf: (name: string) => `Le {{lime:type de valeur}} de {{orange:${name}}}`,
       double: 'Un nombre à virgule.',
       color: '`color3f` : une couleur, soit trois nombres (rouge, vert, bleu). `[]` : un tableau, ici d\'une seule couleur.',
-      token: 'Un mot-clé. Le schéma annonce ceux qu\'il attend : `X`, `Y` et `Z`.',
+      token: '`axis` dit le long de quel axe le cylindre est dressé : sa `height` se mesure sur cet axe. Un `token` est un mot-clé, et le schéma annonce ceux qu\'il attend : `X`, `Y` et `Z`.',
       wrong: "Une {{rose:valeur}} d'un autre type",
       refused: 'Erreur, et le {{ciel:fichier}} ne change pas :',
       attrsOf: (name: string, type: string) => `Les {{orange:attributs}} de {{or:${name}}}, un {{violet:${type}}}`,
@@ -81,7 +82,7 @@
       typeOf: (name: string) => `The {{lime:value type}} of {{orange:${name}}}`,
       double: 'A floating-point number.',
       color: '`color3f`: a colour, that is three numbers (red, green, blue). `[]`: an array, here of a single colour.',
-      token: 'A keyword. The schema announces the ones it expects: `X`, `Y` and `Z`.',
+      token: '`axis` states along which axis the cylinder stands: its `height` is measured along that axis. A `token` is a keyword, and the schema announces the ones it expects: `X`, `Y` and `Z`.',
       wrong: 'A {{rose:value}} of another type',
       refused: 'Error, and the {{ciel:file}} does not change:',
       attrsOf: (name: string, type: string) => `The {{orange:attributes}} of {{or:${name}}}, a {{violet:${type}}}`,
@@ -93,59 +94,60 @@
 
 <div class="worked">
   {#if which === 'readFallback'}
-    <WorkedLine name={l.prim} value={`caisse = stage.\u200bGetPrimAtPath({{vert:"${CRATE}"}})`}>
+    <WorkedLine name={l.prim} value={`crate = stage\u200b.GetPrimAtPath(\u200b{{vert:"${CRATE}"}})`}>
       <TreeFigure prims={bare.rootPrims} {locale} highlight={CRATE} showType />
     </WorkedLine>
     <WorkedLine name={l.fileSays} value={l.noLine}>
       <UsdaSnippet text={exportPrimToString(crateOf(bare))} />
     </WorkedLine>
-    <WorkedLine name={l.asked} value={`taille = caisse.GetAttribute({{orange:"size"}})`}>
+    <WorkedLine name={l.asked} value={`size = crate.GetAttribute({{orange:"size"}})`}>
       <AttributeTable prim={crateOf(bare)} {locale} names={['size']} showValue={false} highlight="size" />
     </WorkedLine>
-    <WorkedLine name={l.readValue} value={`taille.Get() → {{rose:${read(bare, CRATE, 'size')}}}`} note={l.isFallback}>
+    <WorkedLine name={l.readValue} value={`size.Get() → {{rose:${read(bare, CRATE, 'size')}}}`} note={l.isFallback}>
       <ShapeSketch stage={bare} {locale} sizeOf={CRATE} />
     </WorkedLine>
-    <WorkedLine name={l.authored} value="taille.HasAuthoredValue() → False">
+    <WorkedLine name={l.authored} value="size.HasAuthoredValue() → False">
       <AttributeTable prim={crateOf(bare)} {locale} names={['size']} header={false} sources />
     </WorkedLine>
   {:else if which === 'writeValue'}
     <WorkedLine name={l.toWrite} value={`{{rose:${size}}}`}>
       <ShapeSketch stage={bare} {locale} sizeOf={CRATE} ghostSize={size} />
     </WorkedLine>
-    <WorkedLine name={l.write} value={`taille.Set({{rose:${size}}})`} note={l.oneMoreLine}>
+    <WorkedLine name={l.write} value={`size.Set({{rose:${size}}})`} note={l.oneMoreLine}>
       <UsdaSnippet text={exportPrimToString(crateOf(withSize))} mark=" size " />
     </WorkedLine>
-    <WorkedLine name={l.readValue} value={`taille.Get() → {{rose:${read(withSize, CRATE, 'size')}}}`}>
+    <WorkedLine name={l.readValue} value={`size.Get() → {{rose:${read(withSize, CRATE, 'size')}}}`}>
       <ShapeSketch stage={withSize} {locale} sizeOf={CRATE} />
     </WorkedLine>
-    <WorkedLine name={l.authored} value="taille.HasAuthoredValue() → True" note={size === fallback ? l.sameAsFallback : undefined}>
+    <WorkedLine name={l.authored} value="size.HasAuthoredValue() → True" note={size === fallback ? l.sameAsFallback : undefined}>
       <AttributeTable prim={crateOf(withSize)} {locale} names={['size']} header={false} sources />
     </WorkedLine>
   {:else if which === 'valueTypes'}
-    <WorkedLine name={l.typeOf('size')} value={`taille.GetTypeName() → {{lime:double}}\n\ntaille.Set({{rose:${typed(CRATE, 'size')}}})`} note={l.double}>
+    <WorkedLine name={l.typeOf('size')} value={`size.GetTypeName() → {{lime:double}}\n\nsize.Set({{rose:${typed(CRATE, 'size')}}})`} note={l.double}>
       <AttrLine typeName="double" name="size" value={typed(CRATE, 'size')} {locale} />
     </WorkedLine>
     <WorkedLine
       name={l.typeOf('primvars:displayColor')}
-      value={`balle = stage.\u200bGetPrimAtPath({{vert:"${BALL}"}})\n\ncouleur = balle.\u200bGetAttribute({{orange:"primvars:displayColor"}})\n\ncouleur.GetTypeName() → {{lime:color3f[]}}\n\ncouleur.Set({{rose:${typed(BALL, 'primvars:displayColor')}}})`}
+      value={`ball = stage\u200b.GetPrimAtPath(\u200b{{vert:"${BALL}"}})\n\ncolor = ball\u200b.GetAttribute(\u200b{{orange:"primvars:displayColor"}})\n\ncolor.GetTypeName() → {{lime:color3f[]}}\n\ncolor.Set({{rose:${typed(BALL, 'primvars:displayColor')}}})`}
       note={l.color}
     >
       <AttrLine typeName="color3f[]" name="primvars:displayColor" value={typed(BALL, 'primvars:displayColor')} swatch={colorCss} {locale} />
     </WorkedLine>
-    <WorkedLine name={l.typeOf('axis')} value={`poteau = stage.GetPrimAtPath({{vert:"${POLE}"}})\n\naxe = poteau.GetAttribute({{orange:"axis"}})\n\naxe.GetTypeName() → {{lime:token}}\n\naxe.Set({{rose:${typed(POLE, 'axis')}}})`} note={l.token}>
+    <WorkedLine name={l.typeOf('axis')} value={`pole = stage.GetPrimAtPath({{vert:"${POLE}"}})\n\naxis = pole.GetAttribute({{orange:"axis"}})\n\naxis.GetTypeName() → {{lime:token}}\n\naxis.Set({{rose:${typed(POLE, 'axis')}}})`} note={l.token}>
       <AttrLine typeName="token" name="axis" value={typed(POLE, 'axis')} {locale} />
+      <XformSketch stage={full} {locale} mark={[POLE]} bounds={[-3, -3, 3, 3]} />
     </WorkedLine>
-    <WorkedLine name={l.wrong} value={`taille.Set({{rose:"gros"}})`} note={`${l.refused} \`${mismatch}\``}>
+    <WorkedLine name={l.wrong} value={`size.Set({{rose:"gros"}})`} note={`${l.refused} \`${mismatch}\``}>
       <UsdaSnippet text={exportPrimToString(crateOf(full))} mark=" size " />
     </WorkedLine>
   {:else}
-    <WorkedLine name={l.attrsOf('Crate', 'Cube')} value="caisse.GetAttributes()">
+    <WorkedLine name={l.attrsOf('Crate', 'Cube')} value="crate.GetAttributes()">
       <AttributeTable prim={crateOf(full)} {locale} showSource />
     </WorkedLine>
-    <WorkedLine name={l.attrsOf('Set', 'Xform')} value={`decor = stage.GetPrimAtPath({{vert:"${SET}"}})\n\ndecor.GetAttributes()`}>
+    <WorkedLine name={l.attrsOf('Set', 'Xform')} value={`set_prim = stage.GetPrimAtPath({{vert:"${SET}"}})\n\nset_prim.GetAttributes()`}>
       <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} showSource />
     </WorkedLine>
-    <WorkedLine name={l.notBrought} value={`decor.GetAttribute({{orange:"size"}}).IsValid() → False`}>
+    <WorkedLine name={l.notBrought} value={`set_prim.GetAttribute({{orange:"size"}}).IsValid() → False`}>
       <AttributeTable prim={full.getPrimAtPath(SET)!} {locale} names={['size']} />
     </WorkedLine>
   {/if}

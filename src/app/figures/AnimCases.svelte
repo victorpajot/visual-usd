@@ -90,7 +90,7 @@
 
 <div class="worked">
   {#if which === 'writeSamples'}
-    <WorkedLine name={l.three} value={`balle = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\ntranslation = balle.\u200bGetAttribute("${TRANSLATE}")\n\ntranslation.Set({{rose:(0, 2, 0)}}, ${TIMES[0]})\n\ntranslation.Set({{rose:${vecText([0, animUi.peak, 0])}}}, ${TIMES[1]})\n\ntranslation.Set({{rose:(0, 2, 0)}}, ${TIMES[2]})`} note={l.rises}>
+    <WorkedLine name={l.three} value={`ball = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\ntranslation = ball\u200b.GetAttribute(\u200b"${TRANSLATE}")\n\ntranslation.Set({{rose:(0, 2, 0)}}, ${TIMES[0]})\n\ntranslation.Set({{rose:${vecText([0, animUi.peak, 0])}}}, ${TIMES[1]})\n\ntranslation.Set({{rose:(0, 2, 0)}}, ${TIMES[2]})`} note={l.rises}>
       <div class="ctl"><span>{l.peak}</span><Stepper value={animUi.peak} min={3} max={6} label={l.peak} onchange={(y) => (animUi.peak = y)} /></div>
       <TimeCurve samples={heights} {locale} line={false} label={l.height} />
     </WorkedLine>
@@ -102,10 +102,10 @@
       {@render timeStepper()}
       <TimeCurve samples={heights} {locale} cursor={animUi.time} label={l.height} />
     </WorkedLine>
-    <WorkedLine name={l.held} value={`tenue = Usd.InterpolationTypeHeld\n\nstage.SetInterpolationType(tenue)\n\ntranslation.Get(${animUi.time}) → {{rose:${read(animUi.time, true)}}}`} note={l.heldNote}>
+    <WorkedLine name={l.held} value={`held = Usd.InterpolationTypeHeld\n\nstage.SetInterpolationType(held)\n\ntranslation.Get(${animUi.time}) → {{rose:${read(animUi.time, true)}}}`} note={l.heldNote}>
       <TimeCurve samples={heights} {locale} interpolation="held" cursor={animUi.time} label={l.height} />
     </WorkedLine>
-    <WorkedLine name={l.inWorld} value={`xform = UsdGeom.Xformable(balle)\n\nmonde = xform.\u200bComputeLocalToWorldTransform(${animUi.time})\n\nmonde.ExtractTranslation() → {{rose:${vecText(world)}}}`} note={l.follows}>
+    <WorkedLine name={l.inWorld} value={`xform = UsdGeom.Xformable(ball)\n\nworld = xform\u200b.ComputeLocalToWorldTransform(\u200b${animUi.time})\n\nworld.ExtractTranslation() → {{rose:${vecText(world)}}}`} note={l.follows}>
       {@render timeStepper()}
       <XformSketch stage={ranged} ghost={before} {locale} mark={[BALL, CRATE]} time={animUi.time} arrows={[{ from: [0, 0, 0], to: world }]} bounds={[-4.5, -1.5, 2.5, 7.5]} />
     </WorkedLine>
@@ -113,7 +113,7 @@
     <WorkedLine name={l.noTime} value={`translation.Get() → {{rose:${read()}}}`} note={l.defaultStays}>
       <UsdaSnippet text={exportPrimToString(ball)} mark={`${TRANSLATE} =`} wrap />
     </WorkedLine>
-    <WorkedLine name={l.noSample} value={`caisse = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\ncaisse.GetAttribute("size").Get(${animUi.time}) → {{rose:${pythonText('double', getAttribute(crate, 'size', animUi.time)!.value)}}}`} note={l.everywhere}>
+    <WorkedLine name={l.noSample} value={`crate = stage.GetPrimAtPath({{vert:"${CRATE}"}})\n\ncrate.GetAttribute("size").Get(${animUi.time}) → {{rose:${pythonText('double', getAttribute(crate, 'size', animUi.time)!.value)}}}`} note={l.everywhere}>
       <UsdaSnippet text={exportPrimToString(crate)} mark="size" wrap />
     </WorkedLine>
   {:else}

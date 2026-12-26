@@ -169,16 +169,16 @@
         <PathFigure path={prefix} {locale} mark="name" />
       </WorkedLine>
     {/each}
-    <WorkedLine name={l.attrPath} value={`path_attribut = path.AppendProperty({{orange:"${attribute}"}}) → {{vert:${attributePath}}}`} note={l.dot}>
+    <WorkedLine name={l.attrPath} value={`attribute_path = path.AppendProperty({{orange:"${attribute}"}}) → {{vert:${attributePath.replace(".", "\u200b.")}}}`} note={l.dot}>
       <PathFigure path={attributePath} {locale} labels />
     </WorkedLine>
-    <WorkedLine name={l.attrAt} value={`attribut = stage.GetAttributeAtPath(path_attribut)\n\nattribut.Get() → {{rose:${pythonText(attributeView.typeName, attributeView.value)}}}`}>
+    <WorkedLine name={l.attrAt} value={`attribute = stage.GetAttributeAtPath(attribute_path)\n\nattribute.Get() → {{rose:${pythonText(attributeView.typeName, attributeView.value)}}}`}>
       <AttributeTable {prim} {locale} names={[attribute]} showSource highlight={attribute} />
     </WorkedLine>
-    <WorkedLine name={l.backToPrim} value={`path_attribut.GetPrimPath() → {{vert:${path}}}`}>
+    <WorkedLine name={l.backToPrim} value={`attribute_path.GetPrimPath() → {{vert:${path}}}`}>
       <PathFigure path={attributePath} {locale} mark="prim" />
     </WorkedLine>
-    <WorkedLine name={l.namespace} value={`path.AppendProperty({{orange:"primvars:displayColor"}}) → {{vert:${appendProperty(path, 'primvars:displayColor')}}}`} note={l.nsNote}>
+    <WorkedLine name={l.namespace} value={`path.AppendProperty({{orange:"primvars:displayColor"}}) → {{vert:${appendProperty(path, 'primvars:displayColor').replace('.', '\u200b.')}}}`} note={l.nsNote}>
       <PathFigure path={appendProperty(path, 'primvars:displayColor')} {locale} labels />
     </WorkedLine>
   {:else if which === 'walkHierarchy'}
@@ -200,25 +200,25 @@
       <TreeFigure prims={bare.rootPrims} {locale} compact highlight={children.map((p) => p.path)} selected={path} />
     </WorkedLine>
     {#if parent}
-      <WorkedLine name={l.top} value={`decor = stage.GetPrimAtPath({{vert:"${SET}"}})\n\ndecor.GetParent().GetPath() → {{vert:/}}`} note={l.pseudoRoot}>
+      <WorkedLine name={l.top} value={`set_prim = stage.GetPrimAtPath({{vert:"${SET}"}})\n\nset_prim.GetParent().GetPath() → {{vert:/}}`} note={l.pseudoRoot}>
         <TreeFigure prims={bare.rootPrims} {locale} compact highlight={ROOT_PATH} />
       </WorkedLine>
     {/if}
   {:else}
-    <WorkedLine name={l.group} value={`groupe = stage.GetPrimAtPath({{vert:"${groupPath}"}})`}>
+    <WorkedLine name={l.group} value={`group = stage.GetPrimAtPath({{vert:"${groupPath}"}})`}>
       <TreeFigure prims={bare.rootPrims} {locale} showType highlight={groupPath} selected={path} onselect={pick} />
     </WorkedLine>
-    <WorkedLine name={l.range} value="for prim in Usd.PrimRange(groupe):" note={l.rangeNote}>
+    <WorkedLine name={l.range} value="for prim in Usd.PrimRange(group):" note={l.rangeNote}>
       <TreeFigure prims={bare.rootPrims} {locale} compact highlight={range.map((p) => p.path)} {numbers} />
     </WorkedLine>
-    <WorkedLine name={l.write} value={`visibilite = groupe.GetAttribute({{orange:"visibility"}})\n\nvisibilite.Set({{rose:"${pathsUi.visibility}"}})`} note={l.toggle}>
+    <WorkedLine name={l.write} value={`visibility = group.GetAttribute({{orange:"visibility"}})\n\nvisibility.Set({{rose:"${pathsUi.visibility}"}})`} note={l.toggle}>
       <AttributeTable prim={group} {locale} names={['visibility']} showSource editable={['visibility']} onset={(_, value) => (pathsUi.visibility = value === 'inherited' ? 'inherited' : 'invisible')} />
     </WorkedLine>
     <WorkedLine name={l.inFile} value={l.oneLine}>
       <UsdaSnippet text={exportPrimToString(group)} mark=" visibility " />
     </WorkedLine>
     {#if descendant}
-      <WorkedLine name={l.descAttr} value={`descendant = stage.GetPrimAtPath({{vert:"${descendant.path}"}})\n\nvisibilite = descendant.GetAttribute({{orange:"visibility"}})\n\nvisibilite.Get() → {{rose:${getAttribute(descendant, 'visibility')!.value}}}`} note={l.unchanged}>
+      <WorkedLine name={l.descAttr} value={`descendant = stage.GetPrimAtPath({{vert:"${descendant.path}"}})\n\nvisibility = descendant.GetAttribute({{orange:"visibility"}})\n\nvisibility.Get() → {{rose:${getAttribute(descendant, 'visibility')!.value}}}`} note={l.unchanged}>
         <AttributeTable prim={descendant} {locale} names={['visibility']} showSource />
       </WorkedLine>
       <WorkedLine
@@ -230,7 +230,7 @@
       </WorkedLine>
     {/if}
     {#if outside}
-      <WorkedLine name={l.outside} value={`autre = stage.GetPrimAtPath({{vert:"${outside.path}"}})\n\nimageable = UsdGeom.Imageable(autre)\n\nimageable.ComputeVisibility() → {{rose:${computeVisibility(hidden, outside)}}}`} note={l.outsideNote}>
+      <WorkedLine name={l.outside} value={`other = stage.GetPrimAtPath({{vert:"${outside.path}"}})\n\nimageable = UsdGeom.Imageable(other)\n\nimageable.ComputeVisibility() → {{rose:${computeVisibility(hidden, outside)}}}`} note={l.outsideNote}>
         <TreeFigure prims={hidden.rootPrims} {locale} compact highlight={outside.path} badges={marks.badges} dim={marks.dim} />
       </WorkedLine>
     {/if}
