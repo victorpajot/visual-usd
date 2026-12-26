@@ -1386,6 +1386,68 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'hydra',
+    texts: {
+      fr: {
+        term: 'Hydra',
+        what: "La partie d'OpenUSD qui relie une scène à un moteur de rendu. Elle lit le stage composé, suit ses changements, et donne à un render delegate ce qu'il faut dessiner : géométries, matrices, materials, lampes, caméra.",
+        prod: 'Le viewport de usdview passe par Hydra ; un rendu final lancé depuis un stage aussi.',
+      },
+      en: {
+        term: 'Hydra',
+        what: 'The part of OpenUSD that ties a scene to a renderer. It reads the composed stage, tracks its changes, and hands a render delegate what must be drawn: geometry, matrices, materials, lights, camera.',
+        prod: 'The usdview viewport goes through Hydra; so does a final render launched from a stage.',
+      },
+    },
+  },
+  {
+    id: 'renderDelegate',
+    texts: {
+      fr: {
+        term: 'render delegate',
+        what: "Un plugin qui branche un moteur de rendu sur Hydra. Hydra lui donne la scène, il calcule l'image. Changer de render delegate change de moteur de rendu sans changer le stage.",
+        prod: "Storm pour le viewport, le render delegate du moteur de production pour l'image finale.",
+      },
+      en: {
+        term: 'render delegate',
+        what: 'A plugin that plugs a renderer into Hydra. Hydra hands it the scene, it computes the image. Switching render delegates switches renderers without changing the stage.',
+        prod: 'Storm for the viewport, the render delegate of the production renderer for the final image.',
+      },
+    },
+  },
+  {
+    id: 'storm',
+    texts: {
+      fr: {
+        term: 'Storm',
+        what: 'Le render delegate livré avec OpenUSD : un moteur de rendu temps réel, par rastérisation. Son render context est `glslfx`.',
+        prod: 'Le viewport de usdview.',
+      },
+      en: {
+        term: 'Storm',
+        what: 'The render delegate shipped with OpenUSD: a real-time, rasterizing renderer. Its render context is `glslfx`.',
+        prod: 'The usdview viewport.',
+      },
+    },
+  },
+  {
+    id: 'renderContext',
+    color: 'rose',
+    api: 'material.ComputeSurfaceSource(renderContext)',
+    texts: {
+      fr: {
+        term: 'render context',
+        what: "Le nom sous lequel un moteur de rendu range ses sorties dans un material : `outputs:glslfx:surface` pour le render context `glslfx`. Sans nom, la sortie est universelle (`outputs:surface`) : tout moteur la lit quand il n'a pas la sienne.",
+        prod: 'Un même material porte un shader de viewport et le shader du moteur de production.',
+      },
+      en: {
+        term: 'render context',
+        what: 'The name under which a renderer stores its outputs in a material: `outputs:glslfx:surface` for the `glslfx` render context. With no name, the output is universal (`outputs:surface`): any renderer reads it when it has none of its own.',
+        prod: 'One material holds a viewport shader and the shader of the production renderer.',
+      },
+    },
+  },
+  {
     id: 'defaultPrim',
     color: 'or',
     api: 'stage.SetDefaultPrim(prim)',

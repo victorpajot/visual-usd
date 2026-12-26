@@ -143,6 +143,10 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "La sortie « surface » : sur un material, on y branche le shader qui décrit la surface ; sur un shader, c'est le résultat qu'il rend.",
     en: 'The "surface" output: on a material, the shader that describes the surface is connected to it; on a shader, it is the result it returns.',
   },
+  'outputs:*:surface': {
+    fr: "La sortie « surface » d'un render context : seul le moteur de rendu qui porte ce nom la lit, `glslfx` pour Storm. Les autres lisent la sortie universelle `outputs:surface`.",
+    en: 'The "surface" output of a render context: only the renderer that carries this name reads it, `glslfx` for Storm. The others read the universal output `outputs:surface`.',
+  },
   'outputs:volume': {
     fr: "La sortie « volume » du material : on y branche le shader qui décrit l'intérieur d'un volume. Sans connexion, pas de volume.",
     en: 'The "volume" output of the material: the shader that describes the inside of a volume is connected to it. With no connection, no volume.',
@@ -384,5 +388,7 @@ ATTRIBUTE_DOCS['xformOp:transform'] = {
 export function attributeDoc(name: string): Record<Locale, string> | undefined {
   if (ATTRIBUTE_DOCS[name]) return ATTRIBUTE_DOCS[name];
   const [prefix, , ...rest] = name.split(':');
-  return prefix === 'collection' ? ATTRIBUTE_DOCS[['collection', '*', ...rest].join(':')] : undefined;
+  if (prefix === 'collection') return ATTRIBUTE_DOCS[['collection', '*', ...rest].join(':')];
+  // La sortie d'un render context : `outputs:glslfx:surface` se lit comme `outputs:*:surface`.
+  return prefix === 'outputs' && rest.length === 1 ? ATTRIBUTE_DOCS[['outputs', '*', ...rest].join(':')] : undefined;
 }

@@ -54,7 +54,7 @@ export type Block =
   | { kind: 'tree'; stage: Stage; /** Le prim dont l'arbre part ; absent : le root. */ root?: string; showType?: boolean; showPath?: boolean; highlight?: string | string[]; dim?: string[]; ghost?: string[]; badges?: Record<string, { text: string; tone: 'role' | 'value' | 'quiet' }> }
   | { kind: 'rows'; rows: Row[]; title?: string }
   | { kind: 'layers'; layers: LayerRow[]; /** Ce que le stage retient, sous la pile. */ result?: string; title?: string }
-  | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number; purposes?: Purpose[] }
+  | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number; purposes?: Purpose[]; renderContext?: string }
   /**
    * Un Mesh vu de dessus (X vers la droite, Z vers le bas) : ses faces, colorées par les valeurs d'un primvar
    * ramenées aux coins (`colors`), les endroits où ces valeurs se posent (`where`), et des numéros.

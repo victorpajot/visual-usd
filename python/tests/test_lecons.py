@@ -271,6 +271,16 @@ def bindings_of(stage):
     return out
 
 
+def surfaces_of(stage):
+    """Le shader de surface de chaque material pour les render contexts universel, glslfx et ri : [path, [paths ou None]]."""
+    out = []
+    for prim in stage.Traverse():
+        if prim.IsA(UsdShade.Material):
+            sources = [UsdShade.Material(prim).ComputeSurfaceSource(context)[0] for context in ("", "glslfx", "ri")]
+            out.append([str(prim.GetPath()), [str(source.GetPath()) if source else None for source in sources]])
+    return out
+
+
 def render_of(stage):
     """Le rendu que le stage désigne : [path du RenderSettings, path de sa caméra ou None, paths de ses images]."""
     settings = UsdRender.Settings.GetStageRenderSettings(stage)
@@ -282,6 +292,7 @@ def render_of(stage):
 
 def check_instances(stage, ref, context=None):
     assert render_of(stage) == ref["render"], context
+    assert surfaces_of(stage) == ref["surfaces"], context
     assert relationships_of(stage) == ref["relationships"], context
     assert connections_of(stage) == ref["connections"], context
     assert bindings_of(stage) == ref["bindings"], context

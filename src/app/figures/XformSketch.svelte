@@ -26,6 +26,7 @@
     time,
     interpolation,
     purposes,
+    renderContext,
   }: {
     stage: Stage;
     locale: Locale;
@@ -42,14 +43,16 @@
     interpolation?: Interpolation;
     /** Les purposes dessinés ; sans eux, ceux d'un moteur de rendu (default et render). */
     purposes?: Purpose[];
+    /** Le render context que le dessin lit sur chaque material ; sans lui, la sortie universelle. */
+    renderContext?: string;
   } = $props();
 
   const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const points = (list: [number, number][]) => list.map(([x, y]) => `${x},${-y}`).join(' ');
-  const shapes = $derived(drawables(stage, time, interpolation, purposes).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.some((m) => d.path === m || d.path.startsWith(`${m}#`)) })));
+  const shapes = $derived(drawables(stage, time, interpolation, purposes, renderContext).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.some((m) => d.path === m || d.path.startsWith(`${m}#`)) })));
   const before = $derived(
     ghost
-      ? drawables(ghost, undefined, undefined, purposes)
+      ? drawables(ghost, undefined, undefined, purposes, renderContext)
           .map((d) => ({ path: d.path, points: points(outline(d)) }))
           .filter((g) => shapes.find((s) => s.path === g.path)?.points !== g.points)
       : [],

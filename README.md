@@ -43,7 +43,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `instancing.ts` : les instances (`instanceable`), leurs prototypes et leurs instance proxies ; `compose.ts` ignore les opinions locales écrites sous une instance.
   - `relationships.ts` : les relationships (`rel`), leurs cibles ; `pointInstancer.ts` : le nombre de copies d'un PointInstancer, leurs matrices, leur masque.
   - `collections.ts` : les collections (`CollectionAPI`), `includes`, `excludes`, `expansionRule`, la requête d'appartenance et les membres.
-  - `shade.ts` : les materials et leurs shaders (`UsdShade`), les connexions entre attributs, le binding d'un prim et le material que ses ancêtres lui donnent.
+  - `shade.ts` : les materials et leurs shaders (`UsdShade`), les connexions entre attributs, le binding d'un prim et le material que ses ancêtres lui donnent, la sortie surface que lit un render context (`glslfx` pour Storm).
   - `lights.ts` : les lampes (`UsdLux`), `LightAPI` et ses réglages, le light linking (la collection `lightLink` de chaque lampe).
   - `render.ts` : les réglages du rendu (`UsdRender`), le RenderSettings que le layer désigne, ses images (RenderProduct) et leurs AOV (RenderVar).
   - `usda.ts` : lecture et écriture du format texte `.usda`.
@@ -109,6 +109,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 23. Matériaux et bindings | Dans `shot.usda`, le Scope `Looks` sous `Set` : le Material `Wood`, son Shader `Surface` (`UsdPreviewSurface`, `inputs:diffuseColor`, `inputs:roughness`), la connexion de `outputs:surface`, et le binding de `Crate` |
 | 24. Lampes et light linking | Dans `shot.usda`, sous le Scope `Lights` : la DistantLight `Key` (rotation, `inputs:intensity`) et la SphereLight `Fill` (position, `inputs:color`, `inputs:intensity`, `inputs:exposure`), dont le light linking exclut `Ground` |
 | 25. Render settings, AOV et LPE | Dans `shot.usda`, la caméra `/Set/Camera`, et sous `/Render` : le RenderSettings `Settings` (résolution, `camera`, `products`), le RenderProduct `Beauty` (`productName`, `orderedVars`), les RenderVar `color` et `diffuse` (une LPE), et la métadonnée `renderSettingsPrimPath` du layer |
+| 26. Hydra et les render delegates | Dans `shot.usda`, sous le material `Wood` : le Shader `Viewport` (un second `UsdPreviewSurface`, d'une autre couleur) et la sortie `outputs:glslfx:surface` branchée sur lui, que Storm seul lit |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

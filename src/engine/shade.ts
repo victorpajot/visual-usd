@@ -52,13 +52,27 @@ export function getShaderId(prim: Prim): string | undefined {
   return (getAttribute(prim, 'info:id')?.value as string | null) ?? undefined;
 }
 
-/**
- * Comme `material.ComputeSurfaceSource()` : le shader branché sur `outputs:surface` du material, et le nom
- * de la sortie du shader. La connexion est suivie tant qu'elle mène à la sortie d'un autre réseau.
- */
-export function computeSurfaceSource(stage: Stage, material: Prim): { shader: Prim; output: string } | undefined {
+/** Le render context universel : la sortie `outputs:surface`, que tout moteur de rendu peut lire. */
+export const UNIVERSAL_RENDER_CONTEXT = '';
+
+/** Comme `material.GetSurfaceOutput(renderContext).GetFullName()` : `outputs:surface`, ou `outputs:glslfx:surface`. */
+export function surfaceOutputName(renderContext = UNIVERSAL_RENDER_CONTEXT): string {
+  return renderContext ? `${OUTPUTS}${renderContext}:surface` : `${OUTPUTS}surface`;
+}
+
+/** Les render contexts pour lesquels le material écrit une sortie surface, l'universel compris (`''`). */
+export function surfaceRenderContexts(material: Prim): string[] {
+  return material.attributes
+    .map((a) => a.name)
+    .filter((name) => name.startsWith(OUTPUTS) && (name === `${OUTPUTS}surface` || name.endsWith(':surface')))
+    .map((name) => name.slice(OUTPUTS.length, -'surface'.length).replace(/:$/, ''))
+    .sort();
+}
+
+/** Le shader au bout de la connexion d'une sortie du material ; la connexion est suivie de réseau en réseau. */
+function followOutput(stage: Stage, material: Prim, output: string): { shader: Prim; output: string } | undefined {
   let prim: Prim | undefined = material;
-  let name = `${OUTPUTS}surface`;
+  let name = output;
   for (let hops = 0; prim && hops < 16; hops++) {
     const source: string | undefined = getConnections(prim, name)[0];
     if (!source) return undefined;
@@ -67,6 +81,16 @@ export function computeSurfaceSource(stage: Stage, material: Prim): { shader: Pr
     if (prim?.typeName === 'Shader') return { shader: prim, output: name.startsWith(OUTPUTS) ? name.slice(OUTPUTS.length) : name };
   }
   return undefined;
+}
+
+/**
+ * Comme `material.ComputeSurfaceSource(renderContext)` : le shader branché sur la sortie surface du render
+ * context demandé (`outputs:glslfx:surface` pour `glslfx`), et le nom de la sortie du shader. Quand cette
+ * sortie manque ou ne mène à aucun shader, la sortie universelle `outputs:surface` répond.
+ */
+export function computeSurfaceSource(stage: Stage, material: Prim, renderContext = UNIVERSAL_RENDER_CONTEXT): { shader: Prim; output: string } | undefined {
+  const own = renderContext ? followOutput(stage, material, surfaceOutputName(renderContext)) : undefined;
+  return own ?? followOutput(stage, material, surfaceOutputName());
 }
 
 /** Comme `UsdShade.MaterialBindingAPI(prim).GetDirectBinding().GetMaterialPath()` : la cible écrite sur ce prim. */
@@ -112,13 +136,13 @@ export function computeBoundMaterial(stage: Stage, prim: Prim): { material?: str
 }
 
 /**
- * La couleur que le material d'un prim donne à sa surface : l'input `diffuseColor` du shader branché sur
- * `outputs:surface`, quand ce shader est un `UsdPreviewSurface`. `undefined` sans material ou sans cet input.
+ * La couleur que le material d'un prim donne à sa surface : l'input `diffuseColor` du shader que lit le
+ * render context demandé, quand ce shader est un `UsdPreviewSurface`. `undefined` sans material ou sans cet input.
  */
-export function boundDiffuseColor(stage: Stage, prim: Prim): [number, number, number] | undefined {
+export function boundDiffuseColor(stage: Stage, prim: Prim, renderContext = UNIVERSAL_RENDER_CONTEXT): [number, number, number] | undefined {
   const bound = computeBoundMaterial(stage, prim)?.material;
   const material = bound ? stage.getPrimAtPath(bound) : undefined;
-  const shader = material && computeSurfaceSource(stage, material)?.shader;
+  const shader = material && computeSurfaceSource(stage, material, renderContext)?.shader;
   if (!shader || getShaderId(shader) !== PREVIEW_SURFACE) return undefined;
   const color = getAttribute(shader, `${INPUTS}diffuseColor`)?.value;
   return Array.isArray(color) && color.length === 3 && color.every((c) => typeof c === 'number') ? (color as [number, number, number]) : undefined;
