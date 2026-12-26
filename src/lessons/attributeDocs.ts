@@ -19,6 +19,66 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "La couleur de la surface, un réglage du shader `UsdPreviewSurface`. La vue 3D de ce site peint la géométrie de cette couleur.",
     en: 'The colour of the surface, a setting of the `UsdPreviewSurface` shader. The 3D view of this site paints the geometry with this colour.',
   },
+  aspectRatioConformPolicy: {
+    fr: "Que faire quand le rapport largeur sur hauteur de l'image n'est pas celui de l'ouverture de la caméra : agrandir l'ouverture (`expandAperture`), la rogner (`cropAperture`), ou ajuster une de ses dimensions ou les pixels.",
+    en: 'What to do when the width to height ratio of the image is not the one of the camera aperture: expand the aperture (`expandAperture`), crop it (`cropAperture`), or adjust one of its dimensions or the pixels.',
+  },
+  dataType: {
+    fr: "Le type des valeurs de cet AOV, nommé comme un type de valeur USD : `color3f` pour une couleur, `float` pour un nombre par pixel.",
+    en: 'The type of the values of this AOV, named like a USD value type: `color3f` for a colour, `float` for one number per pixel.',
+  },
+  dataWindowNDC: {
+    fr: "La région de l'image que le moteur de rendu calcule : xmin, ymin, xmax, ymax, où 0 et 1 sont les bords de l'ouverture. `(0, 0, 1, 1)` : toute l'image.",
+    en: 'The region of the image that the renderer computes: xmin, ymin, xmax, ymax, where 0 and 1 are the edges of the aperture. `(0, 0, 1, 1)`: the whole image.',
+  },
+  disableDepthOfField: {
+    fr: 'Vrai : le rendu se fait sans profondeur de champ, quel que soit le réglage de la caméra.',
+    en: 'True: the render is done with no depth of field, whatever the camera says.',
+  },
+  disableMotionBlur: {
+    fr: "Vrai : le rendu se fait sans flou de mouvement. L'obturateur de la caméra ne prend qu'un échantillon, au time code courant.",
+    en: 'True: the render is done with no motion blur. The camera shutter takes a single sample, at the current time code.',
+  },
+  includedPurposes: {
+    fr: "Les purposes que ce rendu dessine. Seuls les prims dont le purpose est dans la liste sont rendus : `default` et `render` par défaut.",
+    en: 'The purposes that this render draws. Only prims whose purpose is in the list are rendered: `default` and `render` by default.',
+  },
+  instantaneousShutter: {
+    fr: 'Ancien nom de `disableMotionBlur`, gardé pour les vieux fichiers. Utiliser `disableMotionBlur`.',
+    en: 'Former name of `disableMotionBlur`, kept for old files. Use `disableMotionBlur`.',
+  },
+  materialBindingPurposes: {
+    fr: "Les purposes de binding que ce rendu suit, dans l'ordre : un material relié pour `full` passe avant le binding ordinaire, noté par la chaîne vide.",
+    en: 'The binding purposes that this render follows, in order: a material bound for `full` comes before the ordinary binding, noted by the empty string.',
+  },
+  pixelAspectRatio: {
+    fr: "Le rapport largeur sur hauteur d'un pixel de l'image. 1 : des pixels carrés.",
+    en: 'The width to height ratio of one pixel of the image. 1: square pixels.',
+  },
+  productName: {
+    fr: "Le nom de l'image à écrire. Le moteur de rendu et les outils du pipeline s'en servent, par exemple comme nom de fichier.",
+    en: 'The name of the image to write. The renderer and the pipeline tools use it, for instance as the file name.',
+  },
+  productType: {
+    fr: "Le genre d'image à produire : `raster`, une image ordinaire, ou `deepRaster`, une image deep.",
+    en: 'The kind of image to produce: `raster`, an ordinary image, or `deepRaster`, a deep image.',
+  },
+  renderingColorSpace: {
+    fr: "L'espace colorimétrique dans lequel le moteur de rendu calcule. Sans valeur, le moteur de rendu prend le sien.",
+    en: 'The colour space in which the renderer computes. With no value, the renderer uses its own.',
+  },
+  resolution: {
+    fr: "La résolution de l'image, en pixels : largeur, puis hauteur.",
+    en: 'The resolution of the image, in pixels: width, then height.',
+  },
+  sourceName: {
+    fr: "Ce que le moteur de rendu doit calculer pour cet AOV. `sourceType` dit comment lire ce nom : un nom que le moteur connaît, un primvar, ou une LPE.",
+    en: 'What the renderer has to compute for this AOV. `sourceType` tells how to read this name: a name the renderer knows, a primvar, or an LPE.',
+  },
+  sourceType: {
+    fr: "Comment lire `sourceName` : `raw`, un nom passé tel quel au moteur de rendu ; `primvar`, le nom d'un primvar ; `lpe`, une light path expression ; `intrinsic`, réservé à de futurs AOV communs à tous les moteurs.",
+    en: 'How to read `sourceName`: `raw`, a name passed as is to the renderer; `primvar`, the name of a primvar; `lpe`, a light path expression; `intrinsic`, reserved for future AOVs common to all renderers.',
+  },
   'inputs:angle': {
     fr: "Le diamètre angulaire d'une DistantLight, en degrés. Plus il est grand, moins ses rayons sont parallèles : les ombres sont plus douces. La vue 3D de ce site ne le montre pas.",
     en: 'The angular diameter of a DistantLight, in degrees. The larger it is, the less parallel its rays: shadows get softer. The 3D view of this site does not show it.',

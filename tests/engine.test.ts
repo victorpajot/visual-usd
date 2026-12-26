@@ -165,7 +165,7 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer'), schemaAttributes('Material'), schemaAttributes('Shader'), schemaAttributes('DistantLight'), schemaAttributes('SphereLight')].flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer'), schemaAttributes('Material'), schemaAttributes('Shader'), schemaAttributes('DistantLight'), schemaAttributes('SphereLight'), schemaAttributes('RenderSettings'), schemaAttributes('RenderProduct'), schemaAttributes('RenderVar')].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
     // Les attributs des collections d'une lampe portent le nom de la collection : `attributeDoc` les retrouve.
     expect(attributeDoc(name)?.fr, name).toBeTruthy();

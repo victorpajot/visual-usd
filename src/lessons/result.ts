@@ -5,6 +5,7 @@ import { exportToString } from '../engine/usda';
 import { primStackLayers } from '../engine/compose';
 import { getPrototypes } from '../engine/instancing';
 import { computeIncludedPaths, computeMembershipQuery, getAllCollections, getCollectionPath } from '../engine/collections';
+import { getCamera, getProducts, getStageRenderSettings } from '../engine/render';
 import { getRelationships } from '../engine/relationships';
 import { computeBoundMaterial } from '../engine/shade';
 import type { Value } from '../engine/values';
@@ -16,6 +17,12 @@ import { defaultValues, type LessonModule, type LessonResult, type ParamValues }
  * Les time codes où la CI compare les valeurs animées : de un time code avant le premier time sample du
  * stage à un après le dernier, par demi-pas. Liste vide pour un stage sans time sample.
  */
+/** Comme `UsdRender.Settings.GetStageRenderSettings(stage)`, puis ses relationships `camera` et `products`. */
+function renderOf(stage: Stage): LessonResult['render'] {
+  const settings = getStageRenderSettings(stage);
+  return settings ? [settings.path, getCamera(settings) ?? null, getProducts(settings)] : null;
+}
+
 export function probeTimes(stage: Stage): number[] {
   const times = stage.traverse().flatMap((p) => getAttributes(p).flatMap((a) => a.timeSamples.map(([time]) => time)));
   if (!times.length) return [];
@@ -80,6 +87,8 @@ export function stageResult(stage: Stage): LessonResult {
       const bound = computeBoundMaterial(stage, p);
       return bound ? [[p.path, bound.material ?? null, bound.binding]] : [];
     }),
+    // Le rendu que le stage désigne : [path du RenderSettings, path de sa caméra ou null, paths de ses images] ; null sans RenderSettings désigné.
+    render: renderOf(stage),
     // Les collections : [path de la collection, paths des prims qu'elle contient].
     collections: stage.traverse().flatMap((p) => getAllCollections(p).map((name): [string, string[]] => [getCollectionPath(p, name), computeIncludedPaths(stage, computeMembershipQuery(p, name))])),
     // Les instances de chaque prototype, et ce que le stage lit sur chaque instance proxy.

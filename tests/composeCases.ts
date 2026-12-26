@@ -98,4 +98,16 @@ export const COMPOSE_CASES: { name: string; files: Record<string, string>; /** L
       'shot.usda': '#usda 1.0\n\ndef Xform "World"\n{\n    def Sphere "A"\n    {\n    }\n\n    def Xform "B"\n    {\n        def Cube "Leaf"\n        {\n        }\n\n        def Cube "Other"\n        {\n        }\n    }\n\n    def "Lights"\n    {\n        def DistantLight "Sun"\n        {\n        }\n\n        def SphereLight "Lamp"\n        {\n            uniform bool collection:lightLink:includeRoot = 0\n            prepend rel collection:lightLink:includes = </World/A>\n            prepend rel collection:shadowLink:excludes = </World/B>\n            prepend rel collection:shadowLink:includes = </World/B/Leaf>\n        }\n\n        def SphereLight "Rim"\n        {\n            prepend rel collection:lightLink:excludes = </World>\n            float inputs:exposure = 2\n            float inputs:intensity = 3\n        }\n    }\n}\n\n',
     },
   },
+  {
+    name: 'render : deux RenderSettings, celui que le layer désigne, des cibles sans prim',
+    files: {
+      'shot.usda': '#usda 1.0\n(\n    renderSettingsPrimPath = "/Render/Half"\n)\n\ndef Camera "Cam"\n{\n}\n\ndef "Render"\n{\n    def RenderSettings "Half"\n    {\n        rel camera = </Cam>\n        rel products = [\n            </Render/Rgb>,\n            </Render/Missing>,\n        ]\n        uniform int2 resolution = (640, 360)\n    }\n\n    def RenderProduct "Rgb"\n    {\n        rel orderedVars = [\n            </Render/color>,\n            </Render/Nope>,\n        ]\n        token productName = "rgb.exr"\n    }\n\n    def RenderVar "color"\n    {\n        uniform token dataType = "float"\n        uniform string sourceName = "wetness"\n        uniform token sourceType = "primvar"\n    }\n\n    def RenderSettings "Full"\n    {\n    }\n}\n\n',
+    },
+  },
+  {
+    name: 'render : renderSettingsPrimPath nomme un prim qui n\'est pas un RenderSettings',
+    files: {
+      'shot.usda': '#usda 1.0\n(\n    renderSettingsPrimPath = "/Cam"\n)\n\ndef Camera "Cam"\n{\n}\n\ndef "Render"\n{\n    def RenderSettings "Half"\n    {\n        rel camera = </Cam>\n        rel products = [\n            </Render/Rgb>,\n            </Render/Missing>,\n        ]\n        uniform int2 resolution = (640, 360)\n    }\n\n    def RenderProduct "Rgb"\n    {\n        rel orderedVars = [\n            </Render/color>,\n            </Render/Nope>,\n        ]\n        token productName = "rgb.exr"\n    }\n\n    def RenderVar "color"\n    {\n        uniform token dataType = "float"\n        uniform string sourceName = "wetness"\n        uniform token sourceType = "primvar"\n    }\n\n    def RenderSettings "Full"\n    {\n    }\n}\n\n',
+    },
+  },
 ];

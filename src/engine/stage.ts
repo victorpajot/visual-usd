@@ -179,6 +179,11 @@ export class Stage {
    */
   defaultPrimName = '';
   /**
+   * Le path du prim RenderSettings à rendre, tel que le fichier l'écrit (`renderSettingsPrimPath`) ; chaîne
+   * vide s'il n'y en a pas. C'est une métadonnée du layer.
+   */
+  renderSettingsPrimPath = '';
+  /**
    * La plage du plan et sa cadence, telles que le fichier les écrit parmi les métadonnées du layer
    * (`startTimeCode = 1`) ; `undefined` pour une métadonnée absente.
    */

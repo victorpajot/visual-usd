@@ -56,7 +56,7 @@
 </script>
 
 {#snippet chip(c: SchemaClass)}
-  <span class={['klass', { concrete: c.concrete, lit: lit.has(c.name), later: c.later, asked: asked === c.name }]}><span class="mod">{c.module}.</span>{c.name}</span>
+  <span class={['klass', { concrete: c.concrete, lit: lit.has(c.name), later: c.later, asked: asked === c.name }]}><span class="mod">{c.module}.</span>{c.python ?? c.name}</span>
 {/snippet}
 
 <div class="schemas">

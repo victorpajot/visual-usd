@@ -8,6 +8,7 @@
   import { computeIncludedPaths, computeMembershipQuery, getAllCollections } from '../engine/collections';
   import { computeBoundMaterial, getDirectBinding } from '../engine/shade';
   import { getLights, illuminates, isLight } from '../engine/lights';
+  import { getCamera, getProducts, getStageRenderSettings, productVars } from '../engine/render';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
   import type { Purpose } from '../engine/hierarchy';
   import { formatValue, type Interpolation, type Value } from '../engine/values';
@@ -228,6 +229,9 @@
   const materials = $derived(lesson.showMaterials ? stage.traverse().filter((p) => p.typeName === 'Material').map((p) => p.path) : []);
   /** Un material ou un prim rangé sous lui : on ne lui donne pas de binding. */
   const inMaterial = (path: string) => materials.some((material) => path === material || path.startsWith(material + '/'));
+
+  // Le rendu que le stage désigne : le RenderSettings de `renderSettingsPrimPath`.
+  const renderSettings = $derived(lesson.showRender ? getStageRenderSettings(stage) : undefined);
 
   // Les lampes dans l'arbre : chaque géométrie porte le nom des lampes qui l'éclairent.
   const lights = $derived(lesson.showLights ? getLights(stage) : []);
@@ -486,6 +490,42 @@
             <p class="call"><code>ComputeBoundMaterial() → {computeBoundMaterial(stage, selectedPrim)?.material ?? 'None'}</code></p>
           {:else}
             <p class="pick">{t('pickPrimBinding')}</p>
+          {/if}
+        </div>
+      {/if}
+      {#if lesson.showRender}
+        <!-- Ce que le stage demande de rendre : le RenderSettings que le layer désigne, sa caméra, ses images et leurs AOV. -->
+        <div class="pane">
+          <h4>{t('renderAsk')}</h4>
+          {#if renderSettings}
+            <ul class="rels">
+              <li>
+                <span class="rel">renderSettingsPrimPath</span>
+                <button class="loadable" onclick={() => (selected = renderSettings.path)}>{renderSettings.path}</button>
+                <span class="rel">resolution <b>{formatValue('int2', getAttribute(renderSettings, 'resolution')?.value ?? [])}</b></span>
+              </li>
+              {#if getCamera(renderSettings)}
+                <li>
+                  <span class="rel">rel <b>camera</b></span>
+                  <button class="loadable" onclick={() => (selected = getCamera(renderSettings))}>{getCamera(renderSettings)}</button>
+                </li>
+              {/if}
+              {#each getProducts(renderSettings).map((path) => ({ path, product: stage.getPrimAtPath(path) })) as { path, product } (path)}
+                <li>
+                  <span class="rel">rel <b>products</b></span>
+                  <button class="loadable" onclick={() => (selected = path)}>{path}</button>
+                  {#if product}
+                    <span class="rel">productName <b>{getAttribute(product, 'productName')?.value}</b></span>
+                    {#each productVars(stage, product) as aov (aov.path)}
+                      <button class="loadable" onclick={() => (selected = aov.path)}>{aov.path}</button>
+                      <span class="rel">{aov.sourceType} · <b>{aov.sourceName}</b> · {aov.dataType}</span>
+                    {/each}
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="pick">{t('noRenderSettings')}</p>
           {/if}
         </div>
       {/if}

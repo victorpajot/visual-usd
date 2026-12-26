@@ -79,6 +79,8 @@ export interface LessonResult {
   relationships: [string, string[]][];
   /** Les connexions écrites : le path de l'attribut, et les paths des attributs auxquels il est branché. */
   connections: [string, string[]][];
+  /** Le rendu que le stage désigne : le path du RenderSettings, celui de sa caméra (ou null), ceux de ses images ; null s'il n'en désigne aucun. */
+  render: [string, string | null, string[]] | null;
   /** Les bindings : le path du prim, celui de son material (ou null), celui de la relationship retenue. */
   bindings: [string, string | null, string][];
   /** Les collections : le path de chacune, et les paths des prims qu'elle contient. */
@@ -228,6 +230,11 @@ export interface LessonModule {
    * l'éclairent (leur collection `lightLink`), et `ExcludePath` se fait sur le prim choisi.
    */
   showLights?: boolean;
+  /**
+   * La leçon montre les réglages du rendu : dans le Rendu, un volet suit le RenderSettings que le stage
+   * désigne, sa caméra, ses images et leurs AOV.
+   */
+  showRender?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**
