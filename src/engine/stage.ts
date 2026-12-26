@@ -36,6 +36,11 @@ export interface Attribute {
    */
   timeSamples?: [number, string][];
   /**
+   * Les connexions de l'attribut, telles qu'écrites (`token outputs:surface.connect = </Set/Looks/Wood/Surface.outputs:surface>`) :
+   * le path de chaque attribut auquel celui-ci est branché. Absentes pour un attribut sans connexion.
+   */
+  connections?: string[];
+  /**
    * Sur un stage composé : les specs de cet attribut, du layer le plus fort au plus faible, comme
    * `attr.GetPropertyStack()`. La valeur et les time samples ci-dessus sont ceux que le stage retient.
    */

@@ -6,6 +6,7 @@ import { primStackLayers } from '../engine/compose';
 import { getPrototypes } from '../engine/instancing';
 import { computeIncludedPaths, computeMembershipQuery, getAllCollections, getCollectionPath } from '../engine/collections';
 import { getRelationships } from '../engine/relationships';
+import { computeBoundMaterial } from '../engine/shade';
 import type { Value } from '../engine/values';
 import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
@@ -34,9 +35,10 @@ export function stageResult(stage: Stage): LessonResult {
     prims: stage.traverse().map((p) => [p.path, p.typeName]),
     defaultPrim: stage.getDefaultPrim()?.path ?? '',
     authored: stage.traverse().flatMap((p) =>
+      // Comme `prim.GetAuthoredAttributes()` : tout attribut qu'un layer écrit, même sans valeur (une sortie de shader, une connexion).
       getAttributes(p)
-        .filter((a) => a.authored)
-        .map((a): [string, string, Value] => [`${p.path}.${a.name}`, a.typeName, a.value!]),
+        .filter((a) => a.authored || p.attributes.some((written) => written.name === a.name))
+        .map((a): [string, string, Value | null] => [`${p.path}.${a.name}`, a.typeName, a.value]),
     ),
     xforms: stage.traverse().some((p) => getXformOps(p).length) ? stage.traverse().map((p) => [p.path, getLocalTransformation(p), computeLocalToWorldTransform(stage, p)]) : [],
     timeRange: [stage.getStartTimeCode(), stage.getEndTimeCode(), stage.getTimeCodesPerSecond(), stage.getFramesPerSecond(), stage.hasAuthoredTimeCodeRange()],
@@ -58,7 +60,7 @@ export function stageResult(stage: Stage): LessonResult {
       ? stage.traverse().flatMap((p): [string, string[]][] => [
           [p.path, primStackLayers(p)],
           ...getAttributes(p)
-            .filter((a) => a.authored)
+            .filter((a) => a.authored || p.attributes.some((written) => written.name === a.name))
             .map((a): [string, string[]] => [`${p.path}.${a.name}`, a.stack ?? []]),
         ])
       : [],
@@ -68,6 +70,16 @@ export function stageResult(stage: Stage): LessonResult {
       .map((p) => [p.path, p.arcs!.map((a): [string, string, string] => [a.arc, a.layer, a.path])]),
     // Les relationships écrites : [path de la relationship, cibles].
     relationships: stage.traverse().flatMap((p) => getRelationships(p).map((rel): [string, string[]] => [`${p.path}.${rel.name}`, rel.targets])),
+    // Les connexions écrites : [path de l'attribut, paths des attributs auxquels il est branché], triées par path.
+    connections: stage
+      .traverse()
+      .flatMap((p) => p.attributes.filter((a) => a.connections?.length).map((a): [string, string[]] => [`${p.path}.${a.name}`, a.connections!]))
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1)),
+    // Les bindings : [path du prim, path de son material ou null, path de la relationship retenue].
+    bindings: stage.traverse().flatMap((p): [string, string | null, string][] => {
+      const bound = computeBoundMaterial(stage, p);
+      return bound ? [[p.path, bound.material ?? null, bound.binding]] : [];
+    }),
     // Les collections : [path de la collection, paths des prims qu'elle contient].
     collections: stage.traverse().flatMap((p) => getAllCollections(p).map((name): [string, string[]] => [getCollectionPath(p, name), computeIncludedPaths(stage, computeMembershipQuery(p, name))])),
     // Les instances de chaque prototype, et ce que le stage lit sur chaque instance proxy.

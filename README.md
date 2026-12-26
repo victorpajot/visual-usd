@@ -43,6 +43,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `instancing.ts` : les instances (`instanceable`), leurs prototypes et leurs instance proxies ; `compose.ts` ignore les opinions locales écrites sous une instance.
   - `relationships.ts` : les relationships (`rel`), leurs cibles ; `pointInstancer.ts` : le nombre de copies d'un PointInstancer, leurs matrices, leur masque.
   - `collections.ts` : les collections (`CollectionAPI`), `includes`, `excludes`, `expansionRule`, la requête d'appartenance et les membres.
+  - `shade.ts` : les materials et leurs shaders (`UsdShade`), les connexions entre attributs, le binding d'un prim et le material que ses ancêtres lui donnent.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -103,6 +104,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 20. Instances | Dans `shot.usda`, `instanceable = true` sur `Barrel1`, `Barrel2` et `Barrel3` : deux prototypes, et le `over "Body"` vert de `Barrel2` n'est plus lu |
 | 21. PointInstancer | Dans `shot.usda`, le PointInstancer `Rocks` sous `Set` : deux prototypes sous `Rocks/Prototypes` (`Pebble`, `Block`), la relationship `prototypes`, cinq copies (`protoIndices`, `positions`, `scales`), dont une cachée par `invisibleIds` |
 | 22. Collections | Dans `shot.usda`, la collection `hero` sur `Set` (`CollectionAPI:hero`) : `Props` dans `includes`, `Sign` dans `excludes`, `expansionRule` écrit à `expandPrims` |
+| 23. Matériaux et bindings | Dans `shot.usda`, le Scope `Looks` sous `Set` : le Material `Wood`, son Shader `Surface` (`UsdPreviewSurface`, `inputs:diffuseColor`, `inputs:roughness`), la connexion de `outputs:surface`, et le binding de `Crate` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

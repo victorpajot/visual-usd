@@ -151,7 +151,31 @@ export const SCHEMA_CLASSES: SchemaClass[] = [
   later('BoundableLightBase', 'UsdLux', 'Boundable', false),
   later('SphereLight', 'UsdLux', 'BoundableLightBase', true),
   later('NodeGraph', 'UsdShade', 'Typed', true),
-  later('Material', 'UsdShade', 'NodeGraph', true),
+  {
+    // Material : un réseau de shaders ; ses sorties disent ce qui décrit la surface, le relief, le volume.
+    name: 'Material',
+    module: 'UsdShade',
+    parent: 'NodeGraph',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'outputs:displacement', typeName: 'token' },
+      { name: 'outputs:surface', typeName: 'token' },
+      { name: 'outputs:volume', typeName: 'token' },
+    ],
+  },
+  {
+    // Shader : un nœud du réseau ; `info:id` dit lequel, ses `inputs:` portent ses réglages.
+    name: 'Shader',
+    module: 'UsdShade',
+    parent: 'Typed',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'info:id', typeName: 'token', uniform: true },
+      { name: 'info:implementationSource', typeName: 'token', fallback: 'id', allowedTokens: ['id', 'sourceAsset', 'sourceCode'], uniform: true },
+    ],
+  },
 ];
 
 const BY_NAME = new Map(SCHEMA_CLASSES.map((c) => [c.name, c]));
@@ -241,9 +265,15 @@ export function isA(prim: Prim, className: string): boolean {
   return schemaAncestors(prim.typeName).includes(className);
 }
 
-/** Comme `prim.GetAppliedSchemas()` : les API schemas posés sur le prim, dans l'ordre du fichier. */
+/**
+ * Les API schemas qu'un type porte d'office, sans que le fichier les écrive : un Shader reçoit `NodeDefAPI`,
+ * qui lui apporte `info:id`.
+ */
+const BUILTIN_API_SCHEMAS: Record<string, string[]> = { Shader: ['NodeDefAPI'] };
+
+/** Comme `prim.GetAppliedSchemas()` : les API schemas que son type porte d'office, puis ceux posés sur le prim, dans l'ordre du fichier. */
 export function getAppliedSchemas(prim: Prim): string[] {
-  return [...prim.apiSchemas];
+  return [...(BUILTIN_API_SCHEMAS[prim.typeName] ?? []), ...prim.apiSchemas];
 }
 
 /** Comme `prim.HasAPI(UsdGeom.VisibilityAPI)`. */

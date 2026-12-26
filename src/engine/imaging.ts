@@ -3,6 +3,7 @@
  * et sa couleur, lues dans ses attributs (valeur écrite ou fallback du schéma).
  * Ce n'est pas Hydra : seulement de quoi situer les prims dans la vue 3D des leçons.
  */
+import { boundDiffuseColor } from './shade';
 import { getAttribute, type TimeCode } from './attributes';
 import type { Interpolation } from './values';
 import { computePurpose, type Purpose } from './hierarchy';
@@ -21,7 +22,7 @@ export interface Drawable {
   axis: 'X' | 'Y' | 'Z';
   /** La matrice du prim dans le monde (seize nombres, comme `Gf.Matrix4d`) : ses xformOps et ceux de ses ancêtres. */
   matrix: Matrix4;
-  /** `primvars:displayColor` (son premier élément) ; absent si l'attribut n'a pas de valeur. */
+  /** La couleur du prim : le `diffuseColor` de son material s'il en a un, sinon `primvars:displayColor` (son premier élément) ; absente sans l'un ni l'autre. */
   color?: [number, number, number];
   /** Pour un Mesh : ses points, ses faces, et la couleur de chaque coin de chaque face selon l'interpolation de `displayColor`. */
   mesh?: { points: Vec3[]; faces: number[][]; colors?: Vec3[][] };
@@ -58,7 +59,9 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
       }
       if (SHAPES.has(prim.typeName) && purposes.includes(computePurpose(stage, prim))) {
         const colors = read(prim, 'primvars:displayColor');
-        const first = Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined;
+        // Un material relié au prim décide de sa couleur ; sans material, c'est `displayColor`.
+        const shaded = boundDiffuseColor(stage, prim);
+        const first = shaded ?? (Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined);
         // Un Mesh sans points ni faces n'a rien à dessiner.
         const topology = prim.typeName === 'Mesh' ? meshTopology(prim) : undefined;
         if (prim.typeName === 'Mesh' && !topology?.faces.length) {
@@ -74,7 +77,7 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
           axis: (read(prim, 'axis') as Drawable['axis']) ?? 'Z',
           matrix: place.matrix(prim),
           color: first,
-          ...(topology ? { mesh: { ...topology, colors: first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]) : undefined } } : {}),
+          ...(topology ? { mesh: { ...topology, colors: shaded ? topology.faces.map((face) => face.map(() => shaded)) : first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]) : undefined } } : {}),
         });
       }
       visit(prim.children, place);

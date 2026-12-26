@@ -251,8 +251,30 @@ def collections_of(stage):
     ]
 
 
+def connections_of(stage):
+    """Chaque attribut branché : [path de l'attribut, paths des attributs auxquels il est branché], triés par path."""
+    return sorted(
+        [str(attribute.GetPath()), [str(path) for path in attribute.GetConnections()]]
+        for prim in stage.Traverse()
+        for attribute in prim.GetAttributes()
+        if attribute.HasAuthoredConnections()
+    )
+
+
+def bindings_of(stage):
+    """Chaque prim qui a un binding : [path, path de son material ou None, path de la relationship retenue]."""
+    out = []
+    for prim in stage.Traverse():
+        material, binding = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()
+        if binding:
+            out.append([str(prim.GetPath()), str(material.GetPath()) if material else None, str(binding.GetPath())])
+    return out
+
+
 def check_instances(stage, ref, context=None):
     assert relationships_of(stage) == ref["relationships"], context
+    assert connections_of(stage) == ref["connections"], context
+    assert bindings_of(stage) == ref["bindings"], context
     assert collections_of(stage) == ref["collections"], context
     assert instances_of(stage) == ref["instances"], context
     assert close(plain(proxies_of(stage)), plain(ref["proxies"])), context

@@ -478,6 +478,57 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'material',
+    color: 'or',
+    api: 'UsdShade.Material.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'material',
+        what: "Un prim de type Material, qui contient un réseau de shaders. Ses sorties (`outputs:surface`, `outputs:displacement`, `outputs:volume`) sont branchées sur les shaders que le moteur de rendu exécute.",
+        prod: "Le look d'un asset : un material par matière, rangé avec l'asset, relié à ses géométries par des bindings.",
+      },
+      en: {
+        term: 'material',
+        what: 'A prim of type Material, which contains a network of shaders. Its outputs (`outputs:surface`, `outputs:displacement`, `outputs:volume`) are plugged into the shaders that the renderer runs.',
+        prod: 'The look of an asset: one material per kind of surface, stored with the asset, tied to its geometries by bindings.',
+      },
+    },
+  },
+  {
+    id: 'shader',
+    color: 'or',
+    api: 'UsdShade.Shader.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'shader',
+        what: "Un prim de type Shader, un nœud du réseau d'un material. `info:id` nomme le shader à exécuter ; ses réglages sont des attributs `inputs:`, ses résultats des attributs `outputs:`.",
+        prod: "Une surface, une texture, un bruit : chaque nœud d'un réseau de shading est un prim Shader, branché aux autres par des connexions.",
+      },
+      en: {
+        term: 'shader',
+        what: 'A prim of type Shader, a node of the network of a material. `info:id` names the shader to run; its settings are `inputs:` attributes, its results `outputs:` attributes.',
+        prod: 'A surface, a texture, a noise: each node of a shading network is a Shader prim, plugged into the others by connections.',
+      },
+    },
+  },
+  {
+    id: 'binding',
+    color: 'orange',
+    api: 'UsdShade.MaterialBindingAPI.Apply(prim).Bind(material)',
+    texts: {
+      fr: {
+        term: 'binding',
+        what: "La relationship `material:binding`, qui relie un prim à son material. Écrite sur un parent, elle vaut pour ses descendants ; le binding le plus proche du prim décide.",
+        prod: "Assigner un material à une géométrie, à un asset entier, ou à une collection de prims.",
+      },
+      en: {
+        term: 'binding',
+        what: 'The `material:binding` relationship, which ties a prim to its material. Written on a parent, it holds for its descendants; the binding closest to the prim decides.',
+        prod: 'Assigning a material to a geometry, to a whole asset, or to a collection of prims.',
+      },
+    },
+  },
+  {
     id: 'collection',
     color: 'violet',
     api: 'Usd.CollectionAPI.Apply(prim, nom)',

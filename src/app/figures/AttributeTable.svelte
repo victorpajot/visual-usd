@@ -97,7 +97,7 @@
     const base = baseType(view.typeName);
     if (!isArrayType(view.typeName) && (base === 'double' || base === 'float')) return 'number';
     if (view.typeName === 'token' && view.allowedTokens) return 'token';
-    if (view.typeName === 'color3f[]') return 'color';
+    if (view.typeName === 'color3f[]' || view.typeName === 'color3f') return 'color';
     return undefined;
   }
   // Des pas d'une demi-unité, entre des bornes qui gardent la forme visible et dans le cadre.
@@ -161,7 +161,7 @@
                 </span>
               {:else}
                 <label class="color">
-                  <input type="color" aria-label={r.name} value={swatch(r.view, r.view.value) ?? '#a9acc8'} oninput={(e) => onset?.(r.name, [hexToColor(e.currentTarget.value)])} />
+                  <input type="color" aria-label={r.name} value={swatch(r.view, r.view.value) ?? '#a9acc8'} oninput={(e) => onset?.(r.name, isArrayType(r.view!.typeName) ? [hexToColor(e.currentTarget.value)] : hexToColor(e.currentTarget.value))} />
                   <span class={['val', { empty: r.view.value === null }]}>{pythonText(r.view.typeName, r.view.value)}</span>
                 </label>
               {/if}

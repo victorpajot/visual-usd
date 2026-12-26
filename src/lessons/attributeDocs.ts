@@ -7,6 +7,34 @@
 import type { Locale } from './types';
 
 export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
+  'info:id': {
+    fr: "Le nom du shader à exécuter, que le moteur de rendu reconnaît : `UsdPreviewSurface` est le shader de prévisualisation que décrit la spécification USD.",
+    en: 'The name of the shader to run, which the renderer recognises: `UsdPreviewSurface` is the preview shader that the USD specification describes.',
+  },
+  'info:implementationSource': {
+    fr: "Où trouver le shader : par son nom dans `info:id` (`id`), dans un fichier (`sourceAsset`) ou dans du code écrit sur le prim (`sourceCode`).",
+    en: 'Where to find the shader: by its name in `info:id` (`id`), in a file (`sourceAsset`) or in code written on the prim (`sourceCode`).',
+  },
+  'inputs:diffuseColor': {
+    fr: "La couleur de la surface, un réglage du shader `UsdPreviewSurface`. La vue 3D de ce site peint la géométrie de cette couleur.",
+    en: 'The colour of the surface, a setting of the `UsdPreviewSurface` shader. The 3D view of this site paints the geometry with this colour.',
+  },
+  'inputs:roughness': {
+    fr: "La rugosité de la surface, de 0 (reflets nets) à 1 (reflets diffus), un réglage du shader `UsdPreviewSurface`. La vue 3D de ce site ne la montre pas.",
+    en: 'The roughness of the surface, from 0 (sharp reflections) to 1 (blurry reflections), a setting of the `UsdPreviewSurface` shader. The 3D view of this site does not show it.',
+  },
+  'outputs:displacement': {
+    fr: "La sortie « displacement » du material : on y branche le shader qui déplace la surface. Sans connexion, pas de displacement.",
+    en: 'The "displacement" output of the material: the shader that displaces the surface is connected to it. With no connection, no displacement.',
+  },
+  'outputs:surface': {
+    fr: "La sortie « surface » : sur un material, on y branche le shader qui décrit la surface ; sur un shader, c'est le résultat qu'il rend.",
+    en: 'The "surface" output: on a material, the shader that describes the surface is connected to it; on a shader, it is the result it returns.',
+  },
+  'outputs:volume': {
+    fr: "La sortie « volume » du material : on y branche le shader qui décrit l'intérieur d'un volume. Sans connexion, pas de volume.",
+    en: 'The "volume" output of the material: the shader that describes the inside of a volume is connected to it. With no connection, no volume.',
+  },
   // Les attributs d'une collection portent son nom : `collection:hero:expansionRule`. L'étoile en tient lieu.
   'collection:*': {
     fr: "La collection elle-même. Un attribut sans valeur : il donne un path, comme `/Set.collection:hero`, par lequel une autre collection peut l'inclure.",
