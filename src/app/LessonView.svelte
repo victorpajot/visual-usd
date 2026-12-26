@@ -6,7 +6,7 @@
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
   import { computeIncludedPaths, computeMembershipQuery, getAllCollections } from '../engine/collections';
-  import { computeBoundMaterial, getDirectBinding } from '../engine/shade';
+  import { computeBoundMaterial, computeSurfaceSource, getDirectBinding, surfaceOutputName } from '../engine/shade';
   import { getLights, illuminates, isLight } from '../engine/lights';
   import { getCamera, getProducts, getStageRenderSettings, productVars } from '../engine/render';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
@@ -230,6 +230,25 @@
   /** Un material ou un prim rangé sous lui : on ne lui donne pas de binding. */
   const inMaterial = (path: string) => materials.some((material) => path === material || path.startsWith(material + '/'));
 
+  // Le render context que la vue 3D lit sur chaque material, comme un render delegate nomme le sien.
+  const RENDER_CONTEXTS = ['glslfx', 'ri'];
+  let renderContext = $state('glslfx');
+  const viewContext = $derived(lesson.showDelegate ? renderContext : '');
+  /** Pour chaque material du stage : le shader que le render context choisi lit, et la sortie qui a répondu. */
+  const surfaces = $derived(
+    lesson.showDelegate
+      ? stage
+          .traverse()
+          .filter((p) => p.typeName === 'Material')
+          .map((material) => {
+            const own = surfaceOutputName(renderContext);
+            const source = computeSurfaceSource(stage, material, renderContext)?.shader.path;
+            const universal = computeSurfaceSource(stage, material)?.shader.path;
+            const answered = source && source !== universal ? own : surfaceOutputName();
+            return { path: material.path, source, output: source ? answered : undefined };
+          })
+      : [],
+  );
   // Le rendu que le stage désigne : le RenderSettings de `renderSettingsPrimPath`.
   const renderSettings = $derived(lesson.showRender ? getStageRenderSettings(stage) : undefined);
 
@@ -376,9 +395,34 @@
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
-          <Viewport3D drawables={drawables(stage, now, interpolation, viewPurposes)} {selected} hint={t('viewportHint')} />
+          <Viewport3D drawables={drawables(stage, now, interpolation, viewPurposes, viewContext)} {selected} hint={t('viewportHint')} />
         </div>
       </div>
+      {#if lesson.showDelegate}
+        <!-- Le render context d'un render delegate : la sortie de chaque material que la vue 3D lit. -->
+        <div class="pane">
+          <h4>{t('renderContextOf')}</h4>
+          <div class="targets" role="group" aria-label={t('renderContextOf')}>
+            {#each RENDER_CONTEXTS as context (context)}
+              <button class={{ sel: renderContext === context }} aria-pressed={renderContext === context} onclick={() => (renderContext = context)}>{context}</button>
+            {/each}
+          </div>
+          <ul class="rels">
+            {#each surfaces as { path, source, output } (path)}
+              <li>
+                <button class="loadable" onclick={() => (selected = path)}>{path}</button>
+                <span class="rel">ComputeSurfaceSource(<b>"{renderContext}"</b>)</span>
+                {#if source}
+                  <button class="loadable" onclick={() => (selected = source)}>{source}</button>
+                  <span class="rel">{t('readFrom')} <b>{output}</b></span>
+                {:else}
+                  <span class="rel">{t('noSurface')}</span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
       {#if lesson.showPurposes}
         <!-- Comme le menu Display Purposes de usdview : default est toujours dessiné, les trois autres au choix. -->
         <div class="pane">

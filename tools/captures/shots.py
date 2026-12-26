@@ -273,6 +273,32 @@ def shoot_purposes(app, name="purpose-display.png"):
     settle(0.2)
 
 
+def shoot_renderer(app, name="hydra-renderer.png"):
+    """Le menu Renderer, ouvert : en tête, les render delegates installés ; dessous, les réglages de Hydra."""
+    menu = app._ui.menuRender
+    menu.popup(app._mainWindow.mapToGlobal(QtCore.QPoint(300, 200)))
+    settle(0.8)
+    save(menu, name)
+    menu.hide()
+    settle(0.2)
+
+
+def shoot_viewport(app, name, camera, width=860):
+    """Le viewport, vu par une caméra du stage : l'image que le render delegate courant calcule."""
+    stage = app._dataModel.stage
+    settings = app._dataModel.viewSettings
+    settings.cameraPrim = stage.GetPrimAtPath(camera)
+    # Le HUD ne garde que le nom du render delegate, en haut à droite.
+    settings.showHUD_Performance = False
+    settings.showHUD_Complexity = False
+    settle(2.5)
+    image = app._stageView.grabFrameBuffer()
+    image = image.scaledToWidth(width, QtCore.Qt.SmoothTransformation)
+    path = os.path.join(OUT, name)
+    image.save(path)
+    print("capture", path, image.width(), "x", image.height())
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -327,6 +353,9 @@ def testUsdviewInputFunction(appController):
         save(view, "lights-inputs.png")
         fit_height(view, rows["collection:lightLink"], rows["collection:lightLink:mode"])
         save(view, "lights-lightlink.png")
+    elif LESSON == "hydra":
+        shoot_renderer(appController)
+        shoot_viewport(appController, "hydra-viewport.png", "/Set/Camera")
     elif LESSON == "render":
         # Les propriétés de Settings (ses relationships, sa résolution), puis celles du RenderVar diffuse.
         view = appController._ui.propertyView

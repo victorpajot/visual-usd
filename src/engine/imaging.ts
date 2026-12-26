@@ -44,9 +44,10 @@ export const RENDER_PURPOSES: Purpose[] = ['default', 'render'];
 /**
  * Les prims à dessiner, au time code donné ou hors animation. Un prim `invisible` ne se dessine pas, ni
  * aucun de ses descendants. Seuls les prims dont le purpose est dans `purposes` sont dessinés, comme un
- * viewport ou un moteur de rendu choisit ceux qu'il montre.
+ * viewport ou un moteur de rendu choisit ceux qu'il montre. `renderContext` nomme la sortie du material que
+ * le dessin lit, comme un render delegate nomme la sienne (`glslfx` pour Storm) ; sans nom, l'universelle.
  */
-export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpolation, purposes: Purpose[] = RENDER_PURPOSES): Drawable[] {
+export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpolation, purposes: Purpose[] = RENDER_PURPOSES, renderContext = ''): Drawable[] {
   const out: Drawable[] = [];
   const read = (prim: Prim, name: string) => getAttribute(prim, name, time, interpolation)?.value;
   const num = (prim: Prim, name: string) => Number(read(prim, name) ?? 0);
@@ -67,7 +68,7 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
       if (SHAPES.has(prim.typeName) && purposes.includes(computePurpose(stage, prim))) {
         const colors = read(prim, 'primvars:displayColor');
         // Un material relié au prim décide de sa couleur ; sans material, c'est `displayColor`.
-        const shaded = boundDiffuseColor(stage, prim);
+        const shaded = boundDiffuseColor(stage, prim, renderContext);
         const light = receivedLight(rig, prim.path);
         const lit = (color: Vec3): Vec3 => shade(color as Rgb, light);
         const surface = shaded ?? (Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined);

@@ -81,6 +81,8 @@ export interface LessonResult {
   connections: [string, string[]][];
   /** Le rendu que le stage désigne : le path du RenderSettings, celui de sa caméra (ou null), ceux de ses images ; null s'il n'en désigne aucun. */
   render: [string, string | null, string[]] | null;
+  /** Le shader de surface de chaque material pour les render contexts universel, `glslfx` et `ri` (path ou null). */
+  surfaces: [string, (string | null)[]][];
   /** Les bindings : le path du prim, celui de son material (ou null), celui de la relationship retenue. */
   bindings: [string, string | null, string][];
   /** Les collections : le path de chacune, et les paths des prims qu'elle contient. */
@@ -235,6 +237,11 @@ export interface LessonModule {
    * désigne, sa caméra, ses images et leurs AOV.
    */
   showRender?: boolean;
+  /**
+   * La leçon montre les render delegates : le Rendu offre de choisir le render context que la vue 3D lit sur
+   * chaque material (`material.ComputeSurfaceSource(renderContext)`), `glslfx` comme Storm ou un autre nom.
+   */
+  showDelegate?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

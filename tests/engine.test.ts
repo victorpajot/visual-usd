@@ -18,6 +18,7 @@ import { composeStage, editAttribute, getLayerStack } from '../src/engine/compos
 import { computeInstanceTransforms, computeMask, getInstanceCount, visibleCopies } from '../src/engine/pointInstancer';
 import { getTargets } from '../src/engine/relationships';
 import { emission, getLights, isLight, lightsOf, shade } from '../src/engine/lights';
+import { computeSurfaceSource, surfaceOutputName } from '../src/engine/shade';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -477,6 +478,39 @@ ${extra}
     expect(computeInstanceTransforms(short)).toEqual([]);
     const scaled = open('    float3[] scales = [(2, 2, 2)]');
     expect(computeInstanceTransforms(scaled).map((matrix) => matrix[0])).toEqual([1, 1, 1, 1]);
+  });
+});
+
+describe('render contexts', () => {
+  const material = (outputs: string) =>
+    parseUsda(`#usda 1.0\n\ndef Cube "Crate" (\n    prepend apiSchemas = ["MaterialBindingAPI"]\n)\n{\n    rel material:binding = </Wood>\n}\n\ndef Material "Wood"\n{\n${outputs}\n\n    def Shader "Surface"\n    {\n        uniform token info:id = "UsdPreviewSurface"\n        color3f inputs:diffuseColor = (1, 0, 0)\n        token outputs:surface\n    }\n\n    def Shader "Viewport"\n    {\n        uniform token info:id = "UsdPreviewSurface"\n        color3f inputs:diffuseColor = (0, 1, 0)\n        token outputs:surface\n    }\n}\n`);
+  const UNIVERSAL = '    token outputs:surface.connect = </Wood/Surface.outputs:surface>';
+  const STORM = '    token outputs:glslfx:surface.connect = </Wood/Viewport.outputs:surface>';
+  const source = (stage: Stage, context?: string) => computeSurfaceSource(stage, stage.getPrimAtPath('/Wood')!, context)?.shader.name;
+
+  test('un render context lit la sortie à son nom, sinon la sortie universelle', () => {
+    const stage = material(`${STORM}\n${UNIVERSAL}`);
+    expect(surfaceOutputName('glslfx')).toBe('outputs:glslfx:surface');
+    expect(surfaceOutputName()).toBe('outputs:surface');
+    expect([source(stage), source(stage, 'glslfx'), source(stage, 'ri')]).toEqual(['Surface', 'Viewport', 'Surface']);
+  });
+
+  test('sans sortie universelle, un render context sans sortie à son nom ne lit rien', () => {
+    const stage = material(STORM);
+    expect([source(stage), source(stage, 'glslfx'), source(stage, 'ri')]).toEqual([undefined, 'Viewport', undefined]);
+  });
+
+  test('la vue 3D prend la couleur du shader que son render context lit', () => {
+    const stage = material(`${STORM}\n${UNIVERSAL}`);
+    const color = (context?: string) => drawables(stage, undefined, undefined, undefined, context)[0].color;
+    expect(color()).toEqual([1, 0, 0]);
+    expect(color('glslfx')).toEqual([0, 1, 0]);
+    expect(color('ri')).toEqual([1, 0, 0]);
+  });
+
+  test('la sortie d\'un render context a son explication', () => {
+    expect(attributeDoc('outputs:glslfx:surface')).toBeDefined();
+    expect(attributeDoc('outputs:glslfx:nope')).toBeUndefined();
   });
 });
 

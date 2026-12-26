@@ -7,7 +7,7 @@ import { getPrototypes } from '../engine/instancing';
 import { computeIncludedPaths, computeMembershipQuery, getAllCollections, getCollectionPath } from '../engine/collections';
 import { getCamera, getProducts, getStageRenderSettings } from '../engine/render';
 import { getRelationships } from '../engine/relationships';
-import { computeBoundMaterial } from '../engine/shade';
+import { computeBoundMaterial, computeSurfaceSource } from '../engine/shade';
 import type { Value } from '../engine/values';
 import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
@@ -17,6 +17,9 @@ import { defaultValues, type LessonModule, type LessonResult, type ParamValues }
  * Les time codes où la CI compare les valeurs animées : de un time code avant le premier time sample du
  * stage à un après le dernier, par demi-pas. Liste vide pour un stage sans time sample.
  */
+/** Les render contexts que la CI interroge sur chaque material : l'universel, celui de Storm, et un nom sans sortie. */
+const SURFACE_CONTEXTS = ['', 'glslfx', 'ri'];
+
 /** Comme `UsdRender.Settings.GetStageRenderSettings(stage)`, puis ses relationships `camera` et `products`. */
 function renderOf(stage: Stage): LessonResult['render'] {
   const settings = getStageRenderSettings(stage);
@@ -87,6 +90,11 @@ export function stageResult(stage: Stage): LessonResult {
       const bound = computeBoundMaterial(stage, p);
       return bound ? [[p.path, bound.material ?? null, bound.binding]] : [];
     }),
+    // Le shader de surface de chaque material, pour le render context universel, `glslfx` et `ri` : [path, [paths ou null]].
+    surfaces: stage
+      .traverse()
+      .filter((p) => p.typeName === 'Material')
+      .map((p): [string, (string | null)[]] => [p.path, SURFACE_CONTEXTS.map((context) => computeSurfaceSource(stage, p, context)?.shader.path ?? null)]),
     // Le rendu que le stage désigne : [path du RenderSettings, path de sa caméra ou null, paths de ses images] ; null sans RenderSettings désigné.
     render: renderOf(stage),
     // Les collections : [path de la collection, paths des prims qu'elle contient].
