@@ -4,6 +4,7 @@
  * Ce n'est pas Hydra : seulement de quoi situer les prims dans la vue 3D des leçons.
  */
 import { boundDiffuseColor } from './shade';
+import { lightRig, receivedLight, shade, type Rgb } from './lights';
 import { getAttribute, type TimeCode } from './attributes';
 import type { Interpolation } from './values';
 import { computePurpose, type Purpose } from './hierarchy';
@@ -22,7 +23,11 @@ export interface Drawable {
   axis: 'X' | 'Y' | 'Z';
   /** La matrice du prim dans le monde (seize nombres, comme `Gf.Matrix4d`) : ses xformOps et ceux de ses ancêtres. */
   matrix: Matrix4;
-  /** La couleur du prim : le `diffuseColor` de son material s'il en a un, sinon `primvars:displayColor` (son premier élément) ; absente sans l'un ni l'autre. */
+  /**
+   * La couleur du prim : le `diffuseColor` de son material s'il en a un, sinon `primvars:displayColor` (son
+   * premier élément) ; absente sans l'un ni l'autre. Quand le stage a des lampes, elle est multipliée par la
+   * lumière que le prim reçoit de celles qui l'éclairent.
+   */
   color?: [number, number, number];
   /** Pour un Mesh : ses points, ses faces, et la couleur de chaque coin de chaque face selon l'interpolation de `displayColor`. */
   mesh?: { points: Vec3[]; faces: number[][]; colors?: Vec3[][] };
@@ -48,6 +53,8 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
   /** Où poser un prim : sa matrice dans le monde, et le path sous lequel le dessin le range. */
   type Place = { matrix: (prim: Prim) => Matrix4; path: (prim: Prim) => string };
   const world: Place = { matrix: (prim) => computeLocalToWorldTransform(stage, prim, time, interpolation), path: (prim) => prim.path };
+  // Les lampes du stage : chaque prim dessiné reçoit la somme de celles qui l'éclairent (light linking).
+  const rig = lightRig(stage);
   const visit = (prims: Prim[], place: Place = world) => {
     for (const prim of prims) {
       if (prim.specifier !== 'def') continue;
@@ -61,7 +68,10 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
         const colors = read(prim, 'primvars:displayColor');
         // Un material relié au prim décide de sa couleur ; sans material, c'est `displayColor`.
         const shaded = boundDiffuseColor(stage, prim);
-        const first = shaded ?? (Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined);
+        const light = receivedLight(rig, prim.path);
+        const lit = (color: Vec3): Vec3 => shade(color as Rgb, light);
+        const surface = shaded ?? (Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined);
+        const first = surface && lit(surface);
         // Un Mesh sans points ni faces n'a rien à dessiner.
         const topology = prim.typeName === 'Mesh' ? meshTopology(prim) : undefined;
         if (prim.typeName === 'Mesh' && !topology?.faces.length) {
@@ -77,7 +87,7 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
           axis: (read(prim, 'axis') as Drawable['axis']) ?? 'Z',
           matrix: place.matrix(prim),
           color: first,
-          ...(topology ? { mesh: { ...topology, colors: shaded ? topology.faces.map((face) => face.map(() => shaded)) : first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]) : undefined } } : {}),
+          ...(topology ? { mesh: { ...topology, colors: shaded ? topology.faces.map((face) => face.map(() => lit(shaded))) : first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]).map((face) => face.map(lit)) : undefined } } : {}),
         });
       }
       visit(prim.children, place);

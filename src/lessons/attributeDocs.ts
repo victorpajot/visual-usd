@@ -19,6 +19,58 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     fr: "La couleur de la surface, un réglage du shader `UsdPreviewSurface`. La vue 3D de ce site peint la géométrie de cette couleur.",
     en: 'The colour of the surface, a setting of the `UsdPreviewSurface` shader. The 3D view of this site paints the geometry with this colour.',
   },
+  'inputs:angle': {
+    fr: "Le diamètre angulaire d'une DistantLight, en degrés. Plus il est grand, moins ses rayons sont parallèles : les ombres sont plus douces. La vue 3D de ce site ne le montre pas.",
+    en: 'The angular diameter of a DistantLight, in degrees. The larger it is, the less parallel its rays: shadows get softer. The 3D view of this site does not show it.',
+  },
+  'inputs:color': {
+    fr: 'La couleur de la lumière émise par la lampe.',
+    en: 'The colour of the light emitted by the light.',
+  },
+  'inputs:colorTemperature': {
+    fr: 'La température de couleur de la lampe, en kelvins. Elle ne compte que si `inputs:enableColorTemperature` est vrai. La vue 3D de ce site ne la montre pas.',
+    en: 'The colour temperature of the light, in kelvins. It only counts if `inputs:enableColorTemperature` is true. The 3D view of this site does not show it.',
+  },
+  'inputs:diffuse': {
+    fr: "Un multiplicateur de l'effet de la lampe sur la réponse diffuse des materials. La vue 3D de ce site ne le montre pas.",
+    en: 'A multiplier for the effect of the light on the diffuse response of materials. The 3D view of this site does not show it.',
+  },
+  'inputs:enableColorTemperature': {
+    fr: 'Vrai : la lampe tient compte de `inputs:colorTemperature`.',
+    en: 'True: the light takes `inputs:colorTemperature` into account.',
+  },
+  'inputs:exposure': {
+    fr: "L'exposition de la lampe, en stops : sa lumière est multipliée par 2 puissance `exposure`. Un de plus double la lumière.",
+    en: 'The exposure of the light, in stops: its light is multiplied by 2 to the power `exposure`. One more doubles the light.',
+  },
+  'inputs:intensity': {
+    fr: "L'intensité de base de la lampe : sa lumière lui est proportionnelle. Son fallback est 1, sauf pour une DistantLight : 50000, pour approcher le soleil.",
+    en: 'The base intensity of the light: its light is proportional to it. Its fallback is 1, except for a DistantLight: 50000, to approximate sunlight.',
+  },
+  'inputs:normalize': {
+    fr: "Vrai : la puissance de la lampe est divisée par sa surface. Elle reste alors la même quand la taille de la lampe change. La vue 3D de ce site ne le montre pas.",
+    en: 'True: the power of the light is divided by its surface area. It then stays the same when the size of the light changes. The 3D view of this site does not show it.',
+  },
+  'inputs:radius': {
+    fr: 'Le rayon de la sphère qui émet. La vue 3D de ce site ne dessine pas les lampes.',
+    en: 'The radius of the emitting sphere. The 3D view of this site does not draw lights.',
+  },
+  'inputs:specular': {
+    fr: "Un multiplicateur de l'effet de la lampe sur la réponse spéculaire des materials. La vue 3D de ce site ne le montre pas.",
+    en: 'A multiplier for the effect of the light on the specular response of materials. The 3D view of this site does not show it.',
+  },
+  'light:materialSyncMode': {
+    fr: "Pour un prim qui émet et qui a un material : comment la lumière émise et le material se répondent. Sans effet sur une lampe sans material.",
+    en: 'For a prim that emits and has a material: how the emitted light and the material respond to each other. No effect on a light with no material.',
+  },
+  'light:shaderId': {
+    fr: 'Le nom du shader de la lampe, pour le moteur de rendu : par défaut, celui de son type.',
+    en: 'The name of the shader of the light, for the renderer: by default, the one of its type.',
+  },
+  treatAsPoint: {
+    fr: 'Vrai : un moteur de rendu peut traiter cette lampe comme un point, sans rayon.',
+    en: 'True: a renderer may treat this light as a point, with no radius.',
+  },
   'inputs:roughness': {
     fr: "La rugosité de la surface, de 0 (reflets nets) à 1 (reflets diffus), un réglage du shader `UsdPreviewSurface`. La vue 3D de ce site ne la montre pas.",
     en: 'The roughness of the surface, from 0 (sharp reflections) to 1 (blurry reflections), a setting of the `UsdPreviewSurface` shader. The 3D view of this site does not show it.',
@@ -39,6 +91,14 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
   'collection:*': {
     fr: "La collection elle-même. Un attribut sans valeur : il donne un path, comme `/Set.collection:hero`, par lequel une autre collection peut l'inclure.",
     en: 'The collection itself. An attribute with no value: it gives a path, like `/Set.collection:hero`, through which another collection can include it.',
+  },
+  'collection:lightLink': {
+    fr: "La collection de ce que la lampe éclaire. Un attribut sans valeur : il donne un path, comme `/Set/Lights/Fill.collection:lightLink`.",
+    en: 'The collection of what the light illuminates. An attribute with no value: it gives a path, like `/Set/Lights/Fill.collection:lightLink`.',
+  },
+  'collection:shadowLink': {
+    fr: "La collection de ce qui projette une ombre sous cette lampe. Un attribut sans valeur : il donne un path, comme `/Set/Lights/Fill.collection:shadowLink`.",
+    en: 'The collection of what casts a shadow under this light. An attribute with no value: it gives a path, like `/Set/Lights/Fill.collection:shadowLink`.',
   },
   'collection:*:expansionRule': {
     fr: "Jusqu'où va une inclusion : au prim nommé (`explicitOnly`), à ses descendants (`expandPrims`), ou à ses descendants et à leurs propriétés (`expandPrimsAndProperties`).",

@@ -16,7 +16,7 @@ export QT_SCALE_FACTOR=2
 mkdir -p "$CAPTURE_OUT"
 
 # CAPTURE_ONLY="layer" ne refait que les captures des leçons nommées.
-for lesson in ${CAPTURE_ONLY:-stage attributes paths schemas transforms animation layer sublayers specifiers session references payloads variants inherits specializes livrps kinds purpose primvars instances pointinstancer collections materials}; do
+for lesson in ${CAPTURE_ONLY:-stage attributes paths schemas transforms animation layer sublayers specifiers session references payloads variants inherits specializes livrps kinds purpose primvars instances pointinstancer collections materials lights}; do
   # Le fichier de la leçon, tel que le mini moteur l'écrit pour les réglages par défaut.
   # Il s'appelle shot.usda, comme dans les leçons : usdview affiche le nom du layer.
   mkdir -p "$work/$lesson"
@@ -50,6 +50,7 @@ PY
   [ "$lesson" = pointinstancer ] && select=/Set/Rocks
   [ "$lesson" = collections ] && select=/Set
   [ "$lesson" = materials ] && select=/Set/Looks/Wood/Surface
+  [ "$lesson" = lights ] && select=/Set/Lights/Fill
   CAPTURE_LESSON="$lesson" testusdview --defaultsettings --complexity high --select "$select" \
     --testScript "$root/tools/captures/shots.py" "$work/$lesson/shot.usda"
 done

@@ -529,6 +529,40 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'light',
+    color: 'or',
+    api: 'UsdLux.SphereLight.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'lampe',
+        what: "Un prim qui porte l'API schema `LightAPI` : chaque type de lampe (DistantLight, SphereLight, RectLight, DomeLight) le porte d'office. Ses réglages sont des attributs `inputs:` ; ses xformOps la placent.",
+        prod: "Une key, une fill, un dôme HDRI : chaque lampe du plan est un prim, rangé et surchargé comme les autres.",
+      },
+      en: {
+        term: 'light',
+        what: 'A prim that has the `LightAPI` API schema: each light type (DistantLight, SphereLight, RectLight, DomeLight) has it built in. Its settings are `inputs:` attributes; its xformOps place it.',
+        prod: 'A key, a fill, an HDRI dome: each light of the shot is a prim, stored and overridden like the others.',
+      },
+    },
+  },
+  {
+    id: 'lightLinking',
+    color: 'violet',
+    api: 'UsdLux.LightAPI(prim).GetLightLinkCollectionAPI()',
+    texts: {
+      fr: {
+        term: 'light linking',
+        what: "La collection `lightLink` d'une lampe : ce qu'elle éclaire. Tant que rien n'est écrit, elle contient tout le stage ; `excludes` en retire des prims. La collection `shadowLink` fait de même pour les ombres.",
+        prod: "Une rim qui n'éclaire que le personnage, une fill qui ignore le décor.",
+      },
+      en: {
+        term: 'light linking',
+        what: 'The `lightLink` collection of a light: what it illuminates. As long as nothing is written, it contains the whole stage; `excludes` removes prims from it. The `shadowLink` collection does the same for shadows.',
+        prod: 'A rim that only lights the character, a fill that ignores the set.',
+      },
+    },
+  },
+  {
     id: 'collection',
     color: 'violet',
     api: 'Usd.CollectionAPI.Apply(prim, nom)',

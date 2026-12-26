@@ -314,6 +314,19 @@ def testUsdviewInputFunction(appController):
         rows = rows_of(view)
         fit_height(view, rows["info:id"], rows["outputs:surface"])
         save(view, "materials-shader.png")
+    elif LESSON == "lights":
+        # Les propriétés de Fill : ses réglages inputs:, puis sa collection lightLink.
+        view = appController._ui.propertyView
+        view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setFixedWidth(430)
+        view.setColumnWidth(0, 34)
+        view.setColumnWidth(1, 238)
+        rows = rows_of(view)
+        fit_height(view, rows["inputs:color"], rows["inputs:specular"])
+        save(view, "lights-inputs.png")
+        fit_height(view, rows["collection:lightLink"], rows["collection:lightLink:mode"])
+        save(view, "lights-lightlink.png")
     elif LESSON == "collections":
         # Les propriétés de Set : la collection hero, ses deux relationships et ses attributs.
         view = appController._ui.propertyView

@@ -61,11 +61,25 @@ export function mismatchMessage(attributePath: string, typeName: string, value: 
   return `Type mismatch for <${attributePath}>: expected '${typeName}', got '${kindOf(value)}'`;
 }
 
+/** Les types dont chaque nombre tient sur 32 bits : un fallback de 0.53 y est rangé comme 0.5299999713897705. */
+const SINGLES = new Set(['float', 'float2', 'float3', 'float4', 'color3f', 'color4f', 'normal3f', 'point3f', 'vector3f', 'texCoord2f', 'quatf']);
+
+/** Le nombre le plus court qui désigne le même nombre sur 32 bits : c'est lui que pxr écrit dans un .usda (`0.53`). */
+function shortest(value: number): number {
+  const single = Math.fround(value);
+  if (single !== value) return value;
+  for (let digits = 1; digits <= 9; digits++) {
+    const short = Number(value.toPrecision(digits));
+    if (Math.fround(short) === single) return short;
+  }
+  return value;
+}
+
 function formatBase(base: string, value: Value): string {
   if (typeof value === 'string') return JSON.stringify(value);
   // Dans un .usda, un booléen s'écrit 1 ou 0.
   if (typeof value === 'boolean') return value ? '1' : '0';
-  if (typeof value === 'number') return String(value);
+  if (typeof value === 'number') return String(SINGLES.has(base) ? shortest(value) : value);
   // Une matrice s'écrit avec une espace à l'intérieur de ses parenthèses : `( (1, 0, 0, 0), … )`.
   if (base === MATRIX && Array.isArray(value[0])) return `( ${value.map((row) => formatBase(base, row)).join(', ')} )`;
   return `(${value.map((c) => formatBase(base, c)).join(', ')})`;

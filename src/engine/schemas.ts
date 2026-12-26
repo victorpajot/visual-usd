@@ -52,6 +52,40 @@ const RADIUS: SchemaAttribute = { name: 'radius', typeName: 'double', fallback: 
 const shape = (name: string, attributes: SchemaAttribute[]): SchemaClass => ({ name, module: 'UsdGeom', parent: 'Gprim', concrete: true, attributes, fallbacks: { extent: UNIT_BOX } });
 const later = (name: string, module: SchemaModule, parent: string, concrete: boolean): SchemaClass => ({ name, module, parent, concrete, attributes: [], later: true });
 
+/**
+ * `LightAPI` : ce qui fait d'un prim une lampe. Chaque type de lampe le porte d'office, avec deux collections,
+ * `lightLink` (ce que la lampe éclaire) et `shadowLink` (ce qui projette son ombre).
+ */
+const LIGHT_API_ATTRIBUTES: SchemaAttribute[] = [
+  { name: 'inputs:color', typeName: 'color3f', fallback: [1, 1, 1] },
+  { name: 'inputs:colorTemperature', typeName: 'float', fallback: 6500 },
+  { name: 'inputs:diffuse', typeName: 'float', fallback: 1 },
+  { name: 'inputs:enableColorTemperature', typeName: 'bool', fallback: false },
+  { name: 'inputs:exposure', typeName: 'float', fallback: 0 },
+  { name: 'inputs:intensity', typeName: 'float', fallback: 1 },
+  { name: 'inputs:normalize', typeName: 'bool', fallback: false },
+  { name: 'inputs:specular', typeName: 'float', fallback: 1 },
+  { name: 'light:materialSyncMode', typeName: 'token', fallback: 'noMaterialResponse', allowedTokens: ['materialGlowTintsLight', 'independent', 'noMaterialResponse'], uniform: true },
+  { name: 'light:shaderId', typeName: 'token', fallback: '', uniform: true },
+];
+export const LIGHT_API = 'LightAPI';
+export const LIGHT_LINK = 'lightLink';
+export const SHADOW_LINK = 'shadowLink';
+const LIGHT_SCHEMAS = [LIGHT_API, `CollectionAPI:${LIGHT_LINK}`, `CollectionAPI:${SHADOW_LINK}`];
+/** Une lampe éclaire tout, et tout projette son ombre, tant que rien n'est écrit : ses deux collections partent du root. */
+const lightFallbacks = (shaderId: string, more: Record<string, Value> = {}): Record<string, Value> => ({
+  'collection:lightLink:includeRoot': true,
+  'collection:shadowLink:includeRoot': true,
+  'light:shaderId': shaderId,
+  ...more,
+});
+
+/**
+ * Les API schemas qu'un type porte d'office, sans que le fichier les écrive : un Shader reçoit `NodeDefAPI`,
+ * qui lui apporte `info:id` ; une lampe reçoit `LightAPI` et ses deux collections.
+ */
+const BUILTIN_API_SCHEMAS: Record<string, string[]> = { Shader: ['NodeDefAPI'], DistantLight: LIGHT_SCHEMAS, SphereLight: LIGHT_SCHEMAS };
+
 /** L'arbre, le parent avant ses enfants. */
 export const SCHEMA_CLASSES: SchemaClass[] = [
   { name: 'Typed', module: 'Usd', concrete: false, attributes: [] },
@@ -72,7 +106,17 @@ export const SCHEMA_CLASSES: SchemaClass[] = [
   { name: 'Xform', module: 'UsdGeom', parent: 'Xformable', concrete: true, attributes: [] },
   later('Camera', 'UsdGeom', 'Xformable', true),
   later('NonboundableLightBase', 'UsdLux', 'Xformable', false),
-  later('DistantLight', 'UsdLux', 'NonboundableLightBase', true),
+  {
+    // DistantLight : une lampe très lointaine, qui éclaire le long de son axe -Z. Son intensité par défaut approche celle du soleil.
+    name: 'DistantLight',
+    module: 'UsdLux',
+    parent: 'NonboundableLightBase',
+    concrete: true,
+    later: true,
+    // Un float tient sur 32 bits : 0.53 y est rangé comme 0.5299999713897705, la valeur que pxr rend.
+    attributes: [{ name: 'inputs:angle', typeName: 'float', fallback: Math.fround(0.53) }],
+    fallbacks: lightFallbacks('DistantLight', { 'inputs:intensity': 50000 }),
+  },
   // Boundable : tout ce qui occupe un volume, donc a une boîte englobante.
   { name: 'Boundable', module: 'UsdGeom', parent: 'Xformable', concrete: false, attributes: [{ name: 'extent', typeName: 'float3[]' }] },
   {
@@ -149,7 +193,19 @@ export const SCHEMA_CLASSES: SchemaClass[] = [
     ],
   },
   later('BoundableLightBase', 'UsdLux', 'Boundable', false),
-  later('SphereLight', 'UsdLux', 'BoundableLightBase', true),
+  {
+    // SphereLight : une sphère qui émet dans toutes les directions.
+    name: 'SphereLight',
+    module: 'UsdLux',
+    parent: 'BoundableLightBase',
+    concrete: true,
+    later: true,
+    attributes: [
+      { name: 'inputs:radius', typeName: 'float', fallback: 0.5 },
+      { name: 'treatAsPoint', typeName: 'bool', fallback: false },
+    ],
+    fallbacks: lightFallbacks('SphereLight'),
+  },
   later('NodeGraph', 'UsdShade', 'Typed', true),
   {
     // Material : un réseau de shaders ; ses sorties disent ce qui décrit la surface, le relief, le volume.
@@ -192,16 +248,21 @@ export function schemaAncestors(typeName: string): string[] {
   return out;
 }
 
+/** Les attributs d'un API schema porté d'office : ceux de `LightAPI`, ou ceux d'une collection nommée. */
+function builtinAttributes(api: string): SchemaAttribute[] {
+  return api === LIGHT_API ? LIGHT_API_ATTRIBUTES : appliedSchemaAttributes(api);
+}
+
 const byName = (attributes: SchemaAttribute[]) => [...attributes].sort((a, b) => (a.name < b.name ? -1 : 1));
 
 function flatten(typeName: string): SchemaAttribute[] {
   // Du haut de l'arbre vers le type : un étage peut donner un fallback à un attribut hérité.
   const lineage = schemaAncestors(typeName).reverse().map((name) => BY_NAME.get(name)!);
   const out = new Map<string, SchemaAttribute>();
-  for (const c of lineage) {
-    for (const a of c.attributes) out.set(a.name, a);
-    for (const [name, fallback] of Object.entries(c.fallbacks ?? {})) out.set(name, { ...out.get(name)!, fallback });
-  }
+  for (const c of lineage) for (const a of c.attributes) out.set(a.name, a);
+  // Les API schemas que le type porte d'office apportent leurs attributs comme s'ils étaient les siens.
+  for (const api of BUILTIN_API_SCHEMAS[typeName] ?? []) for (const a of builtinAttributes(api)) out.set(a.name, a);
+  for (const c of lineage) for (const [name, fallback] of Object.entries(c.fallbacks ?? {})) out.set(name, { ...out.get(name)!, fallback });
   return byName([...out.values()]);
 }
 
@@ -265,12 +326,6 @@ export function isA(prim: Prim, className: string): boolean {
   return schemaAncestors(prim.typeName).includes(className);
 }
 
-/**
- * Les API schemas qu'un type porte d'office, sans que le fichier les écrive : un Shader reçoit `NodeDefAPI`,
- * qui lui apporte `info:id`.
- */
-const BUILTIN_API_SCHEMAS: Record<string, string[]> = { Shader: ['NodeDefAPI'] };
-
 /** Comme `prim.GetAppliedSchemas()` : les API schemas que son type porte d'office, puis ceux posés sur le prim, dans l'ordre du fichier. */
 export function getAppliedSchemas(prim: Prim): string[] {
   return [...(BUILTIN_API_SCHEMAS[prim.typeName] ?? []), ...prim.apiSchemas];
@@ -312,6 +367,8 @@ export function primSchemaAttributes(prim: Prim): SchemaAttribute[] {
 export function attributeOwner(prim: Prim, name: string): string | undefined {
   const api = prim.apiSchemas.find((s) => appliedSchemaAttributes(s).some((a) => a.name === name));
   if (api) return api;
+  const builtin = (BUILTIN_API_SCHEMAS[prim.typeName] ?? []).find((s) => builtinAttributes(s).some((a) => a.name === name));
+  if (builtin) return builtin;
   // L'étage le plus haut qui déclare l'attribut : `extent` vient de Boundable, même si Sphere lui donne un fallback.
   return schemaAncestors(prim.typeName)
     .reverse()
