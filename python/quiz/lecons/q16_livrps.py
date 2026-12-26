@@ -13,36 +13,36 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.CreateRadiusAttr(4.0)
-asset.SetDefaultPrim(modele.GetPrim())
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.CreateRadiusAttr(4.0)
+asset.SetDefaultPrim(asset_ball.GetPrim())
 
 stage = Usd.Stage.CreateInMemory()
-classe = stage.CreateClassPrim("/_class_Ball")
-UsdGeom.Sphere(classe).CreateRadiusAttr(2.0)
-base = stage.CreateClassPrim("/_class_Base")
-UsdGeom.Sphere(base).CreateRadiusAttr(6.0)
-balle = stage.DefinePrim("/Set/Ball")
-balle.GetSpecializes().AddSpecialize("/_class_Base")
-balle.GetReferences().AddReference(asset.GetRootLayer().identifier)
-balle.GetInherits().AddInherit("/_class_Ball")
-tailles = balle.GetVariantSets().AddVariantSet("size")
-tailles.AddVariant("big")
-tailles.SetVariantSelection("big")
-with tailles.GetVariantEditContext():
-    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)
-rayon = balle.GetAttribute("radius")
+class_ball = stage.CreateClassPrim("/_class_Ball")
+UsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)
+class_base = stage.CreateClassPrim("/_class_Base")
+UsdGeom.Sphere(class_base).CreateRadiusAttr(6.0)
+ball = stage.DefinePrim("/Set/Ball")
+ball.GetSpecializes().AddSpecialize("/_class_Base")
+ball.GetReferences().AddReference(asset.GetRootLayer().identifier)
+ball.GetInherits().AddInherit("/_class_Ball")
+sizes = ball.GetVariantSets().AddVariantSet("size")
+sizes.AddVariant("big")
+sizes.SetVariantSelection("big")
+with sizes.GetVariantEditContext():
+    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)
+radius = ball.GetAttribute("radius")
 """
 
-QUATRE_OPINIONS = ENTETE + """print(rayon.Get(), len(rayon.GetPropertyStack()))
+QUATRE_OPINIONS = ENTETE + """print(radius.Get(), len(radius.GetPropertyStack()))
 """
 
-SANS_LES_PLUS_FORTES = ENTETE + """balle.GetInherits().ClearInherits()
-tailles.ClearVariantSelection()
-print(rayon.Get(), len(rayon.GetPropertyStack()))
+SANS_LES_PLUS_FORTES = ENTETE + """ball.GetInherits().ClearInherits()
+sizes.ClearVariantSelection()
+print(radius.Get(), len(radius.GetPropertyStack()))
 """
 
-ORDRE_DES_ARCS = ENTETE + """arcs = Usd.PrimCompositionQuery(balle).GetCompositionArcs()
+ORDRE_DES_ARCS = ENTETE + """arcs = Usd.PrimCompositionQuery(ball).GetCompositionArcs()
 print([arc.GetArcType().displayName for arc in arcs])
 """
 
@@ -52,38 +52,38 @@ from pxr import Sdf, Usd, UsdGeom
 anim = Sdf.Layer.CreateAnonymous("anim.usda")
 stage = Usd.Stage.CreateInMemory()
 stage.GetRootLayer().subLayerPaths.append(anim.identifier)
-balle = UsdGeom.Sphere.Define(stage, "/Set/Ball").GetPrim()
-tailles = balle.GetVariantSets().AddVariantSet("size")
-tailles.AddVariant("big")
-tailles.SetVariantSelection("big")
-with tailles.GetVariantEditContext():
-    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)
+ball = UsdGeom.Sphere.Define(stage, "/Set/Ball").GetPrim()
+sizes = ball.GetVariantSets().AddVariantSet("size")
+sizes.AddVariant("big")
+sizes.SetVariantSelection("big")
+with sizes.GetVariantEditContext():
+    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)
 stage.SetEditTarget(anim)
-rayon = balle.GetAttribute("radius")
-rayon.Set(5.0)
-print(rayon.Get())  # 5.0
+radius = ball.GetAttribute("radius")
+radius.Set(5.0)
+print(radius.Get())  # 5.0
 """
 
 INHERIT_DANS_L_ASSET = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-classe = asset.CreateClassPrim("/_class_Ball")
-UsdGeom.Sphere(classe).CreateRadiusAttr(2.0)
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.GetPrim().GetInherits().AddInherit("/_class_Ball")
-asset.SetDefaultPrim(modele.GetPrim())
+class_ball = asset.CreateClassPrim("/_class_Ball")
+UsdGeom.Sphere(class_ball).CreateRadiusAttr(2.0)
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.GetPrim().GetInherits().AddInherit("/_class_Ball")
+asset.SetDefaultPrim(asset_ball.GetPrim())
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Set/Ball")
-balle.GetReferences().AddReference(asset.GetRootLayer().identifier)
-tailles = balle.GetVariantSets().AddVariantSet("size")
-tailles.AddVariant("big")
-tailles.SetVariantSelection("big")
-with tailles.GetVariantEditContext():
-    UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)
-rayon = balle.GetAttribute("radius")
-print(rayon.Get())  # 3.0
+ball = stage.DefinePrim("/Set/Ball")
+ball.GetReferences().AddReference(asset.GetRootLayer().identifier)
+sizes = ball.GetVariantSets().AddVariantSet("size")
+sizes.AddVariant("big")
+sizes.SetVariantSelection("big")
+with sizes.GetVariantEditContext():
+    UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)
+radius = ball.GetAttribute("radius")
+print(radius.Get())  # 3.0
 """
 
 QUESTIONS = [
@@ -235,16 +235,16 @@ QUESTIONS = [
         code=QUATRE_OPINIONS,
         decoys=["3.0 4", "4.0 4", "6.0 4", "2.0 1", "3.0 1", "4.0 3", "6.0 3"],
         truths=[
-            'str(rayon.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Ball"',
-            'str(rayon.GetPropertyStack()[3].path.GetParentPath()) == "/_class_Base"',
-            'rayon.GetPropertyStack()[2].layer == asset.GetRootLayer()',
-            'rayon.GetPropertyStack()[1].layer == stage.GetRootLayer()',
+            'str(radius.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Ball"',
+            'str(radius.GetPropertyStack()[3].path.GetParentPath()) == "/_class_Base"',
+            'radius.GetPropertyStack()[2].layer == asset.GetRootLayer()',
+            'radius.GetPropertyStack()[1].layer == stage.GetRootLayer()',
         ],
         falsehoods=[
-            'str(rayon.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Base"',
-            'str(rayon.GetPropertyStack()[3].path.GetParentPath()) == "/_class_Ball"',
-            'rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()',
-            'rayon.GetPropertyStack()[2].layer == stage.GetRootLayer()',
+            'str(radius.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Base"',
+            'str(radius.GetPropertyStack()[3].path.GetParentPath()) == "/_class_Ball"',
+            'radius.GetPropertyStack()[1].layer == asset.GetRootLayer()',
+            'radius.GetPropertyStack()[2].layer == stage.GetRootLayer()',
         ],
         fr=dict(
             **API["fr"],
@@ -287,16 +287,16 @@ QUESTIONS = [
         code=SANS_LES_PLUS_FORTES,
         decoys=["6.0 2", "3.0 3", "4.0 3", "2.0 4", "6.0 1", "3.0 2", "4.0 4"],
         truths=[
-            'rayon.GetPropertyStack()[0].layer == asset.GetRootLayer()',
-            'str(rayon.GetPropertyStack()[1].path.GetParentPath()) == "/_class_Base"',
-            'tailles.GetVariantNames() == ["big"]',
-            'not balle.HasAuthoredInherits()',
+            'radius.GetPropertyStack()[0].layer == asset.GetRootLayer()',
+            'str(radius.GetPropertyStack()[1].path.GetParentPath()) == "/_class_Base"',
+            'sizes.GetVariantNames() == ["big"]',
+            'ball.HasAuthoredInherits() == False',
         ],
         falsehoods=[
-            'rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()',
-            'str(rayon.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Base"',
-            'tailles.GetVariantNames() == []',
-            'balle.HasAuthoredInherits()',
+            'radius.GetPropertyStack()[1].layer == asset.GetRootLayer()',
+            'str(radius.GetPropertyStack()[0].path.GetParentPath()) == "/_class_Base"',
+            'sizes.GetVariantNames() == []',
+            'ball.HasAuthoredInherits() == True',
         ],
         fr=dict(
             **API["fr"],
@@ -347,13 +347,13 @@ QUESTIONS = [
             "['root', 'specialize', 'inherit', 'variant', 'reference']",
         ],
         truths=[
-            'arcs[0].GetTargetPrimPath() == balle.GetPath()',
+            'arcs[0].GetTargetPrimPath() == ball.GetPath()',
             'arcs[3].GetTargetLayer() == asset.GetRootLayer()',
             'str(arcs[1].GetTargetPrimPath()) == "/_class_Ball"',
             'str(arcs[4].GetTargetPrimPath()) == "/_class_Base"',
         ],
         falsehoods=[
-            'arcs[1].GetTargetPrimPath() == balle.GetPath()',
+            'arcs[1].GetTargetPrimPath() == ball.GetPath()',
             'arcs[2].GetTargetLayer() == asset.GetRootLayer()',
             'str(arcs[4].GetTargetPrimPath()) == "/_class_Ball"',
             'str(arcs[1].GetTargetPrimPath()) == "/_class_Base"',
@@ -398,7 +398,7 @@ QUESTIONS = [
         source="concept",
         figure="local",
         code=SUBLAYER_LOCAL.replace("  # 5.0", ""),
-        checks=['rayon.Get() == 5.0', 'rayon.GetPropertyStack()[0].layer == anim', 'len(rayon.GetPropertyStack()) == 2'],
+        checks=['radius.Get() == 5.0', 'radius.GetPropertyStack()[0].layer == anim', 'len(radius.GetPropertyStack()) == 2'],
         explanation_code=SUBLAYER_LOCAL,
         fr=statements(
             context="Le variant big écrit un rayon dans le root layer. Un sublayer, plus faible que le root layer, écrit le sien. C'est le rayon du sublayer qui s'applique.",
@@ -449,7 +449,7 @@ QUESTIONS = [
         source="practice",
         figure="behind",
         code=INHERIT_DANS_L_ASSET.replace("  # 3.0", ""),
-        checks=['rayon.Get() == 3.0', 'len(rayon.GetPropertyStack()) == 2', 'rayon.GetPropertyStack()[1].layer == asset.GetRootLayer()'],
+        checks=['radius.Get() == 3.0', 'len(radius.GetPropertyStack()) == 2', 'radius.GetPropertyStack()[1].layer == asset.GetRootLayer()'],
         explanation_code=INHERIT_DANS_L_ASSET,
         fr=statements(
             context="La class de l'asset écrit un rayon, et un inherit est plus fort qu'un variant. C'est pourtant le rayon du variant qui s'applique.",

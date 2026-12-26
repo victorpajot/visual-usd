@@ -103,7 +103,7 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: '.usda',
         what: "Le format texte d'USD, lisible dans un éditeur. `.usdc` est son équivalent binaire, et un `.usd` peut être l'un ou l'autre.",
-        prod: 'La commande `usdcat fichier.usd` affiche n\'importe quel fichier USD sous cette forme.',
+        prod: 'La commande `usdcat file.usd` affiche n\'importe quel fichier USD sous cette forme.',
       },
       en: {
         term: '.usda',
@@ -118,7 +118,7 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: 'usdview',
         what: "Le visualiseur livré avec OpenUSD. Il ouvre un fichier USD et montre son stage : l'arbre des prims, la vue 3D, et les propriétés du prim sélectionné.",
-        prod: 'Houdini le fournit dans ses outils en ligne de commande : `usdview fichier.usd`.',
+        prod: 'Houdini le fournit dans ses outils en ligne de commande : `usdview file.usd`.',
       },
       en: {
         term: 'usdview',
@@ -218,7 +218,7 @@ export const lexicon: LexiconEntry[] = [
       fr: {
         term: 'valeur écrite (authored)',
         what: "Une valeur qu'un fichier contient, par opposition au fallback du schéma. `Set` en écrit une.",
-        prod: 'usdview l\'écrit en bleu. `usdcat fichier.usd` ne montre que les valeurs écrites.',
+        prod: 'usdview l\'écrit en bleu. `usdcat file.usd` ne montre que les valeurs écrites.',
       },
       en: {
         term: 'authored value',
@@ -299,7 +299,7 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: "classe de schéma",
-        what: "La classe Python d'un schéma, rangée dans un module de la librairie : `UsdGeom.Cube`. `Classe(prim)` construit un objet qui pointe vers le prim et porte les fonctions du schéma. Rien n'est écrit dans le fichier.",
+        what: "La classe Python d'un schéma, rangée dans un module de la librairie : `UsdGeom.Cube`. `Class(prim)` construit un objet qui pointe vers le prim et porte les fonctions du schéma. Rien n'est écrit dans le fichier.",
         prod: "`UsdGeom` porte les classes de géométrie, `UsdLux` celles des lights, `UsdShade` celles des materials.",
       },
       en: {
@@ -921,7 +921,7 @@ export const lexicon: LexiconEntry[] = [
     texts: {
       fr: {
         term: 'valeur par défaut',
-        what: "La valeur d'un attribut hors animation : celle que `Set(valeur)` écrit sans time code, et que `Get()` rend sans time code.",
+        what: "La valeur d'un attribut hors animation : celle que `Set(value)` écrit sans time code, et que `Get()` rend sans time code.",
         prod: "Une géométrie exportée sans animation n'écrit que des valeurs par défaut.",
       },
       en: {

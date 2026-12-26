@@ -14,9 +14,9 @@ from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
 stage.DefinePrim("/Set", "Xform")
-balle = stage.OverridePrim("/Set/Ball")
-UsdGeom.Sphere(balle).CreateRadiusAttr(2.0)
-print(len(list(stage.Traverse())), balle.IsDefined())
+ball = stage.OverridePrim("/Set/Ball")
+UsdGeom.Sphere(ball).CreateRadiusAttr(2.0)
+print(len(list(stage.Traverse())), ball.IsDefined())
 """
 
 DEF_DE_SUBLAYER = """
@@ -26,11 +26,11 @@ layout = Usd.Stage.CreateInMemory()
 layout.DefinePrim("/Ball", "Sphere")
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.OverridePrim("/Ball")
-UsdGeom.Sphere(balle).CreateRadiusAttr(3.0)
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(layout.GetRootLayer().identifier)
-print(balle.IsDefined(), balle.GetTypeName(), balle.GetAttribute("radius").Get())
+ball = stage.OverridePrim("/Ball")
+UsdGeom.Sphere(ball).CreateRadiusAttr(3.0)
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(layout.GetRootLayer().identifier)
+print(ball.IsDefined(), ball.GetTypeName(), ball.GetAttribute("radius").Get())
 """
 
 CLASS_ET_PARCOURS = """
@@ -38,9 +38,9 @@ from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
 stage.DefinePrim("/Set", "Xform")
-classe = stage.CreateClassPrim("/_class_Prop")
-poignee = stage.DefinePrim("/_class_Prop/Handle", "Cube")
-print(len(list(stage.Traverse())), classe.IsDefined(), classe.IsAbstract())
+class_prop = stage.CreateClassPrim("/_class_Prop")
+handle = stage.DefinePrim("/_class_Prop/Handle", "Cube")
+print(len(list(stage.Traverse())), class_prop.IsDefined(), class_prop.IsAbstract())
 """
 
 OVER_ORPHELIN = """
@@ -53,17 +53,17 @@ stage = Usd.Stage.CreateInMemory()
 stage.DefinePrim("/Set", "Xform")
 sphere = stage.DefinePrim("/Set/Sphere1", "Sphere")
 stage.GetRootLayer().subLayerPaths.append(anim.GetRootLayer().identifier)
-ancienne = stage.GetPrimAtPath("/Set/Ball")
-print(ancienne.IsValid(), ancienne.IsDefined())  # True False
+old_ball = stage.GetPrimAtPath("/Set/Ball")
+print(old_ball.IsValid(), old_ball.IsDefined())  # True False
 """
 
 CLASS_NON_DESSINEE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-classe = stage.CreateClassPrim("/_class_Prop")
-UsdGeom.Gprim(classe).CreateDisplayColorAttr([(1, 1, 0)])
-print(classe.IsDefined(), classe.IsAbstract(), len(list(stage.Traverse())))  # True True 0
+class_prop = stage.CreateClassPrim("/_class_Prop")
+UsdGeom.Gprim(class_prop).CreateDisplayColorAttr([(1, 1, 0)])
+print(class_prop.IsDefined(), class_prop.IsAbstract(), len(list(stage.Traverse())))  # True True 0
 """
 
 QUESTIONS = [
@@ -215,15 +215,15 @@ QUESTIONS = [
         code=OVER_SEUL,
         decoys=["2 False", "2 True", "1 True", "0 False", "0 True", "3 False", "3 True"],
         truths=[
-            'balle.IsValid() == True',
-            'balle.GetTypeName() == ""',
-            'balle.GetAttribute("radius").Get() == 2.0',
+            'ball.IsValid() == True',
+            'ball.GetTypeName() == ""',
+            'ball.GetAttribute("radius").Get() == 2.0',
             'len(list(stage.TraverseAll())) == 2',
         ],
         falsehoods=[
-            'balle.IsValid() == False',
-            'balle.GetTypeName() == "Sphere"',
-            'balle.GetAttribute("radius").Get() == 1.0',
+            'ball.IsValid() == False',
+            'ball.GetTypeName() == "Sphere"',
+            'ball.GetAttribute("radius").Get() == 1.0',
             'len(list(stage.TraverseAll())) == 1',
         ],
         fr=dict(
@@ -267,15 +267,15 @@ QUESTIONS = [
         code=DEF_DE_SUBLAYER,
         decoys=["False Sphere 3.0", "True Sphere 1.0", "False Sphere 1.0", "True Sphere None", "False  3.0", "True  3.0", "False  None"],
         truths=[
-            'str(balle.GetSpecifier()) == "Sdf.SpecifierDef"',
-            'str(balle.GetPrimStack()[0].specifier) == "Sdf.SpecifierOver"',
-            'len(balle.GetPrimStack()) == 2',
+            'str(ball.GetSpecifier()) == "Sdf.SpecifierDef"',
+            'str(ball.GetPrimStack()[0].specifier) == "Sdf.SpecifierOver"',
+            'len(ball.GetPrimStack()) == 2',
             'len(list(stage.Traverse())) == 1',
         ],
         falsehoods=[
-            'str(balle.GetSpecifier()) == "Sdf.SpecifierOver"',
-            'str(balle.GetPrimStack()[0].specifier) == "Sdf.SpecifierDef"',
-            'len(balle.GetPrimStack()) == 1',
+            'str(ball.GetSpecifier()) == "Sdf.SpecifierOver"',
+            'str(ball.GetPrimStack()[0].specifier) == "Sdf.SpecifierDef"',
+            'len(ball.GetPrimStack()) == 1',
             'len(list(stage.Traverse())) == 0',
         ],
         fr=dict(
@@ -319,16 +319,16 @@ QUESTIONS = [
         code=CLASS_ET_PARCOURS,
         decoys=["2 True True", "3 True True", "0 True True", "4 True True", "1 False True", "1 True False", "2 False True"],
         truths=[
-            'poignee.IsAbstract() == True',
-            'str(classe.GetSpecifier()) == "Sdf.SpecifierClass"',
+            'handle.IsAbstract() == True',
+            'str(class_prop.GetSpecifier()) == "Sdf.SpecifierClass"',
             'len(list(stage.TraverseAll())) == 3',
-            'classe.GetTypeName() == ""',
+            'class_prop.GetTypeName() == ""',
         ],
         falsehoods=[
-            'poignee.IsAbstract() == False',
-            'str(classe.GetSpecifier()) == "Sdf.SpecifierDef"',
+            'handle.IsAbstract() == False',
+            'str(class_prop.GetSpecifier()) == "Sdf.SpecifierDef"',
             'len(list(stage.TraverseAll())) == 1',
-            'classe.GetTypeName() == "Xform"',
+            'class_prop.GetTypeName() == "Xform"',
         ],
         fr=dict(
             **API["fr"],
@@ -370,7 +370,7 @@ QUESTIONS = [
         source="practice",
         figure="overAlone",
         code=OVER_ORPHELIN.replace("  # True False", ""),
-        checks=['ancienne.IsValid()', 'not ancienne.IsDefined()', 'not sphere.GetAttribute("xformOp:translate").HasAuthoredValue()'],
+        checks=['old_ball.IsValid()', 'not old_ball.IsDefined()', 'not sphere.GetAttribute("xformOp:translate").HasAuthoredValue()'],
         explanation_code=OVER_ORPHELIN,
         fr=statements(
             context="Le layout a renommé `Ball` en `Sphere1`. Le layer d'animation parle encore de `Ball`. Dans le plan, la sphère ne bouge plus et aucune erreur ne s'affiche.",
@@ -421,7 +421,7 @@ QUESTIONS = [
         source="practice",
         figure="classPrim",
         code=CLASS_NON_DESSINEE.replace("  # True True 0", ""),
-        checks=['classe.IsDefined()', 'classe.IsAbstract()', 'len(list(stage.Traverse())) == 0'],
+        checks=['class_prop.IsDefined()', 'class_prop.IsAbstract()', 'len(list(stage.Traverse())) == 0'],
         explanation_code=CLASS_NON_DESSINEE,
         fr=statements(
             context="Le graphiste crée `_class_Prop` avec une couleur. `IsDefined()` rend `True`, mais la vue 3D reste vide et le parcours du stage ne rend rien.",

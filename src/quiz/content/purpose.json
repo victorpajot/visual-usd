@@ -275,8 +275,8 @@
     {
       "id": "purpose-attribut-et-calcul",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nattribut = plateau.GetPurposeAttr().Get()\nprint(attribut, plateau.ComputePurpose(), pied.ComputePurpose())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nattribut = plateau.GetPurposeAttr().Get()\nprint(attribut, plateau.ComputePurpose(), pied.ComputePurpose())  # default render proxy",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nattribute = top.GetPurposeAttr().Get()\nprint(attribute, top.ComputePurpose(), leg.ComputePurpose())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nattribute = top.GetPurposeAttr().Get()\nprint(attribute, top.ComputePurpose(), leg.ComputePurpose())  # default render proxy",
       "source": "practice",
       "figure": "received",
       "texts": {
@@ -303,15 +303,15 @@
             ],
             "truths": [
               "`table.ComputePurpose() == \"render\"`",
-              "`pied.GetPurposeAttr().Get() == \"proxy\"`",
-              "`sol.ComputePurpose() == \"default\"`",
-              "`not plateau.GetPurposeAttr().HasAuthoredValue()`"
+              "`leg.GetPurposeAttr().Get() == \"proxy\"`",
+              "`ground.ComputePurpose() == \"default\"`",
+              "`not top.GetPurposeAttr().HasAuthoredValue()`"
             ],
             "falsehoods": [
               "`table.ComputePurpose() == \"default\"`",
-              "`pied.GetPurposeAttr().Get() == \"render\"`",
-              "`sol.ComputePurpose() == \"render\"`",
-              "`plateau.GetPurposeAttr().HasAuthoredValue()`"
+              "`leg.GetPurposeAttr().Get() == \"render\"`",
+              "`ground.ComputePurpose() == \"render\"`",
+              "`top.GetPurposeAttr().HasAuthoredValue()`"
             ]
           },
           "why": {
@@ -351,15 +351,15 @@
             ],
             "truths": [
               "`table.ComputePurpose() == \"render\"`",
-              "`pied.GetPurposeAttr().Get() == \"proxy\"`",
-              "`sol.ComputePurpose() == \"default\"`",
-              "`not plateau.GetPurposeAttr().HasAuthoredValue()`"
+              "`leg.GetPurposeAttr().Get() == \"proxy\"`",
+              "`ground.ComputePurpose() == \"default\"`",
+              "`not top.GetPurposeAttr().HasAuthoredValue()`"
             ],
             "falsehoods": [
               "`table.ComputePurpose() == \"default\"`",
-              "`pied.GetPurposeAttr().Get() == \"render\"`",
-              "`sol.ComputePurpose() == \"render\"`",
-              "`plateau.GetPurposeAttr().HasAuthoredValue()`"
+              "`leg.GetPurposeAttr().Get() == \"render\"`",
+              "`ground.ComputePurpose() == \"render\"`",
+              "`top.GetPurposeAttr().HasAuthoredValue()`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "purpose-rendu-final",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nrendu = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if purpose in (\"default\", \"render\"):\n        rendu.append(prim.GetName())\nprint(rendu)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nrendu = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if purpose in (\"default\", \"render\"):\n        rendu.append(prim.GetName())\nprint(rendu)  # ['Table', 'Top', 'Ground']",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nrendered = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if purpose in (\"default\", \"render\"):\n        rendered.append(prim.GetName())\nprint(rendered)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\nrendered = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if purpose in (\"default\", \"render\"):\n        rendered.append(prim.GetName())\nprint(rendered)  # ['Table', 'Top', 'Ground']",
       "source": "practice",
       "figure": "whoDraws",
       "texts": {
@@ -408,15 +408,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`pied.ComputePurpose() == \"proxy\"`",
-              "`plateau.ComputePurpose() == \"render\"`",
-              "`sol.ComputePurpose() == \"default\"`",
+              "`leg.ComputePurpose() == \"proxy\"`",
+              "`top.ComputePurpose() == \"render\"`",
+              "`ground.ComputePurpose() == \"default\"`",
               "`table.ComputePurpose() == \"render\"`"
             ],
             "falsehoods": [
-              "`pied.ComputePurpose() == \"render\"`",
-              "`plateau.ComputePurpose() == \"default\"`",
-              "`sol.ComputePurpose() == \"render\"`",
+              "`leg.ComputePurpose() == \"render\"`",
+              "`top.ComputePurpose() == \"default\"`",
+              "`ground.ComputePurpose() == \"render\"`",
               "`table.ComputePurpose() == \"proxy\"`"
             ]
           },
@@ -456,15 +456,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`pied.ComputePurpose() == \"proxy\"`",
-              "`plateau.ComputePurpose() == \"render\"`",
-              "`sol.ComputePurpose() == \"default\"`",
+              "`leg.ComputePurpose() == \"proxy\"`",
+              "`top.ComputePurpose() == \"render\"`",
+              "`ground.ComputePurpose() == \"default\"`",
               "`table.ComputePurpose() == \"render\"`"
             ],
             "falsehoods": [
-              "`pied.ComputePurpose() == \"render\"`",
-              "`plateau.ComputePurpose() == \"default\"`",
-              "`sol.ComputePurpose() == \"render\"`",
+              "`leg.ComputePurpose() == \"render\"`",
+              "`top.ComputePurpose() == \"default\"`",
+              "`ground.ComputePurpose() == \"render\"`",
               "`table.ComputePurpose() == \"proxy\"`"
             ]
           },
@@ -487,8 +487,8 @@
     {
       "id": "purpose-invisible",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\ntable.MakeInvisible()\nattribut = plateau.GetVisibilityAttr().Get()\nprint(plateau.ComputeVisibility(), attribut, plateau.ComputePurpose())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nsol = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\npied.CreatePurposeAttr(UsdGeom.Tokens.proxy)\ntable.MakeInvisible()\nattribut = plateau.GetVisibilityAttr().Get()\nprint(plateau.ComputeVisibility(), attribut, plateau.ComputePurpose())  # invisible inherited render",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\ntable.MakeInvisible()\nattribute = top.GetVisibilityAttr().Get()\nprint(top.ComputeVisibility(), attribute, top.ComputePurpose())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nground = UsdGeom.Cube.Define(stage, \"/Ground\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.render)\nleg.CreatePurposeAttr(UsdGeom.Tokens.proxy)\ntable.MakeInvisible()\nattribute = top.GetVisibilityAttr().Get()\nprint(top.ComputeVisibility(), attribute, top.ComputePurpose())  # invisible inherited render",
       "source": "practice",
       "figure": "hidden",
       "texts": {
@@ -514,15 +514,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`pied.ComputeVisibility() == \"invisible\"`",
-              "`pied.ComputePurpose() == \"proxy\"`",
-              "`sol.ComputeVisibility() == \"inherited\"`",
+              "`leg.ComputeVisibility() == \"invisible\"`",
+              "`leg.ComputePurpose() == \"proxy\"`",
+              "`ground.ComputeVisibility() == \"inherited\"`",
               "`table.GetVisibilityAttr().Get() == \"invisible\"`"
             ],
             "falsehoods": [
-              "`pied.ComputeVisibility() == \"inherited\"`",
-              "`pied.ComputePurpose() == \"default\"`",
-              "`sol.ComputeVisibility() == \"invisible\"`",
+              "`leg.ComputeVisibility() == \"inherited\"`",
+              "`leg.ComputePurpose() == \"default\"`",
+              "`ground.ComputeVisibility() == \"invisible\"`",
               "`table.GetVisibilityAttr().Get() == \"inherited\"`"
             ]
           },
@@ -562,15 +562,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`pied.ComputeVisibility() == \"invisible\"`",
-              "`pied.ComputePurpose() == \"proxy\"`",
-              "`sol.ComputeVisibility() == \"inherited\"`",
+              "`leg.ComputeVisibility() == \"invisible\"`",
+              "`leg.ComputePurpose() == \"proxy\"`",
+              "`ground.ComputeVisibility() == \"inherited\"`",
               "`table.GetVisibilityAttr().Get() == \"invisible\"`"
             ],
             "falsehoods": [
-              "`pied.ComputeVisibility() == \"inherited\"`",
-              "`pied.ComputePurpose() == \"default\"`",
-              "`sol.ComputeVisibility() == \"invisible\"`",
+              "`leg.ComputeVisibility() == \"inherited\"`",
+              "`leg.ComputePurpose() == \"default\"`",
+              "`ground.ComputeVisibility() == \"invisible\"`",
               "`table.GetVisibilityAttr().Get() == \"inherited\"`"
             ]
           },
@@ -593,8 +593,8 @@
     {
       "id": "purpose-ecrit-trop-haut",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nboite = UsdGeom.Cube.Define(stage, \"/Table/Proxy\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.proxy)\n\nrendu = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if prim.IsA(UsdGeom.Gprim) and purpose in (\"default\", \"render\"):\n        rendu.append(prim.GetName())\nprint(rendu)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nboite = UsdGeom.Cube.Define(stage, \"/Table/Proxy\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.proxy)\n\nrendu = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if prim.IsA(UsdGeom.Gprim) and purpose in (\"default\", \"render\"):\n        rendu.append(prim.GetName())\nprint(rendu)  # []",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nproxy = UsdGeom.Cube.Define(stage, \"/Table/Proxy\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.proxy)\n\nrendered = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if prim.IsA(UsdGeom.Gprim) and purpose in (\"default\", \"render\"):\n        rendered.append(prim.GetName())\nprint(rendered)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nproxy = UsdGeom.Cube.Define(stage, \"/Table/Proxy\")\ntable.CreatePurposeAttr(UsdGeom.Tokens.proxy)\n\nrendered = []\nfor prim in stage.Traverse():\n    purpose = UsdGeom.Imageable(prim).ComputePurpose()\n    if prim.IsA(UsdGeom.Gprim) and purpose in (\"default\", \"render\"):\n        rendered.append(prim.GetName())\nprint(rendered)  # []",
       "source": "practice",
       "figure": "received",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "purpose-guide-pour-cacher",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\npied.CreatePurposeAttr(UsdGeom.Tokens.guide)\nprint(pied.ComputeVisibility(), pied.ComputePurpose())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\nplateau = UsdGeom.Cube.Define(stage, \"/Table/Top\")\npied = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\npied.CreatePurposeAttr(UsdGeom.Tokens.guide)\nprint(pied.ComputeVisibility(), pied.ComputePurpose())  # inherited guide",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nleg.CreatePurposeAttr(UsdGeom.Tokens.guide)\nprint(leg.ComputeVisibility(), leg.ComputePurpose())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ntable = UsdGeom.Xform.Define(stage, \"/Table\")\ntop = UsdGeom.Cube.Define(stage, \"/Table/Top\")\nleg = UsdGeom.Cylinder.Define(stage, \"/Table/Leg\")\nleg.CreatePurposeAttr(UsdGeom.Tokens.guide)\nprint(leg.ComputeVisibility(), leg.ComputePurpose())  # inherited guide",
       "source": "code",
       "figure": "hidden",
       "texts": {

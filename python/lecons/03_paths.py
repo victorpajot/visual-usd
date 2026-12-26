@@ -1,6 +1,6 @@
 from pxr import Sdf, Usd, UsdGeom
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
@@ -12,7 +12,7 @@ ball = stage.GetPrimAtPath("/Set/Props/Ball")
 path = ball.GetPath()
 print(path, path.name, path.GetParentPath(), path.pathElementCount)  # /Set/Props/Ball Ball /Set/Props 3
 
-#fr AppendChild(nom) rend le path d'un enfant. AppendProperty(nom) rend le path d'un attribut :
+#fr AppendChild(name) rend le path d'un enfant. AppendProperty(name) rend le path d'un attribut :
 #fr le path du prim, un point, le nom de l'attribut.
 #en AppendChild(name) returns the path of a child. AppendProperty(name) returns the path of an
 #en attribute: the path of the prim, a dot, the name of the attribute.
@@ -27,7 +27,7 @@ print(built_path == path, radius_path)  # True /Set/Props/Ball.radius
 radius = stage.GetAttributeAtPath(radius_path)
 print(radius.Get(), radius_path.GetPrimPath())  # 1.0 /Set/Props/Ball
 
-#fr GetParent() rend le parent du prim, GetChildren() ses enfants, GetChild(nom) l'un d'eux.
+#fr GetParent() rend le parent du prim, GetChildren() ses enfants, GetChild(name) l'un d'eux.
 #en GetParent() returns the parent of the prim, GetChildren() its children, GetChild(name) one of them.
 parent = ball.GetParent()
 crate = parent.GetChild("Crate")

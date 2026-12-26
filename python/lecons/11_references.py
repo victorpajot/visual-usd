@@ -15,7 +15,7 @@ body.CreateDisplayColorAttr([(0.5, 0.25, 0)])
 asset.SetDefaultPrim(barrel.GetPrim())
 asset.Save()
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 

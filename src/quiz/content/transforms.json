@@ -381,8 +381,8 @@
     {
       "id": "transforms-ajouts",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\nechelle = xform.AddScaleOp()\nrotation = xform.AddRotateXYZOp()\ntranslation = xform.AddTranslateOp()\nprint([op.GetOpName() for op in xform.GetOrderedXformOps()])",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\nechelle = xform.AddScaleOp()\nrotation = xform.AddRotateXYZOp()\ntranslation = xform.AddTranslateOp()\nprint([op.GetOpName() for op in xform.GetOrderedXformOps()])  # ['xformOp:scale', 'xformOp:rotateXYZ', 'xformOp:translate']",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\nscale = xform.AddScaleOp()\nrotation = xform.AddRotateXYZOp()\ntranslation = xform.AddTranslateOp()\nprint([op.GetOpName() for op in xform.GetOrderedXformOps()])",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\nscale = xform.AddScaleOp()\nrotation = xform.AddRotateXYZOp()\ntranslation = xform.AddTranslateOp()\nprint([op.GetOpName() for op in xform.GetOrderedXformOps()])  # ['xformOp:scale', 'xformOp:rotateXYZ', 'xformOp:translate']",
       "source": "practice",
       "figure": "opOrder",
       "texts": {
@@ -409,14 +409,14 @@
             ],
             "truths": [
               "`len(xform.GetOrderedXformOps()) == 3`",
-              "`echelle.GetOpName() == \"xformOp:scale\"`",
-              "`poteau.HasAttribute(\"xformOpOrder\") == True`",
+              "`scale.GetOpName() == \"xformOp:scale\"`",
+              "`pole.HasAttribute(\"xformOpOrder\") == True`",
               "`xform.GetOrderedXformOps()[2].GetOpName() == \"xformOp:translate\"`"
             ],
             "falsehoods": [
               "`len(xform.GetOrderedXformOps()) == 4`",
-              "`echelle.GetOpName() == \"xformOp:scaleXYZ\"`",
-              "`poteau.HasAttribute(\"xformOp:scale\") == False`",
+              "`scale.GetOpName() == \"xformOp:scaleXYZ\"`",
+              "`pole.HasAttribute(\"xformOp:scale\") == False`",
               "`xform.GetOrderedXformOps()[0].GetOpName() == \"xformOp:translate\"`"
             ]
           },
@@ -457,14 +457,14 @@
             ],
             "truths": [
               "`len(xform.GetOrderedXformOps()) == 3`",
-              "`echelle.GetOpName() == \"xformOp:scale\"`",
-              "`poteau.HasAttribute(\"xformOpOrder\") == True`",
+              "`scale.GetOpName() == \"xformOp:scale\"`",
+              "`pole.HasAttribute(\"xformOpOrder\") == True`",
               "`xform.GetOrderedXformOps()[2].GetOpName() == \"xformOp:translate\"`"
             ],
             "falsehoods": [
               "`len(xform.GetOrderedXformOps()) == 4`",
-              "`echelle.GetOpName() == \"xformOp:scaleXYZ\"`",
-              "`poteau.HasAttribute(\"xformOp:scale\") == False`",
+              "`scale.GetOpName() == \"xformOp:scaleXYZ\"`",
+              "`pole.HasAttribute(\"xformOp:scale\") == False`",
               "`xform.GetOrderedXformOps()[0].GetOpName() == \"xformOp:translate\"`"
             ]
           },
@@ -487,8 +487,8 @@
     {
       "id": "transforms-ordre-position",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\ntranslation = xform.AddTranslateOp()\ntranslation.Set((4, 0, 0))\nrotation = xform.AddRotateXYZOp()\nrotation.Set((0, 0, 90))\nxform.SetXformOpOrder([rotation, translation])\nposition = xform.GetLocalTransformation().ExtractTranslation()\nprint([round(nombre) for nombre in position])",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\ntranslation = xform.AddTranslateOp()\ntranslation.Set((4, 0, 0))\nrotation = xform.AddRotateXYZOp()\nrotation.Set((0, 0, 90))\nxform.SetXformOpOrder([rotation, translation])\nposition = xform.GetLocalTransformation().ExtractTranslation()\nprint([round(nombre) for nombre in position])  # [0, 4, 0]",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\ntranslation = xform.AddTranslateOp()\ntranslation.Set((4, 0, 0))\nrotation = xform.AddRotateXYZOp()\nrotation.Set((0, 0, 90))\nxform.SetXformOpOrder([rotation, translation])\nposition = xform.GetLocalTransformation().ExtractTranslation()\nprint([round(count) for count in position])",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\ntranslation = xform.AddTranslateOp()\ntranslation.Set((4, 0, 0))\nrotation = xform.AddRotateXYZOp()\nrotation.Set((0, 0, 90))\nxform.SetXformOpOrder([rotation, translation])\nposition = xform.GetLocalTransformation().ExtractTranslation()\nprint([round(count) for count in position])  # [0, 4, 0]",
       "source": "practice",
       "figure": "orderMatters",
       "texts": {
@@ -593,8 +593,8 @@
     {
       "id": "transforms-monde",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((-2, 0, 0))\nxform = UsdGeom.Xformable(balle)\nxform.AddTranslateOp().Set((0, 2, 0))\nlocale = xform.GetLocalTransformation()\nmonde = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(locale.ExtractTranslation(), monde.ExtractTranslation())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((-2, 0, 0))\nxform = UsdGeom.Xformable(balle)\nxform.AddTranslateOp().Set((0, 2, 0))\nlocale = xform.GetLocalTransformation()\nmonde = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(locale.ExtractTranslation(), monde.ExtractTranslation())  # (0, 2, 0) (-2, 2, 0)",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(props).AddTranslateOp().Set((-2, 0, 0))\nxform = UsdGeom.Xformable(ball)\nxform.AddTranslateOp().Set((0, 2, 0))\nlocal = xform.GetLocalTransformation()\nworld = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(local.ExtractTranslation(), world.ExtractTranslation())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(props).AddTranslateOp().Set((-2, 0, 0))\nxform = UsdGeom.Xformable(ball)\nxform.AddTranslateOp().Set((0, 2, 0))\nlocal = xform.GetLocalTransformation()\nworld = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(local.ExtractTranslation(), world.ExtractTranslation())  # (0, 2, 0) (-2, 2, 0)",
       "source": "practice",
       "figure": "localWorld",
       "texts": {
@@ -620,16 +620,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`balle.GetParent() == groupe`",
-              "`locale.ExtractTranslation() == (0, 2, 0)`",
-              "`monde.ExtractTranslation() == (-2, 2, 0)`",
-              "`balle.HasAttribute(\"xformOp:translate\") == True`"
+              "`ball.GetParent() == props`",
+              "`local.ExtractTranslation() == (0, 2, 0)`",
+              "`world.ExtractTranslation() == (-2, 2, 0)`",
+              "`ball.HasAttribute(\"xformOp:translate\") == True`"
             ],
             "falsehoods": [
-              "`balle.GetParent().GetPath() == \"/Set\"`",
-              "`locale.ExtractTranslation() == (-2, 2, 0)`",
-              "`monde.ExtractTranslation() == (0, 2, 0)`",
-              "`groupe.HasAttribute(\"xformOp:translate\") == False`"
+              "`ball.GetParent().GetPath() == \"/Set\"`",
+              "`local.ExtractTranslation() == (-2, 2, 0)`",
+              "`world.ExtractTranslation() == (0, 2, 0)`",
+              "`props.HasAttribute(\"xformOp:translate\") == False`"
             ]
           },
           "card": "`GetLocalTransformation()` rend la matrice du {{or:prim}} par rapport à son parent, `ComputeLocalToWorldTransform(time)` celle qui cumule ses ancêtres.",
@@ -657,16 +657,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`balle.GetParent() == groupe`",
-              "`locale.ExtractTranslation() == (0, 2, 0)`",
-              "`monde.ExtractTranslation() == (-2, 2, 0)`",
-              "`balle.HasAttribute(\"xformOp:translate\") == True`"
+              "`ball.GetParent() == props`",
+              "`local.ExtractTranslation() == (0, 2, 0)`",
+              "`world.ExtractTranslation() == (-2, 2, 0)`",
+              "`ball.HasAttribute(\"xformOp:translate\") == True`"
             ],
             "falsehoods": [
-              "`balle.GetParent().GetPath() == \"/Set\"`",
-              "`locale.ExtractTranslation() == (-2, 2, 0)`",
-              "`monde.ExtractTranslation() == (0, 2, 0)`",
-              "`groupe.HasAttribute(\"xformOp:translate\") == False`"
+              "`ball.GetParent().GetPath() == \"/Set\"`",
+              "`local.ExtractTranslation() == (-2, 2, 0)`",
+              "`world.ExtractTranslation() == (0, 2, 0)`",
+              "`props.HasAttribute(\"xformOp:translate\") == False`"
             ]
           },
           "card": "`GetLocalTransformation()` returns the matrix of the {{or:prim}} relative to its parent, `ComputeLocalToWorldTransform(time)` the one that adds up its ancestors.",
@@ -677,9 +677,9 @@
     {
       "id": "transforms-cumul",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = stage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(decor).AddTranslateOp().Set((1, 0, 0))\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((2, 0, 0))\nxform = UsdGeom.Xformable(balle)\nxform.AddTranslateOp().Set((3, 0, 0))\nxform.SetXformOpOrder([])\nmonde = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(round(monde.ExtractTranslation()[0]))",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = stage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(set_prim).AddTranslateOp().Set((1, 0, 0))\nUsdGeom.Xformable(props).AddTranslateOp().Set((2, 0, 0))\nxform = UsdGeom.Xformable(ball)\nxform.AddTranslateOp().Set((3, 0, 0))\nxform.SetXformOpOrder([])\nworld = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(round(world.ExtractTranslation()[0]))",
       "numeric": true,
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\ndecor = stage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(decor).AddTranslateOp().Set((1, 0, 0))\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((2, 0, 0))\nxform = UsdGeom.Xformable(balle)\nxform.AddTranslateOp().Set((3, 0, 0))\nxform.SetXformOpOrder([])\nmonde = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(round(monde.ExtractTranslation()[0]))  # 3",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nset_prim = stage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nUsdGeom.Xformable(set_prim).AddTranslateOp().Set((1, 0, 0))\nUsdGeom.Xformable(props).AddTranslateOp().Set((2, 0, 0))\nxform = UsdGeom.Xformable(ball)\nxform.AddTranslateOp().Set((3, 0, 0))\nxform.SetXformOpOrder([])\nworld = xform.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(round(world.ExtractTranslation()[0]))  # 3",
       "source": "code",
       "figure": "localWorld",
       "texts": {
@@ -705,15 +705,15 @@
             ],
             "truths": [
               "`len(xform.GetOrderedXformOps()) == 0`",
-              "`balle.HasAttribute(\"xformOp:translate\") == True`",
+              "`ball.HasAttribute(\"xformOp:translate\") == True`",
               "`xform.GetLocalTransformation().ExtractTranslation() == (0, 0, 0)`",
-              "`UsdGeom.Xformable(groupe).GetLocalTransformation().ExtractTranslation() == (2, 0, 0)`"
+              "`UsdGeom.Xformable(props).GetLocalTransformation().ExtractTranslation() == (2, 0, 0)`"
             ],
             "falsehoods": [
               "`len(xform.GetOrderedXformOps()) == 1`",
-              "`balle.HasAttribute(\"xformOp:translate\") == False`",
+              "`ball.HasAttribute(\"xformOp:translate\") == False`",
               "`xform.GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`",
-              "`UsdGeom.Xformable(groupe).GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`"
+              "`UsdGeom.Xformable(props).GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`"
             ]
           },
           "card": "La place dans le monde cumule les ops des ancêtres et ceux du {{or:prim}}, à condition que `xformOpOrder` les nomme.",
@@ -741,15 +741,15 @@
             ],
             "truths": [
               "`len(xform.GetOrderedXformOps()) == 0`",
-              "`balle.HasAttribute(\"xformOp:translate\") == True`",
+              "`ball.HasAttribute(\"xformOp:translate\") == True`",
               "`xform.GetLocalTransformation().ExtractTranslation() == (0, 0, 0)`",
-              "`UsdGeom.Xformable(groupe).GetLocalTransformation().ExtractTranslation() == (2, 0, 0)`"
+              "`UsdGeom.Xformable(props).GetLocalTransformation().ExtractTranslation() == (2, 0, 0)`"
             ],
             "falsehoods": [
               "`len(xform.GetOrderedXformOps()) == 1`",
-              "`balle.HasAttribute(\"xformOp:translate\") == False`",
+              "`ball.HasAttribute(\"xformOp:translate\") == False`",
               "`xform.GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`",
-              "`UsdGeom.Xformable(groupe).GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`"
+              "`UsdGeom.Xformable(props).GetLocalTransformation().ExtractTranslation() == (3, 0, 0)`"
             ]
           },
           "card": "The place in the world adds up the ops of the ancestors and those of the {{or:prim}}, provided `xformOpOrder` names them.",
@@ -760,8 +760,8 @@
     {
       "id": "transforms-op-ignore",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\ntranslation = xform.AddTranslateOp()\nrotation = xform.AddRotateXYZOp()\nechelle = xform.AddScaleOp()\nxform.SetXformOpOrder([rotation, translation])\nechelle.Set((2, 2, 2))\nprint(len(xform.GetOrderedXformOps()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(poteau)\ntranslation = xform.AddTranslateOp()\nrotation = xform.AddRotateXYZOp()\nechelle = xform.AddScaleOp()\nxform.SetXformOpOrder([rotation, translation])\nechelle.Set((2, 2, 2))\nprint(len(xform.GetOrderedXformOps()))  # 2",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\ntranslation = xform.AddTranslateOp()\nrotation = xform.AddRotateXYZOp()\nscale = xform.AddScaleOp()\nxform.SetXformOpOrder([rotation, translation])\nscale.Set((2, 2, 2))\nprint(len(xform.GetOrderedXformOps()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nxform = UsdGeom.Xformable(pole)\ntranslation = xform.AddTranslateOp()\nrotation = xform.AddRotateXYZOp()\nscale = xform.AddScaleOp()\nxform.SetXformOpOrder([rotation, translation])\nscale.Set((2, 2, 2))\nprint(len(xform.GetOrderedXformOps()))  # 2",
       "source": "practice",
       "figure": "opOrder",
       "texts": {
@@ -807,7 +807,7 @@
             ]
           },
           "card": "`SetXformOpOrder` réécrit toute la liste. Un op qu'on ne lui passe pas reste écrit sur le {{or:prim}}, mais n'est plus appliqué.",
-          "explanation": "`AddScaleOp()` avait inscrit l'échelle dans `xformOpOrder`. `SetXformOpOrder([rotation, translation])` réécrit ensuite toute la liste, sans elle. `echelle.Set((2, 2, 2))` écrit bien la {{rose:valeur}} sur le {{or:prim}}, mais un op absent de la liste n'est pas appliqué. Il fallait passer les trois ops : `SetXformOpOrder([rotation, translation, echelle])`."
+          "explanation": "`AddScaleOp()` avait inscrit l'échelle dans `xformOpOrder`. `SetXformOpOrder([rotation, translation])` réécrit ensuite toute la liste, sans elle. `scale.Set((2, 2, 2))` écrit bien la {{rose:valeur}} sur le {{or:prim}}, mais un op absent de la liste n'est pas appliqué. Il fallait passer les trois ops : `SetXformOpOrder([rotation, translation, scale])`."
         },
         "en": {
           "context": "The artist changed the order of the ops of `Pole`, then wrote a scale. `Pole` does not change size.",
@@ -851,15 +851,15 @@
             ]
           },
           "card": "`SetXformOpOrder` rewrites the whole list. An op not passed to it stays written on the {{or:prim}}, but is no longer applied.",
-          "explanation": "`AddScaleOp()` had recorded the scale in `xformOpOrder`. `SetXformOpOrder([rotation, translation])` then rewrites the whole list, without it. `echelle.Set((2, 2, 2))` does write the {{rose:value}} on the {{or:prim}}, but an op missing from the list is not applied. The three ops had to be passed: `SetXformOpOrder([rotation, translation, echelle])`."
+          "explanation": "`AddScaleOp()` had recorded the scale in `xformOpOrder`. `SetXformOpOrder([rotation, translation])` then rewrites the whole list, without it. `scale.Set((2, 2, 2))` does write the {{rose:value}} on the {{or:prim}}, but an op missing from the list is not applied. The three ops had to be passed: `SetXformOpOrder([rotation, translation, scale])`."
         }
       }
     },
     {
       "id": "transforms-ne-suit-pas",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\npoteau = stage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((-2, 0, 0))\ntemps = Usd.TimeCode.Default()\nmonde = UsdGeom.Xformable(poteau).ComputeLocalToWorldTransform(temps)\nprint(monde.ExtractTranslation())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\npoteau = stage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\nUsdGeom.Xformable(groupe).AddTranslateOp().Set((-2, 0, 0))\ntemps = Usd.TimeCode.Default()\nmonde = UsdGeom.Xformable(poteau).ComputeLocalToWorldTransform(temps)\nprint(monde.ExtractTranslation())  # (0, 0, 0)",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\npole = stage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\nUsdGeom.Xformable(props).AddTranslateOp().Set((-2, 0, 0))\ntime = Usd.TimeCode.Default()\nworld = UsdGeom.Xformable(pole).ComputeLocalToWorldTransform(time)\nprint(world.ExtractTranslation())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\npole = stage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\nUsdGeom.Xformable(props).AddTranslateOp().Set((-2, 0, 0))\ntime = Usd.TimeCode.Default()\nworld = UsdGeom.Xformable(pole).ComputeLocalToWorldTransform(time)\nprint(world.ExtractTranslation())  # (0, 0, 0)",
       "source": "practice",
       "figure": "localWorld",
       "texts": {

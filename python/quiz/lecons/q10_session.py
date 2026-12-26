@@ -14,25 +14,25 @@ from pxr import Usd, UsdGeom
 
 anim = Usd.Stage.CreateInMemory()
 stage = Usd.Stage.CreateInMemory()
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
-balle = UsdGeom.Sphere.Define(stage, "/Ball")
-balle.CreateRadiusAttr(2.0)
-cible = stage.GetEditTarget().GetLayer()
-print(cible == racine, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
+ball = UsdGeom.Sphere.Define(stage, "/Ball")
+ball.CreateRadiusAttr(2.0)
+target = stage.GetEditTarget().GetLayer()
+print(target == root_layer, len(anim.GetRootLayer().rootPrims), len(stage.GetLayerStack()))
 """
 
 SESSION_GAGNE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = UsdGeom.Sphere.Define(stage, "/Ball")
-rayon = balle.CreateRadiusAttr(2.0)
+ball = UsdGeom.Sphere.Define(stage, "/Ball")
+radius = ball.CreateRadiusAttr(2.0)
 session = stage.GetSessionLayer()
 stage.SetEditTarget(session)
-rayon.Set(5.0)
-texte = stage.GetRootLayer().ExportToString()
-print(rayon.Get(), "radius = 5" in texte)
+radius.Set(5.0)
+text = stage.GetRootLayer().ExportToString()
+print(radius.Get(), "radius = 5" in text)
 """
 
 DEFINE_SUIT_LA_CIBLE = """
@@ -40,24 +40,24 @@ from pxr import Usd
 
 anim = Usd.Stage.CreateInMemory()
 stage = Usd.Stage.CreateInMemory()
-racine = stage.GetRootLayer()
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
+root_layer = stage.GetRootLayer()
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
 stage.SetEditTarget(anim.GetRootLayer())
 stage.DefinePrim("/Set", "Xform")
-balle = stage.DefinePrim("/Set/Ball", "Sphere")
-print(len(list(stage.Traverse())), len(list(anim.Traverse())), len(racine.rootPrims))
+ball = stage.DefinePrim("/Set/Ball", "Sphere")
+print(len(list(stage.Traverse())), len(list(anim.Traverse())), len(root_layer.rootPrims))
 """
 
 CACHE_PUIS_PERDU = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = UsdGeom.Sphere.Define(stage, "/Ball")
+ball = UsdGeom.Sphere.Define(stage, "/Ball")
 session = stage.GetSessionLayer()
 stage.SetEditTarget(session)
-balle.GetVisibilityAttr().Set("invisible")
-enregistre = stage.GetRootLayer().ExportToString()
-print(balle.GetVisibilityAttr().Get(), "invisible" in enregistre)  # invisible False
+ball.GetVisibilityAttr().Set("invisible")
+saved = stage.GetRootLayer().ExportToString()
+print(ball.GetVisibilityAttr().Get(), "invisible" in saved)  # invisible False
 """
 
 ECRIT_SANS_EFFET = """
@@ -65,13 +65,13 @@ from pxr import Usd, UsdGeom
 
 anim = Usd.Stage.CreateInMemory()
 stage = Usd.Stage.CreateInMemory()
-racine = stage.GetRootLayer()
-balle = UsdGeom.Sphere.Define(stage, "/Ball")
-rayon = balle.CreateRadiusAttr(2.0)
-racine.subLayerPaths.append(anim.GetRootLayer().identifier)
+root_layer = stage.GetRootLayer()
+ball = UsdGeom.Sphere.Define(stage, "/Ball")
+radius = ball.CreateRadiusAttr(2.0)
+root_layer.subLayerPaths.append(anim.GetRootLayer().identifier)
 stage.SetEditTarget(anim.GetRootLayer())
-rayon.Set(5.0)
-print(rayon.Get(), len(rayon.GetPropertyStack()))  # 2.0 2
+radius.Set(5.0)
+print(radius.Get(), len(radius.GetPropertyStack()))  # 2.0 2
 """
 
 QUESTIONS = [
@@ -226,13 +226,13 @@ QUESTIONS = [
             'stage.GetLayerStack()[0] == stage.GetSessionLayer()',
             'len(stage.GetLayerStack(includeSessionLayers=False)) == 2',
             'stage.GetSessionLayer().anonymous == True',
-            'len(racine.rootPrims) == 1',
+            'len(root_layer.rootPrims) == 1',
         ],
         falsehoods=[
             'stage.GetLayerStack()[0] == stage.GetRootLayer()',
             'len(stage.GetLayerStack(includeSessionLayers=False)) == 3',
             'stage.GetSessionLayer().anonymous == False',
-            'len(racine.rootPrims) == 0',
+            'len(root_layer.rootPrims) == 0',
         ],
         fr=dict(
             **API["fr"],
@@ -275,14 +275,14 @@ QUESTIONS = [
         code=SESSION_GAGNE,
         decoys=["5.0 True", "2.0 True", "2.0 False", "1.0 False", "1.0 True", "7.0 False", "7.0 True"],
         truths=[
-            'len(rayon.GetPropertyStack()) == 2',
-            'rayon.GetPropertyStack()[0].layer == session',
+            'len(radius.GetPropertyStack()) == 2',
+            'radius.GetPropertyStack()[0].layer == session',
             'stage.GetEditTarget().GetLayer() == session',
             '"radius = 5" in session.ExportToString()',
         ],
         falsehoods=[
-            'len(rayon.GetPropertyStack()) == 1',
-            'rayon.GetPropertyStack()[1].layer == session',
+            'len(radius.GetPropertyStack()) == 1',
+            'radius.GetPropertyStack()[1].layer == session',
             'stage.GetEditTarget().GetLayer() != session',
             '"radius = 2" in session.ExportToString()',
         ],
@@ -327,14 +327,14 @@ QUESTIONS = [
         code=DEFINE_SUIT_LA_CIBLE,
         decoys=["2 0 1", "2 0 2", "2 2 1", "2 2 2", "0 2 0", "0 0 1", "2 1 1"],
         truths=[
-            'balle.GetTypeName() == "Sphere"',
-            'len(balle.GetPrimStack()) == 1',
+            'ball.GetTypeName() == "Sphere"',
+            'len(ball.GetPrimStack()) == 1',
             'anim.GetPrimAtPath("/Set/Ball").IsDefined()',
             'len(anim.GetRootLayer().rootPrims) == 1',
         ],
         falsehoods=[
-            'balle.GetTypeName() == "Xform"',
-            'len(balle.GetPrimStack()) == 2',
+            'ball.GetTypeName() == "Xform"',
+            'len(ball.GetPrimStack()) == 2',
             'not anim.GetPrimAtPath("/Set/Ball").IsDefined()',
             'len(anim.GetRootLayer().rootPrims) == 0',
         ],
@@ -378,10 +378,10 @@ QUESTIONS = [
         source="practice",
         figure="sessionLayer",
         code=CACHE_PUIS_PERDU.replace("  # invisible False", ""),
-        checks=['balle.GetVisibilityAttr().Get() == "invisible"', '"invisible" not in enregistre', '"invisible" in session.ExportToString()'],
+        checks=['ball.GetVisibilityAttr().Get() == "invisible"', '"invisible" not in saved', '"invisible" in session.ExportToString()'],
         explanation_code=CACHE_PUIS_PERDU,
         fr=statements(
-            context="La graphiste cache `Ball` et enregistre le fichier. À la réouverture, `Ball` est de nouveau visible. `enregistre` est le texte que le fichier reçoit.",
+            context="La graphiste cache `Ball` et enregistre le fichier. À la réouverture, `Ball` est de nouveau visible. `saved` est le texte que le fichier reçoit.",
             prompts=["Laquelle de ces affirmations sur ce script est vraie ?", "Une seule de ces phrases explique pourquoi `Ball` redevient visible. Laquelle ?"],
             reverse="Laquelle de ces affirmations sur ce script est fausse ?",
             truths=[
@@ -402,7 +402,7 @@ QUESTIONS = [
             explanation="L'edit target est le session layer : `Set(\"invisible\")` y écrit son opinion, qui gagne tant que ce {{turquoise:stage}} est ouvert. Le texte du root layer, lui, ne contient pas `invisible` : le fichier enregistré ne garde rien du changement. Pour le garder, l'edit target doit être un {{ciel:layer}} qui a un fichier.",
         ),
         en=statements(
-            context="The artist hides `Ball` and saves the file. When it is reopened, `Ball` is visible again. `enregistre` is the text the file receives.",
+            context="The artist hides `Ball` and saves the file. When it is reopened, `Ball` is visible again. `saved` is the text the file receives.",
             prompts=["Which of these statements about this script is true?", "Only one of these sentences explains why `Ball` becomes visible again. Which one?"],
             reverse="Which of these statements about this script is false?",
             truths=[
@@ -429,7 +429,7 @@ QUESTIONS = [
         source="practice",
         figure="targetNotWinner",
         code=ECRIT_SANS_EFFET.replace("  # 2.0 2", ""),
-        checks=['rayon.Get() == 2.0', 'len(rayon.GetPropertyStack()) == 2', 'rayon.GetPropertyStack()[0].layer == racine'],
+        checks=['radius.Get() == 2.0', 'len(radius.GetPropertyStack()) == 2', 'radius.GetPropertyStack()[0].layer == root_layer'],
         explanation_code=ECRIT_SANS_EFFET,
         fr=statements(
             context="L'animatrice choisit le layer d'animation comme edit target et passe le rayon à `5.0`. La sphère ne change pas de taille, et aucune erreur ne s'affiche.",

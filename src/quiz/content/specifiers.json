@@ -275,8 +275,8 @@
     {
       "id": "specifiers-over-seul",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nballe = stage.OverridePrim(\"/Set/Ball\")\nUsdGeom.Sphere(balle).CreateRadiusAttr(2.0)\nprint(len(list(stage.Traverse())), balle.IsDefined())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nballe = stage.OverridePrim(\"/Set/Ball\")\nUsdGeom.Sphere(balle).CreateRadiusAttr(2.0)\nprint(len(list(stage.Traverse())), balle.IsDefined())  # 1 False",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nball = stage.OverridePrim(\"/Set/Ball\")\nUsdGeom.Sphere(ball).CreateRadiusAttr(2.0)\nprint(len(list(stage.Traverse())), ball.IsDefined())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nball = stage.OverridePrim(\"/Set/Ball\")\nUsdGeom.Sphere(ball).CreateRadiusAttr(2.0)\nprint(len(list(stage.Traverse())), ball.IsDefined())  # 1 False",
       "source": "practice",
       "figure": "overAlone",
       "texts": {
@@ -302,15 +302,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`balle.IsValid() == True`",
-              "`balle.GetTypeName() == \"\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 2.0`",
+              "`ball.IsValid() == True`",
+              "`ball.GetTypeName() == \"\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 2.0`",
               "`len(list(stage.TraverseAll())) == 2`"
             ],
             "falsehoods": [
-              "`balle.IsValid() == False`",
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`",
+              "`ball.IsValid() == False`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`",
               "`len(list(stage.TraverseAll())) == 1`"
             ]
           },
@@ -350,15 +350,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`balle.IsValid() == True`",
-              "`balle.GetTypeName() == \"\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 2.0`",
+              "`ball.IsValid() == True`",
+              "`ball.GetTypeName() == \"\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 2.0`",
               "`len(list(stage.TraverseAll())) == 2`"
             ],
             "falsehoods": [
-              "`balle.IsValid() == False`",
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`",
+              "`ball.IsValid() == False`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`",
               "`len(list(stage.TraverseAll())) == 1`"
             ]
           },
@@ -381,8 +381,8 @@
     {
       "id": "specifiers-def-de-sublayer",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nlayout = Usd.Stage.CreateInMemory()\nlayout.DefinePrim(\"/Ball\", \"Sphere\")\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.OverridePrim(\"/Ball\")\nUsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(layout.GetRootLayer().identifier)\nprint(balle.IsDefined(), balle.GetTypeName(), balle.GetAttribute(\"radius\").Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nlayout = Usd.Stage.CreateInMemory()\nlayout.DefinePrim(\"/Ball\", \"Sphere\")\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.OverridePrim(\"/Ball\")\nUsdGeom.Sphere(balle).CreateRadiusAttr(3.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(layout.GetRootLayer().identifier)\nprint(balle.IsDefined(), balle.GetTypeName(), balle.GetAttribute(\"radius\").Get())  # True Sphere 3.0",
+      "code": "from pxr import Usd, UsdGeom\n\nlayout = Usd.Stage.CreateInMemory()\nlayout.DefinePrim(\"/Ball\", \"Sphere\")\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.OverridePrim(\"/Ball\")\nUsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(layout.GetRootLayer().identifier)\nprint(ball.IsDefined(), ball.GetTypeName(), ball.GetAttribute(\"radius\").Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nlayout = Usd.Stage.CreateInMemory()\nlayout.DefinePrim(\"/Ball\", \"Sphere\")\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.OverridePrim(\"/Ball\")\nUsdGeom.Sphere(ball).CreateRadiusAttr(3.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(layout.GetRootLayer().identifier)\nprint(ball.IsDefined(), ball.GetTypeName(), ball.GetAttribute(\"radius\").Get())  # True Sphere 3.0",
       "source": "practice",
       "figure": "defAndOver",
       "texts": {
@@ -408,15 +408,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`str(balle.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
-              "`str(balle.GetPrimStack()[0].specifier) == \"Sdf.SpecifierOver\"`",
-              "`len(balle.GetPrimStack()) == 2`",
+              "`str(ball.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
+              "`str(ball.GetPrimStack()[0].specifier) == \"Sdf.SpecifierOver\"`",
+              "`len(ball.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 1`"
             ],
             "falsehoods": [
-              "`str(balle.GetSpecifier()) == \"Sdf.SpecifierOver\"`",
-              "`str(balle.GetPrimStack()[0].specifier) == \"Sdf.SpecifierDef\"`",
-              "`len(balle.GetPrimStack()) == 1`",
+              "`str(ball.GetSpecifier()) == \"Sdf.SpecifierOver\"`",
+              "`str(ball.GetPrimStack()[0].specifier) == \"Sdf.SpecifierDef\"`",
+              "`len(ball.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 0`"
             ]
           },
@@ -456,15 +456,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`str(balle.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
-              "`str(balle.GetPrimStack()[0].specifier) == \"Sdf.SpecifierOver\"`",
-              "`len(balle.GetPrimStack()) == 2`",
+              "`str(ball.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
+              "`str(ball.GetPrimStack()[0].specifier) == \"Sdf.SpecifierOver\"`",
+              "`len(ball.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 1`"
             ],
             "falsehoods": [
-              "`str(balle.GetSpecifier()) == \"Sdf.SpecifierOver\"`",
-              "`str(balle.GetPrimStack()[0].specifier) == \"Sdf.SpecifierDef\"`",
-              "`len(balle.GetPrimStack()) == 1`",
+              "`str(ball.GetSpecifier()) == \"Sdf.SpecifierOver\"`",
+              "`str(ball.GetPrimStack()[0].specifier) == \"Sdf.SpecifierDef\"`",
+              "`len(ball.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 0`"
             ]
           },
@@ -487,8 +487,8 @@
     {
       "id": "specifiers-class-et-parcours",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nclasse = stage.CreateClassPrim(\"/_class_Prop\")\npoignee = stage.DefinePrim(\"/_class_Prop/Handle\", \"Cube\")\nprint(len(list(stage.Traverse())), classe.IsDefined(), classe.IsAbstract())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nclasse = stage.CreateClassPrim(\"/_class_Prop\")\npoignee = stage.DefinePrim(\"/_class_Prop/Handle\", \"Cube\")\nprint(len(list(stage.Traverse())), classe.IsDefined(), classe.IsAbstract())  # 1 True True",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nclass_prop = stage.CreateClassPrim(\"/_class_Prop\")\nhandle = stage.DefinePrim(\"/_class_Prop/Handle\", \"Cube\")\nprint(len(list(stage.Traverse())), class_prop.IsDefined(), class_prop.IsAbstract())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nclass_prop = stage.CreateClassPrim(\"/_class_Prop\")\nhandle = stage.DefinePrim(\"/_class_Prop/Handle\", \"Cube\")\nprint(len(list(stage.Traverse())), class_prop.IsDefined(), class_prop.IsAbstract())  # 1 True True",
       "source": "practice",
       "figure": "classPrim",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`poignee.IsAbstract() == True`",
-              "`str(classe.GetSpecifier()) == \"Sdf.SpecifierClass\"`",
+              "`handle.IsAbstract() == True`",
+              "`str(class_prop.GetSpecifier()) == \"Sdf.SpecifierClass\"`",
               "`len(list(stage.TraverseAll())) == 3`",
-              "`classe.GetTypeName() == \"\"`"
+              "`class_prop.GetTypeName() == \"\"`"
             ],
             "falsehoods": [
-              "`poignee.IsAbstract() == False`",
-              "`str(classe.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
+              "`handle.IsAbstract() == False`",
+              "`str(class_prop.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
               "`len(list(stage.TraverseAll())) == 1`",
-              "`classe.GetTypeName() == \"Xform\"`"
+              "`class_prop.GetTypeName() == \"Xform\"`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`poignee.IsAbstract() == True`",
-              "`str(classe.GetSpecifier()) == \"Sdf.SpecifierClass\"`",
+              "`handle.IsAbstract() == True`",
+              "`str(class_prop.GetSpecifier()) == \"Sdf.SpecifierClass\"`",
               "`len(list(stage.TraverseAll())) == 3`",
-              "`classe.GetTypeName() == \"\"`"
+              "`class_prop.GetTypeName() == \"\"`"
             ],
             "falsehoods": [
-              "`poignee.IsAbstract() == False`",
-              "`str(classe.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
+              "`handle.IsAbstract() == False`",
+              "`str(class_prop.GetSpecifier()) == \"Sdf.SpecifierDef\"`",
               "`len(list(stage.TraverseAll())) == 1`",
-              "`classe.GetTypeName() == \"Xform\"`"
+              "`class_prop.GetTypeName() == \"Xform\"`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "specifiers-over-orphelin",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Set/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nsphere = stage.DefinePrim(\"/Set/Sphere1\", \"Sphere\")\nstage.GetRootLayer().subLayerPaths.append(anim.GetRootLayer().identifier)\nancienne = stage.GetPrimAtPath(\"/Set/Ball\")\nprint(ancienne.IsValid(), ancienne.IsDefined())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Set/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nsphere = stage.DefinePrim(\"/Set/Sphere1\", \"Sphere\")\nstage.GetRootLayer().subLayerPaths.append(anim.GetRootLayer().identifier)\nancienne = stage.GetPrimAtPath(\"/Set/Ball\")\nprint(ancienne.IsValid(), ancienne.IsDefined())  # True False",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Set/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nsphere = stage.DefinePrim(\"/Set/Sphere1\", \"Sphere\")\nstage.GetRootLayer().subLayerPaths.append(anim.GetRootLayer().identifier)\nold_ball = stage.GetPrimAtPath(\"/Set/Ball\")\nprint(old_ball.IsValid(), old_ball.IsDefined())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Set/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nsphere = stage.DefinePrim(\"/Set/Sphere1\", \"Sphere\")\nstage.GetRootLayer().subLayerPaths.append(anim.GetRootLayer().identifier)\nold_ball = stage.GetPrimAtPath(\"/Set/Ball\")\nprint(old_ball.IsValid(), old_ball.IsDefined())  # True False",
       "source": "practice",
       "figure": "overAlone",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "specifiers-class-non-dessinee",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Prop\")\nUsdGeom.Gprim(classe).CreateDisplayColorAttr([(1, 1, 0)])\nprint(classe.IsDefined(), classe.IsAbstract(), len(list(stage.Traverse())))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nclasse = stage.CreateClassPrim(\"/_class_Prop\")\nUsdGeom.Gprim(classe).CreateDisplayColorAttr([(1, 1, 0)])\nprint(classe.IsDefined(), classe.IsAbstract(), len(list(stage.Traverse())))  # True True 0",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nclass_prop = stage.CreateClassPrim(\"/_class_Prop\")\nUsdGeom.Gprim(class_prop).CreateDisplayColorAttr([(1, 1, 0)])\nprint(class_prop.IsDefined(), class_prop.IsAbstract(), len(list(stage.Traverse())))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nclass_prop = stage.CreateClassPrim(\"/_class_Prop\")\nUsdGeom.Gprim(class_prop).CreateDisplayColorAttr([(1, 1, 0)])\nprint(class_prop.IsDefined(), class_prop.IsAbstract(), len(list(stage.Traverse())))  # True True 0",
       "source": "practice",
       "figure": "classPrim",
       "texts": {

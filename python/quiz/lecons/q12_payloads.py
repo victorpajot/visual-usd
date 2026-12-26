@@ -13,45 +13,45 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-arbre = asset.DefinePrim("/Tree", "Xform")
+tree = asset.DefinePrim("/Tree", "Xform")
 UsdGeom.Cone.Define(asset, "/Tree/Crown").CreateHeightAttr(3.0)
-asset.SetDefaultPrim(arbre)
+asset.SetDefaultPrim(tree)
 
 stage = Usd.Stage.CreateInMemory()
-copie = stage.DefinePrim("/Set/Tree1")
-copie.GetPayloads().AddPayload(asset.GetRootLayer().identifier)
+tree1 = stage.DefinePrim("/Set/Tree1")
+tree1.GetPayloads().AddPayload(asset.GetRootLayer().identifier)
 """
 
 DECHARGE = ENTETE + """stage.Unload("/Set/Tree1")
-print(copie.IsLoaded(), copie.GetTypeName() == "", len(copie.GetChildren()))
+print(tree1.IsLoaded(), tree1.GetTypeName() == "", len(tree1.GetChildren()))
 """
 
-OPINIONS_DU_PLAN = ENTETE + """UsdGeom.Xformable(copie).AddTranslateOp().Set((4, 0, 0))
+OPINIONS_DU_PLAN = ENTETE + """UsdGeom.Xformable(tree1).AddTranslateOp().Set((4, 0, 0))
 stage.Unload("/Set/Tree1")
-place = copie.GetAttribute("xformOp:translate").Get()
-print(place, copie.HasAuthoredPayloads(), len(copie.GetPrimStack()))
+position = tree1.GetAttribute("xformOp:translate").Get()
+print(position, tree1.HasAuthoredPayloads(), len(tree1.GetPrimStack()))
 """
 
-LOAD_NONE = ENTETE + """tonneau = stage.DefinePrim("/Set/Barrel1")
-tonneau.GetReferences().AddReference(asset.GetRootLayer().identifier)
-leger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)
-arbre_leger = leger.GetPrimAtPath("/Set/Tree1")
-tonneau_leger = leger.GetPrimAtPath("/Set/Barrel1")
-print(len(arbre_leger.GetChildren()), len(tonneau_leger.GetChildren()))
+LOAD_NONE = ENTETE + """barrel1 = stage.DefinePrim("/Set/Barrel1")
+barrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)
+unloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)
+unloaded_tree = unloaded.GetPrimAtPath("/Set/Tree1")
+unloaded_barrel = unloaded.GetPrimAtPath("/Set/Barrel1")
+print(len(unloaded_tree.GetChildren()), len(unloaded_barrel.GetChildren()))
 """
 
 ETAT_NON_ECRIT = ENTETE + """stage.Unload("/Set/Tree1")
-texte = stage.GetRootLayer().ExportToString()
-autre = Usd.Stage.Open(stage.GetRootLayer())
-print(copie.IsLoaded(), autre.GetPrimAtPath("/Set/Tree1").IsLoaded())  # False True
+text = stage.GetRootLayer().ExportToString()
+other = Usd.Stage.Open(stage.GetRootLayer())
+print(tree1.IsLoaded(), other.GetPrimAtPath("/Set/Tree1").IsLoaded())  # False True
 """
 
-ENFANT_INVALIDE = ENTETE + """leger = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)
-feuillage = leger.GetPrimAtPath("/Set/Tree1/Crown")
-print(feuillage.IsValid())  # False
-leger.Load("/Set/Tree1")
-feuillage = leger.GetPrimAtPath("/Set/Tree1/Crown")
-print(feuillage.GetAttribute("height").Get())  # 3.0
+ENFANT_INVALIDE = ENTETE + """unloaded = Usd.Stage.Open(stage.GetRootLayer(), Usd.Stage.LoadNone)
+crown = unloaded.GetPrimAtPath("/Set/Tree1/Crown")
+print(crown.IsValid())  # False
+unloaded.Load("/Set/Tree1")
+crown = unloaded.GetPrimAtPath("/Set/Tree1/Crown")
+print(crown.GetAttribute("height").Get())  # 3.0
 """
 
 QUESTIONS = [
@@ -203,15 +203,15 @@ QUESTIONS = [
         code=DECHARGE,
         decoys=["False False 0", "False True 1", "True True 0", "True False 1", "False False 1", "True True 1", "True False 0"],
         truths=[
-            'copie.IsValid() and copie.IsDefined()',
-            'copie.HasAuthoredPayloads()',
-            'len(copie.GetPrimStack()) == 1',
+            'tree1.IsValid() and tree1.IsDefined()',
+            'tree1.HasAuthoredPayloads()',
+            'len(tree1.GetPrimStack()) == 1',
             'len(list(stage.Traverse())) == 1',
         ],
         falsehoods=[
-            'copie.IsValid() and copie.IsLoaded()',
-            'not copie.HasAuthoredPayloads()',
-            'len(copie.GetPrimStack()) == 2',
+            'tree1.IsValid() and tree1.IsLoaded()',
+            'not tree1.HasAuthoredPayloads()',
+            'len(tree1.GetPrimStack()) == 2',
             'len(list(stage.Traverse())) == 2',
         ],
         fr=dict(
@@ -255,16 +255,16 @@ QUESTIONS = [
         code=OPINIONS_DU_PLAN,
         decoys=["(4, 0, 0) True 2", "(4, 0, 0) False 1", "(4, 0, 0) False 0", "(0, 0, 0) True 1", "(0, 0, 0) True 2", "None True 1", "None False 1", "None False 0"],
         truths=[
-            'copie.GetTypeName() == ""',
-            'copie.IsLoaded() == False',
-            'len(copie.GetAttributes()) == 2',
-            'len(copie.GetChildren()) == 0',
+            'tree1.GetTypeName() == ""',
+            'tree1.IsLoaded() == False',
+            'len(tree1.GetAttributes()) == 2',
+            'len(tree1.GetChildren()) == 0',
         ],
         falsehoods=[
-            'copie.GetTypeName() == "Xform"',
-            'copie.IsLoaded() == True',
-            'len(copie.GetAttributes()) == 0',
-            'len(copie.GetChildren()) == 1',
+            'tree1.GetTypeName() == "Xform"',
+            'tree1.IsLoaded() == True',
+            'len(tree1.GetAttributes()) == 0',
+            'len(tree1.GetChildren()) == 1',
         ],
         fr=dict(
             **API["fr"],
@@ -307,21 +307,21 @@ QUESTIONS = [
         code=LOAD_NONE,
         decoys=["1 1", "0 0", "1 0", "2 1", "0 2", "1 2", "2 2"],
         truths=[
-            'len(list(leger.Traverse())) == 3',
+            'len(list(unloaded.Traverse())) == 3',
             'len(list(stage.Traverse())) == 5',
-            'len(leger.FindLoadable()) == 1',
-            'tonneau_leger.IsLoaded() == True',
+            'len(unloaded.FindLoadable()) == 1',
+            'unloaded_barrel.IsLoaded() == True',
         ],
         falsehoods=[
-            'len(list(leger.Traverse())) == 5',
+            'len(list(unloaded.Traverse())) == 5',
             'len(list(stage.Traverse())) == 3',
-            'len(leger.FindLoadable()) == 0',
-            'arbre_leger.IsLoaded() == True',
+            'len(unloaded.FindLoadable()) == 0',
+            'unloaded_tree.IsLoaded() == True',
         ],
         fr=dict(
             **API["fr"],
             why=(
-                "Pourquoi `Barrel1` garde-t-il son enfant dans le stage `leger` ?",
+                "Pourquoi `Barrel1` garde-t-il son enfant dans le stage `unloaded` ?",
                 "Barrel1 porte une reference et LoadNone laisse les references chargées.",
                 [
                     "Barrel1 a été créé après Tree1 dans le plan.",
@@ -337,7 +337,7 @@ QUESTIONS = [
         en=dict(
             **API["en"],
             why=(
-                "Why does `Barrel1` keep its child in the `leger` stage?",
+                "Why does `Barrel1` keep its child in the `unloaded` stage?",
                 "Barrel1 holds a reference and LoadNone leaves references loaded.",
                 [
                     "Barrel1 was created after Tree1 in the shot.",
@@ -358,7 +358,7 @@ QUESTIONS = [
         source="practice",
         figure="stageState",
         code=ETAT_NON_ECRIT.replace("  # False True", ""),
-        checks=['not copie.IsLoaded()', 'autre.GetPrimAtPath("/Set/Tree1").IsLoaded()', '"payload" in texte'],
+        checks=['not tree1.IsLoaded()', 'other.GetPrimAtPath("/Set/Tree1").IsLoaded()', '"payload" in text'],
         explanation_code=ETAT_NON_ECRIT,
         fr=statements(
             context="Une artiste décharge l'arbre pour alléger son plan. Sa collègue ouvre le même plan : chez elle, l'arbre est chargé.",
@@ -409,7 +409,7 @@ QUESTIONS = [
         source="practice",
         figure="unloadedPrim",
         code=ENFANT_INVALIDE.replace("  # False", "").replace("  # 3.0", ""),
-        checks=['leger.GetPrimAtPath("/Set/Tree1").IsLoaded()', 'feuillage.IsValid()', 'feuillage.GetAttribute("height").Get() == 3.0'],
+        checks=['unloaded.GetPrimAtPath("/Set/Tree1").IsLoaded()', 'crown.IsValid()', 'crown.GetAttribute("height").Get() == 3.0'],
         explanation_code=ENFANT_INVALIDE,
         fr=statements(
             context="Un script lit la hauteur du feuillage. Sur un plan ouvert sans ses payloads, le prim `Crown` est invalide.",
@@ -430,7 +430,7 @@ QUESTIONS = [
                 "Le plan doit être enregistré puis ouvert de nouveau pour que Tree1 retrouve Crown.",
             ],
             card="Un {{or:prim}} apporté par un payload n'existe pas sur le {{turquoise:stage}} tant que ce payload n'est pas chargé.",
-            explanation="Le plan n'écrit que `Tree1` et son payload : `Crown` vient du fichier de l'asset. Ouvert avec `Usd.Stage.LoadNone`, le {{turquoise:stage}} ne lit pas ce fichier : `GetPrimAtPath(\"/Set/Tree1/Crown\")` rend un prim invalide. `leger.Load(\"/Set/Tree1\")` charge le payload : le même path rend alors le prim, et sa hauteur se lit.",
+            explanation="Le plan n'écrit que `Tree1` et son payload : `Crown` vient du fichier de l'asset. Ouvert avec `Usd.Stage.LoadNone`, le {{turquoise:stage}} ne lit pas ce fichier : `GetPrimAtPath(\"/Set/Tree1/Crown\")` rend un prim invalide. `unloaded.Load(\"/Set/Tree1\")` charge le payload : le même path rend alors le prim, et sa hauteur se lit.",
         ),
         en=statements(
             context="A script reads the height of the crown. On a shot opened without its payloads, the prim `Crown` is invalid.",
@@ -451,7 +451,7 @@ QUESTIONS = [
                 "The shot has to be saved and then opened again for Tree1 to get Crown back.",
             ],
             card="A {{or:prim}} brought by a payload does not exist on the {{turquoise:stage}} as long as that payload is not loaded.",
-            explanation="The shot only writes `Tree1` and its payload: `Crown` comes from the file of the asset. Opened with `Usd.Stage.LoadNone`, the {{turquoise:stage}} does not read that file: `GetPrimAtPath(\"/Set/Tree1/Crown\")` returns an invalid prim. `leger.Load(\"/Set/Tree1\")` loads the payload: the same path then returns the prim, and its height reads.",
+            explanation="The shot only writes `Tree1` and its payload: `Crown` comes from the file of the asset. Opened with `Usd.Stage.LoadNone`, the {{turquoise:stage}} does not read that file: `GetPrimAtPath(\"/Set/Tree1/Crown\")` returns an invalid prim. `unloaded.Load(\"/Set/Tree1\")` loads the payload: the same path then returns the prim, and its height reads.",
         ),
     ),
 ]

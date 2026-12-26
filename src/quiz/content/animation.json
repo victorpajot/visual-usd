@@ -49,7 +49,7 @@
             ]
           },
           "card": "Un {{orange:attribut}} peut porter une {{rose:valeur}} par time code : ses time samples. Le {{ciel:fichier}} les écrit sous l'attribut.",
-          "explanation": "Un time sample associe une {{rose:valeur}} à un time code. Un {{orange:attribut}} peut en porter autant qu'il faut, et le {{ciel:fichier}} les écrit sous lui, entre accolades. `attribut.Set(valeur, time code)` en écrit un. Un time sample ne porte pas de tangente, et la valeur par défaut de l'attribut garde sa ligne à côté."
+          "explanation": "Un time sample associe une {{rose:valeur}} à un time code. Un {{orange:attribut}} peut en porter autant qu'il faut, et le {{ciel:fichier}} les écrit sous lui, entre accolades. `attribute.Set(value, time code)` en écrit un. Un time sample ne porte pas de tangente, et la valeur par défaut de l'attribut garde sa ligne à côté."
         },
         "en": {
           "prompts": [
@@ -291,8 +291,8 @@
     {
       "id": "animation-entre-deux",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 8, 0), 4)\nprint(translation.Get(2))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 8, 0), 4)\nprint(translation.Get(2))  # (0, 4, 0)",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 8, 0), 4)\nprint(translation.Get(2))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 8, 0), 4)\nprint(translation.Get(2))  # (0, 4, 0)",
       "source": "practice",
       "figure": "interpolation",
       "texts": {
@@ -397,8 +397,8 @@
     {
       "id": "animation-held",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(1.0, 1)\nrayon.Set(3.0, 5)\nstage.SetInterpolationType(Usd.InterpolationTypeHeld)\nprint(rayon.Get(4))",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(1.0, 1)\nrayon.Set(3.0, 5)\nstage.SetInterpolationType(Usd.InterpolationTypeHeld)\nprint(rayon.Get(4))  # 1.0",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(1.0, 1)\nradius.Set(3.0, 5)\nstage.SetInterpolationType(Usd.InterpolationTypeHeld)\nprint(radius.Get(4))",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(1.0, 1)\nradius.Set(3.0, 5)\nstage.SetInterpolationType(Usd.InterpolationTypeHeld)\nprint(radius.Get(4))  # 1.0",
       "source": "practice",
       "figure": "interpolation",
       "texts": {
@@ -424,16 +424,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.Get(1) == 1.0`",
-              "`rayon.Get(3) == 1.0`",
-              "`rayon.Get(5) == 3.0`",
-              "`rayon.GetNumTimeSamples() == 2`"
+              "`radius.Get(1) == 1.0`",
+              "`radius.Get(3) == 1.0`",
+              "`radius.Get(5) == 3.0`",
+              "`radius.GetNumTimeSamples() == 2`"
             ],
             "falsehoods": [
-              "`rayon.Get(3) == 2.0`",
-              "`rayon.Get(6) == 1.0`",
-              "`rayon.Get(4.5) == 3.0`",
-              "`rayon.GetNumTimeSamples() == 3`"
+              "`radius.Get(3) == 2.0`",
+              "`radius.Get(6) == 1.0`",
+              "`radius.Get(4.5) == 3.0`",
+              "`radius.GetNumTimeSamples() == 3`"
             ]
           },
           "why": {
@@ -472,16 +472,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.Get(1) == 1.0`",
-              "`rayon.Get(3) == 1.0`",
-              "`rayon.Get(5) == 3.0`",
-              "`rayon.GetNumTimeSamples() == 2`"
+              "`radius.Get(1) == 1.0`",
+              "`radius.Get(3) == 1.0`",
+              "`radius.Get(5) == 3.0`",
+              "`radius.GetNumTimeSamples() == 2`"
             ],
             "falsehoods": [
-              "`rayon.Get(3) == 2.0`",
-              "`rayon.Get(6) == 1.0`",
-              "`rayon.Get(4.5) == 3.0`",
-              "`rayon.GetNumTimeSamples() == 3`"
+              "`radius.Get(3) == 2.0`",
+              "`radius.Get(6) == 1.0`",
+              "`radius.Get(4.5) == 3.0`",
+              "`radius.GetNumTimeSamples() == 3`"
             ]
           },
           "why": {
@@ -503,8 +503,8 @@
     {
       "id": "animation-defaut-et-samples",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ntaille = caisse.GetAttribute(\"size\")\ntaille.Set(3.0)\ntaille.Set(5.0, 10)\nprint(taille.Get(), taille.Get(2))",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\ntaille = caisse.GetAttribute(\"size\")\ntaille.Set(3.0)\ntaille.Set(5.0, 10)\nprint(taille.Get(), taille.Get(2))  # 3.0 5.0",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nsize = crate.GetAttribute(\"size\")\nsize.Set(3.0)\nsize.Set(5.0, 10)\nprint(size.Get(), size.Get(2))",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nsize = crate.GetAttribute(\"size\")\nsize.Set(3.0)\nsize.Set(5.0, 10)\nprint(size.Get(), size.Get(2))  # 3.0 5.0",
       "source": "practice",
       "figure": "defaultValue",
       "texts": {
@@ -530,16 +530,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`taille.Get(10) == 5.0`",
-              "`taille.Get(20) == 5.0`",
-              "`taille.GetTimeSamples() == [10.0]`",
-              "`taille.Get(Usd.TimeCode.Default()) == 3.0`"
+              "`size.Get(10) == 5.0`",
+              "`size.Get(20) == 5.0`",
+              "`size.GetTimeSamples() == [10.0]`",
+              "`size.Get(Usd.TimeCode.Default()) == 3.0`"
             ],
             "falsehoods": [
-              "`taille.Get(0) == 3.0`",
-              "`taille.Get(10) == 3.0`",
-              "`taille.GetTimeSamples() == [0.0, 10.0]`",
-              "`taille.Get(Usd.TimeCode.Default()) == 5.0`"
+              "`size.Get(0) == 3.0`",
+              "`size.Get(10) == 3.0`",
+              "`size.GetTimeSamples() == [0.0, 10.0]`",
+              "`size.Get(Usd.TimeCode.Default()) == 5.0`"
             ]
           },
           "why": {
@@ -578,16 +578,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`taille.Get(10) == 5.0`",
-              "`taille.Get(20) == 5.0`",
-              "`taille.GetTimeSamples() == [10.0]`",
-              "`taille.Get(Usd.TimeCode.Default()) == 3.0`"
+              "`size.Get(10) == 5.0`",
+              "`size.Get(20) == 5.0`",
+              "`size.GetTimeSamples() == [10.0]`",
+              "`size.Get(Usd.TimeCode.Default()) == 3.0`"
             ],
             "falsehoods": [
-              "`taille.Get(0) == 3.0`",
-              "`taille.Get(10) == 3.0`",
-              "`taille.GetTimeSamples() == [0.0, 10.0]`",
-              "`taille.Get(Usd.TimeCode.Default()) == 5.0`"
+              "`size.Get(0) == 3.0`",
+              "`size.Get(10) == 3.0`",
+              "`size.GetTimeSamples() == [0.0, 10.0]`",
+              "`size.Get(Usd.TimeCode.Default()) == 5.0`"
             ]
           },
           "why": {
@@ -609,8 +609,8 @@
     {
       "id": "animation-hors-animation",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 9, 0))\nprint(translation.Get(4))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 9, 0))\nprint(translation.Get(4))  # (0, 5, 0)",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 9, 0))\nprint(translation.Get(4))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 9, 0))\nprint(translation.Get(4))  # (0, 5, 0)",
       "source": "practice",
       "figure": "defaultValue",
       "texts": {
@@ -707,8 +707,8 @@
     {
       "id": "animation-sans-plage",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 2, 0), 7)\nprint(stage.HasAuthoredTimeCodeRange())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(balle).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 2, 0), 7)\nprint(stage.HasAuthoredTimeCodeRange())  # False",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 2, 0), 7)\nprint(stage.HasAuthoredTimeCodeRange())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\ntranslation = UsdGeom.Xformable(ball).AddTranslateOp()\ntranslation.Set((0, 2, 0), 1)\ntranslation.Set((0, 5, 0), 4)\ntranslation.Set((0, 2, 0), 7)\nprint(stage.HasAuthoredTimeCodeRange())  # False",
       "source": "practice",
       "figure": "timeRange",
       "texts": {

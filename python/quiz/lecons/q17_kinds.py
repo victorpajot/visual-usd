@@ -13,15 +13,15 @@ ENTETE = """
 from pxr import Kind, Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-decor = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
+set_prim = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
 props = UsdGeom.Xform.Define(stage, "/Set/Props").GetPrim()
 table = UsdGeom.Xform.Define(stage, "/Set/Props/Table").GetPrim()
-plateau = UsdGeom.Cube.Define(stage, "/Set/Props/Table/Top").GetPrim()
+top = UsdGeom.Cube.Define(stage, "/Set/Props/Table/Top").GetPrim()
 Usd.ModelAPI(table).SetKind(Kind.Tokens.component)
-Usd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)
+Usd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)
 """
 
-SANS_GROUP = ENTETE + """print(Usd.ModelAPI(table).GetKind(), table.IsModel(), decor.IsModel())
+SANS_GROUP = ENTETE + """print(Usd.ModelAPI(table).GetKind(), table.IsModel(), set_prim.IsModel())
 """
 
 PARCOURS = ENTETE + """Usd.ModelAPI(props).SetKind(Kind.Tokens.group)
@@ -37,13 +37,13 @@ KIND_DANS_LE_PAYLOAD = """
 from pxr import Kind, Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
-modele = UsdGeom.Xform.Define(asset, "/Table").GetPrim()
-Usd.ModelAPI(modele).SetKind(Kind.Tokens.component)
-asset.SetDefaultPrim(modele)
+asset_table = UsdGeom.Xform.Define(asset, "/Table").GetPrim()
+Usd.ModelAPI(asset_table).SetKind(Kind.Tokens.component)
+asset.SetDefaultPrim(asset_table)
 
 stage = Usd.Stage.CreateInMemory()
-decor = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
-Usd.ModelAPI(decor).SetKind(Kind.Tokens.assembly)
+set_prim = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
+Usd.ModelAPI(set_prim).SetKind(Kind.Tokens.assembly)
 table = stage.DefinePrim("/Set/Table")
 table.GetPayloads().AddPayload(asset.GetRootLayer().identifier)
 stage.Unload("/Set/Table")
@@ -54,11 +54,11 @@ KIND_MAL_ECRIT = """
 from pxr import Kind, Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-decor = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
+set_prim = UsdGeom.Xform.Define(stage, "/Set").GetPrim()
 props = UsdGeom.Xform.Define(stage, "/Set/Props").GetPrim()
 table = UsdGeom.Xform.Define(stage, "/Set/Props/Table").GetPrim()
 Usd.ModelAPI(table).SetKind("component")
-Usd.ModelAPI(decor).SetKind("assembly")
+Usd.ModelAPI(set_prim).SetKind("assembly")
 Usd.ModelAPI(props).SetKind("Group")
 print(props.IsModel(), table.IsModel())  # False False
 """
@@ -212,14 +212,14 @@ QUESTIONS = [
         code=SANS_GROUP,
         decoys=["component True True", "component False False", "group False True", "component True False", "assembly False True", "group True True", "assembly True True"],
         truths=[
-            'decor.IsGroup()',
+            'set_prim.IsGroup()',
             'not props.IsModel()',
             'not table.IsComponent()',
             'Usd.ModelAPI(props).GetKind() == ""',
         ],
         falsehoods=[
             'props.IsGroup()',
-            'not decor.IsModel()',
+            'not set_prim.IsModel()',
             'table.IsComponent()',
             'Usd.ModelAPI(props).GetKind() == "group"',
         ],
@@ -273,15 +273,15 @@ QUESTIONS = [
         ],
         truths=[
             'table.IsComponent()',
-            'not plateau.IsModel()',
+            'top.IsModel() == False',
             'props.IsGroup()',
-            'decor.IsGroup()',
+            'set_prim.IsGroup()',
         ],
         falsehoods=[
             'table.IsGroup()',
-            'plateau.IsModel()',
+            'top.IsModel() == True',
             'props.IsComponent()',
-            'decor.IsComponent()',
+            'set_prim.IsComponent()',
         ],
         fr=dict(
             **API["fr"],
@@ -327,13 +327,13 @@ QUESTIONS = [
             'props.IsComponent()',
             'not props.IsGroup()',
             'not table.IsComponent()',
-            'decor.IsGroup()',
+            'set_prim.IsGroup()',
         ],
         falsehoods=[
             'props.IsGroup()',
             'not props.IsComponent()',
             'table.IsComponent()',
-            'decor.IsComponent()',
+            'set_prim.IsComponent()',
         ],
         fr=dict(
             **API["fr"],
@@ -375,7 +375,7 @@ QUESTIONS = [
         source="practice",
         figure="modelWalk",
         code=KIND_DANS_LE_PAYLOAD.replace("  # ['Set']", ""),
-        checks=['not table.IsModel()', 'Usd.ModelAPI(table).GetKind() == ""', 'not table.IsLoaded()', 'Usd.ModelAPI(modele).GetKind() == "component"'],
+        checks=['not table.IsModel()', 'Usd.ModelAPI(table).GetKind() == ""', 'not table.IsLoaded()', 'Usd.ModelAPI(asset_table).GetKind() == "component"'],
         explanation_code=KIND_DANS_LE_PAYLOAD,
         fr=statements(
             context="Le script liste les assets du plan sans charger les payloads. Table n'apparaît pas dans la liste.",
@@ -426,7 +426,7 @@ QUESTIONS = [
         source="code",
         figure="hierarchy",
         code=KIND_MAL_ECRIT.replace("  # False False", ""),
-        checks=['not props.IsModel()', 'not table.IsModel()', 'Usd.ModelAPI(props).GetKind() == "Group"', 'decor.IsModel()'],
+        checks=['not props.IsModel()', 'not table.IsModel()', 'Usd.ModelAPI(props).GetKind() == "Group"', 'set_prim.IsModel()'],
         explanation_code=KIND_MAL_ECRIT,
         fr=statements(
             context="Le script écrit les kinds à la main, sans Kind.Tokens. Ni Props ni Table ne sont des models.",

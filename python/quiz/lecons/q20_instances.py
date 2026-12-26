@@ -16,33 +16,33 @@ stage = Usd.Stage.CreateInMemory()
 UsdGeom.Xform.Define(stage, "/Chair")
 UsdGeom.Cube.Define(stage, "/Chair/Seat")
 UsdGeom.Cylinder.Define(stage, "/Chair/Leg")
-chaises = []
-for nom in ["A", "B", "C"]:
-    chaise = stage.DefinePrim("/Room/" + nom)
-    chaise.GetReferences().AddInternalReference("/Chair")
-    chaises.append(chaise)
+chairs = []
+for name in ["A", "B", "C"]:
+    chair = stage.DefinePrim("/Room/" + name)
+    chair.GetReferences().AddInternalReference("/Chair")
+    chairs.append(chair)
 """
 
-PROTOTYPES = ENTETE + """chaises[0].SetInstanceable(True)
-chaises[1].SetInstanceable(True)
+PROTOTYPES = ENTETE + """chairs[0].SetInstanceable(True)
+chairs[1].SetInstanceable(True)
 prototypes = stage.GetPrototypes()
-print(len(prototypes), chaises[0].IsInstance(), chaises[2].IsInstance())
+print(len(prototypes), chairs[0].IsInstance(), chairs[2].IsInstance())
 """
 
-PARCOURS = ENTETE + """chaises[0].SetInstanceable(True)
-chaises[1].SetInstanceable(True)
-court = len(list(stage.Traverse()))
-tout = Usd.TraverseInstanceProxies()
-complet = len(list(stage.Traverse(tout)))
-print(court, complet, len(chaises[0].GetChildren()))
+PARCOURS = ENTETE + """chairs[0].SetInstanceable(True)
+chairs[1].SetInstanceable(True)
+default_count = len(list(stage.Traverse()))
+predicate = Usd.TraverseInstanceProxies()
+full_count = len(list(stage.Traverse(predicate)))
+print(default_count, full_count, len(chairs[0].GetChildren()))
 """
 
-OPINION = ENTETE + """siege = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
-siege.GetSizeAttr().Set(4)
-avant = siege.GetSizeAttr().Get()
-chaises[0].SetInstanceable(True)
-siege = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
-print(avant, siege.GetSizeAttr().Get(), siege.GetPrim().IsInstanceProxy())
+OPINION = ENTETE + """seat = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
+seat.GetSizeAttr().Set(4)
+before = seat.GetSizeAttr().Get()
+chairs[0].SetInstanceable(True)
+seat = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
+print(before, seat.GetSizeAttr().Get(), seat.GetPrim().IsInstanceProxy())
 """
 
 ECRITURE = """
@@ -51,28 +51,28 @@ from pxr import Tf, Usd, UsdGeom
 stage = Usd.Stage.CreateInMemory()
 UsdGeom.Xform.Define(stage, "/Chair")
 UsdGeom.Cube.Define(stage, "/Chair/Seat")
-chaise = stage.DefinePrim("/Room/A")
-chaise.GetReferences().AddInternalReference("/Chair")
-chaise.SetInstanceable(True)
-siege = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
+chair = stage.DefinePrim("/Room/A")
+chair.GetReferences().AddInternalReference("/Chair")
+chair.SetInstanceable(True)
+seat = UsdGeom.Cube.Get(stage, "/Room/A/Seat")
 try:
-    siege.GetSizeAttr().Set(4)
-    ecrit = True
+    seat.GetSizeAttr().Set(4)
+    written = True
 except Tf.ErrorException:
-    ecrit = False
-print(ecrit, siege.GetSizeAttr().Get())  # False 2.0
+    written = False
+print(written, seat.GetSizeAttr().Get())  # False 2.0
 """
 
 SANS_ARC = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-piece = UsdGeom.Xform.Define(stage, "/Room").GetPrim()
+room = UsdGeom.Xform.Define(stage, "/Room").GetPrim()
 UsdGeom.Cube.Define(stage, "/Room/Seat")
 UsdGeom.Cylinder.Define(stage, "/Room/Leg")
-piece.SetInstanceable(True)
+room.SetInstanceable(True)
 prototypes = stage.GetPrototypes()
-print(piece.IsInstanceable(), piece.IsInstance(), len(prototypes))  # True False 0
+print(room.IsInstanceable(), room.IsInstance(), len(prototypes))  # True False 0
 """
 
 QUESTIONS = [
@@ -224,16 +224,16 @@ QUESTIONS = [
         code=PROTOTYPES,
         decoys=["2 True False", "1 True True", "3 True True", "0 False False", "2 True True", "1 False False", "3 True False"],
         truths=[
-            'chaises[1].IsInstance() is True',
-            'not chaises[2].IsInstanceable()',
+            'chairs[1].IsInstance() is True',
+            'not chairs[2].IsInstanceable()',
             'len(prototypes[0].GetInstances()) == 2',
-            'chaises[0].GetPrototype() == prototypes[0]',
+            'chairs[0].GetPrototype() == prototypes[0]',
         ],
         falsehoods=[
-            'chaises[1].IsInstance() is False',
-            'not chaises[0].IsInstanceable()',
+            'chairs[1].IsInstance() is False',
+            'not chairs[0].IsInstanceable()',
             'len(prototypes[0].GetInstances()) == 3',
-            'chaises[2].GetPrototype() == prototypes[0]',
+            'chairs[2].GetPrototype() == prototypes[0]',
         ],
         fr=dict(
             **API["fr"],
@@ -277,13 +277,13 @@ QUESTIONS = [
         decoys=["13 13 0", "9 13 2", "13 9 0", "9 9 0", "7 13 0", "13 13 2", "11 13 0"],
         truths=[
             'len(stage.GetPrototypes()) == 1',
-            'len(chaises[2].GetChildren()) == 2',
+            'len(chairs[2].GetChildren()) == 2',
             'stage.GetPrimAtPath("/Room/A/Seat").IsValid()',
             'stage.GetPrimAtPath("/Room/A/Leg").IsInstanceProxy()',
         ],
         falsehoods=[
             'len(stage.GetPrototypes()) == 2',
-            'len(chaises[2].GetChildren()) == 0',
+            'len(chairs[2].GetChildren()) == 0',
             'not stage.GetPrimAtPath("/Room/A/Seat").IsValid()',
             'stage.GetPrimAtPath("/Room/C/Leg").IsInstanceProxy()',
         ],
@@ -328,16 +328,16 @@ QUESTIONS = [
         code=OPINION,
         decoys=["4.0 4.0 True", "2.0 2.0 True", "4.0 4.0 False", "4.0 2.0 False", "2.0 4.0 True", "4.0 None True", "2.0 2.0 False"],
         truths=[
-            'not chaises[1].IsInstance()',
-            'chaises[0].IsInstance() is True',
+            'not chairs[1].IsInstance()',
+            'chairs[0].IsInstance() is True',
             'len(stage.GetPrototypes()) == 1',
-            'avant != siege.GetSizeAttr().Get()',
+            'before != seat.GetSizeAttr().Get()',
         ],
         falsehoods=[
-            'chaises[1].IsInstance() is True',
-            'chaises[0].IsInstance() is False',
+            'chairs[1].IsInstance() is True',
+            'chairs[0].IsInstance() is False',
             'len(stage.GetPrototypes()) == 0',
-            'avant == siege.GetSizeAttr().Get()',
+            'before == seat.GetSizeAttr().Get()',
         ],
         fr=dict(
             **API["fr"],
@@ -379,7 +379,7 @@ QUESTIONS = [
         source="practice",
         figure="readOnly",
         code=ECRITURE.replace("  # False 2.0", ""),
-        checks=['ecrit is False', 'siege.GetSizeAttr().Get() == 2', 'siege.GetPrim().IsInstanceProxy()', 'chaise.IsInstance()'],
+        checks=['written is False', 'seat.GetSizeAttr().Get() == 2', 'seat.GetPrim().IsInstanceProxy()', 'chair.IsInstance()'],
         explanation_code=ECRITURE,
         fr=statements(
             context="Le script veut agrandir le siège de la chaise A. La taille de Seat ne change pas.",
@@ -430,7 +430,7 @@ QUESTIONS = [
         source="code",
         figure="shared",
         code=SANS_ARC.replace("  # True False 0", ""),
-        checks=['piece.IsInstanceable()', 'not piece.IsInstance()', 'len(prototypes) == 0', 'len(piece.GetChildren()) == 2'],
+        checks=['room.IsInstanceable()', 'not room.IsInstance()', 'len(prototypes) == 0', 'len(room.GetChildren()) == 2'],
         explanation_code=SANS_ARC,
         fr=statements(
             context="Le script veut que Room partage ses descendants par un prototype. Le stage ne compte pas de prototype.",

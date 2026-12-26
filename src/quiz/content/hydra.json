@@ -275,8 +275,8 @@
     {
       "id": "hydra-contextes",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\npour_storm = wood.ComputeSurfaceSource(\"glslfx\")[0]\npour_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(pour_storm.GetPrim().GetName(), pour_ri.GetPrim().GetName())",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\npour_storm = wood.ComputeSurfaceSource(\"glslfx\")[0]\npour_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(pour_storm.GetPrim().GetName(), pour_ri.GetPrim().GetName())  # Viewport Surface",
+      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\nfor_storm = wood.ComputeSurfaceSource(\"glslfx\")[0]\nfor_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(for_storm.GetPrim().GetName(), for_ri.GetPrim().GetName())",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\nfor_storm = wood.ComputeSurfaceSource(\"glslfx\")[0]\nfor_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(for_storm.GetPrim().GetName(), for_ri.GetPrim().GetName())  # Viewport Surface",
       "source": "practice",
       "figure": "hydraContexts",
       "texts": {
@@ -381,8 +381,8 @@
     {
       "id": "hydra-questions",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nUsdShade.MaterialBindingAPI.Apply(props.GetPrim()).Bind(wood)\nbinding = UsdShade.MaterialBindingAPI(crate)\nmaterial = binding.ComputeBoundMaterial()[0]\nmonde = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(material.GetPrim().GetName(), monde.ExtractTranslation())",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nUsdShade.MaterialBindingAPI.Apply(props.GetPrim()).Bind(wood)\nbinding = UsdShade.MaterialBindingAPI(crate)\nmaterial = binding.ComputeBoundMaterial()[0]\nmonde = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(material.GetPrim().GetName(), monde.ExtractTranslation())  # Wood (2, 1, 0)",
+      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nUsdShade.MaterialBindingAPI.Apply(props.GetPrim()).Bind(wood)\nbinding = UsdShade.MaterialBindingAPI(crate)\nmaterial = binding.ComputeBoundMaterial()[0]\nworld = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(material.GetPrim().GetName(), world.ExtractTranslation())",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nUsdShade.MaterialBindingAPI.Apply(props.GetPrim()).Bind(wood)\nbinding = UsdShade.MaterialBindingAPI(crate)\nmaterial = binding.ComputeBoundMaterial()[0]\nworld = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())\nprint(material.GetPrim().GetName(), world.ExtractTranslation())  # Wood (2, 1, 0)",
       "source": "practice",
       "figure": "hydraChain",
       "texts": {
@@ -487,8 +487,8 @@
     {
       "id": "hydra-purposes",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nrendus = settings.GetIncludedPurposesAttr()\nprint(*rendus.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nrendus = settings.GetIncludedPurposesAttr()\nprint(*rendus.Get())  # default render",
+      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nincluded = settings.GetIncludedPurposesAttr()\nprint(*included.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nincluded = settings.GetIncludedPurposesAttr()\nprint(*included.Get())  # default render",
       "source": "practice",
       "figure": "hydraDelegates",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(rendus.Get()) == 2`",
-              "`\"proxy\" not in rendus.Get()`",
-              "`not rendus.HasAuthoredValue()`",
-              "`rendus.GetName() == \"includedPurposes\"`"
+              "`len(included.Get()) == 2`",
+              "`\"proxy\" not in included.Get()`",
+              "`not included.HasAuthoredValue()`",
+              "`included.GetName() == \"includedPurposes\"`"
             ],
             "falsehoods": [
-              "`len(rendus.Get()) == 3`",
-              "`\"proxy\" in rendus.Get()`",
-              "`rendus.HasAuthoredValue()`",
-              "`rendus.GetName() == \"displayPurposes\"`"
+              "`len(included.Get()) == 3`",
+              "`\"proxy\" in included.Get()`",
+              "`included.HasAuthoredValue()`",
+              "`included.GetName() == \"displayPurposes\"`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(rendus.Get()) == 2`",
-              "`\"proxy\" not in rendus.Get()`",
-              "`not rendus.HasAuthoredValue()`",
-              "`rendus.GetName() == \"includedPurposes\"`"
+              "`len(included.Get()) == 2`",
+              "`\"proxy\" not in included.Get()`",
+              "`not included.HasAuthoredValue()`",
+              "`included.GetName() == \"includedPurposes\"`"
             ],
             "falsehoods": [
-              "`len(rendus.Get()) == 3`",
-              "`\"proxy\" in rendus.Get()`",
-              "`rendus.HasAuthoredValue()`",
-              "`rendus.GetName() == \"displayPurposes\"`"
+              "`len(included.Get()) == 3`",
+              "`\"proxy\" in included.Get()`",
+              "`included.HasAuthoredValue()`",
+              "`included.GetName() == \"displayPurposes\"`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "hydra-sans-universelle",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\npour_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(bool(pour_ri))",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\npour_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(bool(pour_ri))  # False",
+      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\nfor_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(bool(for_ri))",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput(\"glslfx\").ConnectToSource(viewport, \"surface\")\nfor_ri = wood.ComputeSurfaceSource(\"ri\")[0]\nprint(bool(for_ri))  # False",
       "source": "code",
       "figure": "hydraContexts",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "hydra-hors-image",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\narbre = UsdGeom.Cube.Define(stage, \"/Set/Tree\")\narbre.CreatePurposeAttr(\"proxy\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nrendus = settings.GetIncludedPurposesAttr().Get()\nprint(arbre.ComputePurpose() in rendus)",
-      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnoms = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + nom) for nom in noms]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\narbre = UsdGeom.Cube.Define(stage, \"/Set/Tree\")\narbre.CreatePurposeAttr(\"proxy\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nrendus = settings.GetIncludedPurposesAttr().Get()\nprint(arbre.ComputePurpose() in rendus)  # False",
+      "code": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\ntree = UsdGeom.Cube.Define(stage, \"/Set/Tree\")\ntree.CreatePurposeAttr(\"proxy\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nincluded = settings.GetIncludedPurposesAttr().Get()\nprint(tree.ComputePurpose() in included)",
+      "explanationCode": "from pxr import Usd, UsdGeom, UsdRender, UsdShade\n\nstage = Usd.Stage.CreateInMemory()\nprops = UsdGeom.Xform.Define(stage, \"/Set/Props\")\nprops.AddTranslateOp().Set((2, 0, 0))\ncrate = UsdGeom.Cube.Define(stage, \"/Set/Props/Crate\")\ncrate.AddTranslateOp().Set((0, 1, 0))\nwood = UsdShade.Material.Define(stage, \"/Set/Wood\")\nnames = [\"Surface\", \"Viewport\", \"Final\"]\nshaders = [UsdShade.Shader.Define(stage, \"/Set/Wood/\" + name) for name in names]\nsurface, viewport, final = [shader.ConnectableAPI() for shader in shaders]\nwood.CreateSurfaceOutput().ConnectToSource(surface, \"surface\")\ntree = UsdGeom.Cube.Define(stage, \"/Set/Tree\")\ntree.CreatePurposeAttr(\"proxy\")\nsettings = UsdRender.Settings.Define(stage, \"/Render/Settings\")\nincluded = settings.GetIncludedPurposesAttr().Get()\nprint(tree.ComputePurpose() in included)  # False",
       "source": "practice",
       "figure": "hydraDelegates",
       "texts": {

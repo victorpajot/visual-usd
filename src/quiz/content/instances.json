@@ -275,8 +275,8 @@
     {
       "id": "instances-prototypes",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nchaises[0].SetInstanceable(True)\nchaises[1].SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(len(prototypes), chaises[0].IsInstance(), chaises[2].IsInstance())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nchaises[0].SetInstanceable(True)\nchaises[1].SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(len(prototypes), chaises[0].IsInstance(), chaises[2].IsInstance())  # 1 True False",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nchairs[0].SetInstanceable(True)\nchairs[1].SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(len(prototypes), chairs[0].IsInstance(), chairs[2].IsInstance())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nchairs[0].SetInstanceable(True)\nchairs[1].SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(len(prototypes), chairs[0].IsInstance(), chairs[2].IsInstance())  # 1 True False",
       "source": "practice",
       "figure": "shared",
       "texts": {
@@ -302,16 +302,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`chaises[1].IsInstance() is True`",
-              "`not chaises[2].IsInstanceable()`",
+              "`chairs[1].IsInstance() is True`",
+              "`not chairs[2].IsInstanceable()`",
               "`len(prototypes[0].GetInstances()) == 2`",
-              "`chaises[0].GetPrototype() == prototypes[0]`"
+              "`chairs[0].GetPrototype() == prototypes[0]`"
             ],
             "falsehoods": [
-              "`chaises[1].IsInstance() is False`",
-              "`not chaises[0].IsInstanceable()`",
+              "`chairs[1].IsInstance() is False`",
+              "`not chairs[0].IsInstanceable()`",
               "`len(prototypes[0].GetInstances()) == 3`",
-              "`chaises[2].GetPrototype() == prototypes[0]`"
+              "`chairs[2].GetPrototype() == prototypes[0]`"
             ]
           },
           "why": {
@@ -350,16 +350,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`chaises[1].IsInstance() is True`",
-              "`not chaises[2].IsInstanceable()`",
+              "`chairs[1].IsInstance() is True`",
+              "`not chairs[2].IsInstanceable()`",
               "`len(prototypes[0].GetInstances()) == 2`",
-              "`chaises[0].GetPrototype() == prototypes[0]`"
+              "`chairs[0].GetPrototype() == prototypes[0]`"
             ],
             "falsehoods": [
-              "`chaises[1].IsInstance() is False`",
-              "`not chaises[0].IsInstanceable()`",
+              "`chairs[1].IsInstance() is False`",
+              "`not chairs[0].IsInstanceable()`",
               "`len(prototypes[0].GetInstances()) == 3`",
-              "`chaises[2].GetPrototype() == prototypes[0]`"
+              "`chairs[2].GetPrototype() == prototypes[0]`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "instances-parcours",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nchaises[0].SetInstanceable(True)\nchaises[1].SetInstanceable(True)\ncourt = len(list(stage.Traverse()))\ntout = Usd.TraverseInstanceProxies()\ncomplet = len(list(stage.Traverse(tout)))\nprint(court, complet, len(chaises[0].GetChildren()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nchaises[0].SetInstanceable(True)\nchaises[1].SetInstanceable(True)\ncourt = len(list(stage.Traverse()))\ntout = Usd.TraverseInstanceProxies()\ncomplet = len(list(stage.Traverse(tout)))\nprint(court, complet, len(chaises[0].GetChildren()))  # 9 13 0",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nchairs[0].SetInstanceable(True)\nchairs[1].SetInstanceable(True)\ndefault_count = len(list(stage.Traverse()))\npredicate = Usd.TraverseInstanceProxies()\nfull_count = len(list(stage.Traverse(predicate)))\nprint(default_count, full_count, len(chairs[0].GetChildren()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nchairs[0].SetInstanceable(True)\nchairs[1].SetInstanceable(True)\ndefault_count = len(list(stage.Traverse()))\npredicate = Usd.TraverseInstanceProxies()\nfull_count = len(list(stage.Traverse(predicate)))\nprint(default_count, full_count, len(chairs[0].GetChildren()))  # 9 13 0",
       "source": "practice",
       "figure": "readOnly",
       "texts": {
@@ -409,13 +409,13 @@
             ],
             "truths": [
               "`len(stage.GetPrototypes()) == 1`",
-              "`len(chaises[2].GetChildren()) == 2`",
+              "`len(chairs[2].GetChildren()) == 2`",
               "`stage.GetPrimAtPath(\"/Room/A/Seat\").IsValid()`",
               "`stage.GetPrimAtPath(\"/Room/A/Leg\").IsInstanceProxy()`"
             ],
             "falsehoods": [
               "`len(stage.GetPrototypes()) == 2`",
-              "`len(chaises[2].GetChildren()) == 0`",
+              "`len(chairs[2].GetChildren()) == 0`",
               "`not stage.GetPrimAtPath(\"/Room/A/Seat\").IsValid()`",
               "`stage.GetPrimAtPath(\"/Room/C/Leg\").IsInstanceProxy()`"
             ]
@@ -457,13 +457,13 @@
             ],
             "truths": [
               "`len(stage.GetPrototypes()) == 1`",
-              "`len(chaises[2].GetChildren()) == 2`",
+              "`len(chairs[2].GetChildren()) == 2`",
               "`stage.GetPrimAtPath(\"/Room/A/Seat\").IsValid()`",
               "`stage.GetPrimAtPath(\"/Room/A/Leg\").IsInstanceProxy()`"
             ],
             "falsehoods": [
               "`len(stage.GetPrototypes()) == 2`",
-              "`len(chaises[2].GetChildren()) == 0`",
+              "`len(chairs[2].GetChildren()) == 0`",
               "`not stage.GetPrimAtPath(\"/Room/A/Seat\").IsValid()`",
               "`stage.GetPrimAtPath(\"/Room/C/Leg\").IsInstanceProxy()`"
             ]
@@ -487,8 +487,8 @@
     {
       "id": "instances-opinion",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nsiege.GetSizeAttr().Set(4)\navant = siege.GetSizeAttr().Get()\nchaises[0].SetInstanceable(True)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nprint(avant, siege.GetSizeAttr().Get(), siege.GetPrim().IsInstanceProxy())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchaises = []\nfor nom in [\"A\", \"B\", \"C\"]:\n    chaise = stage.DefinePrim(\"/Room/\" + nom)\n    chaise.GetReferences().AddInternalReference(\"/Chair\")\n    chaises.append(chaise)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nsiege.GetSizeAttr().Set(4)\navant = siege.GetSizeAttr().Get()\nchaises[0].SetInstanceable(True)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nprint(avant, siege.GetSizeAttr().Get(), siege.GetPrim().IsInstanceProxy())  # 4.0 2.0 True",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nseat.GetSizeAttr().Set(4)\nbefore = seat.GetSizeAttr().Get()\nchairs[0].SetInstanceable(True)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nprint(before, seat.GetSizeAttr().Get(), seat.GetPrim().IsInstanceProxy())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Chair/Leg\")\nchairs = []\nfor name in [\"A\", \"B\", \"C\"]:\n    chair = stage.DefinePrim(\"/Room/\" + name)\n    chair.GetReferences().AddInternalReference(\"/Chair\")\n    chairs.append(chair)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nseat.GetSizeAttr().Set(4)\nbefore = seat.GetSizeAttr().Get()\nchairs[0].SetInstanceable(True)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\nprint(before, seat.GetSizeAttr().Get(), seat.GetPrim().IsInstanceProxy())  # 4.0 2.0 True",
       "source": "practice",
       "figure": "readOnly",
       "texts": {
@@ -514,16 +514,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`not chaises[1].IsInstance()`",
-              "`chaises[0].IsInstance() is True`",
+              "`not chairs[1].IsInstance()`",
+              "`chairs[0].IsInstance() is True`",
               "`len(stage.GetPrototypes()) == 1`",
-              "`avant != siege.GetSizeAttr().Get()`"
+              "`before != seat.GetSizeAttr().Get()`"
             ],
             "falsehoods": [
-              "`chaises[1].IsInstance() is True`",
-              "`chaises[0].IsInstance() is False`",
+              "`chairs[1].IsInstance() is True`",
+              "`chairs[0].IsInstance() is False`",
               "`len(stage.GetPrototypes()) == 0`",
-              "`avant == siege.GetSizeAttr().Get()`"
+              "`before == seat.GetSizeAttr().Get()`"
             ]
           },
           "why": {
@@ -562,16 +562,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`not chaises[1].IsInstance()`",
-              "`chaises[0].IsInstance() is True`",
+              "`not chairs[1].IsInstance()`",
+              "`chairs[0].IsInstance() is True`",
               "`len(stage.GetPrototypes()) == 1`",
-              "`avant != siege.GetSizeAttr().Get()`"
+              "`before != seat.GetSizeAttr().Get()`"
             ],
             "falsehoods": [
-              "`chaises[1].IsInstance() is True`",
-              "`chaises[0].IsInstance() is False`",
+              "`chairs[1].IsInstance() is True`",
+              "`chairs[0].IsInstance() is False`",
               "`len(stage.GetPrototypes()) == 0`",
-              "`avant == siege.GetSizeAttr().Get()`"
+              "`before == seat.GetSizeAttr().Get()`"
             ]
           },
           "why": {
@@ -593,8 +593,8 @@
     {
       "id": "instances-ecriture",
       "level": 3,
-      "code": "from pxr import Tf, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nchaise = stage.DefinePrim(\"/Room/A\")\nchaise.GetReferences().AddInternalReference(\"/Chair\")\nchaise.SetInstanceable(True)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\ntry:\n    siege.GetSizeAttr().Set(4)\n    ecrit = True\nexcept Tf.ErrorException:\n    ecrit = False\nprint(ecrit, siege.GetSizeAttr().Get())",
-      "explanationCode": "from pxr import Tf, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nchaise = stage.DefinePrim(\"/Room/A\")\nchaise.GetReferences().AddInternalReference(\"/Chair\")\nchaise.SetInstanceable(True)\nsiege = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\ntry:\n    siege.GetSizeAttr().Set(4)\n    ecrit = True\nexcept Tf.ErrorException:\n    ecrit = False\nprint(ecrit, siege.GetSizeAttr().Get())  # False 2.0",
+      "code": "from pxr import Tf, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nchair = stage.DefinePrim(\"/Room/A\")\nchair.GetReferences().AddInternalReference(\"/Chair\")\nchair.SetInstanceable(True)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\ntry:\n    seat.GetSizeAttr().Set(4)\n    written = True\nexcept Tf.ErrorException:\n    written = False\nprint(written, seat.GetSizeAttr().Get())",
+      "explanationCode": "from pxr import Tf, Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nUsdGeom.Xform.Define(stage, \"/Chair\")\nUsdGeom.Cube.Define(stage, \"/Chair/Seat\")\nchair = stage.DefinePrim(\"/Room/A\")\nchair.GetReferences().AddInternalReference(\"/Chair\")\nchair.SetInstanceable(True)\nseat = UsdGeom.Cube.Get(stage, \"/Room/A/Seat\")\ntry:\n    seat.GetSizeAttr().Set(4)\n    written = True\nexcept Tf.ErrorException:\n    written = False\nprint(written, seat.GetSizeAttr().Get())  # False 2.0",
       "source": "practice",
       "figure": "readOnly",
       "texts": {
@@ -687,8 +687,8 @@
     {
       "id": "instances-sans-arc",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npiece = UsdGeom.Xform.Define(stage, \"/Room\").GetPrim()\nUsdGeom.Cube.Define(stage, \"/Room/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Room/Leg\")\npiece.SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(piece.IsInstanceable(), piece.IsInstance(), len(prototypes))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\npiece = UsdGeom.Xform.Define(stage, \"/Room\").GetPrim()\nUsdGeom.Cube.Define(stage, \"/Room/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Room/Leg\")\npiece.SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(piece.IsInstanceable(), piece.IsInstance(), len(prototypes))  # True False 0",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nroom = UsdGeom.Xform.Define(stage, \"/Room\").GetPrim()\nUsdGeom.Cube.Define(stage, \"/Room/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Room/Leg\")\nroom.SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(room.IsInstanceable(), room.IsInstance(), len(prototypes))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nroom = UsdGeom.Xform.Define(stage, \"/Room\").GetPrim()\nUsdGeom.Cube.Define(stage, \"/Room/Seat\")\nUsdGeom.Cylinder.Define(stage, \"/Room/Leg\")\nroom.SetInstanceable(True)\nprototypes = stage.GetPrototypes()\nprint(room.IsInstanceable(), room.IsInstance(), len(prototypes))  # True False 0",
       "source": "code",
       "figure": "shared",
       "texts": {

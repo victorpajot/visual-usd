@@ -1,6 +1,6 @@
 from pxr import Usd, UsdGeom
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 
@@ -23,8 +23,8 @@ print(size.Get())  # 3.0
 size.Set(2)
 print(size.Get())  # 2.0
 
-#fr Sur un prim d'un autre type, l'objet est invalide : bool(objet) vaut False.
-#fr prim.IsA(Classe) pose la question sans construire d'objet.
+#fr Sur un prim d'un autre type, l'objet est invalide : bool(object) vaut False.
+#fr prim.IsA(Class) pose la question sans construire d'objet.
 #en On a prim of another type, the object is invalid: bool(object) is False.
 #en prim.IsA(Class) asks the question without building an object.
 ball = stage.GetPrimAtPath("/Set/Props/Ball")

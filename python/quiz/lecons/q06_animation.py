@@ -13,8 +13,8 @@ ENTRE_DEUX = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-translation = UsdGeom.Xformable(balle).AddTranslateOp()
+ball = stage.DefinePrim("/Ball", "Sphere")
+translation = UsdGeom.Xformable(ball).AddTranslateOp()
 translation.Set((0, 2, 0), 1)
 translation.Set((0, 8, 0), 4)
 print(translation.Get(2))
@@ -24,31 +24,31 @@ TENUE = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-rayon = balle.GetAttribute("radius")
-rayon.Set(1.0, 1)
-rayon.Set(3.0, 5)
+ball = stage.DefinePrim("/Ball", "Sphere")
+radius = ball.GetAttribute("radius")
+radius.Set(1.0, 1)
+radius.Set(3.0, 5)
 stage.SetInterpolationType(Usd.InterpolationTypeHeld)
-print(rayon.Get(4))
+print(radius.Get(4))
 """
 
 DEFAUT = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-caisse = stage.DefinePrim("/Crate", "Cube")
-taille = caisse.GetAttribute("size")
-taille.Set(3.0)
-taille.Set(5.0, 10)
-print(taille.Get(), taille.Get(2))
+crate = stage.DefinePrim("/Crate", "Cube")
+size = crate.GetAttribute("size")
+size.Set(3.0)
+size.Set(5.0, 10)
+print(size.Get(), size.Get(2))
 """
 
 HORS_ANIMATION = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-translation = UsdGeom.Xformable(balle).AddTranslateOp()
+ball = stage.DefinePrim("/Ball", "Sphere")
+translation = UsdGeom.Xformable(ball).AddTranslateOp()
 translation.Set((0, 2, 0), 1)
 translation.Set((0, 5, 0), 4)
 translation.Set((0, 9, 0))
@@ -59,8 +59,8 @@ SANS_PLAGE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
-translation = UsdGeom.Xformable(balle).AddTranslateOp()
+ball = stage.DefinePrim("/Ball", "Sphere")
+translation = UsdGeom.Xformable(ball).AddTranslateOp()
 translation.Set((0, 2, 0), 1)
 translation.Set((0, 5, 0), 4)
 translation.Set((0, 2, 0), 7)
@@ -93,7 +93,7 @@ QUESTIONS = [
                 "Un time sample remplace la valeur par défaut de son attribut dans le fichier.",
             ],
             card="Un {{orange:attribut}} peut porter une {{rose:valeur}} par time code : ses time samples. Le {{ciel:fichier}} les écrit sous l'attribut.",
-            explanation="Un time sample associe une {{rose:valeur}} à un time code. Un {{orange:attribut}} peut en porter autant qu'il faut, et le {{ciel:fichier}} les écrit sous lui, entre accolades. `attribut.Set(valeur, time code)` en écrit un. Un time sample ne porte pas de tangente, et la valeur par défaut de l'attribut garde sa ligne à côté.",
+            explanation="Un time sample associe une {{rose:valeur}} à un time code. Un {{orange:attribut}} peut en porter autant qu'il faut, et le {{ciel:fichier}} les écrit sous lui, entre accolades. `attribute.Set(value, time code)` en écrit un. Un time sample ne porte pas de tangente, et la valeur par défaut de l'attribut garde sa ligne à côté.",
         ),
         en=statements(
             prompts=["Which of these statements about time samples is true?", "Only one of these sentences describes a time sample correctly. Which one?"],
@@ -276,16 +276,16 @@ QUESTIONS = [
         code=TENUE,
         decoys=["3.0", "2.5", "2.0", "1.5", "2.75", "0.0", "4.0"],
         truths=[
-            'rayon.Get(1) == 1.0',
-            'rayon.Get(3) == 1.0',
-            'rayon.Get(5) == 3.0',
-            'rayon.GetNumTimeSamples() == 2',
+            'radius.Get(1) == 1.0',
+            'radius.Get(3) == 1.0',
+            'radius.Get(5) == 3.0',
+            'radius.GetNumTimeSamples() == 2',
         ],
         falsehoods=[
-            'rayon.Get(3) == 2.0',
-            'rayon.Get(6) == 1.0',
-            'rayon.Get(4.5) == 3.0',
-            'rayon.GetNumTimeSamples() == 3',
+            'radius.Get(3) == 2.0',
+            'radius.Get(6) == 1.0',
+            'radius.Get(4.5) == 3.0',
+            'radius.GetNumTimeSamples() == 3',
         ],
         fr=dict(
             **API["fr"],
@@ -328,16 +328,16 @@ QUESTIONS = [
         code=DEFAUT,
         decoys=["3.0 3.0", "5.0 5.0", "5.0 3.0", "3.0 4.0", "2.0 5.0", "3.0 3.4", "2.0 3.0"],
         truths=[
-            'taille.Get(10) == 5.0',
-            'taille.Get(20) == 5.0',
-            'taille.GetTimeSamples() == [10.0]',
-            'taille.Get(Usd.TimeCode.Default()) == 3.0',
+            'size.Get(10) == 5.0',
+            'size.Get(20) == 5.0',
+            'size.GetTimeSamples() == [10.0]',
+            'size.Get(Usd.TimeCode.Default()) == 3.0',
         ],
         falsehoods=[
-            'taille.Get(0) == 3.0',
-            'taille.Get(10) == 3.0',
-            'taille.GetTimeSamples() == [0.0, 10.0]',
-            'taille.Get(Usd.TimeCode.Default()) == 5.0',
+            'size.Get(0) == 3.0',
+            'size.Get(10) == 3.0',
+            'size.GetTimeSamples() == [0.0, 10.0]',
+            'size.Get(Usd.TimeCode.Default()) == 5.0',
         ],
         fr=dict(
             **API["fr"],

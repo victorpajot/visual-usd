@@ -18,8 +18,8 @@ props.AddTranslateOp().Set((2, 0, 0))
 crate = UsdGeom.Cube.Define(stage, "/Set/Props/Crate")
 crate.AddTranslateOp().Set((0, 1, 0))
 wood = UsdShade.Material.Define(stage, "/Set/Wood")
-noms = ["Surface", "Viewport", "Final"]
-shaders = [UsdShade.Shader.Define(stage, "/Set/Wood/" + nom) for nom in noms]
+names = ["Surface", "Viewport", "Final"]
+shaders = [UsdShade.Shader.Define(stage, "/Set/Wood/" + name) for name in names]
 surface, viewport, final = [shader.ConnectableAPI() for shader in shaders]
 """
 
@@ -27,33 +27,33 @@ ENTETE = SCENE + """wood.CreateSurfaceOutput().ConnectToSource(surface, "surface
 """
 
 CONTEXTES = ENTETE + """wood.CreateSurfaceOutput("glslfx").ConnectToSource(viewport, "surface")
-pour_storm = wood.ComputeSurfaceSource("glslfx")[0]
-pour_ri = wood.ComputeSurfaceSource("ri")[0]
-print(pour_storm.GetPrim().GetName(), pour_ri.GetPrim().GetName())
+for_storm = wood.ComputeSurfaceSource("glslfx")[0]
+for_ri = wood.ComputeSurfaceSource("ri")[0]
+print(for_storm.GetPrim().GetName(), for_ri.GetPrim().GetName())
 """
 
 QUESTIONS_HYDRA = ENTETE + """UsdShade.MaterialBindingAPI.Apply(props.GetPrim()).Bind(wood)
 binding = UsdShade.MaterialBindingAPI(crate)
 material = binding.ComputeBoundMaterial()[0]
-monde = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())
-print(material.GetPrim().GetName(), monde.ExtractTranslation())
+world = crate.ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+print(material.GetPrim().GetName(), world.ExtractTranslation())
 """
 
 PURPOSES = ENTETE + """settings = UsdRender.Settings.Define(stage, "/Render/Settings")
-rendus = settings.GetIncludedPurposesAttr()
-print(*rendus.Get())
+included = settings.GetIncludedPurposesAttr()
+print(*included.Get())
 """
 
 SANS_UNIVERSELLE = SCENE + """wood.CreateSurfaceOutput("glslfx").ConnectToSource(viewport, "surface")
-pour_ri = wood.ComputeSurfaceSource("ri")[0]
-print(bool(pour_ri))  # False
+for_ri = wood.ComputeSurfaceSource("ri")[0]
+print(bool(for_ri))  # False
 """
 
-HORS_IMAGE = ENTETE + """arbre = UsdGeom.Cube.Define(stage, "/Set/Tree")
-arbre.CreatePurposeAttr("proxy")
+HORS_IMAGE = ENTETE + """tree = UsdGeom.Cube.Define(stage, "/Set/Tree")
+tree.CreatePurposeAttr("proxy")
 settings = UsdRender.Settings.Define(stage, "/Render/Settings")
-rendus = settings.GetIncludedPurposesAttr().Get()
-print(arbre.ComputePurpose() in rendus)  # False
+included = settings.GetIncludedPurposesAttr().Get()
+print(tree.ComputePurpose() in included)  # False
 """
 
 QUESTIONS = [
@@ -309,16 +309,16 @@ QUESTIONS = [
         code=PURPOSES,
         decoys=["render default", "default proxy", "proxy default", "default guide", "guide default", "render proxy", "proxy render guide"],
         truths=[
-            'len(rendus.Get()) == 2',
-            '"proxy" not in rendus.Get()',
-            'not rendus.HasAuthoredValue()',
-            'rendus.GetName() == "includedPurposes"',
+            'len(included.Get()) == 2',
+            '"proxy" not in included.Get()',
+            'not included.HasAuthoredValue()',
+            'included.GetName() == "includedPurposes"',
         ],
         falsehoods=[
-            'len(rendus.Get()) == 3',
-            '"proxy" in rendus.Get()',
-            'rendus.HasAuthoredValue()',
-            'rendus.GetName() == "displayPurposes"',
+            'len(included.Get()) == 3',
+            '"proxy" in included.Get()',
+            'included.HasAuthoredValue()',
+            'included.GetName() == "displayPurposes"',
         ],
         fr=dict(
             **API["fr"],
@@ -360,7 +360,7 @@ QUESTIONS = [
         source="code",
         figure="hydraContexts",
         code=SANS_UNIVERSELLE.replace("  # False", ""),
-        checks=['not pour_ri', 'bool(wood.ComputeSurfaceSource("glslfx")[0])', 'not wood.ComputeSurfaceSource()[0]'],
+        checks=['not for_ri', 'bool(wood.ComputeSurfaceSource("glslfx")[0])', 'not wood.ComputeSurfaceSource()[0]'],
         explanation_code=SANS_UNIVERSELLE,
         fr=statements(
             context="Le script branche un shader pour Storm. Un moteur dont le render context est ri, lui, ne trouve aucun shader.",
@@ -411,7 +411,7 @@ QUESTIONS = [
         source="practice",
         figure="hydraDelegates",
         code=HORS_IMAGE.replace("  # False", ""),
-        checks=['arbre.ComputePurpose() == "proxy"', '"proxy" not in rendus', 'not settings.GetIncludedPurposesAttr().HasAuthoredValue()'],
+        checks=['tree.ComputePurpose() == "proxy"', '"proxy" not in included', 'not settings.GetIncludedPurposesAttr().HasAuthoredValue()'],
         explanation_code=HORS_IMAGE,
         fr=statements(
             context="Le viewport de usdview dessine Tree. Dans l'image finale, rendue avec ce RenderSettings, il manque.",

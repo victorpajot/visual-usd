@@ -324,44 +324,44 @@
             "Une seule de ces phrases associe le bon appel à ce qu'il fait. Laquelle ?"
           ],
           "answers": [
-            "La valeur d'un attribut se lit avec `attribut.Get()`.",
-            "Le type de valeur se lit avec `attribut.GetTypeName()`.",
+            "La valeur d'un attribut se lit avec `attribute.Get()`.",
+            "Le type de valeur se lit avec `attribute.GetTypeName()`.",
             "Un prim se demande au stage avec `stage.GetPrimAtPath(path)`.",
-            "Une valeur s'écrit dans le fichier avec `attribut.Set(valeur)`."
+            "Une valeur s'écrit dans le fichier avec `attribute.Set(value)`."
           ],
           "decoys": [
-            "Le fallback s'écrit avec `attribut.Clear()`.",
-            "Le nom d'un attribut se lit avec `attribut.Get()`.",
-            "La valeur d'un attribut se lit avec `attribut.Set()`.",
-            "Le type de valeur se lit avec `attribut.HasAuthoredValue()`.",
+            "Le fallback s'écrit avec `attribute.Clear()`.",
+            "Le nom d'un attribut se lit avec `attribute.Get()`.",
+            "La valeur d'un attribut se lit avec `attribute.Set()`.",
+            "Le type de valeur se lit avec `attribute.HasAuthoredValue()`.",
             "Un prim se demande au stage avec `stage.GetAttribute(path)`.",
             "Les attributs d'un prim se listent avec `prim.GetTypeName()`.",
-            "Une valeur s'écrit dans le fichier avec `attribut.Get(valeur)`.",
-            "Le fallback d'un attribut se change avec `attribut.HasAuthoredValue()`."
+            "Une valeur s'écrit dans le fichier avec `attribute.Get(value)`.",
+            "Le fallback d'un attribut se change avec `attribute.HasAuthoredValue()`."
           ],
           "reverse": {
             "prompts": [
               "Laquelle de ces affirmations sur l'API Python est fausse ?"
             ],
             "truths": [
-              "La valeur d'un attribut se lit avec `attribut.Get()`.",
-              "Le type de valeur se lit avec `attribut.GetTypeName()`.",
+              "La valeur d'un attribut se lit avec `attribute.Get()`.",
+              "Le type de valeur se lit avec `attribute.GetTypeName()`.",
               "Un prim se demande au stage avec `stage.GetPrimAtPath(path)`.",
-              "Une valeur s'écrit dans le fichier avec `attribut.Set(valeur)`."
+              "Une valeur s'écrit dans le fichier avec `attribute.Set(value)`."
             ],
             "falsehoods": [
-              "Le fallback s'écrit avec `attribut.Clear()`.",
-              "Le nom d'un attribut se lit avec `attribut.Get()`.",
-              "La valeur d'un attribut se lit avec `attribut.Set()`.",
-              "Le type de valeur se lit avec `attribut.HasAuthoredValue()`.",
+              "Le fallback s'écrit avec `attribute.Clear()`.",
+              "Le nom d'un attribut se lit avec `attribute.Get()`.",
+              "La valeur d'un attribut se lit avec `attribute.Set()`.",
+              "Le type de valeur se lit avec `attribute.HasAuthoredValue()`.",
               "Un prim se demande au stage avec `stage.GetAttribute(path)`.",
               "Les attributs d'un prim se listent avec `prim.GetTypeName()`.",
-              "Une valeur s'écrit dans le fichier avec `attribut.Get(valeur)`.",
-              "Le fallback d'un attribut se change avec `attribut.HasAuthoredValue()`."
+              "Une valeur s'écrit dans le fichier avec `attribute.Get(value)`.",
+              "Le fallback d'un attribut se change avec `attribute.HasAuthoredValue()`."
             ]
           },
-          "card": "`GetAttribute(nom)` rend l'{{orange:attribut}} ; `Get()` lit sa {{rose:valeur}}, `Set(valeur)` l'écrit, `GetTypeName()` rend son {{lime:type de valeur}}.",
-          "explanation": "`stage.GetPrimAtPath(path)` rend le {{or:prim}} placé à ce {{vert:path}}, et `prim.GetAttribute(nom)` l'un de ses {{orange:attributs}}. `attribut.Get()` lit sa {{rose:valeur}}, `attribut.Set(valeur)` l'écrit dans le {{ciel:fichier}}, `attribut.GetTypeName()` rend son {{lime:type de valeur}}. `attribut.HasAuthoredValue()` dit si le fichier écrit une valeur, et `prim.GetAttributes()` rend tous les attributs du prim."
+          "card": "`GetAttribute(name)` rend l'{{orange:attribut}} ; `Get()` lit sa {{rose:valeur}}, `Set(value)` l'écrit, `GetTypeName()` rend son {{lime:type de valeur}}.",
+          "explanation": "`stage.GetPrimAtPath(path)` rend le {{or:prim}} placé à ce {{vert:path}}, et `prim.GetAttribute(name)` l'un de ses {{orange:attributs}}. `attribute.Get()` lit sa {{rose:valeur}}, `attribute.Set(value)` l'écrit dans le {{ciel:fichier}}, `attribute.GetTypeName()` rend son {{lime:type de valeur}}. `attribute.HasAuthoredValue()` dit si le fichier écrit une valeur, et `prim.GetAttributes()` rend tous les attributs du prim."
         },
         "en": {
           "prompts": [
@@ -413,8 +413,8 @@
     {
       "id": "attributes-lire",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get(), rayon.HasAuthoredValue())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get(), rayon.HasAuthoredValue())  # 1.0 False",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get(), radius.HasAuthoredValue())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get(), radius.HasAuthoredValue())  # 1.0 False",
       "source": "practice",
       "figure": "schemaFallback",
       "texts": {
@@ -439,16 +439,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetName() == \"radius\"`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetName() == \"radius\"`"
             ],
             "falsehoods": [
-              "`rayon.GetTypeName() == \"float\"`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`rayon.GetName() == \"rayon\"`",
-              "`rayon.GetTypeName() == \"radius\"`"
+              "`radius.GetTypeName() == \"float\"`",
+              "`radius.HasAuthoredValue() == True`",
+              "`radius.GetName() == \"Ball\"`",
+              "`radius.GetTypeName() == \"radius\"`"
             ]
           },
           "why": {
@@ -486,16 +486,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`balle.GetTypeName() == \"Sphere\"`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetName() == \"radius\"`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`ball.GetTypeName() == \"Sphere\"`",
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetName() == \"radius\"`"
             ],
             "falsehoods": [
-              "`rayon.GetTypeName() == \"float\"`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`rayon.GetName() == \"rayon\"`",
-              "`rayon.GetTypeName() == \"radius\"`"
+              "`radius.GetTypeName() == \"float\"`",
+              "`radius.HasAuthoredValue() == True`",
+              "`radius.GetName() == \"Ball\"`",
+              "`radius.GetTypeName() == \"radius\"`"
             ]
           },
           "why": {
@@ -517,8 +517,8 @@
     {
       "id": "attributes-ecrire",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(3)\nprint(rayon.Get(), rayon.HasAuthoredValue())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(3)\nprint(rayon.Get(), rayon.HasAuthoredValue())  # 3.0 True",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nradius.Set(3)\nprint(radius.Get(), radius.HasAuthoredValue())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nradius.Set(3)\nprint(radius.Get(), radius.HasAuthoredValue())  # 3.0 True",
       "source": "practice",
       "figure": "schemaFallback",
       "texts": {
@@ -544,16 +544,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`rayon.GetName() == \"radius\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 3.0`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`radius.HasAuthoredValue() == True`",
+              "`radius.GetName() == \"radius\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 3.0`"
             ],
             "falsehoods": [
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"int\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`",
-              "`rayon.GetName() == \"rayon\"`"
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"int\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`",
+              "`radius.GetName() == \"Ball\"`"
             ]
           },
           "why": {
@@ -567,7 +567,7 @@
               "Le fallback 1.0 est converti avant la valeur."
             ]
           },
-          "card": "`Set(valeur)` écrit la {{rose:valeur}} dans le {{ciel:fichier}} : elle passe avant le fallback, et `HasAuthoredValue()` rend `True`.",
+          "card": "`Set(value)` écrit la {{rose:valeur}} dans le {{ciel:fichier}} : elle passe avant le fallback, et `HasAuthoredValue()` rend `True`.",
           "explanation": "`Set(3)` écrit la {{rose:valeur}} dans le {{ciel:fichier}}. À la lecture, elle passe avant le fallback du {{violet:schéma}} : `Get()` ne rend plus `1.0`. Il rend `3.0` et non `3`, car le {{lime:type de valeur}} de `radius` est `double`, un nombre à virgule. `HasAuthoredValue()` rend `True` : la valeur vient du fichier."
         },
         "en": {
@@ -592,16 +592,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`rayon.GetName() == \"radius\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 3.0`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`radius.HasAuthoredValue() == True`",
+              "`radius.GetName() == \"radius\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 3.0`"
             ],
             "falsehoods": [
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"int\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`",
-              "`rayon.GetName() == \"rayon\"`"
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"int\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`",
+              "`radius.GetName() == \"Ball\"`"
             ]
           },
           "why": {
@@ -623,8 +623,8 @@
     {
       "id": "attributes-types",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nvisibilite = balle.GetAttribute(\"visibility\")\nprint(rayon.GetTypeName(), visibilite.GetTypeName())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nvisibilite = balle.GetAttribute(\"visibility\")\nprint(rayon.GetTypeName(), visibilite.GetTypeName())  # double token",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nvisibility = ball.GetAttribute(\"visibility\")\nprint(radius.GetTypeName(), visibility.GetTypeName())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nvisibility = ball.GetAttribute(\"visibility\")\nprint(radius.GetTypeName(), visibility.GetTypeName())  # double token",
       "source": "practice",
       "figure": "valueTypes",
       "texts": {
@@ -650,16 +650,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`visibilite.Get() == \"inherited\"`",
-              "`rayon.GetName() == \"radius\"`",
-              "`visibilite.GetTypeName() == \"token\"`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`visibility.Get() == \"inherited\"`",
+              "`radius.GetName() == \"radius\"`",
+              "`visibility.GetTypeName() == \"token\"`"
             ],
             "falsehoods": [
-              "`rayon.GetTypeName() == \"token\"`",
-              "`visibilite.Get() == \"invisible\"`",
-              "`rayon.GetName() == \"double\"`",
-              "`visibilite.GetName() == \"token\"`"
+              "`radius.GetTypeName() == \"token\"`",
+              "`visibility.Get() == \"invisible\"`",
+              "`radius.GetName() == \"double\"`",
+              "`visibility.GetName() == \"token\"`"
             ]
           },
           "card": "`GetTypeName()` rend le {{lime:type de valeur}} d'un {{orange:attribut}} : `double` pour `radius`, `token` pour `visibility`.",
@@ -687,16 +687,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.GetTypeName() == \"double\"`",
-              "`visibilite.Get() == \"inherited\"`",
-              "`rayon.GetName() == \"radius\"`",
-              "`visibilite.GetTypeName() == \"token\"`"
+              "`radius.GetTypeName() == \"double\"`",
+              "`visibility.Get() == \"inherited\"`",
+              "`radius.GetName() == \"radius\"`",
+              "`visibility.GetTypeName() == \"token\"`"
             ],
             "falsehoods": [
-              "`rayon.GetTypeName() == \"token\"`",
-              "`visibilite.Get() == \"invisible\"`",
-              "`rayon.GetName() == \"double\"`",
-              "`visibilite.GetName() == \"token\"`"
+              "`radius.GetTypeName() == \"token\"`",
+              "`visibility.Get() == \"invisible\"`",
+              "`radius.GetName() == \"double\"`",
+              "`visibility.GetName() == \"token\"`"
             ]
           },
           "card": "`GetTypeName()` returns the {{lime:value type}} of an {{orange:attribute}}: `double` for `radius`, `token` for `visibility`.",
@@ -707,9 +707,9 @@
     {
       "id": "attributes-compter",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nvisibilite = balle.GetAttribute(\"visibility\")\ncouleur = balle.GetAttribute(\"primvars:displayColor\")\nrayon.Set(2)\nrayon.Set(3)\nvisibilite.Set(\"invisible\")\ncouleur.Set([(1, 0, 0)])\necrits = [a for a in balle.GetAttributes() if a.HasAuthoredValue()]\nprint(len(ecrits))",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nvisibility = ball.GetAttribute(\"visibility\")\ncolor = ball.GetAttribute(\"primvars:displayColor\")\nradius.Set(2)\nradius.Set(3)\nvisibility.Set(\"invisible\")\ncolor.Set([(1, 0, 0)])\nauthored = [a for a in ball.GetAttributes() if a.HasAuthoredValue()]\nprint(len(authored))",
       "numeric": true,
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nvisibilite = balle.GetAttribute(\"visibility\")\ncouleur = balle.GetAttribute(\"primvars:displayColor\")\nrayon.Set(2)\nrayon.Set(3)\nvisibilite.Set(\"invisible\")\ncouleur.Set([(1, 0, 0)])\necrits = [a for a in balle.GetAttributes() if a.HasAuthoredValue()]\nprint(len(ecrits))  # 3",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nvisibility = ball.GetAttribute(\"visibility\")\ncolor = ball.GetAttribute(\"primvars:displayColor\")\nradius.Set(2)\nradius.Set(3)\nvisibility.Set(\"invisible\")\ncolor.Set([(1, 0, 0)])\nauthored = [a for a in ball.GetAttributes() if a.HasAuthoredValue()]\nprint(len(authored))  # 3",
       "source": "practice",
       "figure": "schemaFallback",
       "texts": {
@@ -734,16 +734,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.HasAuthoredValue() == True`",
-              "`visibilite.Get() == \"invisible\"`",
-              "`len(balle.GetAttributes()) == 9`",
-              "`rayon.GetName() == \"radius\"`"
+              "`radius.HasAuthoredValue() == True`",
+              "`visibility.Get() == \"invisible\"`",
+              "`len(ball.GetAttributes()) == 9`",
+              "`radius.GetName() == \"radius\"`"
             ],
             "falsehoods": [
-              "`visibilite.Get() == \"inherited\"`",
-              "`len(balle.GetAttributes()) == 3`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"float\"`"
+              "`visibility.Get() == \"inherited\"`",
+              "`len(ball.GetAttributes()) == 3`",
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"float\"`"
             ]
           },
           "why": {
@@ -781,16 +781,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.HasAuthoredValue() == True`",
-              "`visibilite.Get() == \"invisible\"`",
-              "`len(balle.GetAttributes()) == 9`",
-              "`rayon.GetName() == \"radius\"`"
+              "`radius.HasAuthoredValue() == True`",
+              "`visibility.Get() == \"invisible\"`",
+              "`len(ball.GetAttributes()) == 9`",
+              "`radius.GetName() == \"radius\"`"
             ],
             "falsehoods": [
-              "`visibilite.Get() == \"inherited\"`",
-              "`len(balle.GetAttributes()) == 3`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"float\"`"
+              "`visibility.Get() == \"inherited\"`",
+              "`len(ball.GetAttributes()) == 3`",
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"float\"`"
             ]
           },
           "why": {
@@ -812,8 +812,8 @@
     {
       "id": "attributes-effacer",
       "level": 2,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(3)\nrayon.Clear()\nprint(rayon.Get(), rayon.HasAuthoredValue())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(3)\nrayon.Clear()\nprint(rayon.Get(), rayon.HasAuthoredValue())  # 1.0 False",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nradius.Set(3)\nradius.Clear()\nprint(radius.Get(), radius.HasAuthoredValue())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nradius = ball.GetAttribute(\"radius\")\nradius.Set(3)\nradius.Clear()\nprint(radius.Get(), radius.HasAuthoredValue())  # 1.0 False",
       "source": "render",
       "figure": "schemaFallback",
       "texts": {
@@ -838,16 +838,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"double\"`",
-              "`rayon.GetName() == \"radius\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`"
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"double\"`",
+              "`radius.GetName() == \"radius\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`"
             ],
             "falsehoods": [
-              "`rayon.HasAuthoredValue() == True`",
-              "`balle.GetAttribute(\"radius\").Get() == 3.0`",
-              "`rayon.GetName() == \"rayon\"`",
-              "`rayon.GetTypeName() == \"float\"`"
+              "`radius.HasAuthoredValue() == True`",
+              "`ball.GetAttribute(\"radius\").Get() == 3.0`",
+              "`radius.GetName() == \"Ball\"`",
+              "`radius.GetTypeName() == \"float\"`"
             ]
           },
           "card": "`Clear()` retire la {{rose:valeur}} du {{ciel:fichier}} : le fallback du {{violet:schéma}} revient.",
@@ -874,16 +874,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`rayon.HasAuthoredValue() == False`",
-              "`rayon.GetTypeName() == \"double\"`",
-              "`rayon.GetName() == \"radius\"`",
-              "`balle.GetAttribute(\"radius\").Get() == 1.0`"
+              "`radius.HasAuthoredValue() == False`",
+              "`radius.GetTypeName() == \"double\"`",
+              "`radius.GetName() == \"radius\"`",
+              "`ball.GetAttribute(\"radius\").Get() == 1.0`"
             ],
             "falsehoods": [
-              "`rayon.HasAuthoredValue() == True`",
-              "`balle.GetAttribute(\"radius\").Get() == 3.0`",
-              "`rayon.GetName() == \"rayon\"`",
-              "`rayon.GetTypeName() == \"float\"`"
+              "`radius.HasAuthoredValue() == True`",
+              "`ball.GetAttribute(\"radius\").Get() == 3.0`",
+              "`radius.GetName() == \"Ball\"`",
+              "`radius.GetTypeName() == \"float\"`"
             ]
           },
           "card": "`Clear()` removes the {{rose:value}} from the {{ciel:file}}: the fallback of the {{violet:schema}} comes back.",
@@ -894,8 +894,8 @@
     {
       "id": "attributes-mauvais-schema",
       "level": 3,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\nrayon = caisse.GetAttribute(\"radius\")\ntaille = caisse.GetAttribute(\"size\")\nprint(rayon.Get(), taille.Get())",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncaisse = stage.DefinePrim(\"/Crate\", \"Cube\")\nrayon = caisse.GetAttribute(\"radius\")\ntaille = caisse.GetAttribute(\"size\")\nprint(rayon.Get(), taille.Get())  # None 2.0",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nradius = crate.GetAttribute(\"radius\")\nsize = crate.GetAttribute(\"size\")\nprint(radius.Get(), size.Get())",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\ncrate = stage.DefinePrim(\"/Crate\", \"Cube\")\nradius = crate.GetAttribute(\"radius\")\nsize = crate.GetAttribute(\"size\")\nprint(radius.Get(), size.Get())  # None 2.0",
       "source": "practice",
       "figure": "primAttributes",
       "texts": {
@@ -996,8 +996,8 @@
     {
       "id": "attributes-fichier",
       "level": 3,
-      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nballe.GetAttribute(\"radius\").Set(3)\nattributs = balle.GetAttributes()\necrits = [a.GetName() for a in attributs if a.HasAuthoredValue()]\nprint(len(attributs), ecrits)",
-      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nballe.GetAttribute(\"radius\").Set(3)\nattributs = balle.GetAttributes()\necrits = [a.GetName() for a in attributs if a.HasAuthoredValue()]\nprint(len(attributs), ecrits)  # 9 ['radius']",
+      "code": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nball.GetAttribute(\"radius\").Set(3)\nattributes = ball.GetAttributes()\nauthored = [a.GetName() for a in attributes if a.HasAuthoredValue()]\nprint(len(attributes), authored)",
+      "explanationCode": "from pxr import Usd\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\n\nball.GetAttribute(\"radius\").Set(3)\nattributes = ball.GetAttributes()\nauthored = [a.GetName() for a in attributes if a.HasAuthoredValue()]\nprint(len(attributes), authored)  # 9 ['radius']",
       "source": "backstage",
       "figure": "schemaFallback",
       "texts": {

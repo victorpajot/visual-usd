@@ -13,60 +13,60 @@ DEBUT = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-balle = stage.DefinePrim("/Ball", "Sphere")
+ball = stage.DefinePrim("/Ball", "Sphere")
 """
 
 LIRE = DEBUT + """
-rayon = balle.GetAttribute("radius")
-print(rayon.Get(), rayon.HasAuthoredValue())
+radius = ball.GetAttribute("radius")
+print(radius.Get(), radius.HasAuthoredValue())
 """
 
 ECRIRE = DEBUT + """
-rayon = balle.GetAttribute("radius")
-rayon.Set(3)
-print(rayon.Get(), rayon.HasAuthoredValue())
+radius = ball.GetAttribute("radius")
+radius.Set(3)
+print(radius.Get(), radius.HasAuthoredValue())
 """
 
 EFFACER = DEBUT + """
-rayon = balle.GetAttribute("radius")
-rayon.Set(3)
-rayon.Clear()
-print(rayon.Get(), rayon.HasAuthoredValue())
+radius = ball.GetAttribute("radius")
+radius.Set(3)
+radius.Clear()
+print(radius.Get(), radius.HasAuthoredValue())
 """
 
 TYPES = DEBUT + """
-rayon = balle.GetAttribute("radius")
-visibilite = balle.GetAttribute("visibility")
-print(rayon.GetTypeName(), visibilite.GetTypeName())
+radius = ball.GetAttribute("radius")
+visibility = ball.GetAttribute("visibility")
+print(radius.GetTypeName(), visibility.GetTypeName())
 """
 
 COMPTER = DEBUT + """
-rayon = balle.GetAttribute("radius")
-visibilite = balle.GetAttribute("visibility")
-couleur = balle.GetAttribute("primvars:displayColor")
-rayon.Set(2)
-rayon.Set(3)
-visibilite.Set("invisible")
-couleur.Set([(1, 0, 0)])
-ecrits = [a for a in balle.GetAttributes() if a.HasAuthoredValue()]
-print(len(ecrits))
+radius = ball.GetAttribute("radius")
+visibility = ball.GetAttribute("visibility")
+color = ball.GetAttribute("primvars:displayColor")
+radius.Set(2)
+radius.Set(3)
+visibility.Set("invisible")
+color.Set([(1, 0, 0)])
+authored = [a for a in ball.GetAttributes() if a.HasAuthoredValue()]
+print(len(authored))
 """
 
 MAUVAIS_SCHEMA = """
 from pxr import Usd
 
 stage = Usd.Stage.CreateInMemory()
-caisse = stage.DefinePrim("/Crate", "Cube")
-rayon = caisse.GetAttribute("radius")
-taille = caisse.GetAttribute("size")
-print(rayon.Get(), taille.Get())  # None 2.0
+crate = stage.DefinePrim("/Crate", "Cube")
+radius = crate.GetAttribute("radius")
+size = crate.GetAttribute("size")
+print(radius.Get(), size.Get())  # None 2.0
 """
 
 FICHIER = DEBUT + """
-balle.GetAttribute("radius").Set(3)
-attributs = balle.GetAttributes()
-ecrits = [a.GetName() for a in attributs if a.HasAuthoredValue()]
-print(len(attributs), ecrits)  # 9 ['radius']
+ball.GetAttribute("radius").Set(3)
+attributes = ball.GetAttributes()
+authored = [a.GetName() for a in attributes if a.HasAuthoredValue()]
+print(len(attributes), authored)  # 9 ['radius']
 """
 
 QUESTIONS = [
@@ -250,23 +250,23 @@ QUESTIONS = [
             prompts=["Laquelle de ces affirmations sur l'API Python est vraie ?", "Une seule de ces phrases associe le bon appel à ce qu'il fait. Laquelle ?"],
             reverse="Laquelle de ces affirmations sur l'API Python est fausse ?",
             truths=[
-                "La valeur d'un attribut se lit avec `attribut.Get()`.",
-                "Le type de valeur se lit avec `attribut.GetTypeName()`.",
+                "La valeur d'un attribut se lit avec `attribute.Get()`.",
+                "Le type de valeur se lit avec `attribute.GetTypeName()`.",
                 "Un prim se demande au stage avec `stage.GetPrimAtPath(path)`.",
-                "Une valeur s'écrit dans le fichier avec `attribut.Set(valeur)`.",
+                "Une valeur s'écrit dans le fichier avec `attribute.Set(value)`.",
             ],
             falsehoods=[
-                "Le fallback s'écrit avec `attribut.Clear()`.",
-                "Le nom d'un attribut se lit avec `attribut.Get()`.",
-                "La valeur d'un attribut se lit avec `attribut.Set()`.",
-                "Le type de valeur se lit avec `attribut.HasAuthoredValue()`.",
+                "Le fallback s'écrit avec `attribute.Clear()`.",
+                "Le nom d'un attribut se lit avec `attribute.Get()`.",
+                "La valeur d'un attribut se lit avec `attribute.Set()`.",
+                "Le type de valeur se lit avec `attribute.HasAuthoredValue()`.",
                 "Un prim se demande au stage avec `stage.GetAttribute(path)`.",
                 "Les attributs d'un prim se listent avec `prim.GetTypeName()`.",
-                "Une valeur s'écrit dans le fichier avec `attribut.Get(valeur)`.",
-                "Le fallback d'un attribut se change avec `attribut.HasAuthoredValue()`.",
+                "Une valeur s'écrit dans le fichier avec `attribute.Get(value)`.",
+                "Le fallback d'un attribut se change avec `attribute.HasAuthoredValue()`.",
             ],
-            card="`GetAttribute(nom)` rend l'{{orange:attribut}} ; `Get()` lit sa {{rose:valeur}}, `Set(valeur)` l'écrit, `GetTypeName()` rend son {{lime:type de valeur}}.",
-            explanation="`stage.GetPrimAtPath(path)` rend le {{or:prim}} placé à ce {{vert:path}}, et `prim.GetAttribute(nom)` l'un de ses {{orange:attributs}}. `attribut.Get()` lit sa {{rose:valeur}}, `attribut.Set(valeur)` l'écrit dans le {{ciel:fichier}}, `attribut.GetTypeName()` rend son {{lime:type de valeur}}. `attribut.HasAuthoredValue()` dit si le fichier écrit une valeur, et `prim.GetAttributes()` rend tous les attributs du prim.",
+            card="`GetAttribute(name)` rend l'{{orange:attribut}} ; `Get()` lit sa {{rose:valeur}}, `Set(value)` l'écrit, `GetTypeName()` rend son {{lime:type de valeur}}.",
+            explanation="`stage.GetPrimAtPath(path)` rend le {{or:prim}} placé à ce {{vert:path}}, et `prim.GetAttribute(name)` l'un de ses {{orange:attributs}}. `attribute.Get()` lit sa {{rose:valeur}}, `attribute.Set(value)` l'écrit dans le {{ciel:fichier}}, `attribute.GetTypeName()` rend son {{lime:type de valeur}}. `attribute.HasAuthoredValue()` dit si le fichier écrit une valeur, et `prim.GetAttributes()` rend tous les attributs du prim.",
         ),
         en=statements(
             prompts=["Which of these statements about the Python API is true?", "Only one of these sentences pairs a call with what it does. Which one?"],
@@ -299,8 +299,8 @@ QUESTIONS = [
         figure="schemaFallback",
         code=LIRE,
         decoys=["None False", "1.0 True", "0.0 False", "2.0 False", "0.0 True", "None True"],
-        truths=['rayon.GetTypeName() == "double"', 'balle.GetTypeName() == "Sphere"', 'rayon.HasAuthoredValue() == False', 'rayon.GetName() == "radius"'],
-        falsehoods=['rayon.GetTypeName() == "float"', 'rayon.HasAuthoredValue() == True', 'rayon.GetName() == "rayon"', 'rayon.GetTypeName() == "radius"'],
+        truths=['radius.GetTypeName() == "double"', 'ball.GetTypeName() == "Sphere"', 'radius.HasAuthoredValue() == False', 'radius.GetName() == "radius"'],
+        falsehoods=['radius.GetTypeName() == "float"', 'radius.HasAuthoredValue() == True', 'radius.GetName() == "Ball"', 'radius.GetTypeName() == "radius"'],
         fr=dict(
             **API["fr"],
             why=(
@@ -341,8 +341,8 @@ QUESTIONS = [
         figure="schemaFallback",
         code=ECRIRE,
         decoys=["3 True", "3.0 False", "1.0 True", "1.0 False", "3 False", "4.0 True", "None True"],
-        truths=['rayon.GetTypeName() == "double"', 'rayon.HasAuthoredValue() == True', 'rayon.GetName() == "radius"', 'balle.GetAttribute("radius").Get() == 3.0'],
-        falsehoods=['rayon.HasAuthoredValue() == False', 'rayon.GetTypeName() == "int"', 'balle.GetAttribute("radius").Get() == 1.0', 'rayon.GetName() == "rayon"'],
+        truths=['radius.GetTypeName() == "double"', 'radius.HasAuthoredValue() == True', 'radius.GetName() == "radius"', 'ball.GetAttribute("radius").Get() == 3.0'],
+        falsehoods=['radius.HasAuthoredValue() == False', 'radius.GetTypeName() == "int"', 'ball.GetAttribute("radius").Get() == 1.0', 'radius.GetName() == "Ball"'],
         fr=dict(
             **API["fr"],
             why=(
@@ -356,7 +356,7 @@ QUESTIONS = [
                     "Le fallback 1.0 est converti avant la valeur.",
                 ],
             ),
-            card="`Set(valeur)` écrit la {{rose:valeur}} dans le {{ciel:fichier}} : elle passe avant le fallback, et `HasAuthoredValue()` rend `True`.",
+            card="`Set(value)` écrit la {{rose:valeur}} dans le {{ciel:fichier}} : elle passe avant le fallback, et `HasAuthoredValue()` rend `True`.",
             explanation="`Set(3)` écrit la {{rose:valeur}} dans le {{ciel:fichier}}. À la lecture, elle passe avant le fallback du {{violet:schéma}} : `Get()` ne rend plus `1.0`. Il rend `3.0` et non `3`, car le {{lime:type de valeur}} de `radius` est `double`, un nombre à virgule. `HasAuthoredValue()` rend `True` : la valeur vient du fichier.",
         ),
         en=dict(
@@ -383,8 +383,8 @@ QUESTIONS = [
         figure="valueTypes",
         code=TYPES,
         decoys=["float token", "double string", "float string", "double bool", "int token", "token double", "double double"],
-        truths=['rayon.GetTypeName() == "double"', 'visibilite.Get() == "inherited"', 'rayon.GetName() == "radius"', 'visibilite.GetTypeName() == "token"'],
-        falsehoods=['rayon.GetTypeName() == "token"', 'visibilite.Get() == "invisible"', 'rayon.GetName() == "double"', 'visibilite.GetName() == "token"'],
+        truths=['radius.GetTypeName() == "double"', 'visibility.Get() == "inherited"', 'radius.GetName() == "radius"', 'visibility.GetTypeName() == "token"'],
+        falsehoods=['radius.GetTypeName() == "token"', 'visibility.Get() == "invisible"', 'radius.GetName() == "double"', 'visibility.GetName() == "token"'],
         fr=dict(
             **API["fr"],
             card="`GetTypeName()` rend le {{lime:type de valeur}} d'un {{orange:attribut}} : `double` pour `radius`, `token` pour `visibility`.",
@@ -404,8 +404,8 @@ QUESTIONS = [
         code=COMPTER,
         numeric=True,
         decoys=["0", "1", "2", "4", "5", "9"],
-        truths=['rayon.HasAuthoredValue() == True', 'visibilite.Get() == "invisible"', 'len(balle.GetAttributes()) == 9', 'rayon.GetName() == "radius"'],
-        falsehoods=['visibilite.Get() == "inherited"', 'len(balle.GetAttributes()) == 3', 'rayon.HasAuthoredValue() == False', 'rayon.GetTypeName() == "float"'],
+        truths=['radius.HasAuthoredValue() == True', 'visibility.Get() == "invisible"', 'len(ball.GetAttributes()) == 9', 'radius.GetName() == "radius"'],
+        falsehoods=['visibility.Get() == "inherited"', 'len(ball.GetAttributes()) == 3', 'radius.HasAuthoredValue() == False', 'radius.GetTypeName() == "float"'],
         fr=dict(
             prompts=["Quel nombre ce script affiche-t-il ?", "Combien d'{{orange:attributs}} de `Ball` ont une valeur écrite dans le fichier à la fin de ce script ?"],
             reverse=API["fr"]["reverse"],
@@ -448,8 +448,8 @@ QUESTIONS = [
         figure="schemaFallback",
         code=EFFACER,
         decoys=["3.0 False", "None False", "3.0 True", "1.0 True", "0.0 False", "None True"],
-        truths=['rayon.HasAuthoredValue() == False', 'rayon.GetTypeName() == "double"', 'rayon.GetName() == "radius"', 'balle.GetAttribute("radius").Get() == 1.0'],
-        falsehoods=['rayon.HasAuthoredValue() == True', 'balle.GetAttribute("radius").Get() == 3.0', 'rayon.GetName() == "rayon"', 'rayon.GetTypeName() == "float"'],
+        truths=['radius.HasAuthoredValue() == False', 'radius.GetTypeName() == "double"', 'radius.GetName() == "radius"', 'ball.GetAttribute("radius").Get() == 1.0'],
+        falsehoods=['radius.HasAuthoredValue() == True', 'ball.GetAttribute("radius").Get() == 3.0', 'radius.GetName() == "Ball"', 'radius.GetTypeName() == "float"'],
         fr=dict(
             **API["fr"],
             card="`Clear()` retire la {{rose:valeur}} du {{ciel:fichier}} : le fallback du {{violet:schéma}} revient.",
@@ -468,7 +468,7 @@ QUESTIONS = [
         source="practice",
         figure="primAttributes",
         code=MAUVAIS_SCHEMA.replace("  # None 2.0", ""),
-        checks=["rayon.Get() is None", "taille.Get() == 2.0", "not rayon.IsValid()"],
+        checks=["radius.Get() is None", "size.Get() == 2.0", "not radius.IsValid()"],
         explanation_code=MAUVAIS_SCHEMA,
         fr=statements(
             context="Le graphiste attendait `1.0` pour le rayon de `Crate`. Le script affiche `None 2.0`.",
@@ -523,7 +523,7 @@ QUESTIONS = [
         source="backstage",
         figure="schemaFallback",
         code=FICHIER.replace("  # 9 ['radius']", ""),
-        checks=["len(attributs) == 9", 'ecrits == ["radius"]'],
+        checks=["len(attributes) == 9", 'authored == ["radius"]'],
         explanation_code=FICHIER,
         fr=statements(
             context="usdview affiche neuf attributs pour `Ball`. Le graphiste ouvre le fichier `.usda` et n'y trouve que `radius`.",

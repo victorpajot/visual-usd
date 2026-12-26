@@ -13,23 +13,23 @@ ENTETE = """
 from pxr import Usd, UsdGeom
 
 stage = Usd.Stage.CreateInMemory()
-classe = stage.CreateClassPrim("/_class_Ball")
-UsdGeom.Sphere(classe).CreateRadiusAttr(3.0)
-balle = UsdGeom.Sphere.Define(stage, "/Set/Ball")
-lune = UsdGeom.Sphere.Define(stage, "/Set/Moon")
-rayon_balle = balle.GetRadiusAttr()
-rayon_lune = lune.GetRadiusAttr()
+class_ball = stage.CreateClassPrim("/_class_Ball")
+UsdGeom.Sphere(class_ball).CreateRadiusAttr(3.0)
+ball = UsdGeom.Sphere.Define(stage, "/Set/Ball")
+moon = UsdGeom.Sphere.Define(stage, "/Set/Moon")
+ball_radius = ball.GetRadiusAttr()
+moon_radius = moon.GetRadiusAttr()
 """
 
-UN_INHERIT = ENTETE + """balle.GetPrim().GetInherits().AddInherit("/_class_Ball")
-print(rayon_balle.Get(), rayon_lune.Get(), rayon_balle.HasAuthoredValue())
+UN_INHERIT = ENTETE + """ball.GetPrim().GetInherits().AddInherit("/_class_Ball")
+print(ball_radius.Get(), moon_radius.Get(), ball_radius.HasAuthoredValue())
 """
 
-OPINION_SUR_LE_PRIM = ENTETE + """balle.GetPrim().GetInherits().AddInherit("/_class_Ball")
-lune.GetPrim().GetInherits().AddInherit("/_class_Ball")
-rayon_lune.Set(2.0)
-UsdGeom.Sphere(classe).GetRadiusAttr().Set(5.0)
-print(rayon_balle.Get(), rayon_lune.Get(), len(rayon_lune.GetPropertyStack()))
+OPINION_SUR_LE_PRIM = ENTETE + """ball.GetPrim().GetInherits().AddInherit("/_class_Ball")
+moon.GetPrim().GetInherits().AddInherit("/_class_Ball")
+moon_radius.Set(2.0)
+UsdGeom.Sphere(class_ball).GetRadiusAttr().Set(5.0)
+print(ball_radius.Get(), moon_radius.Get(), len(moon_radius.GetPropertyStack()))
 """
 
 ASSET = """
@@ -37,29 +37,29 @@ from pxr import Usd, UsdGeom
 
 asset = Usd.Stage.CreateInMemory()
 asset.CreateClassPrim("/_class_Ball")
-modele = UsdGeom.Sphere.Define(asset, "/Ball")
-modele.CreateRadiusAttr(2.0)
+asset_ball = UsdGeom.Sphere.Define(asset, "/Ball")
+asset_ball.CreateRadiusAttr(2.0)
 INHERIT
-asset.SetDefaultPrim(modele.GetPrim())
+asset.SetDefaultPrim(asset_ball.GetPrim())
 
 stage = Usd.Stage.CreateInMemory()
-for nom in ("BallA", "BallB"):
-    copie = stage.DefinePrim("/Set/" + nom)
-    copie.GetReferences().AddReference(asset.GetRootLayer().identifier)
+for name in ("BallA", "BallB"):
+    ball = stage.DefinePrim("/Set/" + name)
+    ball.GetReferences().AddReference(asset.GetRootLayer().identifier)
 UsdGeom.Sphere(stage.OverridePrim("/_class_Ball")).CreateRadiusAttr(4.0)
-rayon_a = stage.GetPrimAtPath("/Set/BallA").GetAttribute("radius")
-rayon_b = stage.GetPrimAtPath("/Set/BallB").GetAttribute("radius")
+radius_a = stage.GetPrimAtPath("/Set/BallA").GetAttribute("radius")
+radius_b = stage.GetPrimAtPath("/Set/BallB").GetAttribute("radius")
 """
 
-CLASSE_D_UN_ASSET = ASSET.replace("INHERIT", 'modele.GetPrim().GetInherits().AddInherit("/_class_Ball")') + """rayon_b.Set(6.0)
-print(rayon_a.Get(), rayon_b.Get(), modele.GetRadiusAttr().Get())
+CLASSE_D_UN_ASSET = ASSET.replace("INHERIT", 'asset_ball.GetPrim().GetInherits().AddInherit("/_class_Ball")') + """radius_b.Set(6.0)
+print(radius_a.Get(), radius_b.Get(), asset_ball.GetRadiusAttr().Get())
 """
 
-PATH_SANS_PRIM = ENTETE + """balle.GetPrim().GetInherits().AddInherit("/_class_Bal")
-print(rayon_balle.Get(), rayon_balle.HasAuthoredValue())  # 1.0 False
+PATH_SANS_PRIM = ENTETE + """ball.GetPrim().GetInherits().AddInherit("/_class_Bal")
+print(ball_radius.Get(), ball_radius.HasAuthoredValue())  # 1.0 False
 """
 
-ASSET_SANS_INHERIT = ASSET.replace("INHERIT\n", "") + """print(rayon_a.Get(), len(rayon_a.GetPropertyStack()))  # 2.0 1
+ASSET_SANS_INHERIT = ASSET.replace("INHERIT\n", "") + """print(radius_a.Get(), len(radius_a.GetPropertyStack()))  # 2.0 1
 """
 
 QUESTIONS = [
@@ -211,16 +211,16 @@ QUESTIONS = [
         code=UN_INHERIT,
         decoys=["3.0 3.0 True", "3.0 1.0 False", "1.0 1.0 False", "1.0 3.0 True", "3.0 3.0 False", "1.0 1.0 True", "1.0 3.0 False"],
         truths=[
-            'len(rayon_balle.GetPropertyStack()) == 1',
-            'balle.GetPrim().HasAuthoredInherits()',
-            'not rayon_lune.HasAuthoredValue()',
-            'len(balle.GetPrim().GetPrimStack()) == 2',
+            'len(ball_radius.GetPropertyStack()) == 1',
+            'ball.GetPrim().HasAuthoredInherits()',
+            'not moon_radius.HasAuthoredValue()',
+            'len(ball.GetPrim().GetPrimStack()) == 2',
         ],
         falsehoods=[
-            'len(rayon_balle.GetPropertyStack()) == 2',
-            'lune.GetPrim().HasAuthoredInherits()',
-            'not rayon_balle.HasAuthoredValue()',
-            'len(balle.GetPrim().GetPrimStack()) == 1',
+            'len(ball_radius.GetPropertyStack()) == 2',
+            'moon.GetPrim().HasAuthoredInherits()',
+            'not ball_radius.HasAuthoredValue()',
+            'len(ball.GetPrim().GetPrimStack()) == 1',
         ],
         fr=dict(
             **API["fr"],
@@ -236,7 +236,7 @@ QUESTIONS = [
                 ],
             ),
             card="Une class agit sur les {{or:prims}} qui écrivent un inherit vers elle. Les autres ne la voient pas.",
-            explanation="`AddInherit` écrit `prepend inherits = </_class_Ball>` sur `Ball` : les opinions de la class rejoignent les siennes, et `rayon_balle.Get()` rend `3.0`. Cette valeur est écrite, sur la class : `HasAuthoredValue()` rend `True`. `Moon` n'écrit pas d'inherit : rien ne la relie à la class, elle lit le fallback du schéma Sphere.",
+            explanation="`AddInherit` écrit `prepend inherits = </_class_Ball>` sur `Ball` : les opinions de la class rejoignent les siennes, et `ball_radius.Get()` rend `3.0`. Cette valeur est écrite, sur la class : `HasAuthoredValue()` rend `True`. `Moon` n'écrit pas d'inherit : rien ne la relie à la class, elle lit le fallback du schéma Sphere.",
         ),
         en=dict(
             **API["en"],
@@ -252,7 +252,7 @@ QUESTIONS = [
                 ],
             ),
             card="A class acts on the {{or:prims}} that write an inherit to it. The others do not see it.",
-            explanation="`AddInherit` writes `prepend inherits = </_class_Ball>` on `Ball`: the opinions of the class join its own, and `rayon_balle.Get()` returns `3.0`. That value is authored, on the class: `HasAuthoredValue()` returns `True`. `Moon` writes no inherit: nothing links it to the class, it reads the fallback of the Sphere schema.",
+            explanation="`AddInherit` writes `prepend inherits = </_class_Ball>` on `Ball`: the opinions of the class join its own, and `ball_radius.Get()` returns `3.0`. That value is authored, on the class: `HasAuthoredValue()` returns `True`. `Moon` writes no inherit: nothing links it to the class, it reads the fallback of the Sphere schema.",
         ),
     ),
     api_question(
@@ -263,16 +263,16 @@ QUESTIONS = [
         code=OPINION_SUR_LE_PRIM,
         decoys=["5.0 5.0 2", "3.0 2.0 2", "5.0 2.0 1", "3.0 2.0 1", "5.0 5.0 1", "3.0 3.0 2", "5.0 3.0 2"],
         truths=[
-            'len(rayon_balle.GetPropertyStack()) == 1',
-            'str(rayon_lune.GetPropertyStack()[0].path.GetPrimPath()) == "/Set/Moon"',
-            'str(rayon_lune.GetPropertyStack()[1].path.GetPrimPath()) == "/_class_Ball"',
-            'UsdGeom.Sphere(classe).GetRadiusAttr().Get() == 5.0',
+            'len(ball_radius.GetPropertyStack()) == 1',
+            'str(moon_radius.GetPropertyStack()[0].path.GetPrimPath()) == "/Set/Moon"',
+            'str(moon_radius.GetPropertyStack()[1].path.GetPrimPath()) == "/_class_Ball"',
+            'UsdGeom.Sphere(class_ball).GetRadiusAttr().Get() == 5.0',
         ],
         falsehoods=[
-            'len(rayon_balle.GetPropertyStack()) == 2',
-            'str(rayon_lune.GetPropertyStack()[1].path.GetPrimPath()) == "/Set/Moon"',
-            'str(rayon_lune.GetPropertyStack()[0].path.GetPrimPath()) == "/_class_Ball"',
-            'UsdGeom.Sphere(classe).GetRadiusAttr().Get() == 3.0',
+            'len(ball_radius.GetPropertyStack()) == 2',
+            'str(moon_radius.GetPropertyStack()[1].path.GetPrimPath()) == "/Set/Moon"',
+            'str(moon_radius.GetPropertyStack()[0].path.GetPrimPath()) == "/_class_Ball"',
+            'UsdGeom.Sphere(class_ball).GetRadiusAttr().Get() == 3.0',
         ],
         fr=dict(
             **API["fr"],
@@ -315,14 +315,14 @@ QUESTIONS = [
         code=CLASSE_D_UN_ASSET,
         decoys=["2.0 6.0 2.0", "4.0 6.0 4.0", "4.0 4.0 2.0", "2.0 2.0 2.0", "4.0 4.0 4.0", "2.0 6.0 4.0", "6.0 6.0 2.0"],
         truths=[
-            'len(rayon_a.GetPropertyStack()) == 2',
-            'len(rayon_b.GetPropertyStack()) == 3',
+            'len(radius_a.GetPropertyStack()) == 2',
+            'len(radius_b.GetPropertyStack()) == 3',
             'not stage.GetPrimAtPath("/_class_Ball").IsDefined()',
             '"radius = 2" not in stage.GetRootLayer().ExportToString()',
         ],
         falsehoods=[
-            'len(rayon_a.GetPropertyStack()) == 1',
-            'len(rayon_b.GetPropertyStack()) == 2',
+            'len(radius_a.GetPropertyStack()) == 1',
+            'len(radius_b.GetPropertyStack()) == 2',
             'stage.GetPrimAtPath("/_class_Ball").IsDefined()',
             '"radius = 4" not in stage.GetRootLayer().ExportToString()',
         ],
@@ -366,7 +366,7 @@ QUESTIONS = [
         source="practice",
         figure="inherit",
         code=PATH_SANS_PRIM.replace("  # 1.0 False", ""),
-        checks=['rayon_balle.Get() == 1.0', 'not rayon_balle.HasAuthoredValue()', 'balle.GetPrim().HasAuthoredInherits()', 'not stage.GetPrimAtPath("/_class_Bal")'],
+        checks=['ball_radius.Get() == 1.0', 'not ball_radius.HasAuthoredValue()', 'ball.GetPrim().HasAuthoredInherits()', 'not stage.GetPrimAtPath("/_class_Bal")'],
         explanation_code=PATH_SANS_PRIM,
         fr=statements(
             context="La balle devait prendre le rayon de la class. Elle lit le fallback de son schéma, et le script ne lève pas d'erreur.",
@@ -417,7 +417,7 @@ QUESTIONS = [
         source="practice",
         figure="assetClass",
         code=ASSET_SANS_INHERIT.replace("  # 2.0 1", ""),
-        checks=['rayon_a.Get() == 2.0', 'rayon_b.Get() == 2.0', 'len(rayon_a.GetPropertyStack()) == 1', 'not modele.GetPrim().HasAuthoredInherits()'],
+        checks=['radius_a.Get() == 2.0', 'radius_b.Get() == 2.0', 'len(radius_a.GetPropertyStack()) == 1', 'not asset_ball.GetPrim().HasAuthoredInherits()'],
         explanation_code=ASSET_SANS_INHERIT,
         fr=statements(
             context="Le plan écrit un rayon sur la class de l'asset pour changer ses deux balles. Elles gardent le rayon de l'asset.",
@@ -438,7 +438,7 @@ QUESTIONS = [
                 "Le plan doit référencer la class de l'asset pour que son opinion atteigne les balles.",
             ],
             card="Le plan n'atteint les prims d'un asset par sa class que si, dans l'asset, le {{or:prim}} hérite de cette class.",
-            explanation="L'asset crée la class `/_class_Ball`, mais son {{or:prim}} `Ball` n'écrit pas d'inherit vers elle. Rien ne relie donc les balles du plan à ce {{vert:path}} : l'`over` du plan est bien écrit, mais aucun prim ne le compose. `GetPropertyStack()` ne montre qu'une opinion, celle de l'asset. C'est à l'asset de prévoir l'inherit : `modele.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")`.",
+            explanation="L'asset crée la class `/_class_Ball`, mais son {{or:prim}} `Ball` n'écrit pas d'inherit vers elle. Rien ne relie donc les balles du plan à ce {{vert:path}} : l'`over` du plan est bien écrit, mais aucun prim ne le compose. `GetPropertyStack()` ne montre qu'une opinion, celle de l'asset. C'est à l'asset de prévoir l'inherit : `asset_ball.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")`.",
         ),
         en=statements(
             context="The shot writes a radius on the class of the asset to change both of its balls. They keep the radius of the asset.",
@@ -459,7 +459,7 @@ QUESTIONS = [
                 "The shot has to reference the class of the asset for its opinion to reach the two balls.",
             ],
             card="The shot reaches the prims of an asset through its class only if, in the asset, the {{or:prim}} inherits from that class.",
-            explanation="The asset creates the class `/_class_Ball`, but its {{or:prim}} `Ball` writes no inherit to it. So nothing links the balls of the shot to that {{vert:path}}: the `over` of the shot is written, but no prim composes it. `GetPropertyStack()` shows a single opinion, the one of the asset. It is up to the asset to provide the inherit: `modele.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")`.",
+            explanation="The asset creates the class `/_class_Ball`, but its {{or:prim}} `Ball` writes no inherit to it. So nothing links the balls of the shot to that {{vert:path}}: the `over` of the shot is written, but no prim composes it. `GetPropertyStack()` shows a single opinion, the one of the asset. It is up to the asset to provide the inherit: `asset_ball.GetPrim().GetInherits().AddInherit(\"/_class_Ball\")`.",
         ),
     ),
 ]

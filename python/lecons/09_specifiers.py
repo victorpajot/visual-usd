@@ -1,6 +1,6 @@
 from pxr import Usd, UsdGeom
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée, avec ses deux sublayers.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée, avec ses deux sublayers.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left, with its two sublayers.
 stage = Usd.Stage.Open("shot.usda")
 

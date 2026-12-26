@@ -564,7 +564,7 @@
               "AppendProperty ne change que le nom du prim."
             ]
           },
-          "card": "`AppendChild(nom)` descend d'un niveau, `AppendProperty(nom)` ajoute un point et le nom de l'{{orange:attribut}}. Chaque appel rend un nouveau {{vert:path}}.",
+          "card": "`AppendChild(name)` descend d'un niveau, `AppendProperty(name)` ajoute un point et le nom de l'{{orange:attribut}}. Chaque appel rend un nouveau {{vert:path}}.",
           "explanation": "`AppendChild(\"Ball\")` descend d'un niveau : `/Set/Ball`. `AppendProperty(\"radius\")` désigne un {{orange:attribut}} de ce prim : le {{vert:path}} du prim, un point, le nom de l'attribut. Chaque appel rend un nouveau path : `path` vaut encore `/Set/Ball` après le `print`."
         },
         "en": {
@@ -621,9 +621,9 @@
     {
       "id": "paths-compter",
       "level": 2,
-      "code": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Props\")\npath_du_rayon = path.AppendChild(\"Ball\").AppendProperty(\"radius\")\nprint(path_du_rayon.GetPrimPath().pathElementCount)",
+      "code": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Props\")\nradius_path = path.AppendChild(\"Ball\").AppendProperty(\"radius\")\nprint(radius_path.GetPrimPath().pathElementCount)",
       "numeric": true,
-      "explanationCode": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Props\")\npath_du_rayon = path.AppendChild(\"Ball\").AppendProperty(\"radius\")\nprint(path_du_rayon.GetPrimPath().pathElementCount)  # 3",
+      "explanationCode": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Props\")\nradius_path = path.AppendChild(\"Ball\").AppendProperty(\"radius\")\nprint(radius_path.GetPrimPath().pathElementCount)  # 3",
       "source": "practice",
       "figure": "attributePath",
       "texts": {
@@ -649,15 +649,15 @@
             ],
             "truths": [
               "`path == \"/Set/Props\"`",
-              "`path_du_rayon.name == \"radius\"`",
-              "`path_du_rayon.GetPrimPath().name == \"Ball\"`",
+              "`radius_path.name == \"radius\"`",
+              "`radius_path.GetPrimPath().name == \"Ball\"`",
               "`path.pathElementCount == 2`"
             ],
             "falsehoods": [
               "`path == \"/Set/Props/Ball\"`",
-              "`path_du_rayon.name == \"Ball\"`",
+              "`radius_path.name == \"Ball\"`",
               "`path.pathElementCount == 3`",
-              "`path_du_rayon.GetPrimPath().name == \"Set\"`"
+              "`radius_path.GetPrimPath().name == \"Set\"`"
             ]
           },
           "card": "`GetPrimPath()` revient du {{vert:path}} d'un {{orange:attribut}} à celui de son {{or:prim}}. `pathElementCount` compte les noms du path.",
@@ -685,15 +685,15 @@
             ],
             "truths": [
               "`path == \"/Set/Props\"`",
-              "`path_du_rayon.name == \"radius\"`",
-              "`path_du_rayon.GetPrimPath().name == \"Ball\"`",
+              "`radius_path.name == \"radius\"`",
+              "`radius_path.GetPrimPath().name == \"Ball\"`",
               "`path.pathElementCount == 2`"
             ],
             "falsehoods": [
               "`path == \"/Set/Props/Ball\"`",
-              "`path_du_rayon.name == \"Ball\"`",
+              "`radius_path.name == \"Ball\"`",
               "`path.pathElementCount == 3`",
-              "`path_du_rayon.GetPrimPath().name == \"Set\"`"
+              "`radius_path.GetPrimPath().name == \"Set\"`"
             ]
           },
           "card": "`GetPrimPath()` goes back from the {{vert:path}} of an {{orange:attribute}} to that of its {{or:prim}}. `pathElementCount` counts the names of the path.",
@@ -704,8 +704,8 @@
     {
       "id": "paths-enfants",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ndecor = stage.GetPrimAtPath(\"/Set\")\nprint(decor.GetChildrenNames())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ndecor = stage.GetPrimAtPath(\"/Set\")\nprint(decor.GetChildrenNames())  # ['Props', 'Pole']",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nset_prim = stage.GetPrimAtPath(\"/Set\")\nprint(set_prim.GetChildrenNames())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nset_prim = stage.GetPrimAtPath(\"/Set\")\nprint(set_prim.GetChildrenNames())  # ['Props', 'Pole']",
       "source": "practice",
       "figure": "parentChildren",
       "texts": {
@@ -731,15 +731,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`decor.GetParent().GetPath() == \"/\"`",
-              "`decor.GetChild(\"Props\").GetPath() == \"/Set/Props\"`",
-              "`len(decor.GetChildren()) == 2`",
-              "`decor.GetChild(\"Pole\").GetParent() == decor`"
+              "`set_prim.GetParent().GetPath() == \"/\"`",
+              "`set_prim.GetChild(\"Props\").GetPath() == \"/Set/Props\"`",
+              "`len(set_prim.GetChildren()) == 2`",
+              "`set_prim.GetChild(\"Pole\").GetParent() == set_prim`"
             ],
             "falsehoods": [
-              "`decor.GetParent().GetPath() == \"/Set\"`",
-              "`len(decor.GetChildren()) == 3`",
-              "`decor.GetChild(\"Pole\").GetPath() == \"/Pole\"`"
+              "`set_prim.GetParent().GetPath() == \"/Set\"`",
+              "`len(set_prim.GetChildren()) == 3`",
+              "`set_prim.GetChild(\"Pole\").GetPath() == \"/Pole\"`"
             ]
           },
           "why": {
@@ -778,15 +778,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`decor.GetParent().GetPath() == \"/\"`",
-              "`decor.GetChild(\"Props\").GetPath() == \"/Set/Props\"`",
-              "`len(decor.GetChildren()) == 2`",
-              "`decor.GetChild(\"Pole\").GetParent() == decor`"
+              "`set_prim.GetParent().GetPath() == \"/\"`",
+              "`set_prim.GetChild(\"Props\").GetPath() == \"/Set/Props\"`",
+              "`len(set_prim.GetChildren()) == 2`",
+              "`set_prim.GetChild(\"Pole\").GetParent() == set_prim`"
             ],
             "falsehoods": [
-              "`decor.GetParent().GetPath() == \"/Set\"`",
-              "`len(decor.GetChildren()) == 3`",
-              "`decor.GetChild(\"Pole\").GetPath() == \"/Pole\"`"
+              "`set_prim.GetParent().GetPath() == \"/Set\"`",
+              "`len(set_prim.GetChildren()) == 3`",
+              "`set_prim.GetChild(\"Pole\").GetPath() == \"/Pole\"`"
             ]
           },
           "why": {
@@ -808,8 +808,8 @@
     {
       "id": "paths-sous-arbre",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ngroupe = stage.GetPrimAtPath(\"/Set/Props\")\nprint([prim.GetName() for prim in Usd.PrimRange(groupe)])",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ngroupe = stage.GetPrimAtPath(\"/Set/Props\")\nprint([prim.GetName() for prim in Usd.PrimRange(groupe)])  # ['Props', 'Ball', 'Crate']",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nprops = stage.GetPrimAtPath(\"/Set/Props\")\nprint([prim.GetName() for prim in Usd.PrimRange(props)])",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nprops = stage.GetPrimAtPath(\"/Set/Props\")\nprint([prim.GetName() for prim in Usd.PrimRange(props)])  # ['Props', 'Ball', 'Crate']",
       "source": "practice",
       "figure": "parentChildren",
       "texts": {
@@ -835,20 +835,20 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(list(Usd.PrimRange(groupe))) == 3`",
-              "`groupe.GetParent().GetPath() == \"/Set\"`",
-              "`groupe.GetChildrenNames() == [\"Ball\", \"Crate\"]`",
-              "`groupe.GetPath().pathElementCount == 2`"
+              "`len(list(Usd.PrimRange(props))) == 3`",
+              "`props.GetParent().GetPath() == \"/Set\"`",
+              "`props.GetChildrenNames() == [\"Ball\", \"Crate\"]`",
+              "`props.GetPath().pathElementCount == 2`"
             ],
             "falsehoods": [
-              "`len(list(Usd.PrimRange(groupe))) == 2`",
-              "`groupe.GetParent().GetPath() == \"/\"`",
-              "`groupe.GetChildrenNames() == [\"Props\", \"Ball\"]`",
-              "`groupe.GetPath().pathElementCount == 3`"
+              "`len(list(Usd.PrimRange(props))) == 2`",
+              "`props.GetParent().GetPath() == \"/\"`",
+              "`props.GetChildrenNames() == [\"Props\", \"Ball\"]`",
+              "`props.GetPath().pathElementCount == 3`"
             ]
           },
           "card": "`Usd.PrimRange(prim)` parcourt le {{or:prim}} lui-même, puis tous ses descendants.",
-          "explanation": "`Usd.PrimRange(groupe)` parcourt le {{or:prim}} `Props` lui-même, puis tous ses descendants : `Ball` et `Crate`, dans l'ordre où ils ont été définis. `Set` est son parent et `Pole` est un autre enfant de `Set` : ils ne sont pas sous `Props`, le parcours ne les donne pas."
+          "explanation": "`Usd.PrimRange(props)` parcourt le {{or:prim}} `Props` lui-même, puis tous ses descendants : `Ball` et `Crate`, dans l'ordre où ils ont été définis. `Set` est son parent et `Pole` est un autre enfant de `Set` : ils ne sont pas sous `Props`, le parcours ne les donne pas."
         },
         "en": {
           "prompts": [
@@ -872,28 +872,28 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(list(Usd.PrimRange(groupe))) == 3`",
-              "`groupe.GetParent().GetPath() == \"/Set\"`",
-              "`groupe.GetChildrenNames() == [\"Ball\", \"Crate\"]`",
-              "`groupe.GetPath().pathElementCount == 2`"
+              "`len(list(Usd.PrimRange(props))) == 3`",
+              "`props.GetParent().GetPath() == \"/Set\"`",
+              "`props.GetChildrenNames() == [\"Ball\", \"Crate\"]`",
+              "`props.GetPath().pathElementCount == 2`"
             ],
             "falsehoods": [
-              "`len(list(Usd.PrimRange(groupe))) == 2`",
-              "`groupe.GetParent().GetPath() == \"/\"`",
-              "`groupe.GetChildrenNames() == [\"Props\", \"Ball\"]`",
-              "`groupe.GetPath().pathElementCount == 3`"
+              "`len(list(Usd.PrimRange(props))) == 2`",
+              "`props.GetParent().GetPath() == \"/\"`",
+              "`props.GetChildrenNames() == [\"Props\", \"Ball\"]`",
+              "`props.GetPath().pathElementCount == 3`"
             ]
           },
           "card": "`Usd.PrimRange(prim)` visits the {{or:prim}} itself, then all of its descendants.",
-          "explanation": "`Usd.PrimRange(groupe)` visits the {{or:prim}} `Props` itself, then all of its descendants: `Ball` and `Crate`, in the order they were defined. `Set` is its parent and `Pole` is another child of `Set`: they are not under `Props`, so the walk does not yield them."
+          "explanation": "`Usd.PrimRange(props)` visits the {{or:prim}} `Props` itself, then all of its descendants: `Ball` and `Crate`, in the order they were defined. `Set` is its parent and `Pole` is another child of `Set`: they are not under `Props`, so the walk does not yield them."
         }
       }
     },
     {
       "id": "paths-visibilite",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ngroupe = stage.GetPrimAtPath(\"/Set/Props\")\nballe = stage.GetPrimAtPath(\"/Set/Props/Ball\")\ngroupe.GetAttribute(\"visibility\").Set(\"invisible\")\nvisibilite = balle.GetAttribute(\"visibility\").Get()\ncalculee = UsdGeom.Imageable(balle).ComputeVisibility()\nprint(visibilite, calculee)",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\ngroupe = stage.GetPrimAtPath(\"/Set/Props\")\nballe = stage.GetPrimAtPath(\"/Set/Props/Ball\")\ngroupe.GetAttribute(\"visibility\").Set(\"invisible\")\nvisibilite = balle.GetAttribute(\"visibility\").Get()\ncalculee = UsdGeom.Imageable(balle).ComputeVisibility()\nprint(visibilite, calculee)  # inherited invisible",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nprops = stage.GetPrimAtPath(\"/Set/Props\")\nball = stage.GetPrimAtPath(\"/Set/Props/Ball\")\nprops.GetAttribute(\"visibility\").Set(\"invisible\")\nvisibility = ball.GetAttribute(\"visibility\").Get()\ncomputed = UsdGeom.Imageable(ball).ComputeVisibility()\nprint(visibility, computed)",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nstage.DefinePrim(\"/Set/Props\", \"Xform\")\nstage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nstage.DefinePrim(\"/Set/Props/Crate\", \"Cube\")\nstage.DefinePrim(\"/Set/Pole\", \"Cylinder\")\n\nprops = stage.GetPrimAtPath(\"/Set/Props\")\nball = stage.GetPrimAtPath(\"/Set/Props/Ball\")\nprops.GetAttribute(\"visibility\").Set(\"invisible\")\nvisibility = ball.GetAttribute(\"visibility\").Get()\ncomputed = UsdGeom.Imageable(ball).ComputeVisibility()\nprint(visibility, computed)  # inherited invisible",
       "source": "practice",
       "figure": "inheritedVisibility",
       "texts": {
@@ -919,16 +919,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`visibilite == \"inherited\"`",
-              "`calculee == \"invisible\"`",
-              "`groupe.GetPath() == \"/Set/Props\"`",
-              "`balle.GetParent() == groupe`"
+              "`visibility == \"inherited\"`",
+              "`computed == \"invisible\"`",
+              "`props.GetPath() == \"/Set/Props\"`",
+              "`ball.GetParent() == props`"
             ],
             "falsehoods": [
-              "`visibilite == \"invisible\"`",
-              "`calculee == \"inherited\"`",
-              "`groupe.GetPath() == \"/Set\"`",
-              "`balle.GetPath() == \"/Set/Ball\"`"
+              "`visibility == \"invisible\"`",
+              "`computed == \"inherited\"`",
+              "`props.GetPath() == \"/Set\"`",
+              "`ball.GetPath() == \"/Set/Ball\"`"
             ]
           },
           "why": {
@@ -967,16 +967,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`visibilite == \"inherited\"`",
-              "`calculee == \"invisible\"`",
-              "`groupe.GetPath() == \"/Set/Props\"`",
-              "`balle.GetParent() == groupe`"
+              "`visibility == \"inherited\"`",
+              "`computed == \"invisible\"`",
+              "`props.GetPath() == \"/Set/Props\"`",
+              "`ball.GetParent() == props`"
             ],
             "falsehoods": [
-              "`visibilite == \"invisible\"`",
-              "`calculee == \"inherited\"`",
-              "`groupe.GetPath() == \"/Set\"`",
-              "`balle.GetPath() == \"/Set/Ball\"`"
+              "`visibility == \"invisible\"`",
+              "`computed == \"inherited\"`",
+              "`props.GetPath() == \"/Set\"`",
+              "`ball.GetPath() == \"/Set/Ball\"`"
             ]
           },
           "why": {
@@ -998,8 +998,8 @@
     {
       "id": "paths-reste-cache",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\ngroupe.GetAttribute(\"visibility\").Set(\"invisible\")\nballe.GetAttribute(\"visibility\").Set(\"inherited\")\nprint(UsdGeom.Imageable(balle).ComputeVisibility())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\ngroupe = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nballe = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\ngroupe.GetAttribute(\"visibility\").Set(\"invisible\")\nballe.GetAttribute(\"visibility\").Set(\"inherited\")\nprint(UsdGeom.Imageable(balle).ComputeVisibility())  # invisible",
+      "code": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nprops.GetAttribute(\"visibility\").Set(\"invisible\")\nball.GetAttribute(\"visibility\").Set(\"inherited\")\nprint(UsdGeom.Imageable(ball).ComputeVisibility())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nstage = Usd.Stage.CreateInMemory()\nstage.DefinePrim(\"/Set\", \"Xform\")\nprops = stage.DefinePrim(\"/Set/Props\", \"Xform\")\nball = stage.DefinePrim(\"/Set/Props/Ball\", \"Sphere\")\nprops.GetAttribute(\"visibility\").Set(\"invisible\")\nball.GetAttribute(\"visibility\").Set(\"inherited\")\nprint(UsdGeom.Imageable(ball).ComputeVisibility())  # invisible",
       "source": "practice",
       "figure": "inheritedVisibility",
       "texts": {
@@ -1100,8 +1100,8 @@
     {
       "id": "paths-mauvais-path",
       "level": 3,
-      "code": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Ball\")\npath_du_rayon = path.AppendChild(\"radius\")\nprint(path_du_rayon)",
-      "explanationCode": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Ball\")\npath_du_rayon = path.AppendChild(\"radius\")\nprint(path_du_rayon)  # /Set/Ball/radius",
+      "code": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Ball\")\nradius_path = path.AppendChild(\"radius\")\nprint(radius_path)",
+      "explanationCode": "from pxr import Sdf\n\npath = Sdf.Path(\"/Set/Ball\")\nradius_path = path.AppendChild(\"radius\")\nprint(radius_path)  # /Set/Ball/radius",
       "source": "practice",
       "figure": "attributePath",
       "texts": {

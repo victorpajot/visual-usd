@@ -10,7 +10,7 @@ for file in ("assets/barrel.usda", "assets/tree.usda"):
     model_api.SetKind(Kind.Tokens.component)
     asset.Save()
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
 #en Open(file) returns the stage of shot.usda: the scene the previous lesson left.
 stage = Usd.Stage.Open("shot.usda")
 

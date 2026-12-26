@@ -275,9 +275,9 @@
     {
       "id": "sublayers-deux",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(lighting.OverridePrim(\"/Ball\")).CreateRadiusAttr(2.0)\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(lighting.GetRootLayer().identifier)\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get())",
+      "code": "from pxr import Usd, UsdGeom\n\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(lighting.OverridePrim(\"/Ball\")).CreateRadiusAttr(2.0)\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get())",
       "numeric": true,
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(lighting.OverridePrim(\"/Ball\")).CreateRadiusAttr(2.0)\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(lighting.GetRootLayer().identifier)\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nrayon = balle.GetAttribute(\"radius\")\nprint(rayon.Get())  # 2.0",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(lighting.OverridePrim(\"/Ball\")).CreateRadiusAttr(2.0)\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nradius = ball.GetAttribute(\"radius\")\nprint(radius.Get())  # 2.0",
       "source": "practice",
       "figure": "strongestWins",
       "texts": {
@@ -304,15 +304,15 @@
             ],
             "truths": [
               "`len(stage.GetLayerStack(False)) == 3`",
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`len(racine.subLayerPaths) == 2`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.HasAuthoredValue() == True`",
+              "`len(root_layer.subLayerPaths) == 2`"
             ],
             "falsehoods": [
               "`len(stage.GetLayerStack(False)) == 2`",
-              "`len(rayon.GetPropertyStack()) == 3`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`len(racine.subLayerPaths) == 3`"
+              "`len(radius.GetPropertyStack()) == 3`",
+              "`radius.HasAuthoredValue() == False`",
+              "`len(root_layer.subLayerPaths) == 3`"
             ]
           },
           "why": {
@@ -352,15 +352,15 @@
             ],
             "truths": [
               "`len(stage.GetLayerStack(False)) == 3`",
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.HasAuthoredValue() == True`",
-              "`len(racine.subLayerPaths) == 2`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.HasAuthoredValue() == True`",
+              "`len(root_layer.subLayerPaths) == 2`"
             ],
             "falsehoods": [
               "`len(stage.GetLayerStack(False)) == 2`",
-              "`len(rayon.GetPropertyStack()) == 3`",
-              "`rayon.HasAuthoredValue() == False`",
-              "`len(racine.subLayerPaths) == 3`"
+              "`len(radius.GetPropertyStack()) == 3`",
+              "`radius.HasAuthoredValue() == False`",
+              "`len(root_layer.subLayerPaths) == 3`"
             ]
           },
           "why": {
@@ -382,9 +382,9 @@
     {
       "id": "sublayers-racine",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(4.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nprint(rayon.Get())",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(4.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nprint(radius.Get())",
       "numeric": true,
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(4.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nprint(rayon.Get())  # 4.0",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Sphere(anim.OverridePrim(\"/Ball\")).CreateRadiusAttr(3.0)\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(4.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nprint(radius.Get())  # 4.0",
       "source": "practice",
       "figure": "layerStack",
       "texts": {
@@ -410,16 +410,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.GetPropertyStack()[0].layer == racine`",
-              "`rayon.GetPropertyStack()[0].default == 4.0`",
-              "`rayon.GetPropertyStack()[1].default == 3.0`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.GetPropertyStack()[0].layer == root_layer`",
+              "`radius.GetPropertyStack()[0].default == 4.0`",
+              "`radius.GetPropertyStack()[1].default == 3.0`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`rayon.GetPropertyStack()[1].layer == racine`",
-              "`rayon.GetPropertyStack()[0].default == 3.0`",
-              "`rayon.GetPropertyStack()[1].default == 4.0`"
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`radius.GetPropertyStack()[1].layer == root_layer`",
+              "`radius.GetPropertyStack()[0].default == 3.0`",
+              "`radius.GetPropertyStack()[1].default == 4.0`"
             ]
           },
           "why": {
@@ -458,16 +458,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`rayon.GetPropertyStack()[0].layer == racine`",
-              "`rayon.GetPropertyStack()[0].default == 4.0`",
-              "`rayon.GetPropertyStack()[1].default == 3.0`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`radius.GetPropertyStack()[0].layer == root_layer`",
+              "`radius.GetPropertyStack()[0].default == 4.0`",
+              "`radius.GetPropertyStack()[1].default == 3.0`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`rayon.GetPropertyStack()[1].layer == racine`",
-              "`rayon.GetPropertyStack()[0].default == 3.0`",
-              "`rayon.GetPropertyStack()[1].default == 4.0`"
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`radius.GetPropertyStack()[1].layer == root_layer`",
+              "`radius.GetPropertyStack()[0].default == 3.0`",
+              "`radius.GetPropertyStack()[1].default == 4.0`"
             ]
           },
           "why": {
@@ -489,8 +489,8 @@
     {
       "id": "sublayers-fusion",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Ball\")).CreateVisibilityAttr(\"invisible\")\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(2.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nvisibilite = balle.GetAttribute(\"visibility\")\nprint(rayon.Get(), visibilite.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Ball\")).CreateVisibilityAttr(\"invisible\")\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nrayon = balle.GetAttribute(\"radius\")\nrayon.Set(2.0)\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nvisibilite = balle.GetAttribute(\"visibility\")\nprint(rayon.Get(), visibilite.Get())  # 2.0 invisible",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Ball\")).CreateVisibilityAttr(\"invisible\")\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(2.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nvisibility = ball.GetAttribute(\"visibility\")\nprint(radius.Get(), visibility.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Ball\")).CreateVisibilityAttr(\"invisible\")\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nradius = ball.GetAttribute(\"radius\")\nradius.Set(2.0)\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nvisibility = ball.GetAttribute(\"visibility\")\nprint(radius.Get(), visibility.Get())  # 2.0 invisible",
       "source": "practice",
       "figure": "mergedPrim",
       "texts": {
@@ -516,16 +516,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`len(visibilite.GetPropertyStack()) == 1`",
-              "`len(balle.GetPrimStack()) == 2`",
-              "`visibilite.HasAuthoredValue() == True`"
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`len(visibility.GetPropertyStack()) == 1`",
+              "`len(ball.GetPrimStack()) == 2`",
+              "`visibility.HasAuthoredValue() == True`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`len(visibilite.GetPropertyStack()) == 2`",
-              "`len(balle.GetPrimStack()) == 1`",
-              "`visibilite.HasAuthoredValue() == False`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`len(visibility.GetPropertyStack()) == 2`",
+              "`len(ball.GetPrimStack()) == 1`",
+              "`visibility.HasAuthoredValue() == False`"
             ]
           },
           "why": {
@@ -564,16 +564,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(rayon.GetPropertyStack()) == 1`",
-              "`len(visibilite.GetPropertyStack()) == 1`",
-              "`len(balle.GetPrimStack()) == 2`",
-              "`visibilite.HasAuthoredValue() == True`"
+              "`len(radius.GetPropertyStack()) == 1`",
+              "`len(visibility.GetPropertyStack()) == 1`",
+              "`len(ball.GetPrimStack()) == 2`",
+              "`visibility.HasAuthoredValue() == True`"
             ],
             "falsehoods": [
-              "`len(rayon.GetPropertyStack()) == 2`",
-              "`len(visibilite.GetPropertyStack()) == 2`",
-              "`len(balle.GetPrimStack()) == 1`",
-              "`visibilite.HasAuthoredValue() == False`"
+              "`len(radius.GetPropertyStack()) == 2`",
+              "`len(visibility.GetPropertyStack()) == 2`",
+              "`len(ball.GetPrimStack()) == 1`",
+              "`visibility.HasAuthoredValue() == False`"
             ]
           },
           "why": {
@@ -595,8 +595,8 @@
     {
       "id": "sublayers-anim-ignoree",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nUsdGeom.Xformable(balle).AddTranslateOp().Set((0, 2, 0))\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\ntranslation = balle.GetAttribute(\"xformOp:translate\")\nprint(translation.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nballe = stage.DefinePrim(\"/Ball\", \"Sphere\")\nUsdGeom.Xformable(balle).AddTranslateOp().Set((0, 2, 0))\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\ntranslation = balle.GetAttribute(\"xformOp:translate\")\nprint(translation.Get())  # (0, 2, 0)",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nUsdGeom.Xformable(ball).AddTranslateOp().Set((0, 2, 0))\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\ntranslation = ball.GetAttribute(\"xformOp:translate\")\nprint(translation.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Xformable(anim.OverridePrim(\"/Ball\")).AddTranslateOp().Set((3, 0, 0))\n\nstage = Usd.Stage.CreateInMemory()\nball = stage.DefinePrim(\"/Ball\", \"Sphere\")\nUsdGeom.Xformable(ball).AddTranslateOp().Set((0, 2, 0))\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\ntranslation = ball.GetAttribute(\"xformOp:translate\")\nprint(translation.Get())  # (0, 2, 0)",
       "source": "practice",
       "figure": "layerStack",
       "texts": {
@@ -689,8 +689,8 @@
     {
       "id": "sublayers-mauvais-ordre",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"invisible\")\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(lighting.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"inherited\")\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nracine.subLayerPaths.append(lighting.GetRootLayer().identifier)\nvisibilite = poteau.GetAttribute(\"visibility\")\nprint(visibilite.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"invisible\")\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(lighting.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"inherited\")\n\nstage = Usd.Stage.CreateInMemory()\npoteau = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nracine = stage.GetRootLayer()\nracine.subLayerPaths.append(anim.GetRootLayer().identifier)\nracine.subLayerPaths.append(lighting.GetRootLayer().identifier)\nvisibilite = poteau.GetAttribute(\"visibility\")\nprint(visibilite.Get())  # invisible",
+      "code": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"invisible\")\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(lighting.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"inherited\")\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nroot_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)\nvisibility = pole.GetAttribute(\"visibility\")\nprint(visibility.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nanim = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(anim.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"invisible\")\nlighting = Usd.Stage.CreateInMemory()\nUsdGeom.Imageable(lighting.OverridePrim(\"/Pole\")).CreateVisibilityAttr(\"inherited\")\n\nstage = Usd.Stage.CreateInMemory()\npole = stage.DefinePrim(\"/Pole\", \"Cylinder\")\nroot_layer = stage.GetRootLayer()\nroot_layer.subLayerPaths.append(anim.GetRootLayer().identifier)\nroot_layer.subLayerPaths.append(lighting.GetRootLayer().identifier)\nvisibility = pole.GetAttribute(\"visibility\")\nprint(visibility.Get())  # invisible",
       "source": "practice",
       "figure": "strongestWins",
       "texts": {

@@ -116,7 +116,7 @@ export const lesson: LessonModule = {
         read: "La {{rose:valeur}} lue au time code `t` : celle du time sample précédent, plus la part du chemin déjà parcourue vers le suivant.",
         terms: [
           { sym: '`t`', name: 'time code demandé', text: "Celui que reçoit `Get(t)`. Il n'a pas besoin d'être entier." },
-          { sym: '`t0`, `t1`', name: 'time samples voisins', text: 'Les time codes des deux time samples qui encadrent `t`. `attribut.GetBracketingTimeSamples(t)` les rend.' },
+          { sym: '`t0`, `t1`', name: 'time samples voisins', text: 'Les time codes des deux time samples qui encadrent `t`. `attribute.GetBracketingTimeSamples(t)` les rend.' },
           { sym: '`v0`, `v1`', name: 'leurs valeurs', text: 'Les {{rose:valeurs}} que le {{ciel:fichier}} écrit à ces deux time codes.' },
           { sym: '`v`', name: 'valeur lue', text: 'Pour la hauteur de Ball au time code 2 : `2 + (5 − 2) × (2 − 1) ÷ (4 − 1) = 3`. Chaque composante se calcule à part.' },
         ],
@@ -124,7 +124,7 @@ export const lesson: LessonModule = {
       cases: [
         {
           title: 'Écrire des time samples',
-          text: "`Set(valeur, time code)` écrit un {{terme:time sample}}. Le même `Set`, sans time code, écrit la {{rose:valeur}} par défaut.",
+          text: "`Set(value, time code)` écrit un {{terme:time sample}}. Le même `Set`, sans time code, écrit la {{rose:valeur}} par défaut.",
           worked: 'writeSamples',
         },
         {
@@ -144,7 +144,7 @@ export const lesson: LessonModule = {
         },
       ],
       code:
-        "`attribut.Set(valeur, time code)` écrit un {{terme:time sample}}. `attribut.GetTimeSamples()` rend la liste des time codes écrits.\n\n`attribut.Get(time code)` lit la {{rose:valeur}} à ce time code : interpolée entre deux time samples, tenue avant le premier et après le dernier. `attribut.Get()` sans time code rend la valeur par défaut. C'est ce que demandait `Usd.TimeCode.Default()` dans la leçon [Transformations](/fr/transforms).{{note:Un time sample ne porte pas de tangente. Les versions récentes d'USD savent aussi écrire une courbe à tangentes sur un attribut, une spline : ce parcours s'en tient aux time samples.}}\n\n`stage.SetInterpolationType(type)` choisit entre `Usd.InterpolationTypeLinear` et `Usd.InterpolationTypeHeld`. C'est un réglage du {{turquoise:stage}} ouvert : le {{ciel:fichier}} ne l'écrit pas.\n\n`stage.SetStartTimeCode(time code)` et `stage.SetEndTimeCode(time code)` écrivent la plage du plan. `stage.GetTimeCodesPerSecond()` rend la cadence, 24 tant que le fichier n'en écrit pas d'autre.\n\n`xform.ComputeLocalToWorldTransform(time code)` rend la place du {{or:prim}} dans le monde à ce time code.",
+        "`attribute.Set(value, time code)` écrit un {{terme:time sample}}. `attribute.GetTimeSamples()` rend la liste des time codes écrits.\n\n`attribute.Get(time code)` lit la {{rose:valeur}} à ce time code : interpolée entre deux time samples, tenue avant le premier et après le dernier. `attribute.Get()` sans time code rend la valeur par défaut. C'est ce que demandait `Usd.TimeCode.Default()` dans la leçon [Transformations](/fr/transforms).{{note:Un time sample ne porte pas de tangente. Les versions récentes d'USD savent aussi écrire une courbe à tangentes sur un attribut, une spline : ce parcours s'en tient aux time samples.}}\n\n`stage.SetInterpolationType(type)` choisit entre `Usd.InterpolationTypeLinear` et `Usd.InterpolationTypeHeld`. C'est un réglage du {{turquoise:stage}} ouvert : le {{ciel:fichier}} ne l'écrit pas.\n\n`stage.SetStartTimeCode(time code)` et `stage.SetEndTimeCode(time code)` écrivent la plage du plan. `stage.GetTimeCodesPerSecond()` rend la cadence, 24 tant que le fichier n'en écrit pas d'autre.\n\n`xform.ComputeLocalToWorldTransform(time code)` rend la place du {{or:prim}} dans le monde à ce time code.",
       render:
         "Déplace le curseur de temps : Ball suit ses {{terme:time samples}}. Passe l'interpolation sur held : elle saute d'une {{rose:valeur}} à la suivante. Le tableau lit les {{orange:attributs}} du {{or:prim}} choisi au time code du curseur, et dit d'où vient chaque valeur.",
       backstage:

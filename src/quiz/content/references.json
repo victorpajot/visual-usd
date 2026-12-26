@@ -275,8 +275,8 @@
     {
       "id": "references-ce-qui-arrive",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntonneau = asset.DefinePrim(\"/Barrel\", \"Xform\")\nUsdGeom.Cylinder.Define(asset, \"/Barrel/Body\").CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(tonneau)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\ncorps = stage.GetPrimAtPath(\"/Set/Barrel1/Body\")\nprint(copie.GetTypeName(), corps.GetAttribute(\"radius\").Get(), len(copie.GetPrimStack()))",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ntonneau = asset.DefinePrim(\"/Barrel\", \"Xform\")\nUsdGeom.Cylinder.Define(asset, \"/Barrel/Body\").CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(tonneau)\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\ncorps = stage.GetPrimAtPath(\"/Set/Barrel1/Body\")\nprint(copie.GetTypeName(), corps.GetAttribute(\"radius\").Get(), len(copie.GetPrimStack()))  # Xform 2.0 2",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbarrel = asset.DefinePrim(\"/Barrel\", \"Xform\")\nUsdGeom.Cylinder.Define(asset, \"/Barrel/Body\").CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(barrel)\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nbody = stage.GetPrimAtPath(\"/Set/Barrel1/Body\")\nprint(barrel1.GetTypeName(), body.GetAttribute(\"radius\").Get(), len(barrel1.GetPrimStack()))",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbarrel = asset.DefinePrim(\"/Barrel\", \"Xform\")\nUsdGeom.Cylinder.Define(asset, \"/Barrel/Body\").CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(barrel)\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nbody = stage.GetPrimAtPath(\"/Set/Barrel1/Body\")\nprint(barrel1.GetTypeName(), body.GetAttribute(\"radius\").Get(), len(barrel1.GetPrimStack()))  # Xform 2.0 2",
       "source": "practice",
       "figure": "graft",
       "texts": {
@@ -302,16 +302,16 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`corps.GetTypeName() == \"Cylinder\"`",
-              "`str(copie.GetPrimStack()[1].path) == \"/Barrel\"`",
+              "`body.GetTypeName() == \"Cylinder\"`",
+              "`str(barrel1.GetPrimStack()[1].path) == \"/Barrel\"`",
               "`len(list(stage.Traverse())) == 3`",
-              "`copie.HasAuthoredReferences()`"
+              "`barrel1.HasAuthoredReferences()`"
             ],
             "falsehoods": [
-              "`copie.GetTypeName() == \"Cylinder\"`",
-              "`str(copie.GetPrimStack()[1].path) == \"/Set\"`",
+              "`barrel1.GetTypeName() == \"Cylinder\"`",
+              "`str(barrel1.GetPrimStack()[1].path) == \"/Set\"`",
               "`len(list(stage.Traverse())) == 2`",
-              "`not copie.HasAuthoredReferences()`"
+              "`not barrel1.HasAuthoredReferences()`"
             ]
           },
           "why": {
@@ -350,16 +350,16 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`corps.GetTypeName() == \"Cylinder\"`",
-              "`str(copie.GetPrimStack()[1].path) == \"/Barrel\"`",
+              "`body.GetTypeName() == \"Cylinder\"`",
+              "`str(barrel1.GetPrimStack()[1].path) == \"/Barrel\"`",
               "`len(list(stage.Traverse())) == 3`",
-              "`copie.HasAuthoredReferences()`"
+              "`barrel1.HasAuthoredReferences()`"
             ],
             "falsehoods": [
-              "`copie.GetTypeName() == \"Cylinder\"`",
-              "`str(copie.GetPrimStack()[1].path) == \"/Set\"`",
+              "`barrel1.GetTypeName() == \"Cylinder\"`",
+              "`str(barrel1.GetPrimStack()[1].path) == \"/Set\"`",
               "`len(list(stage.Traverse())) == 2`",
-              "`not copie.HasAuthoredReferences()`"
+              "`not barrel1.HasAuthoredReferences()`"
             ]
           },
           "why": {
@@ -381,8 +381,8 @@
     {
       "id": "references-sans-default-prim",
       "level": 2,
-      "code": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel\", \"Xform\")\nasset.DefinePrim(\"/Barrel/Body\", \"Cylinder\")\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(copie.GetTypeName() == \"\", len(copie.GetChildren()), copie.HasAuthoredReferences())",
-      "explanationCode": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel\", \"Xform\")\nasset.DefinePrim(\"/Barrel/Body\", \"Cylinder\")\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(copie.GetTypeName() == \"\", len(copie.GetChildren()), copie.HasAuthoredReferences())  # True 0 True",
+      "code": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel\", \"Xform\")\nasset.DefinePrim(\"/Barrel/Body\", \"Cylinder\")\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(barrel1.GetTypeName() == \"\", len(barrel1.GetChildren()), barrel1.HasAuthoredReferences())",
+      "explanationCode": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel\", \"Xform\")\nasset.DefinePrim(\"/Barrel/Body\", \"Cylinder\")\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(barrel1.GetTypeName() == \"\", len(barrel1.GetChildren()), barrel1.HasAuthoredReferences())  # True 0 True",
       "source": "practice",
       "figure": "defaultPrim",
       "texts": {
@@ -409,14 +409,14 @@
             ],
             "truths": [
               "`asset.HasDefaultPrim() == False`",
-              "`copie.IsDefined() == True`",
-              "`len(copie.GetPrimStack()) == 1`",
+              "`barrel1.IsDefined() == True`",
+              "`len(barrel1.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 2`"
             ],
             "falsehoods": [
               "`asset.HasDefaultPrim() == True`",
-              "`copie.IsDefined() == False`",
-              "`len(copie.GetPrimStack()) == 2`",
+              "`barrel1.IsDefined() == False`",
+              "`len(barrel1.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 3`"
             ]
           },
@@ -432,7 +432,7 @@
             ]
           },
           "card": "Une reference qui ne cite que le fichier dépend de son default prim : sans lui, elle n'apporte rien.",
-          "explanation": "L'asset a un prim `Barrel`, mais aucun default prim : sa métadonnée `defaultPrim` n'est pas écrite. La reference de `Barrel1` ne cite que le fichier : le {{turquoise:stage}} ne sait pas quel prim prendre, et affiche un avertissement. La reference reste écrite, `Barrel1` reste un prim vide. `AddReference(fichier, \"/Barrel\")` aurait suffi."
+          "explanation": "L'asset a un prim `Barrel`, mais aucun default prim : sa métadonnée `defaultPrim` n'est pas écrite. La reference de `Barrel1` ne cite que le fichier : le {{turquoise:stage}} ne sait pas quel prim prendre, et affiche un avertissement. La reference reste écrite, `Barrel1` reste un prim vide. `AddReference(asset_file, \"/Barrel\")` aurait suffi."
         },
         "en": {
           "prompts": [
@@ -457,14 +457,14 @@
             ],
             "truths": [
               "`asset.HasDefaultPrim() == False`",
-              "`copie.IsDefined() == True`",
-              "`len(copie.GetPrimStack()) == 1`",
+              "`barrel1.IsDefined() == True`",
+              "`len(barrel1.GetPrimStack()) == 1`",
               "`len(list(stage.Traverse())) == 2`"
             ],
             "falsehoods": [
               "`asset.HasDefaultPrim() == True`",
-              "`copie.IsDefined() == False`",
-              "`len(copie.GetPrimStack()) == 2`",
+              "`barrel1.IsDefined() == False`",
+              "`len(barrel1.GetPrimStack()) == 2`",
               "`len(list(stage.Traverse())) == 3`"
             ]
           },
@@ -487,8 +487,8 @@
     {
       "id": "references-opinion-du-plan",
       "level": 2,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ncorps = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\ncorps.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nfichier = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(fichier)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(fichier)\nrayon_1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nrayon_2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nrayon_2.Set(5.0)\nprint(rayon_1.Get(), rayon_2.Get(), corps.GetRadiusAttr().Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ncorps = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\ncorps.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nfichier = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(fichier)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(fichier)\nrayon_1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nrayon_2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nrayon_2.Set(5.0)\nprint(rayon_1.Get(), rayon_2.Get(), corps.GetRadiusAttr().Get())  # 2.0 5.0 2.0",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbody = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\nbody.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nasset_file = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(asset_file)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(asset_file)\nradius1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nradius2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nradius2.Set(5.0)\nprint(radius1.Get(), radius2.Get(), body.GetRadiusAttr().Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbody = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\nbody.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nasset_file = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(asset_file)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(asset_file)\nradius1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nradius2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nradius2.Set(5.0)\nprint(radius1.Get(), radius2.Get(), body.GetRadiusAttr().Get())  # 2.0 5.0 2.0",
       "source": "practice",
       "figure": "localWins",
       "texts": {
@@ -514,15 +514,15 @@
               "Après ce script, laquelle de ces comparaisons est fausse ?"
             ],
             "truths": [
-              "`len(rayon_2.GetPropertyStack()) == 2`",
-              "`len(rayon_1.GetPropertyStack()) == 1`",
-              "`rayon_2.GetPropertyStack()[0].layer == stage.GetRootLayer()`",
+              "`len(radius2.GetPropertyStack()) == 2`",
+              "`len(radius1.GetPropertyStack()) == 1`",
+              "`radius2.GetPropertyStack()[0].layer == stage.GetRootLayer()`",
               "`\"radius = 5\" in stage.GetRootLayer().ExportToString()`"
             ],
             "falsehoods": [
-              "`len(rayon_2.GetPropertyStack()) == 1`",
-              "`len(rayon_1.GetPropertyStack()) == 2`",
-              "`rayon_2.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
+              "`len(radius2.GetPropertyStack()) == 1`",
+              "`len(radius1.GetPropertyStack()) == 2`",
+              "`radius2.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
               "`\"radius = 5\" in asset.GetRootLayer().ExportToString()`"
             ]
           },
@@ -538,7 +538,7 @@
             ]
           },
           "card": "Une opinion du plan sur un {{or:prim}} référencé ne touche ni l'asset ni les autres prims qui le référencent.",
-          "explanation": "`rayon_2.Set(5.0)` écrit un `over` dans le root layer du plan, sous `Barrel2` : c'est une opinion locale, plus forte que celle de l'asset. Le fichier de l'asset garde `2.0`, et `Barrel1`, qui n'a pas d'opinion locale, lit toujours cette valeur."
+          "explanation": "`radius2.Set(5.0)` écrit un `over` dans le root layer du plan, sous `Barrel2` : c'est une opinion locale, plus forte que celle de l'asset. Le fichier de l'asset garde `2.0`, et `Barrel1`, qui n'a pas d'opinion locale, lit toujours cette valeur."
         },
         "en": {
           "prompts": [
@@ -562,15 +562,15 @@
               "After this script, which of these comparisons is false?"
             ],
             "truths": [
-              "`len(rayon_2.GetPropertyStack()) == 2`",
-              "`len(rayon_1.GetPropertyStack()) == 1`",
-              "`rayon_2.GetPropertyStack()[0].layer == stage.GetRootLayer()`",
+              "`len(radius2.GetPropertyStack()) == 2`",
+              "`len(radius1.GetPropertyStack()) == 1`",
+              "`radius2.GetPropertyStack()[0].layer == stage.GetRootLayer()`",
               "`\"radius = 5\" in stage.GetRootLayer().ExportToString()`"
             ],
             "falsehoods": [
-              "`len(rayon_2.GetPropertyStack()) == 1`",
-              "`len(rayon_1.GetPropertyStack()) == 2`",
-              "`rayon_2.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
+              "`len(radius2.GetPropertyStack()) == 1`",
+              "`len(radius1.GetPropertyStack()) == 2`",
+              "`radius2.GetPropertyStack()[0].layer == asset.GetRootLayer()`",
               "`\"radius = 5\" in asset.GetRootLayer().ExportToString()`"
             ]
           },
@@ -586,15 +586,15 @@
             ]
           },
           "card": "An opinion of the shot about a referenced {{or:prim}} touches neither the asset nor the other prims that reference it.",
-          "explanation": "`rayon_2.Set(5.0)` writes an `over` in the root layer of the shot, under `Barrel2`: it is a local opinion, stronger than the one of the asset. The file of the asset keeps `2.0`, and `Barrel1`, which has no local opinion, still reads that value."
+          "explanation": "`radius2.Set(5.0)` writes an `over` in the root layer of the shot, under `Barrel2`: it is a local opinion, stronger than the one of the asset. The file of the asset keeps `2.0`, and `Barrel1`, which has no local opinion, still reads that value."
         }
       }
     },
     {
       "id": "references-asset-modifie",
       "level": 3,
-      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ncorps = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\ncorps.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nfichier = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(fichier)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(fichier)\nrayon_1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nrayon_2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nrayon_2.Set(5.0)\ncorps.GetRadiusAttr().Set(3.0)\nprint(rayon_1.Get(), rayon_2.Get())",
-      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\ncorps = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\ncorps.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nfichier = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(fichier)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(fichier)\nrayon_1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nrayon_2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nrayon_2.Set(5.0)\ncorps.GetRadiusAttr().Set(3.0)\nprint(rayon_1.Get(), rayon_2.Get())  # 3.0 5.0",
+      "code": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbody = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\nbody.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nasset_file = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(asset_file)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(asset_file)\nradius1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nradius2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nradius2.Set(5.0)\nbody.GetRadiusAttr().Set(3.0)\nprint(radius1.Get(), radius2.Get())",
+      "explanationCode": "from pxr import Usd, UsdGeom\n\nasset = Usd.Stage.CreateInMemory()\nbody = UsdGeom.Cylinder.Define(asset, \"/Barrel/Body\")\nbody.CreateRadiusAttr(2.0)\nasset.SetDefaultPrim(asset.GetPrimAtPath(\"/Barrel\"))\n\nstage = Usd.Stage.CreateInMemory()\nasset_file = asset.GetRootLayer().identifier\nstage.DefinePrim(\"/Set/Barrel1\").GetReferences().AddReference(asset_file)\nstage.DefinePrim(\"/Set/Barrel2\").GetReferences().AddReference(asset_file)\nradius1 = stage.GetPrimAtPath(\"/Set/Barrel1/Body\").GetAttribute(\"radius\")\nradius2 = stage.GetPrimAtPath(\"/Set/Barrel2/Body\").GetAttribute(\"radius\")\nradius2.Set(5.0)\nbody.GetRadiusAttr().Set(3.0)\nprint(radius1.Get(), radius2.Get())  # 3.0 5.0",
       "source": "practice",
       "figure": "localWins",
       "texts": {
@@ -638,7 +638,7 @@
             ]
           },
           "card": "Un {{or:prim}} référencé suit son asset tant que le plan n'écrit pas d'opinion sur lui. Une opinion du plan gagne, quoi que devienne l'asset.",
-          "explanation": "Les deux tonneaux référencent le même fichier, et le {{turquoise:stage}} le relit : `Barrel1` passe à `3.0`. `Barrel2`, lui, porte une opinion du plan, `5.0`, écrite par `rayon_2.Set(5.0)`. Une opinion locale est plus forte que celle d'une reference : la nouvelle valeur de l'asset ne l'atteint pas. `GetPropertyStack()` montre les deux opinions."
+          "explanation": "Les deux tonneaux référencent le même fichier, et le {{turquoise:stage}} le relit : `Barrel1` passe à `3.0`. `Barrel2`, lui, porte une opinion du plan, `5.0`, écrite par `radius2.Set(5.0)`. Une opinion locale est plus forte que celle d'une reference : la nouvelle valeur de l'asset ne l'atteint pas. `GetPropertyStack()` montre les deux opinions."
         },
         "en": {
           "context": "The modeller widens the barrel in the file of the asset. In the shot, `Barrel1` follows, but `Barrel2` keeps its old radius.",
@@ -680,15 +680,15 @@
             ]
           },
           "card": "A referenced {{or:prim}} follows its asset as long as the shot writes no opinion about it. An opinion of the shot wins, whatever the asset becomes.",
-          "explanation": "Both barrels reference the same file, and the {{turquoise:stage}} reads it again: `Barrel1` moves to `3.0`. `Barrel2` holds an opinion of the shot, `5.0`, written by `rayon_2.Set(5.0)`. A local opinion is stronger than the one of a reference: the new value of the asset does not reach it. `GetPropertyStack()` shows both opinions."
+          "explanation": "Both barrels reference the same file, and the {{turquoise:stage}} reads it again: `Barrel1` moves to `3.0`. `Barrel2` holds an opinion of the shot, `5.0`, written by `radius2.Set(5.0)`. A local opinion is stronger than the one of a reference: the new value of the asset does not reach it. `GetPropertyStack()` shows both opinions."
         }
       }
     },
     {
       "id": "references-default-prim-perime",
       "level": 3,
-      "code": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel_v2\", \"Xform\")\nasset.DefinePrim(\"/Barrel_v2/Body\", \"Cylinder\")\nasset.GetRootLayer().defaultPrim = \"Barrel\"\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(copie.GetTypeName() == \"\", len(copie.GetChildren()))",
-      "explanationCode": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel_v2\", \"Xform\")\nasset.DefinePrim(\"/Barrel_v2/Body\", \"Cylinder\")\nasset.GetRootLayer().defaultPrim = \"Barrel\"\n\nstage = Usd.Stage.CreateInMemory()\ncopie = stage.DefinePrim(\"/Set/Barrel1\")\ncopie.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(copie.GetTypeName() == \"\", len(copie.GetChildren()))  # True 0",
+      "code": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel_v2\", \"Xform\")\nasset.DefinePrim(\"/Barrel_v2/Body\", \"Cylinder\")\nasset.GetRootLayer().defaultPrim = \"Barrel\"\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(barrel1.GetTypeName() == \"\", len(barrel1.GetChildren()))",
+      "explanationCode": "from pxr import Usd\n\nasset = Usd.Stage.CreateInMemory()\nasset.DefinePrim(\"/Barrel_v2\", \"Xform\")\nasset.DefinePrim(\"/Barrel_v2/Body\", \"Cylinder\")\nasset.GetRootLayer().defaultPrim = \"Barrel\"\n\nstage = Usd.Stage.CreateInMemory()\nbarrel1 = stage.DefinePrim(\"/Set/Barrel1\")\nbarrel1.GetReferences().AddReference(asset.GetRootLayer().identifier)\nprint(barrel1.GetTypeName() == \"\", len(barrel1.GetChildren()))  # True 0",
       "source": "practice",
       "figure": "defaultPrim",
       "texts": {

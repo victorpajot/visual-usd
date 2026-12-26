@@ -1,6 +1,6 @@
 from pxr import Usd
 
-#fr Open(fichier) rend le stage de shot.usda : la scène que la leçon 1 a écrite.
+#fr Open(file) rend le stage de shot.usda : la scène que la leçon 1 a écrite.
 #en Open(file) returns the stage of shot.usda: the scene that lesson 1 wrote.
 stage = Usd.Stage.Open("shot.usda")
 
@@ -8,7 +8,7 @@ stage = Usd.Stage.Open("shot.usda")
 #en GetPrimAtPath(path) returns the prim found at that path on the stage.
 crate = stage.GetPrimAtPath("/Set/Props/Crate")
 
-#fr GetAttribute(nom) rend l'attribut du prim qui porte ce nom.
+#fr GetAttribute(name) rend l'attribut du prim qui porte ce nom.
 #en GetAttribute(name) returns the attribute of the prim that has this name.
 size = crate.GetAttribute("size")
 
@@ -16,7 +16,7 @@ size = crate.GetAttribute("size")
 #en The file writes nothing for size: Get() returns the fallback of the Cube schema.
 print(size.Get(), size.HasAuthoredValue())  # 2.0 False
 
-#fr Set(valeur) écrit la valeur dans le fichier. Elle passe avant le fallback.
+#fr Set(value) écrit la valeur dans le fichier. Elle passe avant le fallback.
 #en Set(value) writes the value into the file. It comes before the fallback.
 size.Set(3)
 print(size.Get(), size.HasAuthoredValue())  # 3.0 True
