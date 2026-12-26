@@ -66,12 +66,12 @@ test('fixtures/lecons.json est à jour', () => {
   const data = {
     // La table des schémas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés].
     // Mesh s'y ajoute : l'arbre de la leçon « Schémas » le range parmi les types à venir, mais ses attributs sont détaillés.
-    schemas: Object.fromEntries(Object.entries({ ...SCHEMAS, Mesh: schemaAttributes('Mesh'), PointInstancer: schemaAttributes('PointInstancer') }).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    schemas: Object.fromEntries(Object.entries({ ...SCHEMAS, Mesh: schemaAttributes('Mesh'), PointInstancer: schemaAttributes('PointInstancer'), Material: schemaAttributes('Material'), Shader: schemaAttributes('Shader') }).map(([type, attributes]) => [type, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
     // L'arbre des classes de schémas : [nom, module, parent, concret, attributs de cet étage (pour les classes détaillées)].
     schemaClasses: SCHEMA_CLASSES.map((c) => [c.name, c.module, c.parent ?? null, c.concrete, c.later ? null : c.attributes.map((a) => a.name).sort()]),
     // Les API schemas du mini moteur : [nom, type de valeur, fallback, uniform, tokens annoncés] pour chaque attribut.
     // `CollectionAPI:hero` : un API schema appliqué sous un nom, que ses attributs portent.
-    apiSchemas: Object.fromEntries(Object.entries({ ...API_SCHEMAS, 'CollectionAPI:hero': appliedSchemaAttributes('CollectionAPI:hero') }).map(([name, attributes]) => [name, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
+    apiSchemas: Object.fromEntries(Object.entries({ ...API_SCHEMAS, 'CollectionAPI:hero': appliedSchemaAttributes('CollectionAPI:hero'), MaterialBindingAPI: appliedSchemaAttributes('MaterialBindingAPI') }).map(([name, attributes]) => [name, attributes.map((a) => [a.name, a.typeName, a.fallback ?? null, !!a.uniform, a.allowedTokens ?? null])])),
     // Les fonctions de path, une ligne par path : [path, name, GetParentPath, GetPrimPath, pathElementCount, IsPrimPath, IsPropertyPath, GetPrefixes].
     paths: PATHS.map((p) => [p, pathName(p), getParentPath(p), getPrimPath(p), pathElementCount(p), isPrimPath(p), isPropertyPath(p), getPrefixes(p)]),
     // [path, nom, AppendChild(nom)] puis [path, nom, AppendProperty(nom)] et [path, préfixe, HasPrefix(préfixe)].

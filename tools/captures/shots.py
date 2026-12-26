@@ -303,6 +303,17 @@ def testUsdviewInputFunction(appController):
         view.setCurrentItem(rows_of(view)["primvars:displayColor"])
         settle(0.8)
         shoot_metadata(appController, "primvars-interpolation.png", "[path]", "interpolation")
+    elif LESSON == "materials":
+        # Les propriétés du shader Surface : son identifiant, ses inputs, sa sortie.
+        view = appController._ui.propertyView
+        view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        view.setFixedWidth(430)
+        view.setColumnWidth(0, 34)
+        view.setColumnWidth(1, 190)
+        rows = rows_of(view)
+        fit_height(view, rows["info:id"], rows["outputs:surface"])
+        save(view, "materials-shader.png")
     elif LESSON == "collections":
         # Les propriétés de Set : la collection hero, ses deux relationships et ses attributs.
         view = appController._ui.propertyView

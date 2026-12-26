@@ -10,6 +10,10 @@ import { Stage, childPath, isValidName, type Attribute, type Prim, type Referenc
 import { formatValue, isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
+/** Ce qui suit le nom d'un attribut pour écrire ses connexions : `outputs:surface.connect`. */
+const CONNECT = '.connect';
+/** La valeur d'une relationship bloquée. */
+const BLOCKED = 'None';
 
 /** Les cibles d'une relationship, lues dans le texte de sa valeur : `</Set/A>` ou `[</Set/A>, </Set/B>]`. */
 export function relTargets(value: string | undefined): string[] {
@@ -22,11 +26,18 @@ function writeAttribute(a: Attribute, pad: string): string {
     // Une relationship : une cible sur la ligne, plusieurs en liste, une par ligne, chacune suivie d'une virgule.
     const targets = relTargets(a.value);
     if (a.value === undefined) return `${pad}${head}\n`;
+    // `rel material:binding = None` : une relationship bloquée, sans cible, comme `rel.SetTargets([])` l'écrit.
+    if (a.value === BLOCKED) return `${pad}${head} = ${BLOCKED}\n`;
     if (targets.length === 1) return `${pad}${head} = <${targets[0]}>\n`;
     return `${pad}${head} = [\n${targets.map((t) => `${pad}${INDENT}<${t}>,\n`).join('')}${pad}]\n`;
   }
   // Les métadonnées de l'attribut suivent sa valeur, entre parenthèses : l'interpolation d'un primvar.
   const meta = a.interpolation ? ` (\n${pad}${INDENT}interpolation = "${a.interpolation}"\n${pad})` : '';
+  if (a.connections?.length) {
+    // Les connexions suivent la valeur, sur leur propre ligne ; un attribut sans valeur n'écrit que ses connexions.
+    const targets = a.connections.length === 1 ? `<${a.connections[0]}>` : `[\n${a.connections.map((t) => `${pad}${INDENT}<${t}>,\n`).join('')}${pad}]`;
+    return `${a.value !== undefined ? `${pad}${head} = ${a.value}${meta}\n` : ''}${pad}${head}${CONNECT} = ${targets}\n`;
+  }
   if (!a.timeSamples?.length) return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}${meta}\n`;
   // La valeur par défaut d'abord, si le fichier en écrit une, puis les time samples : un par ligne.
   const samples = a.timeSamples.map(([time, value]) => `${pad}${INDENT}${time}: ${value},\n`).join('');
@@ -422,12 +433,23 @@ export function parseUsda(source: string): Stage {
           else attributes.push({ typeName, name, qualifiers, timeSamples: samples });
           continue;
         }
+        if (nameTok.text.endsWith(CONNECT)) {
+          // `type nom.connect = </path.attribut>` : les connexions rejoignent l'attribut de ce nom.
+          const name = nameTok.text.slice(0, -CONNECT.length);
+          if (!is('=')) throw new UsdaError('Une connexion attend « = </path> »', nameTok.line);
+          pos++;
+          const connections = relTargets(value());
+          const known = attributes.find((a) => a.name === name);
+          if (known) known.connections = connections;
+          else attributes.push({ typeName, name, qualifiers, connections });
+          continue;
+        }
         const attribute: Attribute = { typeName, name: nameTok.text, qualifiers };
         if (is('=')) {
           pos++;
           attribute.value = value();
           // Les cibles d'une relationship se rangent toujours de la même façon, quelle que soit la mise en page du fichier.
-          if (typeName === 'rel') {
+          if (typeName === 'rel' && attribute.value !== BLOCKED) {
             const targets = relTargets(attribute.value);
             attribute.value = targets.length === 1 ? `<${targets[0]}>` : `[${targets.map((t) => `<${t}>`).join(', ')}]`;
           }

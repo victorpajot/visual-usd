@@ -164,7 +164,7 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer')].flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer'), schemaAttributes('Material'), schemaAttributes('Shader')].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();

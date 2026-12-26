@@ -6,6 +6,7 @@
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
   import { computeIncludedPaths, computeMembershipQuery, getAllCollections } from '../engine/collections';
+  import { computeBoundMaterial, getDirectBinding } from '../engine/shade';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
   import type { Purpose } from '../engine/hierarchy';
   import { formatValue, type Interpolation, type Value } from '../engine/values';
@@ -14,7 +15,7 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editInstanceable, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
+  import { composeStage, editAttribute, editBinding, editInstanceable, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
   import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
   import { getKind, isModel, KINDS } from '../engine/model';
   import { instanceOf, isInstance, isInstanceProxy } from '../engine/instancing';
@@ -61,7 +62,7 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** `instanceable` écrit sur le prim. */ instanceable?: boolean; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** `instanceable` écrit sur le prim. */ instanceable?: boolean; /** Le binding écrit sur le prim : le path d'un material (`null` : `UnbindDirectBinding`). */ binding?: string | null; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
@@ -92,6 +93,7 @@
         if (e.variant) editVariantSelection(edited.scene, e.path, e.variant.set, e.variant.name);
         else if (e.kind !== undefined) editKind(edited.scene, e.path, e.kind);
         else if (e.instanceable !== undefined) editInstanceable(edited.scene, e.path, e.instanceable);
+        else if (e.binding !== undefined) editBinding(edited.scene, e.path, e.binding);
         // Un prim devenu instance proxy ne reçoit plus d'opinion : pxr refuse d'y écrire.
         else if (prim.instanceProxy) continue;
         else if (!getAttribute(prim, e.name)) continue;
@@ -140,6 +142,12 @@
   function setInstanceableOf(path: string, on: boolean) {
     const call = `stage.GetPrimAtPath("${path}")\n.SetInstanceable(${on ? 'True' : 'False'})`;
     edits = [...edits.filter((e) => e.path !== path || e.instanceable === undefined || e.target !== target), { path, name: '=instanceable', value: null, call, instanceable: on, target }];
+  }
+  /** Relie le prim à un material, comme `MaterialBindingAPI.Apply(prim).Bind(material)` ; `null` : `UnbindDirectBinding()`. */
+  function setBindingOf(path: string, material: string | null) {
+    const api = `prim = stage.GetPrimAtPath("${path}")\n`;
+    const call = api + (material === null ? 'UsdShade.MaterialBindingAPI(prim)\n.UnbindDirectBinding()' : `material = UsdShade.Material.Get(stage, "${material}")\nUsdShade.MaterialBindingAPI.Apply(prim)\n.Bind(material)`);
+    edits = [...edits.filter((e) => e.path !== path || e.binding === undefined || e.target !== target), { path, name: '=binding', value: null, call, binding: material, target }];
   }
   /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
   function load(path: string, loaded: boolean) {
@@ -195,6 +203,22 @@
   // Les instances dans l'arbre : chacune porte son étiquette, ses instance proxies sont en retrait.
   const instanceBadges = $derived(lesson.showInstances ? Object.fromEntries(stage.traverse().filter(isInstance).map((p) => [p.path, { text: 'instance', tone: 'role' as const }])) : undefined);
   const proxyPaths = $derived(lesson.showInstances ? stage.traverse(true).filter(isInstanceProxy).map((p) => p.path) : undefined);
+
+  // Les materials dans l'arbre : chaque prim relié à un material porte son nom.
+  const materialBadges = $derived(
+    lesson.showMaterials
+      ? Object.fromEntries(
+          stage.traverse(true).flatMap((p) => {
+            const material = computeBoundMaterial(stage, p)?.material;
+            return material ? [[p.path, { text: material.slice(material.lastIndexOf('/') + 1), tone: 'value' as const }]] : [];
+          }),
+        )
+      : undefined,
+  );
+  /** Les materials du stage : les prims de type Material, par leur path. */
+  const materials = $derived(lesson.showMaterials ? stage.traverse().filter((p) => p.typeName === 'Material').map((p) => p.path) : []);
+  /** Un material ou un prim rangé sous lui : on ne lui donne pas de binding. */
+  const inMaterial = (path: string) => materials.some((material) => path === material || path.startsWith(material + '/'));
 
   // Les collections dans l'arbre : chaque membre porte le nom de sa collection.
   const collectionBadges = $derived.by(() => {
@@ -307,7 +331,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges ?? collectionBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges ?? collectionBadges ?? materialBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
           {#if lesson.showHierarchy}
             <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
             <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>
@@ -415,6 +439,25 @@
             <p class="call"><code>prim.IsInstance() → {isInstance(selectedPrim) ? 'True' : 'False'}</code></p>
           {:else}
             <p class="pick">{t('pickPrimInstance')}</p>
+          {/if}
+        </div>
+      {/if}
+      {#if lesson.showMaterials && stage.scene}
+        <!-- Le binding du prim choisi : il s'écrit dans l'edit target, sur ce prim, et vaut pour ses descendants. -->
+        <div class="pane">
+          <h4>{t('bindingOf')} {selectedPrim && !inMaterial(selectedPrim.path) ? selectedPrim.path : '…'}</h4>
+          {#if selectedPrim && isInstanceProxy(selectedPrim)}
+            <p class="pick">{t('proxyOf')} {instanceOf(stage, selectedPrim)?.path}.</p>
+          {:else if selectedPrim && !inMaterial(selectedPrim.path)}
+            <div class="targets" role="group" aria-label="material:binding">
+              {#each materials as material (material)}
+                <button class={{ sel: getDirectBinding(selectedPrim) === material }} aria-pressed={getDirectBinding(selectedPrim) === material} onclick={() => setBindingOf(selectedPrim.path, material)}>Bind({material.slice(material.lastIndexOf('/') + 1)})</button>
+              {/each}
+              <button class="none" onclick={() => setBindingOf(selectedPrim.path, null)}>UnbindDirectBinding()</button>
+            </div>
+            <p class="call"><code>ComputeBoundMaterial() → {computeBoundMaterial(stage, selectedPrim)?.material ?? 'None'}</code></p>
+          {:else}
+            <p class="pick">{t('pickPrimBinding')}</p>
           {/if}
         </div>
       {/if}

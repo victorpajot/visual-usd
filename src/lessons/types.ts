@@ -46,7 +46,7 @@ export interface LessonResult {
   /** Le path du default prim ; chaîne vide s'il n'y en a pas. */
   defaultPrim: string;
   /** Les valeurs écrites dans le fichier, prim par prim : [path de l'attribut, type de valeur, valeur]. */
-  authored: [string, string, Value][];
+  authored: [string, string, Value | null][];
   /**
    * Les matrices des prims d'un stage qui porte des xformOps : [path, matrice locale, matrice monde],
    * seize nombres chacune, comme `Gf.Matrix4d`. Liste vide pour un stage sans transformation.
@@ -77,6 +77,10 @@ export interface LessonResult {
   /** Les instances de chaque prototype (paths triés), et pour chaque instance proxy : son path, son type, ses valeurs écrites. */
   /** Les relationships écrites : le path de chacune, et ses cibles. */
   relationships: [string, string[]][];
+  /** Les connexions écrites : le path de l'attribut, et les paths des attributs auxquels il est branché. */
+  connections: [string, string[]][];
+  /** Les bindings : le path du prim, celui de son material (ou null), celui de la relationship retenue. */
+  bindings: [string, string | null, string][];
   /** Les collections : le path de chacune, et les paths des prims qu'elle contient. */
   collections: [string, string[]][];
   instances: string[][];
@@ -214,6 +218,11 @@ export interface LessonModule {
    * (`Usd.CollectionAPI.ComputeIncludedPaths`).
    */
   showCollections?: boolean;
+  /**
+   * La leçon montre les materials : dans le Rendu, l'arbre marque chaque prim du nom de son material
+   * (`ComputeBoundMaterial`), et le binding se change sur le prim choisi (`Bind`, `UnbindDirectBinding`).
+   */
+  showMaterials?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

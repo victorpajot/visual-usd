@@ -15,6 +15,7 @@
  *  - les arcs (references, payloads, inherits, specializes) : chacun ajoute au prim les prim specs du prim qu'il
  *    vise, plus faibles que les specs locaux, dans l'ordre LIVRPS.
  */
+import { bind, unbind } from './shade';
 import { primSchemaAttributes } from './schemas';
 import { Stage, childPath, parentPath, pathNames, type ArcSite, type ArcType, type Attribute, type Prim, type PrimSite } from './stage';
 import { clearAttribute, setAttribute } from './attributes';
@@ -68,6 +69,9 @@ function composeAttribute(name: string, stack: { layer: string; spec: Attribute 
   const out: Attribute = { typeName: top.typeName, name, qualifiers: [...top.qualifiers], stack };
   const interpolation = stack.find((s) => s.spec.interpolation)?.spec.interpolation;
   if (interpolation) out.interpolation = interpolation;
+  // Les connexions : celles du layer le plus fort qui en écrit.
+  const connections = stack.find((s) => s.spec.connections?.length)?.spec.connections;
+  if (connections) out.connections = [...connections];
   const withDefault = stack.find((s) => s.spec.value !== undefined);
   if (withDefault) {
     out.value = withDefault.spec.value;
@@ -577,6 +581,16 @@ export function editInstanceable(scene: Scene, path: string, on: boolean | null)
   if (!spec) return;
   if (on === null) delete spec.instanceable;
   else spec.instanceable = on;
+}
+
+/**
+ * Écrit le binding d'un prim dans l'edit target : un path de material, comme
+ * `UsdShade.MaterialBindingAPI.Apply(prim).Bind(material)` ; `null`, comme `UnbindDirectBinding()`.
+ */
+export function editBinding(scene: Scene, path: string, material: string | null): void {
+  const spec = editLayer(scene).layer.overridePrim(path);
+  if (material === null) unbind(spec);
+  else bind(spec, material);
 }
 
 /** Écrit le kind d'un prim dans l'edit target, comme `Usd.ModelAPI(prim).SetKind(kind)` ; `null` efface cette opinion. */
