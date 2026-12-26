@@ -91,6 +91,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 13. Variant sets | dans `assets/tree.usda`, le variant set `season` (`summer`, `autumn`) qui porte la couleur du feuillage ; dans `shot.usda`, le choix `autumn` sur `Tree1` |
 | 14. Inherits | dans `shot.usda`, `Cone` et `Ball` héritent de `/_class_Prop`, qui passe au magenta, et un `over` sur `/_class_Barrel/Body` écrit un gris ; dans `assets/barrel.usda`, la class `_class_Barrel` dont `Barrel` hérite |
 | 15. Specializes | dans `assets/barrel.usda`, `TallBarrel`, qui spécialise `Barrel` et écrit sa hauteur ; dans `shot.usda`, `Barrel3` qui le référence, et un `over` sur `/Barrel/Body` (rayon et hauteur) |
+| 16. L'ordre de force : LIVRPS | `assets/sign.usda` et `assets/sign_payload.usda` (un Cube `Sign` et sa couleur) ; dans `shot.usda`, la class `_class_Base` et `Sign`, qui reçoit une couleur par chaque arc (inherit, variant set `tint`, reference, payload, specialize) et en écrit une |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :

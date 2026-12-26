@@ -919,6 +919,38 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'compositionArc',
+    api: 'Usd.PrimCompositionQuery(prim).GetCompositionArcs()',
+    texts: {
+      fr: {
+        term: 'arc de composition',
+        what: 'Ce qui relie un prim à d\'autres prim specs que les siens : un inherit, un variant, une reference, un payload, un specialize. Chaque arc ajoute des opinions au prim.',
+        prod: 'Dans usdview, l\'onglet Composition liste les arcs du prim sélectionné, du plus fort au plus faible.',
+      },
+      en: {
+        term: 'composition arc',
+        what: 'What links a prim to prim specs other than its own: an inherit, a variant, a reference, a payload, a specialize. Each arc adds opinions to the prim.',
+        prod: 'In usdview, the Composition tab lists the arcs of the selected prim, from strongest to weakest.',
+      },
+    },
+  },
+  {
+    id: 'livrps',
+    api: 'attr.GetPropertyStack()',
+    texts: {
+      fr: {
+        term: 'LIVRPS',
+        what: 'L\'ordre de force des opinions sur un prim, du plus fort au plus faible : Local, Inherits, Variant sets, References, Payloads, Specializes. Derrière chaque arc, le même ordre range ce que l\'arc apporte.',
+        prod: 'Local couvre tout le layer stack : session layer, root layer et sublayers.',
+      },
+      en: {
+        term: 'LIVRPS',
+        what: 'The strength order of the opinions on a prim, from strongest to weakest: Local, Inherits, Variant sets, References, Payloads, Specializes. Behind each arc, the same order sorts what the arc brings.',
+        prod: 'Local covers the whole layer stack: session layer, root layer and sublayers.',
+      },
+    },
+  },
+  {
     id: 'variantSet',
     api: 'prim.GetVariantSets().AddVariantSet(name)',
     texts: {
