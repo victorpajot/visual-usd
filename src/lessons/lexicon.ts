@@ -360,6 +360,40 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'purpose',
+    color: 'orange',
+    api: 'UsdGeom.Imageable(prim).ComputePurpose()',
+    texts: {
+      fr: {
+        term: 'purpose',
+        what: "Un attribut qui dit à quoi sert un prim : `render` (la géométrie du rendu final), `proxy` (sa version légère), `guide` (un repère), `default` (aucun rôle particulier). Un prim qui n'en écrit pas reçoit celui de son parent.",
+        prod: "Chaque outil choisit les purposes qu'il dessine. Dans usdview : le menu Display Purposes.",
+      },
+      en: {
+        term: 'purpose',
+        what: 'An attribute that states what a prim is for: `render` (the geometry of the final render), `proxy` (its lightweight version), `guide` (a marker), `default` (no special role). A prim that writes none receives the one of its parent.',
+        prod: 'Each tool chooses the purposes it draws. In usdview: the Display Purposes menu.',
+      },
+    },
+  },
+  {
+    id: 'visibility',
+    color: 'orange',
+    api: 'UsdGeom.Imageable(prim).ComputeVisibility()',
+    texts: {
+      fr: {
+        term: 'visibility',
+        what: "Un attribut qui cache un prim et ses descendants : `invisible`, ou `inherited` pour suivre son parent. Elle peut s'animer.",
+        prod: "`MakeInvisible()` et `MakeVisible()` l'écrivent. Un prim invisible n'est dessiné par aucun outil, quel que soit son purpose.",
+      },
+      en: {
+        term: 'visibility',
+        what: 'An attribute that hides a prim and its descendants: `invisible`, or `inherited` to follow its parent. It can be animated.',
+        prod: '`MakeInvisible()` and `MakeVisible()` write it. An invisible prim is drawn by no tool, whatever its purpose.',
+      },
+    },
+  },
+  {
     id: 'xformable',
     color: 'violet',
     api: "UsdGeom.Xformable(prim)",

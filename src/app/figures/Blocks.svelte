@@ -48,7 +48,7 @@
         {#if b.result}<div class="result"><span class="arrow">↓</span><Prose text={b.result} inline /></div>{/if}
       </div>
     {:else if b.kind === 'sketch'}
-      <XformSketch stage={b.stage} ghost={b.ghost} {locale} mark={b.mark} bounds={b.bounds} time={b.time} />
+      <XformSketch stage={b.stage} ghost={b.ghost} {locale} mark={b.mark} bounds={b.bounds} time={b.time} purposes={b.purposes} />
     {:else if b.kind === 'flow'}
       <div class={['flow', { vertical: b.vertical }]}>
         {#each b.steps as s, k (k)}

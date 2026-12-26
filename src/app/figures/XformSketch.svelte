@@ -6,6 +6,7 @@
    * Un dessin montre un changement : l'état d'avant en pointillé (`ghost`), les déplacements en flèches,
    * et les repères que donnent les matrices (X en rouge, Y en vert, comme dans la vue 3D).
    */
+  import type { Purpose } from '../../engine/hierarchy';
   import { drawables } from '../../engine/imaging';
   import type { Stage } from '../../engine/stage';
   import { colorToHex, type Interpolation } from '../../engine/values';
@@ -24,6 +25,7 @@
     bounds = [-4, -2, 7, 5],
     time,
     interpolation,
+    purposes,
   }: {
     stage: Stage;
     locale: Locale;
@@ -38,14 +40,16 @@
     /** Le time code du dessin ; sans lui, les valeurs hors animation. Le stage d'avant (`ghost`) reste hors animation. */
     time?: number;
     interpolation?: Interpolation;
+    /** Les purposes dessinés ; sans eux, ceux d'un moteur de rendu (default et render). */
+    purposes?: Purpose[];
   } = $props();
 
   const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const points = (list: [number, number][]) => list.map(([x, y]) => `${x},${-y}`).join(' ');
-  const shapes = $derived(drawables(stage, time, interpolation).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.includes(d.path) })));
+  const shapes = $derived(drawables(stage, time, interpolation, purposes).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.includes(d.path) })));
   const before = $derived(
     ghost
-      ? drawables(ghost)
+      ? drawables(ghost, undefined, undefined, purposes)
           .map((d) => ({ path: d.path, points: points(outline(d)) }))
           .filter((g) => shapes.find((s) => s.path === g.path)?.points !== g.points)
       : [],

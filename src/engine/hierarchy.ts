@@ -60,6 +60,17 @@ export function computeVisibility(stage: Stage, prim: Prim): 'inherited' | 'invi
   return hiddenBy(stage, prim) ? 'invisible' : 'inherited';
 }
 
+export type Purpose = 'default' | 'render' | 'proxy' | 'guide';
+
+/**
+ * Comme `UsdGeom.Imageable(prim).ComputePurpose()` : le purpose écrit sur le prim, sinon celui du plus proche
+ * ancêtre qui en écrit un, sinon `default`.
+ */
+export function computePurpose(stage: Stage, prim: Prim): Purpose {
+  const authored = [prim, ...ancestors(stage, prim).reverse()].map((p) => getAttribute(p, 'purpose')).find((view) => view?.authored);
+  return (authored?.value as Purpose | undefined) ?? 'default';
+}
+
 /**
  * Comme `prim.IsDefined()` : le prim et tous ses ancêtres portent un genre qui définit (`def` ou `class`).
  * Un prim fait seulement d'`over` existe (`IsValid()`), mais il n'est pas défini.

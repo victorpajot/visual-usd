@@ -94,6 +94,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 15. Specializes | dans `assets/barrel.usda`, `TallBarrel`, qui spécialise `Barrel` et écrit sa hauteur ; dans `shot.usda`, `Barrel3` qui le référence, et un `over` sur `/Barrel/Body` (rayon et hauteur) |
 | 16. L'ordre de force : LIVRPS | `assets/sign.usda` et `assets/sign_payload.usda` (un Cube `Sign` et sa couleur) ; dans `shot.usda`, la class `_class_Base` et `Sign`, qui reçoit une couleur par chaque arc (inherit, variant set `tint`, reference, payload, specialize) et en écrit une |
 | 17. Structure d'un asset et kinds | `kind = "component"` sur `Barrel` dans `assets/barrel.usda` et sur `Tree` dans `assets/tree.usda` ; dans `shot.usda`, `kind = "assembly"` sur `Set` et `kind = "group"` sur `Props` |
+| 18. Purpose et visibilité | Dans `assets/tree.usda`, `purpose = "render"` sur `Tree` et un Cube `Proxy` de purpose `proxy` ; dans `shot.usda`, `purpose = "guide"` sur `Pole` et la ligne `visibility` que `MakeVisible()` laisse sur `Tree1` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
