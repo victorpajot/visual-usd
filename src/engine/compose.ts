@@ -137,6 +137,7 @@ class Composer {
   private readonly stacks = new Map<string, LayerStack | undefined>();
   private readonly cache = new Map<string, Site | undefined>();
   private readonly active = new Set<string>();
+  private readonly prototypes = new Map<string, string>();
 
   constructor(private readonly scene: Scene) {
     this.rootStack = { root: scene.root, layers: getLayerStack(scene) };
@@ -192,8 +193,11 @@ class Composer {
     return site;
   }
 
-  /** L'index de l'enfant `name` d'un prim : les sites du parent, un nom plus bas, puis les arcs écrits sur l'enfant. */
-  private child(parent: Site, name: string, depth: number): Site {
+  /**
+   * L'index de l'enfant `name` d'un prim : les sites du parent, un nom plus bas, puis les arcs écrits sur l'enfant.
+   * Sous une instance (`shared`), les prim specs locaux ne comptent pas : le descendant est lu dans le prototype.
+   */
+  private child(parent: Site, name: string, depth: number, shared = false): Site {
     const copies = new Map<Site, Site>();
     const derive = (site: Site, above?: Site): Site => {
       const out: Site = {
@@ -215,6 +219,7 @@ class Composer {
       return out;
     };
     const root = derive(parent);
+    if (shared) root.specs = [];
     for (const site of copies.values()) if (site.origin) site.origin = copies.get(site.origin);
     for (const site of flatten(root)) this.expand(site, depth);
     this.selectVariants(root, depth);
@@ -345,7 +350,7 @@ class Composer {
     }
   }
 
-  private compose(name: string, path: string, index: Site, depth: number): Prim {
+  private compose(name: string, path: string, index: Site, depth: number, proxy = false): Prim {
     const sites = flatten(index);
     const stack: PrimSite[] = sites.flatMap((site) => site.specs.map((s) => (site.path === path ? s : { ...s, path: site.path })));
     const defined = stack.find((s) => s.spec.specifier !== 'over');
@@ -370,6 +375,11 @@ class Composer {
     const withSpecs = sites.filter((site) => site.specs.length);
     // Le kind : une métadonnée, celle de l'opinion la plus forte.
     const kind = stack.find((s) => s.spec.kind)?.spec.kind;
+    // Une instance : un prim instanceable qui porte lui-même un arc de composition. Ses descendants sont lus
+    // dans un prototype, que partagent les instances faites des mêmes arcs.
+    const instanceable = stack.find((s) => s.spec.instanceable !== undefined)?.spec.instanceable;
+    const direct = sites.filter((site) => site !== index && (site.depth === depth || site.own));
+    const instance = !proxy && instanceable === true && direct.length > 0;
     // Les variant sets du prim, et le variant que l'opinion la plus forte nomme pour chacun.
     const variantSetNames = listOf(stack, (spec) => spec.variantSetNames).map((entry) => entry.item);
     const variantSelections: Record<string, string> = {};
@@ -384,12 +394,22 @@ class Composer {
       specifier: defined?.spec.specifier ?? 'over',
       apiSchemas,
       attributes,
-      children: children.map((child) => this.compose(child, joinPath(path, child), this.child(index, child, depth + 1), depth + 1)),
+      children: children.map((child) => this.compose(child, joinPath(path, child), this.child(index, child, depth + 1, proxy || instance), depth + 1, proxy || instance)),
       stack,
+      ...(instanceable !== undefined ? { instanceable } : {}),
+      ...(instance ? { instance, prototype: this.prototypeOf(sites.filter((site) => site !== index), variantSelections) } : {}),
+      ...(proxy ? { instanceProxy: true } : {}),
       ...(variantSetNames.length ? { variantSetNames, variantSelections } : {}),
       ...(kind ? { kind } : {}),
       ...(withSpecs.length > 1 ? { arcs: withSpecs.map((site): ArcSite => ({ arc: site.arc, layer: site.layers.root, path: site.path })) } : {}),
     };
+  }
+
+  /** Le prototype d'une instance : deux instances faites des mêmes arcs et des mêmes variants partagent le même. */
+  private prototypeOf(sites: Site[], variants: Record<string, string>): string {
+    const key = JSON.stringify([sites.map((site) => [site.arc, site.layers.root, site.path]), Object.entries(variants).sort()]);
+    if (!this.prototypes.has(key)) this.prototypes.set(key, `/__Prototype_${this.prototypes.size + 1}`);
+    return this.prototypes.get(key)!;
   }
 
   /** Les prims placés sous le root : les noms du layer le plus faible d'abord. */
@@ -524,6 +544,8 @@ export function editLayer(scene: Scene): StackedLayer {
  * `prim` est le prim composé : son schéma donne le type de l'attribut. Composer de nouveau pour lire le résultat.
  */
 export function editAttribute(scene: Scene, prim: Prim, name: string, value: Value | null): void {
+  // pxr refuse d'écrire sur un instance proxy : ses opinions locales ne seraient pas lues.
+  if (prim.instanceProxy) throw new Error(`Cannot create property spec at path <${prim.path}>; authoring to an instance proxy is not allowed.`);
   const { layer } = editLayer(scene);
   if (value === null) {
     const spec = layer.getPrimAtPath(prim.path);
@@ -546,6 +568,15 @@ export function editVariantSelection(scene: Scene, path: string, set: string, na
   const { layer } = editLayer(scene);
   const spec = name === null ? layer.getPrimAtPath(path) : layer.overridePrim(path);
   if (spec) setVariantSelection(spec, set, name);
+}
+
+/** Écrit `instanceable` sur un prim dans l'edit target, comme `prim.SetInstanceable(on)` ; `null` efface cette opinion. */
+export function editInstanceable(scene: Scene, path: string, on: boolean | null): void {
+  const { layer } = editLayer(scene);
+  const spec = on === null ? layer.getPrimAtPath(path) : layer.overridePrim(path);
+  if (!spec) return;
+  if (on === null) delete spec.instanceable;
+  else spec.instanceable = on;
 }
 
 /** Écrit le kind d'un prim dans l'edit target, comme `Usd.ModelAPI(prim).SetKind(kind)` ; `null` efface cette opinion. */

@@ -74,6 +74,9 @@ export interface LessonResult {
    * Les prims que `Traverse()` ne rend pas : ceux qu'aucun layer ne définit (`over` seuls) et les classes.
    * [path, genre comme `GetSpecifier()` l'affiche, `IsDefined()`, `IsAbstract()`], dans l'ordre de `TraverseAll()`.
    */
+  /** Les instances de chaque prototype (paths triés), et pour chaque instance proxy : son path, son type, ses valeurs écrites. */
+  instances: string[][];
+  proxies: [string, string, [string, Value][]][];
   notTraversed: [string, string, boolean, boolean][];
   /**
    * Pour chaque prim composé de plusieurs sites : [path, [arc, root layer du site, path du site][]], du site
@@ -196,6 +199,12 @@ export interface LessonModule {
    * guide), comme le menu Display Purposes de usdview. Sans ce choix, la vue dessine default et render.
    */
   showPurposes?: boolean;
+  /**
+   * La leçon montre les instances : dans le Rendu, l'arbre marque chaque instance et met ses instance proxies
+   * en retrait, `instanceable` se change sur le prim choisi (`prim.SetInstanceable`), et le tableau d'un
+   * instance proxy ne se modifie pas.
+   */
+  showInstances?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

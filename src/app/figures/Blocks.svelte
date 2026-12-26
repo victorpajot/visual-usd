@@ -20,7 +20,7 @@
         <UsdaSnippet text={b.text} mark={b.mark} markBlock={b.markBlock} wrap={b.wrap ?? true} />
       </div>
     {:else if b.kind === 'tree'}
-      <TreeFigure prims={b.stage.rootPrims} {locale} showType={b.showType ?? true} showPath={b.showPath} highlight={b.highlight} dim={b.dim} ghost={b.ghost} badges={b.badges} compact />
+      <TreeFigure prims={b.root ? [b.stage.getPrimAtPath(b.root)!] : b.stage.rootPrims} {locale} showType={b.showType ?? true} showPath={b.showPath} highlight={b.highlight} dim={b.dim} ghost={b.ghost} badges={b.badges} compact />
     {:else if b.kind === 'rows'}
       <div class="table">
         {#if b.title}<span class="cap"><Prose text={b.title} inline /></span>{/if}

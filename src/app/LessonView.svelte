@@ -13,9 +13,10 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
+  import { composeStage, editAttribute, editInstanceable, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
   import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
   import { getKind, isModel, KINDS } from '../engine/model';
+  import { instanceOf, isInstance, isInstanceProxy } from '../engine/instancing';
   import { Stage, type Prim } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
@@ -58,7 +59,7 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** `instanceable` écrit sur le prim. */ instanceable?: boolean; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
@@ -88,6 +89,9 @@
         edited.scene.editTarget = e.target;
         if (e.variant) editVariantSelection(edited.scene, e.path, e.variant.set, e.variant.name);
         else if (e.kind !== undefined) editKind(edited.scene, e.path, e.kind);
+        else if (e.instanceable !== undefined) editInstanceable(edited.scene, e.path, e.instanceable);
+        // Un prim devenu instance proxy ne reçoit plus d'opinion : pxr refuse d'y écrire.
+        else if (prim.instanceProxy) continue;
         else if (!getAttribute(prim, e.name)) continue;
         else editAttribute(edited.scene, prim, e.name, e.value);
         edited = composeStage(edited.scene);
@@ -129,6 +133,11 @@
     const get = `prim = stage.GetPrimAtPath("${path}")\n`;
     const call = get + (kind === null ? 'prim.ClearMetadata("kind")' : `Usd.ModelAPI(prim).SetKind("${kind}")`);
     edits = [...edits.filter((e) => e.path !== path || e.kind === undefined || e.target !== target), { path, name: '=kind', value: null, call, kind, target }];
+  }
+  /** Écrit `instanceable` sur le prim, comme `prim.SetInstanceable(on)`. */
+  function setInstanceableOf(path: string, on: boolean) {
+    const call = `stage.GetPrimAtPath("${path}")\n.SetInstanceable(${on ? 'True' : 'False'})`;
+    edits = [...edits.filter((e) => e.path !== path || e.instanceable === undefined || e.target !== target), { path, name: '=instanceable', value: null, call, instanceable: on, target }];
   }
   /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
   function load(path: string, loaded: boolean) {
@@ -180,6 +189,10 @@
         )
       : undefined,
   );
+
+  // Les instances dans l'arbre : chacune porte son étiquette, ses instance proxies sont en retrait.
+  const instanceBadges = $derived(lesson.showInstances ? Object.fromEntries(stage.traverse().filter(isInstance).map((p) => [p.path, { text: 'instance', tone: 'role' as const }])) : undefined);
+  const proxyPaths = $derived(lesson.showInstances ? stage.traverse(true).filter(isInstanceProxy).map((p) => p.path) : undefined);
 
   /** Une puce de l'idée : la phrase clé (premier paragraphe), puis le reste. */
   const ideas = $derived(tx.ideas.map((idea) => {
@@ -284,7 +297,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges} dim={marks?.dim} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
           {#if lesson.showHierarchy}
             <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
             <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>
@@ -377,6 +390,24 @@
           {/if}
         </div>
       {/if}
+      {#if lesson.showInstances && stage.scene}
+        <!-- `instanceable` sur le prim choisi : il s'écrit dans l'edit target, sur ce prim. -->
+        <div class="pane">
+          <h4>{t('instanceableOf')} {selectedPrim?.path ?? '…'}</h4>
+          {#if selectedPrim && isInstanceProxy(selectedPrim)}
+            <p class="pick">{t('proxyOf')} {instanceOf(stage, selectedPrim)?.path}.</p>
+          {:else if selectedPrim}
+            <div class="targets" role="group" aria-label="instanceable">
+              {#each [true, false] as on (on)}
+                <button class={{ sel: (selectedPrim.instanceable ?? false) === on }} aria-pressed={(selectedPrim.instanceable ?? false) === on} onclick={() => setInstanceableOf(selectedPrim.path, on)}>{on ? 'True' : 'False'}</button>
+              {/each}
+            </div>
+            <p class="call"><code>prim.IsInstance() → {isInstance(selectedPrim) ? 'True' : 'False'}</code></p>
+          {:else}
+            <p class="pick">{t('pickPrimInstance')}</p>
+          {/if}
+        </div>
+      {/if}
       {#if lesson.showLoad && stage.scene}
         <!-- Les prims qui portent un payload : chacun se charge et se décharge, sans rien écrire dans un layer. -->
         <div class="pane">
@@ -409,10 +440,11 @@
           {#if selectedPrim && lesson.showSchemas}
             <AttributesByOwner prim={selectedPrim} {locale} {editable} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else if selectedPrim}
-            <AttributeTable prim={selectedPrim} {locale} header={false} showSource {editable} time={now} {interpolation} editLayer={stage.scene ? editLayer(stage.scene).name : undefined} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
+            <AttributeTable prim={selectedPrim} {locale} header={false} showSource editable={isInstanceProxy(selectedPrim) ? [] : editable} time={now} {interpolation} editLayer={stage.scene ? editLayer(stage.scene).name : undefined} onset={(name, value) => edit(selectedPrim.path, name, value)} onclear={(name) => edit(selectedPrim.path, name, null)} />
           {:else}
             <p class="pick">{t('pickPrim')}</p>
           {/if}
+          {#if selectedPrim && isInstanceProxy(selectedPrim)}<p class="pick">{t('proxyReadOnly')}</p>{/if}
           {#if edits.length}<p class="call"><span>{t('lastCall')}{t('colon')}</span> <code>{edits.at(-1)!.call}</code></p>{/if}
         </div>
       {/if}

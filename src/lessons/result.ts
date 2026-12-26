@@ -3,6 +3,7 @@ import { getAttribute, getAttributes } from '../engine/attributes';
 import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import { primStackLayers } from '../engine/compose';
+import { getPrototypes } from '../engine/instancing';
 import type { Value } from '../engine/values';
 import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
@@ -63,6 +64,20 @@ export function stageResult(stage: Stage): LessonResult {
       .traverse()
       .filter((p) => p.arcs)
       .map((p) => [p.path, p.arcs!.map((a): [string, string, string] => [a.arc, a.layer, a.path])]),
+    // Les instances de chaque prototype, et ce que le stage lit sur chaque instance proxy.
+    instances: getPrototypes(stage)
+      .map((prototype) => prototype.instances.map((p) => p.path).sort())
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1)),
+    proxies: stage
+      .traverse(true)
+      .filter((p) => p.instanceProxy)
+      .map((p) => [
+        p.path,
+        p.typeName,
+        getAttributes(p)
+          .filter((a) => a.authored)
+          .map((a): [string, Value] => [a.name, a.value!]),
+      ]),
     notTraversed: stage
       .traverseAll()
       .filter((p) => !isDefined(stage, p) || isAbstract(stage, p))

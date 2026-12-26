@@ -85,7 +85,12 @@ def shoot_prim_tree(app, name="stage-prim-tree.png"):
     view.setColumnHidden(3, True)
     view.setFixedWidth(380)
     view.setColumnWidth(0, 230)
-    rows = list(rows_of(view).values())
+    # Toutes les lignes, dans l'ordre : deux prims peuvent porter le même nom.
+    rows = []
+    iterator = QtWidgets.QTreeWidgetItemIterator(view)
+    while iterator.value():
+        rows.append(iterator.value())
+        iterator += 1
     fit_height(view, rows[0], rows[-1])
     save(view, name)
 
@@ -298,6 +303,11 @@ def testUsdviewInputFunction(appController):
         view.setCurrentItem(rows_of(view)["primvars:displayColor"])
         settle(0.8)
         shoot_metadata(appController, "primvars-interpolation.png", "[path]", "interpolation")
+    elif LESSON == "instances":
+        # Le menu Show, option Prototype Prims : l'arbre montre aussi les prototypes, après les prims du plan.
+        appController._ui.actionShow_All_Prototype_Prims.trigger()
+        settle()
+        shoot_prim_tree(appController, "instances-prototypes.png")
     elif LESSON == "purpose":
         shoot_purposes(appController)
     elif LESSON == "kinds":
