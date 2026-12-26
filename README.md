@@ -38,6 +38,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `xform.ts` : les xformOps, `xformOpOrder`, les matrices locale et monde, comme `UsdGeom.Xformable` (tous les types d'ops, sans suffixe ni op inversé).
   - `attributes.ts`, `values.ts`, `time.ts` : les attributs et leurs valeurs, lus à un time code (time samples, interpolation linear ou held, valeur par défaut, fallback) ; la plage du stage.
   - `compose.ts` : la composition de plusieurs layers en un stage (layer stack, opinion la plus forte, prim stack et property stack) et les arcs de composition (references, payloads, inherits, specializes, classes reprises par le plan, variant sets) ; `arcs.ts` et `variants.ts` : les écrire sur un prim, comme `GetReferences().AddReference` et `GetVariantSets().AddVariantSet`.
+  - `model.ts` : les kinds et la model hierarchy, comme `Usd.ModelAPI(prim).SetKind`, `prim.IsModel()` et `stage.Traverse(Usd.PrimIsModel)`.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -92,6 +93,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 14. Inherits | dans `shot.usda`, `Cone` et `Ball` héritent de `/_class_Prop`, qui passe au magenta, et un `over` sur `/_class_Barrel/Body` écrit un gris ; dans `assets/barrel.usda`, la class `_class_Barrel` dont `Barrel` hérite |
 | 15. Specializes | dans `assets/barrel.usda`, `TallBarrel`, qui spécialise `Barrel` et écrit sa hauteur ; dans `shot.usda`, `Barrel3` qui le référence, et un `over` sur `/Barrel/Body` (rayon et hauteur) |
 | 16. L'ordre de force : LIVRPS | `assets/sign.usda` et `assets/sign_payload.usda` (un Cube `Sign` et sa couleur) ; dans `shot.usda`, la class `_class_Base` et `Sign`, qui reçoit une couleur par chaque arc (inherit, variant set `tint`, reference, payload, specialize) et en écrit une |
+| 17. Structure d'un asset et kinds | `kind = "component"` sur `Barrel` dans `assets/barrel.usda` et sur `Tree` dans `assets/tree.usda` ; dans `shot.usda`, `kind = "assembly"` sur `Set` et `kind = "group"` sur `Props` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
