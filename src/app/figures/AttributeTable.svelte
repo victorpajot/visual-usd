@@ -10,7 +10,7 @@
   import type { Prim } from '../../engine/stage';
   import { baseType, colorToHex, hexToColor, isArrayType, pythonText, type Interpolation, type Value } from '../../engine/values';
   import type { Locale } from '../../lessons/types';
-  import { ATTRIBUTE_DOCS } from '../../lessons/attributeDocs';
+  import { attributeDoc } from '../../lessons/attributeDocs';
   import { uiText, type UiKey } from '../i18n.svelte';
   import Prose from '../Prose.svelte';
 
@@ -121,7 +121,7 @@
   <ul>
     {#each rows as r (r.name)}
       <li class={['row', { hl: highlight === r.name, missing: !r.view, wide: sources }]}>
-        <span class="decl">{#if showType && r.view}<span class="vtype">{r.view.typeName}</span>{/if}{#if r.view && ATTRIBUTE_DOCS[r.name]}<button class="aname" aria-expanded={explained === r.name} onclick={() => (explained = explained === r.name ? undefined : r.name)}>{r.name}</button>{:else}<span class="aname">{r.name}</span>{/if}</span>
+        <span class="decl">{#if showType && r.view}<span class="vtype">{r.view.typeName}</span>{/if}{#if r.view && attributeDoc(r.name)}<button class="aname" aria-expanded={explained === r.name} onclick={() => (explained = explained === r.name ? undefined : r.name)}>{r.name}</button>{:else}<span class="aname">{r.name}</span>{/if}</span>
         {#if !r.view}
           <span class="none">{t('attrMissing')}</span>
         {:else if sources}
@@ -172,7 +172,7 @@
             {#if editor(r.view) && onclear && r.view.authored && (!editLayer || r.view.stack?.includes(editLayer))}<button class="clear" onclick={() => onclear?.(r.name)} title={t('clearValue')} aria-label={`${r.name} : ${t('clearValue')}`}>Clear()</button>{/if}
           </span>
         {/if}
-        {#if explained === r.name && r.view}<span class="doc"><Prose text={ATTRIBUTE_DOCS[r.name][locale]} inline /></span>{/if}
+        {#if explained === r.name && r.view}<span class="doc"><Prose text={attributeDoc(r.name)![locale]} inline /></span>{/if}
       </li>
     {/each}
     {#if !rows.length}<li class="row none">{t('noAttribute')}</li>{/if}

@@ -242,8 +242,18 @@ def relationships_of(stage):
     return [[str(rel.GetPath()), [str(target) for target in rel.GetTargets()]] for prim in stage.Traverse() for rel in prim.GetAuthoredRelationships()]
 
 
+def collections_of(stage):
+    """Chaque collection : [path de la collection, paths des prims qu'elle contient]."""
+    return [
+        [str(collection.GetCollectionPath()), [str(path) for path in Usd.CollectionAPI.ComputeIncludedPaths(collection.ComputeMembershipQuery(), stage)]]
+        for prim in stage.Traverse()
+        for collection in Usd.CollectionAPI.GetAllCollections(prim)
+    ]
+
+
 def check_instances(stage, ref, context=None):
     assert relationships_of(stage) == ref["relationships"], context
+    assert collections_of(stage) == ref["collections"], context
     assert instances_of(stage) == ref["instances"], context
     assert close(plain(proxies_of(stage)), plain(ref["proxies"])), context
 
@@ -303,9 +313,11 @@ def test_api_schema_identique_a_pxr(api_name):
     stage = Usd.Stage.CreateInMemory()
     prim = stage.DefinePrim("/Prim", "Sphere")
     before = set(prim.GetPropertyNames())
-    assert not prim.HasAPI(api_name)
-    assert prim.ApplyAPI(api_name)
-    assert prim.HasAPI(api_name) and prim.GetAppliedSchemas() == [api_name]
+    # Un API schema appliqué sous un nom, `CollectionAPI:hero` : le schéma, puis le nom.
+    applied = api_name.split(":", 1)
+    assert not prim.HasAPI(*applied)
+    assert prim.ApplyAPI(*applied)
+    assert prim.HasAPI(*applied) and prim.GetAppliedSchemas() == [api_name]
     found = [
         [
             attribute.GetName(),

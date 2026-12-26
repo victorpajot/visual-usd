@@ -80,4 +80,10 @@ export const COMPOSE_CASES: { name: string; files: Record<string, string>; /** L
       'assets/barrel.usda': '#usda 1.0\n(\n    defaultPrim = "Barrel"\n)\n\ndef Xform "Barrel" (\n    prepend inherits = </_class_Barrel>\n)\n{\n    def Cylinder "Body"\n    {\n        double height = 2\n        double radius = 1\n    }\n}\n\nclass "_class_Barrel"\n{\n    over "Body"\n    {\n        uniform token axis = "Y"\n    }\n}\n\ndef Cylinder "Keg"\n{\n    double height = 1\n    double radius = 0.5\n}\n\n',
     },
   },
+  {
+    name: 'collections : expandPrims, explicitOnly, une inclusion sous une exclusion, includeRoot, une collection vide',
+    files: {
+      'shot.usda': '#usda 1.0\n\ndef Xform "Set" (\n    prepend apiSchemas = ["CollectionAPI:everything", "CollectionAPI:explicit", "CollectionAPI:nested", "CollectionAPI:root", "CollectionAPI:onlyExcludes", "CollectionAPI:empty"]\n)\n{\n    prepend rel collection:everything:includes = </Set>\n    uniform token collection:explicit:expansionRule = "explicitOnly"\n    rel collection:explicit:includes = [\n        </Set/Nope>,\n        </Set/A>,\n        </Set/A/Leaf>,\n    ]\n    rel collection:nested:excludes = </Set/A>\n    rel collection:nested:includes = [\n        </Set>,\n        </Set/A/Leaf>,\n    ]\n    prepend rel collection:onlyExcludes:excludes = </Set/B>\n    prepend rel collection:root:excludes = </Set/B>\n    uniform bool collection:root:includeRoot = 1\n\n    def Xform "A"\n    {\n        def Sphere "Leaf"\n        {\n        }\n\n        def Cube "Other"\n        {\n        }\n    }\n\n    def Xform "B"\n    {\n        def Sphere "Leaf"\n        {\n        }\n    }\n}\n\ndef Sphere "Outside"\n{\n}\n\nclass "_class_X"\n{\n}\n\n',
+    },
+  },
 ];

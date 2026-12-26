@@ -478,6 +478,23 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'collection',
+    color: 'violet',
+    api: 'Usd.CollectionAPI.Apply(prim, nom)',
+    texts: {
+      fr: {
+        term: 'collection',
+        what: "Une liste nommée de prims, portée par un prim. Deux relationships la décrivent, `includes` et `excludes` ; l'attribut `expansionRule` dit si une inclusion s'étend aux descendants.",
+        prod: "Les objets qu'une lampe éclaire, ceux qui reçoivent son ombre, les géométries auxquelles un material s'applique.",
+      },
+      en: {
+        term: 'collection',
+        what: 'A named list of prims, held by a prim. Two relationships describe it, `includes` and `excludes`; the `expansionRule` attribute tells whether an inclusion extends to the descendants.',
+        prod: 'The objects a light illuminates, the ones that receive its shadow, the geometries a material applies to.',
+      },
+    },
+  },
+  {
     id: 'relationship',
     color: 'orange',
     api: 'prim.CreateRelationship(nom).SetTargets(paths)',

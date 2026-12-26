@@ -190,7 +190,8 @@ function tokenize(source: string): Token[] {
 }
 
 const SPECIFIERS = new Set<string>(['def', 'over', 'class']);
-const QUALIFIERS = new Set<string>(['custom', 'uniform', 'varying', 'config']);
+// `prepend`, `append`, `add`, `delete` : devant une relationship, ce que `rel.AddTarget(path)` écrit.
+const QUALIFIERS = new Set<string>(['custom', 'uniform', 'varying', 'config', 'prepend', 'append', 'add', 'delete']);
 const CLOSERS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 const TIME_SAMPLES = '.timeSamples';
 /** Les métadonnées du layer qui portent un nombre : la plage du plan et sa cadence. */

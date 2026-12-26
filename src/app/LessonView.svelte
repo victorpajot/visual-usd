@@ -5,6 +5,7 @@
    */
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
+  import { computeIncludedPaths, computeMembershipQuery, getAllCollections } from '../engine/collections';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
   import type { Purpose } from '../engine/hierarchy';
   import { formatValue, type Interpolation, type Value } from '../engine/values';
@@ -195,6 +196,14 @@
   const instanceBadges = $derived(lesson.showInstances ? Object.fromEntries(stage.traverse().filter(isInstance).map((p) => [p.path, { text: 'instance', tone: 'role' as const }])) : undefined);
   const proxyPaths = $derived(lesson.showInstances ? stage.traverse(true).filter(isInstanceProxy).map((p) => p.path) : undefined);
 
+  // Les collections dans l'arbre : chaque membre porte le nom de sa collection.
+  const collectionBadges = $derived.by(() => {
+    if (!lesson.showCollections) return undefined;
+    const names: Record<string, string[]> = {};
+    for (const prim of stage.traverse()) for (const name of getAllCollections(prim)) for (const path of computeIncludedPaths(stage, computeMembershipQuery(prim, name))) (names[path] ??= []).push(name);
+    return Object.fromEntries(Object.entries(names).map(([path, list]) => [path, { text: list.join(', '), tone: 'role' as const }]));
+  });
+
   /** Une puce de l'idée : la phrase clé (premier paragraphe), puis le reste. */
   const ideas = $derived(tx.ideas.map((idea) => {
     const [head, ...rest] = idea.split(/\n\s*\n/);
@@ -298,7 +307,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges ?? collectionBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
           {#if lesson.showHierarchy}
             <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
             <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>

@@ -7,6 +7,27 @@
 import type { Locale } from './types';
 
 export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
+  // Les attributs d'une collection portent son nom : `collection:hero:expansionRule`. L'étoile en tient lieu.
+  'collection:*': {
+    fr: "La collection elle-même. Un attribut sans valeur : il donne un path, comme `/Set.collection:hero`, par lequel une autre collection peut l'inclure.",
+    en: 'The collection itself. An attribute with no value: it gives a path, like `/Set.collection:hero`, through which another collection can include it.',
+  },
+  'collection:*:expansionRule': {
+    fr: "Jusqu'où va une inclusion : au prim nommé (`explicitOnly`), à ses descendants (`expandPrims`), ou à ses descendants et à leurs propriétés (`expandPrimsAndProperties`).",
+    en: 'How far an inclusion goes: to the named prim (`explicitOnly`), to its descendants (`expandPrims`), or to its descendants and their properties (`expandPrimsAndProperties`).',
+  },
+  'collection:*:includeRoot': {
+    fr: 'Vrai : le root `/` compte parmi les paths inclus. La collection contient alors tout le stage, moins ce que `excludes` retire.',
+    en: 'True: the root `/` counts among the included paths. The collection then contains the whole stage, minus what `excludes` removes.',
+  },
+  'collection:*:membershipExpression': {
+    fr: "Une expression de paths, comme `//Barrel*` : une autre façon de désigner les membres, lue quand `includes` n'a pas de cible.",
+    en: 'A path expression, like `//Barrel*`: another way to describe the members, read when `includes` has no target.',
+  },
+  'collection:*:mode': {
+    fr: "Ce que la collection lit pour trouver ses membres : ses relationships (`relationship`), son expression (`expression`), ou l'une ou l'autre selon ce qui est écrit (`automatic`).",
+    en: 'What the collection reads to find its members: its relationships (`relationship`), its expression (`expression`), or one or the other depending on what is written (`automatic`).',
+  },
   accelerations: {
     fr: "L'accélération de chaque point d'un mesh, ou de chaque copie d'un PointInstancer, pour un flou de mouvement courbe entre deux time samples.",
     en: 'The acceleration of each point of a mesh, or of each copy of a PointInstancer, for a curved motion blur between two time samples.',
@@ -207,3 +228,13 @@ ATTRIBUTE_DOCS['xformOp:transform'] = {
   fr: `Une matrice entière, quatre lignes de quatre nombres : translation, rotation et échelle en une seule valeur. La translation est dans la dernière ligne. ${LISTED.fr}`,
   en: `A whole matrix, four rows of four numbers: translation, rotation and scale in a single value. The translation is in the last row. ${LISTED.en}`,
 };
+
+/**
+ * L'explication d'un attribut par son nom. Un attribut de collection porte le nom de sa collection
+ * (`collection:hero:expansionRule`) : son explication est rangée sous `collection:*:expansionRule`.
+ */
+export function attributeDoc(name: string): Record<Locale, string> | undefined {
+  if (ATTRIBUTE_DOCS[name]) return ATTRIBUTE_DOCS[name];
+  const [prefix, , ...rest] = name.split(':');
+  return prefix === 'collection' ? ATTRIBUTE_DOCS[['collection', '*', ...rest].join(':')] : undefined;
+}

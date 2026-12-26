@@ -77,6 +77,8 @@ export interface LessonResult {
   /** Les instances de chaque prototype (paths triés), et pour chaque instance proxy : son path, son type, ses valeurs écrites. */
   /** Les relationships écrites : le path de chacune, et ses cibles. */
   relationships: [string, string[]][];
+  /** Les collections : le path de chacune, et les paths des prims qu'elle contient. */
+  collections: [string, string[]][];
   instances: string[][];
   proxies: [string, string, [string, Value][]][];
   notTraversed: [string, string, boolean, boolean][];
@@ -207,6 +209,11 @@ export interface LessonModule {
    * instance proxy ne se modifie pas.
    */
   showInstances?: boolean;
+  /**
+   * La leçon montre les collections : dans le Rendu, l'arbre marque chaque membre du nom de sa collection
+   * (`Usd.CollectionAPI.ComputeIncludedPaths`).
+   */
+  showCollections?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

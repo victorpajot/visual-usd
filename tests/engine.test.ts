@@ -4,8 +4,8 @@ import { exportToString, parseUsda, UsdaError } from '../src/engine/usda';
 import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../src/engine/attributes';
 import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
-import { API_SCHEMAS, SCHEMAS, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors, schemaAttributes } from '../src/engine/schemas';
-import { ATTRIBUTE_DOCS } from '../src/lessons/attributeDocs';
+import { API_SCHEMAS, SCHEMAS, appliedSchemaAttributes, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors, schemaAttributes } from '../src/engine/schemas';
+import { ATTRIBUTE_DOCS, attributeDoc } from '../src/lessons/attributeDocs';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
 import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
@@ -168,6 +168,11 @@ test('chaque attribut des schémas a son explication, dans les deux langues', ()
   for (const name of names) {
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
+  }
+  // Les attributs d'une collection, quel que soit son nom.
+  for (const { name } of appliedSchemaAttributes('CollectionAPI:hero')) {
+    expect(attributeDoc(name)?.fr, name).toBeTruthy();
+    expect(attributeDoc(name)?.en, name).toBeTruthy();
   }
 });
 

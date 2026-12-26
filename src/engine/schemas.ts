@@ -204,6 +204,38 @@ export const API_SCHEMAS: Record<string, SchemaAttribute[]> = {
 /** Le module Python de chaque API schema connu : `UsdGeom.VisibilityAPI`. */
 export const API_MODULES: Record<string, SchemaModule> = { VisibilityAPI: 'UsdGeom' };
 
+/**
+ * Les API schemas qui s'appliquent plusieurs fois sur un prim, chaque fois sous un nom : `CollectionAPI:hero`
+ * dans `apiSchemas`. Leurs propriétés portent ce nom : `collection:hero:expansionRule`. Ici, la fin du nom de
+ * chaque attribut ; une chaîne vide pour l'attribut qui porte le nom de la collection elle-même.
+ */
+export const MULTIPLE_APPLY_SCHEMAS: Record<string, { prefix: string; attributes: SchemaAttribute[] }> = {
+  CollectionAPI: {
+    prefix: 'collection',
+    attributes: [
+      { name: '', typeName: 'opaque', uniform: true },
+      { name: 'expansionRule', typeName: 'token', fallback: 'expandPrims', allowedTokens: ['explicitOnly', 'expandPrims', 'expandPrimsAndProperties'], uniform: true },
+      { name: 'includeRoot', typeName: 'bool', uniform: true },
+      { name: 'membershipExpression', typeName: 'pathExpression', uniform: true },
+      { name: 'mode', typeName: 'token', fallback: 'automatic', allowedTokens: ['automatic', 'relationship', 'expression'], uniform: true },
+    ],
+  },
+};
+
+/** Le nom d'une propriété d'un API schema appliqué sous un nom : `collection:hero:expansionRule`. */
+export function instanceProperty(prefix: string, instance: string, name: string): string {
+  return name ? `${prefix}:${instance}:${name}` : `${prefix}:${instance}`;
+}
+
+/** Les attributs qu'apporte un API schema tel que `apiSchemas` l'écrit : `VisibilityAPI`, `CollectionAPI:hero`. */
+export function appliedSchemaAttributes(applied: string): SchemaAttribute[] {
+  if (API_SCHEMAS[applied]) return API_SCHEMAS[applied];
+  const [base, ...rest] = applied.split(':');
+  const schema = MULTIPLE_APPLY_SCHEMAS[base];
+  const instance = rest.join(':');
+  return schema && instance ? schema.attributes.map((a) => ({ ...a, name: instanceProperty(schema.prefix, instance, a.name) })) : [];
+}
+
 /** Comme `prim.IsA(UsdGeom.Xformable)` : le type du prim est cette classe, ou en hérite. */
 export function isA(prim: Prim, className: string): boolean {
   return schemaAncestors(prim.typeName).includes(className);
@@ -239,7 +271,7 @@ export function isValidSchemaObject(prim: Prim, className: string): boolean {
 
 /** Tous les attributs que les schémas apportent à un prim : ceux de son type, puis ceux de ses API schemas. */
 export function primSchemaAttributes(prim: Prim): SchemaAttribute[] {
-  const applied = prim.apiSchemas.flatMap((name) => API_SCHEMAS[name] ?? []);
+  const applied = prim.apiSchemas.flatMap(appliedSchemaAttributes);
   return applied.length ? byName([...schemaAttributes(prim.typeName), ...applied]) : schemaAttributes(prim.typeName);
 }
 
@@ -248,7 +280,7 @@ export function primSchemaAttributes(prim: Prim): SchemaAttribute[] {
  * `undefined` pour un attribut que seul le fichier écrit.
  */
 export function attributeOwner(prim: Prim, name: string): string | undefined {
-  const api = prim.apiSchemas.find((s) => API_SCHEMAS[s]?.some((a) => a.name === name));
+  const api = prim.apiSchemas.find((s) => appliedSchemaAttributes(s).some((a) => a.name === name));
   if (api) return api;
   // L'étage le plus haut qui déclare l'attribut : `extent` vient de Boundable, même si Sphere lui donne un fallback.
   return schemaAncestors(prim.typeName)
