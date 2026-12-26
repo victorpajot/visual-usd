@@ -66,6 +66,8 @@ export function getLayerStack(scene: Scene, includeSessionLayers = true): Stacke
 function composeAttribute(name: string, stack: { layer: string; spec: Attribute }[]): Attribute {
   const top = stack[0].spec;
   const out: Attribute = { typeName: top.typeName, name, qualifiers: [...top.qualifiers], stack };
+  const interpolation = stack.find((s) => s.spec.interpolation)?.spec.interpolation;
+  if (interpolation) out.interpolation = interpolation;
   const withDefault = stack.find((s) => s.spec.value !== undefined);
   if (withDefault) {
     out.value = withDefault.spec.value;

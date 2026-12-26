@@ -6,12 +6,13 @@
 import { getAttribute, type TimeCode } from './attributes';
 import type { Interpolation } from './values';
 import { computePurpose, type Purpose } from './hierarchy';
+import { cornerValues, getInterpolation, meshTopology, type Vec3 } from './primvars';
 import type { Prim, Stage } from './stage';
 import { computeLocalToWorldTransform, type Matrix4 } from './xform';
 
 export interface Drawable {
   path: string;
-  shape: 'Sphere' | 'Cube' | 'Cone' | 'Cylinder';
+  shape: 'Sphere' | 'Cube' | 'Cone' | 'Cylinder' | 'Mesh';
   radius: number;
   /** Le côté d'un Cube. */
   size: number;
@@ -21,9 +22,11 @@ export interface Drawable {
   matrix: Matrix4;
   /** `primvars:displayColor` (son premier élément) ; absent si l'attribut n'a pas de valeur. */
   color?: [number, number, number];
+  /** Pour un Mesh : ses points, ses faces, et la couleur de chaque coin de chaque face selon l'interpolation de `displayColor`. */
+  mesh?: { points: Vec3[]; faces: number[][]; colors?: Vec3[][] };
 }
 
-const SHAPES = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder']);
+const SHAPES = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder', 'Mesh']);
 
 /** Les attributs que le dessin suit : en changer un change la vue 3D. */
 export const DRAWN_ATTRIBUTES = ['radius', 'size', 'height', 'axis', 'visibility', 'primvars:displayColor'];
@@ -47,6 +50,12 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
       if (SHAPES.has(prim.typeName) && purposes.includes(computePurpose(stage, prim))) {
         const colors = read(prim, 'primvars:displayColor');
         const first = Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined;
+        // Un Mesh sans points ni faces n'a rien à dessiner.
+        const topology = prim.typeName === 'Mesh' ? meshTopology(prim) : undefined;
+        if (prim.typeName === 'Mesh' && !topology?.faces.length) {
+          visit(prim.children);
+          continue;
+        }
         out.push({
           path: prim.path,
           shape: prim.typeName as Drawable['shape'],
@@ -56,6 +65,7 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
           axis: (read(prim, 'axis') as Drawable['axis']) ?? 'Z',
           matrix: computeLocalToWorldTransform(stage, prim, time, interpolation),
           color: first,
+          ...(topology ? { mesh: { ...topology, colors: first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]) : undefined } } : {}),
         });
       }
       visit(prim.children);

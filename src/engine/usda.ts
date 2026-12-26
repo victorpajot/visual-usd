@@ -13,7 +13,9 @@ const INDENT = '    ';
 
 function writeAttribute(a: Attribute, pad: string): string {
   const head = [...a.qualifiers, a.typeName, a.name].join(' ');
-  if (!a.timeSamples?.length) return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}\n`;
+  // Les métadonnées de l'attribut suivent sa valeur, entre parenthèses : l'interpolation d'un primvar.
+  const meta = a.interpolation ? ` (\n${pad}${INDENT}interpolation = "${a.interpolation}"\n${pad})` : '';
+  if (!a.timeSamples?.length) return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}${meta}\n`;
   // La valeur par défaut d'abord, si le fichier en écrit une, puis les time samples : un par ligne.
   const samples = a.timeSamples.map(([time, value]) => `${pad}${INDENT}${time}: ${value},\n`).join('');
   return `${a.value !== undefined ? `${pad}${head} = ${a.value}\n` : ''}${pad}${head}.timeSamples = {\n${samples}${pad}}\n`;
@@ -412,7 +414,11 @@ export function parseUsda(source: string): Stage {
             }
           }
         }
-        if (is('(')) group();
+        if (is('(')) {
+          // Les métadonnées de l'attribut : le mini moteur retient l'interpolation d'un primvar.
+          const interpolation = /interpolation\s*=\s*"([^"]+)"/.exec(group());
+          if (interpolation) attribute.interpolation = interpolation[1];
+        }
         attributes.push(attribute);
       } else {
         throw new UsdaError(`« ${t.text} » inattendu : un prim commence par def, over ou class`, t.line);

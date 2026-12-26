@@ -77,6 +77,13 @@
   const SOURCE_KEYS = { samples: 'srcSamples', authored: 'srcAuthored', fallback: 'srcFallback', none: 'srcNone' } as const;
 
   /** La couleur à montrer à côté d'une valeur `color3f[]` : son premier élément. */
+  /** Les couleurs d'un tableau de plusieurs couleurs (jusqu'à huit) ; `undefined` pour une seule couleur ou aucune. */
+  function colorList(view: AttributeView): number[][] | undefined {
+    const value = view.value;
+    if (!view.typeName.startsWith('color3') || !Array.isArray(value) || value.length < 2 || value.length > 8) return undefined;
+    return value.every((c) => Array.isArray(c) && c.length === 3 && c.every((x) => typeof x === 'number')) ? (value as number[][]) : undefined;
+  }
+
   function swatch(view: AttributeView, value: Value | null | undefined): string | undefined {
     if (!view.typeName.startsWith('color3') || !Array.isArray(value)) return undefined;
     const c = Array.isArray(value[0]) ? value[0] : value;
@@ -145,10 +152,19 @@
                 {#each r.view.allowedTokens ?? [] as token (token)}<option value={token}>{token}</option>{/each}
               </select>
             {:else if editor(r.view) === 'color'}
-              <label class="color">
-                <input type="color" aria-label={r.name} value={swatch(r.view, r.view.value) ?? '#a9acc8'} oninput={(e) => onset?.(r.name, [hexToColor(e.currentTarget.value)])} />
-                <span class={['val', { empty: r.view.value === null }]}>{pythonText(r.view.typeName, r.view.value)}</span>
-              </label>
+              {#if colorList(r.view)}
+                <!-- Un primvar à plusieurs valeurs (une par face, par point…) : une pastille par valeur, leur nombre ne change pas. -->
+                <span class="colors">
+                  {#each colorList(r.view) ?? [] as c, k (k)}
+                    <input type="color" aria-label={`${r.name}[${k}]`} value={colorToHex(c)} oninput={(e) => onset?.(r.name, (colorList(r.view!) ?? []).map((old, i) => (i === k ? hexToColor(e.currentTarget.value) : old)))} />
+                  {/each}
+                </span>
+              {:else}
+                <label class="color">
+                  <input type="color" aria-label={r.name} value={swatch(r.view, r.view.value) ?? '#a9acc8'} oninput={(e) => onset?.(r.name, [hexToColor(e.currentTarget.value)])} />
+                  <span class={['val', { empty: r.view.value === null }]}>{pythonText(r.view.typeName, r.view.value)}</span>
+                </label>
+              {/if}
             {:else}
               <span class={['val', { empty: r.view.value === null }]}>{@render valueText(r.view, r.view.value)}</span>
             {/if}
@@ -196,6 +212,8 @@
   .stepper output { min-width: 3.2em; text-align: center; }
   select.val { min-height: 36px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font: 600 0.9rem var(--font-mono); text-align: left; }
   .color { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .colors { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+  .colors input { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
   .color input { width: 40px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
   .clear { min-height: 32px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text-dim); font: 600 0.78rem var(--font-mono); cursor: pointer; }
   .clear:hover { color: var(--text); border-color: var(--text-dim); }

@@ -29,6 +29,7 @@ const circle = (radius: number, at: number, axis: 'X' | 'Y' | 'Z'): Vec3[] =>
 
 /** Des points de la surface du prim, dans son propre repère : assez pour que leur enveloppe donne son contour. */
 function surfacePoints(d: Drawable): Vec3[] {
+  if (d.shape === 'Mesh') return d.mesh?.points ?? [];
   if (d.shape === 'Cube') {
     const h = d.size / 2;
     return [-h, h].flatMap((x) => [-h, h].flatMap((y) => [-h, h].map((z): Vec3 => [x, y, z])));

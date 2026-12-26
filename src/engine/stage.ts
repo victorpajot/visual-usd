@@ -26,6 +26,11 @@ export interface Attribute {
   /** Les mots placés avant le type : `custom`, `uniform`. */
   qualifiers: string[];
   /**
+   * La métadonnée `interpolation` d'un primvar, écrite entre parenthèses après sa valeur : `constant`,
+   * `uniform`, `vertex`, `faceVarying`. Absente si le fichier ne l'écrit pas (le primvar est alors `constant`).
+   */
+  interpolation?: string;
+  /**
    * Les time samples, tels qu'écrits : un time code et le texte de sa valeur, par time code croissant
    * (`xformOp:translate.timeSamples = { 1: (0, 2, 0), 4: (0, 5, 0) }`). Absents pour un attribut sans animation.
    */

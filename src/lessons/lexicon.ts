@@ -360,6 +360,56 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'primvar',
+    color: 'orange',
+    api: 'UsdGeom.PrimvarsAPI(prim).CreatePrimvar(nom, type)',
+    texts: {
+      fr: {
+        term: 'primvar',
+        what: "Un attribut du namespace `primvars:`, que le moteur de rendu transmet aux shaders : une couleur, des UV, une valeur au nom libre. Un primvar `constant` vaut aussi pour les descendants du prim.",
+        prod: "`primvars:displayColor` est la couleur d'affichage ; `primvars:st`, les UV d'un mesh.",
+      },
+      en: {
+        term: 'primvar',
+        what: 'An attribute of the `primvars:` namespace, which the renderer passes to the shaders: a colour, UVs, a value with a free name. A `constant` primvar also holds for the descendants of the prim.',
+        prod: '`primvars:displayColor` is the display colour; `primvars:st`, the UVs of a mesh.',
+      },
+    },
+  },
+  {
+    id: 'primvarInterpolation',
+    api: 'primvar.GetInterpolation()',
+    texts: {
+      fr: {
+        term: "interpolation d'un primvar",
+        what: "Une métadonnée du primvar qui dit combien de valeurs il porte et où elles se posent : `constant` (une pour le prim), `uniform` (une par face), `vertex` (une par point), `faceVarying` (une par coin de face).",
+        prod: "Les UV sont `faceVarying` : deux faces voisines peuvent avoir des valeurs différentes au même point, c'est une couture. `varying` se compte comme `vertex` sur un mesh.",
+      },
+      en: {
+        term: 'primvar interpolation',
+        what: 'A metadata of the primvar that states how many values it holds and where they sit: `constant` (one for the prim), `uniform` (one per face), `vertex` (one per point), `faceVarying` (one per face corner).',
+        prod: 'UVs are `faceVarying`: two neighbouring faces can have different values at the same point, which is a seam. `varying` is counted like `vertex` on a mesh.',
+      },
+    },
+  },
+  {
+    id: 'mesh',
+    color: 'violet',
+    api: 'UsdGeom.Mesh.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'Mesh',
+        what: "Le schéma d'une géométrie faite de points et de faces : `points`, `faceVertexCounts` (le nombre de coins de chaque face) et `faceVertexIndices` (le point de chaque coin).",
+        prod: "`subdivisionScheme` dit s'il est subdivisé au rendu : `catmullClark` par défaut, `none` pour un mesh polygonal.",
+      },
+      en: {
+        term: 'Mesh',
+        what: 'The schema of a geometry made of points and faces: `points`, `faceVertexCounts` (the number of corners of each face) and `faceVertexIndices` (the point of each corner).',
+        prod: '`subdivisionScheme` states whether it is subdivided at render time: `catmullClark` by default, `none` for a polygonal mesh.',
+      },
+    },
+  },
+  {
     id: 'purpose',
     color: 'orange',
     api: 'UsdGeom.Imageable(prim).ComputePurpose()',

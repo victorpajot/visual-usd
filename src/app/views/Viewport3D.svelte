@@ -41,7 +41,34 @@
       const group = new THREE.Group();
       scene.add(group);
 
+      /** Un Mesh : chaque face découpée en triangles autour de son premier coin, avec la couleur de chaque coin. */
+      const meshGeometry = (mesh: NonNullable<Drawable['mesh']>) => {
+        const positions: number[] = [];
+        const colors: number[] = [];
+        mesh.faces.forEach((face, f) => {
+          for (let k = 1; k + 1 < face.length; k++) {
+            for (const corner of [0, k, k + 1]) {
+              positions.push(...mesh.points[face[corner]]);
+              colors.push(...(mesh.colors?.[f][corner] ?? [0.66, 0.67, 0.78]));
+            }
+          }
+        });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        g.computeVertexNormals();
+        return g;
+      };
+      /** Le tour de chaque face d'un Mesh, en segments. */
+      const meshEdges = (mesh: NonNullable<Drawable['mesh']>) => {
+        const positions: number[] = [];
+        for (const face of mesh.faces) face.forEach((point, k) => positions.push(...mesh.points[point], ...mesh.points[face[(k + 1) % face.length]]));
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        return g;
+      };
       const geometryOf = (d: Drawable) => {
+        if (d.shape === 'Mesh') return d.mesh ? meshGeometry(d.mesh) : null;
         if (d.shape === 'Sphere') return d.radius > 0 ? new THREE.SphereGeometry(d.radius, 32, 16) : null;
         if (d.shape === 'Cube') return d.size > 0 ? new THREE.BoxGeometry(d.size, d.size, d.size) : null;
         if (d.radius <= 0 || d.height <= 0) return null;
@@ -52,7 +79,7 @@
       /** La distance de l'origine au point le plus éloigné d'un prim, pour cadrer la caméra : sa position dans le monde, plus son rayon une fois mis à l'échelle. */
       const reach = (d: Drawable) => {
         const m = d.matrix;
-        const local = d.shape === 'Sphere' ? d.radius : d.shape === 'Cube' ? (d.size * Math.sqrt(3)) / 2 : Math.hypot(d.radius, d.height / 2);
+        const local = d.shape === 'Mesh' ? Math.max(0, ...(d.mesh?.points ?? []).map((p) => Math.hypot(...p))) : d.shape === 'Sphere' ? d.radius : d.shape === 'Cube' ? (d.size * Math.sqrt(3)) / 2 : Math.hypot(d.radius, d.height / 2);
         const scale = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]));
         return Math.hypot(m[12], m[13], m[14]) + local * scale;
       };
@@ -91,9 +118,13 @@
           // Sans `primvars:displayColor`, le prim est gris ; le prim choisi a ses arêtes en or.
           const fill = d.color ? new THREE.Color(...d.color) : new THREE.Color(on ? 0xf2c94c : 0xa9acc8);
           const line = on ? new THREE.Color(0xf2c94c) : fill;
-          const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: fill, transparent: true, opacity: d.color ? 0.45 : on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false }));
+          // Un Mesh porte une couleur par coin de face : le dégradé entre les coins est celui de l'interpolation.
+          const material = d.mesh
+            ? new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: d.color ? 0.6 : 0.22, roughness: 0.8, depthWrite: false })
+            : new THREE.MeshStandardMaterial({ color: fill, transparent: true, opacity: d.color ? 0.45 : on ? 0.55 : 0.22, roughness: 0.6, depthWrite: false });
+          const mesh = new THREE.Mesh(geometry, material);
           mesh.renderOrder = on ? 1 : 0;
-          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: on ? 1 : 0.7, depthTest: false }));
+          const edges = new THREE.LineSegments(d.mesh ? meshEdges(d.mesh) : new THREE.EdgesGeometry(geometry, 30), new THREE.LineBasicMaterial({ color: d.mesh && !on ? new THREE.Color(0xa9acc8) : line, transparent: true, opacity: on ? 1 : 0.7, depthTest: false }));
           // Les arêtes se voient à travers les surfaces : un prim placé dans un autre reste repérable.
           edges.renderOrder = 2;
           mesh.add(edges);
