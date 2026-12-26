@@ -15,6 +15,8 @@ import * as animation from '../src/lessons/06-animation';
 import { playRange } from '../src/engine/time';
 import * as sublayers from '../src/lessons/08-sublayers';
 import { composeStage, editAttribute, getLayerStack } from '../src/engine/compose';
+import { computeInstanceTransforms, computeMask, getInstanceCount, visibleCopies } from '../src/engine/pointInstancer';
+import { getTargets } from '../src/engine/relationships';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -162,7 +164,7 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh')].flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer')].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
     expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
     expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
@@ -413,5 +415,60 @@ describe('la composition des layers (leçon 8)', () => {
     expect(getAttribute(composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility')).toMatchObject({ value: 'invisible', layer: 'shot.usda' });
     editAttribute(s, composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility', null);
     expect(getAttribute(composeStage(s).getPrimAtPath(sublayers.POLE)!, 'visibility')).toMatchObject({ value: 'inherited', layer: 'lighting.usda' });
+  });
+});
+
+describe('PointInstancer', () => {
+  const forest = (extra: string) => `#usda 1.0
+
+def PointInstancer "Forest"
+{
+${extra}
+    point3f[] positions = [(0, 0, 0), (2, 0, 0), (4, 0, 0), (6, 0, 0)]
+    int[] protoIndices = [0, 0, 1, 0]
+    rel prototypes = [
+        </Forest/Pine>,
+        </Forest/Oak>,
+    ]
+
+    def Cone "Pine"
+    {
+    }
+
+    def Sphere "Oak"
+    {
+    }
+}
+`;
+  const open = (extra = '') => parseUsda(forest(extra)).getPrimAtPath('/Forest')!;
+
+  // Valeurs relevées sous pxr (usd-core 26.11) sur la même scène.
+  test('une copie par valeur de protoIndices, une cible par prototype', () => {
+    const prim = open();
+    expect(getInstanceCount(prim)).toBe(4);
+    expect(getTargets(prim, 'prototypes')).toEqual(['/Forest/Pine', '/Forest/Oak']);
+    expect(computeInstanceTransforms(prim).map((matrix) => matrix.slice(12, 15))).toEqual([[0, 0, 0], [2, 0, 0], [4, 0, 0], [6, 0, 0]]);
+  });
+
+  test('le fichier relu redonne la relationship', () => {
+    const stage = parseUsda(forest(''));
+    expect(exportToString(parseUsda(exportToString(stage)))).toBe(exportToString(stage));
+    expect(exportToString(stage)).toContain('rel prototypes = [\n        </Forest/Pine>,\n        </Forest/Oak>,\n    ]');
+  });
+
+  test('invisibleIds nomme des ids ; sans copie cachée le masque est vide', () => {
+    expect(computeMask(open())).toEqual([]);
+    expect(computeMask(open('    int64[] invisibleIds = [2]'))).toEqual([true, true, false, true]);
+    expect(computeMask(open('    int64[] ids = [10, 11, 12, 13]\n    int64[] invisibleIds = [2]'))).toEqual([]);
+    expect(computeMask(open('    int64[] ids = [10, 11, 12, 13]\n    int64[] invisibleIds = [2, 12]'))).toEqual([true, true, false, true]);
+    expect(visibleCopies(open())).toEqual([true, true, true, true]);
+  });
+
+  test('positions trop court : aucune matrice ; scales de la mauvaise taille : ignoré', () => {
+    const short = parseUsda(forest('').replace('[0, 0, 1, 0]', '[0, 0, 1, 0, 1]')).getPrimAtPath('/Forest')!;
+    expect(getInstanceCount(short)).toBe(5);
+    expect(computeInstanceTransforms(short)).toEqual([]);
+    const scaled = open('    float3[] scales = [(2, 2, 2)]');
+    expect(computeInstanceTransforms(scaled).map((matrix) => matrix[0])).toEqual([1, 1, 1, 1]);
   });
 });

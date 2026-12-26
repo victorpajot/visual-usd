@@ -8,7 +8,8 @@ import type { Interpolation } from './values';
 import { computePurpose, type Purpose } from './hierarchy';
 import { cornerValues, getInterpolation, meshTopology, type Vec3 } from './primvars';
 import type { Prim, Stage } from './stage';
-import { computeLocalToWorldTransform, type Matrix4 } from './xform';
+import { computeInstanceTransforms, getPrototypePaths, visibleCopies } from './pointInstancer';
+import { computeLocalToWorldTransform, getLocalTransformation, multiply, type Matrix4 } from './xform';
 
 export interface Drawable {
   path: string;
@@ -43,33 +44,64 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
   const out: Drawable[] = [];
   const read = (prim: Prim, name: string) => getAttribute(prim, name, time, interpolation)?.value;
   const num = (prim: Prim, name: string) => Number(read(prim, name) ?? 0);
-  const visit = (prims: Prim[]) => {
+  /** Où poser un prim : sa matrice dans le monde, et le path sous lequel le dessin le range. */
+  type Place = { matrix: (prim: Prim) => Matrix4; path: (prim: Prim) => string };
+  const world: Place = { matrix: (prim) => computeLocalToWorldTransform(stage, prim, time, interpolation), path: (prim) => prim.path };
+  const visit = (prims: Prim[], place: Place = world) => {
     for (const prim of prims) {
       if (prim.specifier !== 'def') continue;
       if (read(prim, 'visibility') === 'invisible') continue;
+      if (prim.typeName === 'PointInstancer') {
+        // Un PointInstancer dessine ses copies ; ce qu'il contient ne se dessine pas à sa propre place.
+        if (place === world) instances(prim);
+        continue;
+      }
       if (SHAPES.has(prim.typeName) && purposes.includes(computePurpose(stage, prim))) {
         const colors = read(prim, 'primvars:displayColor');
         const first = Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined;
         // Un Mesh sans points ni faces n'a rien à dessiner.
         const topology = prim.typeName === 'Mesh' ? meshTopology(prim) : undefined;
         if (prim.typeName === 'Mesh' && !topology?.faces.length) {
-          visit(prim.children);
+          visit(prim.children, place);
           continue;
         }
         out.push({
-          path: prim.path,
+          path: place.path(prim),
           shape: prim.typeName as Drawable['shape'],
           radius: num(prim, 'radius'),
           size: num(prim, 'size'),
           height: num(prim, 'height'),
           axis: (read(prim, 'axis') as Drawable['axis']) ?? 'Z',
-          matrix: computeLocalToWorldTransform(stage, prim, time, interpolation),
+          matrix: place.matrix(prim),
           color: first,
           ...(topology ? { mesh: { ...topology, colors: first ? (cornerValues(topology, colors as Vec3[], getInterpolation(prim, 'displayColor')) as Vec3[][]) : undefined } } : {}),
         });
       }
-      visit(prim.children);
+      visit(prim.children, place);
     }
+  };
+  /**
+   * Les copies d'un PointInstancer : pour chacune, son prototype, posé par la matrice de la copie puis par
+   * celle du PointInstancer. Le path d'une copie n'existe pas dans USD : le dessin la range sous
+   * `path du PointInstancer#rang`.
+   */
+  const instances = (instancer: Prim) => {
+    const prototypes = getPrototypePaths(instancer).map((path) => stage.getPrimAtPath(path));
+    const indices = (read(instancer, 'protoIndices') as number[] | undefined) ?? [];
+    const transforms = computeInstanceTransforms(instancer, time);
+    const mask = visibleCopies(instancer, time);
+    const toWorld = computeLocalToWorldTransform(stage, instancer, time, interpolation);
+    indices.forEach((index, k) => {
+      const root = prototypes[index];
+      if (!root || !mask[k] || !transforms[k]) return;
+      // La matrice d'un prim du prototype par rapport au parent du prototype : ses xformOps et ceux de ses ancêtres, jusqu'à la racine du prototype.
+      const relative = (prim: Prim): Matrix4 => {
+        const local = getLocalTransformation(prim, time, interpolation);
+        const parent = prim === root ? undefined : stage.getPrimAtPath(prim.path.slice(0, prim.path.lastIndexOf('/')));
+        return parent ? multiply(local, relative(parent)) : local;
+      };
+      visit([root], { matrix: (prim) => multiply(multiply(relative(prim), transforms[k]), toWorld), path: (prim) => `${instancer.path}#${k}${prim.path.slice(root.path.length)}` });
+    });
   };
   visit(stage.rootPrims);
   return out;

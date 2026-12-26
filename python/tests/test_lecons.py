@@ -237,7 +237,13 @@ def proxies_of(stage):
     ]
 
 
+def relationships_of(stage):
+    """Chaque relationship écrite : [path, cibles]."""
+    return [[str(rel.GetPath()), [str(target) for target in rel.GetTargets()]] for prim in stage.Traverse() for rel in prim.GetAuthoredRelationships()]
+
+
 def check_instances(stage, ref, context=None):
+    assert relationships_of(stage) == ref["relationships"], context
     assert instances_of(stage) == ref["instances"], context
     assert close(plain(proxies_of(stage)), plain(ref["proxies"])), context
 

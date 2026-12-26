@@ -75,6 +75,8 @@ export interface LessonResult {
    * [path, genre comme `GetSpecifier()` l'affiche, `IsDefined()`, `IsAbstract()`], dans l'ordre de `TraverseAll()`.
    */
   /** Les instances de chaque prototype (paths triés), et pour chaque instance proxy : son path, son type, ses valeurs écrites. */
+  /** Les relationships écrites : le path de chacune, et ses cibles. */
+  relationships: [string, string[]][];
   instances: string[][];
   proxies: [string, string, [string, Value][]][];
   notTraversed: [string, string, boolean, boolean][];

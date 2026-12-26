@@ -10,7 +10,9 @@
 /** Une valeur lue ou écrite : un nombre, un booléen, un texte, ou une liste de valeurs (triplet, tableau). */
 export type Value = number | boolean | string | Value[];
 
-const NUMBERS = new Set(['double', 'float', 'half', 'int']);
+const NUMBERS = new Set(['double', 'float', 'half', 'int', 'int64']);
+/** Les types entiers. */
+const INTEGERS = new Set(['int', 'int64']);
 const TEXTS = new Set(['token', 'string']);
 /** Les bases à trois composantes. */
 const TRIPLETS = new Set(['color3f', 'color3d', 'float3', 'double3', 'point3f', 'normal3f', 'vector3f']);
@@ -39,7 +41,7 @@ function kindOf(value: Value): string {
 }
 
 function checkBase(base: string, value: Value): boolean {
-  if (NUMBERS.has(base)) return typeof value === 'number' && (base !== 'int' || Number.isInteger(value));
+  if (NUMBERS.has(base)) return typeof value === 'number' && (!INTEGERS.has(base) || Number.isInteger(value));
   if (TEXTS.has(base)) return typeof value === 'string';
   if (base === 'bool') return typeof value === 'boolean';
   const numbers = (v: Value, count: number) => Array.isArray(v) && v.length === count && v.every((c) => typeof c === 'number');
@@ -85,7 +87,7 @@ export function pythonText(typeName: string, value: Value | null): string {
   if (typeof value === 'boolean') return value ? 'True' : 'False';
   if (typeof value === 'string') return value;
   // Un double est un float Python : il garde sa virgule, même entier.
-  if (typeof value === 'number') return typeName !== 'int' && Number.isInteger(value) ? value.toFixed(1) : String(value);
+  if (typeof value === 'number') return !INTEGERS.has(typeName) && Number.isInteger(value) ? value.toFixed(1) : String(value);
   if (TEXTS.has(baseType(typeName))) return `[${value.join(', ')}]`;
   return formatValue(typeName, value);
 }
