@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « purpose » : le menu Display Purposes (Guide, Proxy, Render), tel qu'il est à l'ouverture ;
  - leçon « kinds » : l'onglet Meta Data de /Set/Props/Barrel1, avec son kind ;
  - leçon « livrps » : l'onglet Composition de /Set/Props/Sign, ses six arcs du plus fort au plus faible ;
  - leçon « specializes » : l'onglet Composition de /Set/Props/Barrel3/Body, avec les arcs specialize ;
@@ -256,6 +257,16 @@ def shoot_metadata(app, name, first, last, width=430):
     save(view, name)
 
 
+def shoot_purposes(app, name="purpose-display.png"):
+    """Le menu Display Purposes, ouvert : les trois purposes que usdview dessine au choix."""
+    menu = app._ui.menuDisplay
+    menu.popup(app._mainWindow.mapToGlobal(QtCore.QPoint(300, 200)))
+    settle(0.8)
+    save(menu, name)
+    menu.hide()
+    settle(0.2)
+
+
 def testUsdviewInputFunction(appController):
     appController._mainWindow.resize(1280, 900)
     settle()
@@ -280,6 +291,8 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "purpose":
+        shoot_purposes(appController)
     elif LESSON == "kinds":
         shoot_metadata(appController, "kinds-metadata.png", "[path]", "typeName")
     elif LESSON == "livrps":

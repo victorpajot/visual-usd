@@ -191,6 +191,11 @@ export interface LessonModule {
    * se change (`Usd.ModelAPI(prim).SetKind`), écrit dans l'edit target.
    */
   showKind?: boolean;
+  /**
+   * La leçon montre les purposes : le Rendu offre de choisir ceux que la vue 3D dessine (proxy, render,
+   * guide), comme le menu Display Purposes de usdview. Sans ce choix, la vue dessine default et render.
+   */
+  showPurposes?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

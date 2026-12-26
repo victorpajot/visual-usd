@@ -5,6 +5,7 @@
  */
 import { getAttribute, type TimeCode } from './attributes';
 import type { Interpolation } from './values';
+import { computePurpose, type Purpose } from './hierarchy';
 import type { Prim, Stage } from './stage';
 import { computeLocalToWorldTransform, type Matrix4 } from './xform';
 
@@ -27,11 +28,15 @@ const SHAPES = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder']);
 /** Les attributs que le dessin suit : en changer un change la vue 3D. */
 export const DRAWN_ATTRIBUTES = ['radius', 'size', 'height', 'axis', 'visibility', 'primvars:displayColor'];
 
+/** Les purposes que les vues des leçons dessinent quand rien n'est précisé : ceux d'un moteur de rendu. */
+export const RENDER_PURPOSES: Purpose[] = ['default', 'render'];
+
 /**
  * Les prims à dessiner, au time code donné ou hors animation. Un prim `invisible` ne se dessine pas, ni
- * aucun de ses descendants.
+ * aucun de ses descendants. Seuls les prims dont le purpose est dans `purposes` sont dessinés, comme un
+ * viewport ou un moteur de rendu choisit ceux qu'il montre.
  */
-export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpolation): Drawable[] {
+export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpolation, purposes: Purpose[] = RENDER_PURPOSES): Drawable[] {
   const out: Drawable[] = [];
   const read = (prim: Prim, name: string) => getAttribute(prim, name, time, interpolation)?.value;
   const num = (prim: Prim, name: string) => Number(read(prim, name) ?? 0);
@@ -39,7 +44,7 @@ export function drawables(stage: Stage, time?: TimeCode, interpolation?: Interpo
     for (const prim of prims) {
       if (prim.specifier !== 'def') continue;
       if (read(prim, 'visibility') === 'invisible') continue;
-      if (SHAPES.has(prim.typeName)) {
+      if (SHAPES.has(prim.typeName) && purposes.includes(computePurpose(stage, prim))) {
         const colors = read(prim, 'primvars:displayColor');
         const first = Array.isArray(colors) && Array.isArray(colors[0]) ? (colors[0] as [number, number, number]) : undefined;
         out.push({

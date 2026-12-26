@@ -6,6 +6,7 @@
   import { defaultValues, type LessonModule, type Locale, type Tab } from '../lessons/types';
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
+  import type { Purpose } from '../engine/hierarchy';
   import { formatValue, type Interpolation, type Value } from '../engine/values';
   import { playRange } from '../engine/time';
   import TimeBar from './views/TimeBar.svelte';
@@ -161,6 +162,10 @@
   let time = $state(playRange(lesson.stage(defaultValues(lesson)))?.[0] ?? 0);
   let interpolation = $state<Interpolation>('linear');
   const now = $derived(range ? time : undefined);
+  // Les purposes que la vue 3D dessine, en plus de default : au départ ceux de usdview (proxy seul).
+  let shownPurposes = $state<Purpose[]>(['proxy']);
+  const viewPurposes = $derived<Purpose[] | undefined>(lesson.showPurposes ? ['default', ...shownPurposes] : undefined);
+  const togglePurpose = (purpose: Purpose) => (shownPurposes = shownPurposes.includes(purpose) ? shownPurposes.filter((p) => p !== purpose) : [...shownPurposes, purpose]);
   // Les attributs qui se changent dans le tableau du Rendu, et ce que l'arbre dit des prims cachés.
   const editable = $derived(lesson.editableAttributes ?? [...DRAWN_ATTRIBUTES].sort());
   const marks = $derived(lesson.showHierarchy ? visibilityMarks(stage, locale) : undefined);
@@ -292,9 +297,20 @@
         </div>
         <div class="pane view">
           <h4>{t('viewport')}</h4>
-          <Viewport3D drawables={drawables(stage, now, interpolation)} {selected} hint={t('viewportHint')} />
+          <Viewport3D drawables={drawables(stage, now, interpolation, viewPurposes)} {selected} hint={t('viewportHint')} />
         </div>
       </div>
+      {#if lesson.showPurposes}
+        <!-- Comme le menu Display Purposes de usdview : default est toujours dessiné, les trois autres au choix. -->
+        <div class="pane">
+          <h4>{t('displayPurposes')}</h4>
+          <div class="targets" role="group" aria-label={t('displayPurposes')}>
+            {#each ['proxy', 'render', 'guide'] as const as purpose (purpose)}
+              <button class={{ sel: shownPurposes.includes(purpose) }} aria-pressed={shownPurposes.includes(purpose)} onclick={() => togglePurpose(purpose)}>{purpose}</button>
+            {/each}
+          </div>
+        </div>
+      {/if}
       {#if range}
         <!-- Sous la vue 3D : le time code où elle lit les valeurs. -->
         <div class="pane">

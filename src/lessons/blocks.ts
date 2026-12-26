@@ -4,6 +4,7 @@
  * ses schémas et ses cas pratiques dans son module, sans composant à elle : `figures` pour l'Idée,
  * `worked` pour les lignes des cas pratiques, recalculés quand le lecteur change un réglage (`controls`).
  */
+import type { Purpose } from '../engine/hierarchy';
 import type { Stage } from '../engine/stage';
 import type { Locale } from './types';
 
@@ -52,7 +53,7 @@ export type Block =
   | { kind: 'tree'; stage: Stage; showType?: boolean; showPath?: boolean; highlight?: string | string[]; dim?: string[]; ghost?: string[]; badges?: Record<string, { text: string; tone: 'role' | 'value' | 'quiet' }> }
   | { kind: 'rows'; rows: Row[]; title?: string }
   | { kind: 'layers'; layers: LayerRow[]; /** Ce que le stage retient, sous la pile. */ result?: string; title?: string }
-  | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number }
+  | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number; purposes?: Purpose[] }
   | { kind: 'flow'; steps: FlowStep[]; vertical?: boolean }
   | { kind: 'stepper'; id: string; label: string; min: number; max: number; step?: number }
   | { kind: 'choice'; id: string; label: string; options: { value: string; label: string }[] }
