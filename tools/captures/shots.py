@@ -14,6 +14,7 @@ script enregistre l'image d'un panneau à la fois, recadrée sur ce que la leço
  - leçon « session » : après Make Invisible sur /Set/Pole, l'onglet Layer Stack de son attribut visibility, où le
    session layer arrive en haut, sans nom de fichier ;
  - leçon « references » : l'onglet Composition de /Set/Props/Barrel1, les layers du plan puis le fichier référencé ;
+ - leçon « inherits » : l'onglet Composition de /Set/Props/Cone, avec l'arc inherit vers /_class_Prop ;
  - leçon « variants » : l'onglet Meta Data de /Set/Tree1, où le variant choisi se lit dans une liste déroulante ;
  - leçon « payloads » : l'arbre des prims après Unload sur /Set/Tree1 ;
  - leçon « animation » : au time code 4, les lignes xformOp:translate (time samples) et xformOpOrder (valeur
@@ -276,6 +277,8 @@ def testUsdviewInputFunction(appController):
         shoot_prim_tree(appController, "specifiers-abstract-prims.png")
     elif LESSON == "references":
         shoot_composition(appController, "references-composition.png")
+    elif LESSON == "inherits":
+        shoot_composition(appController, "inherits-composition.png")
     elif LESSON == "variants":
         shoot_metadata(appController, "variants-selection.png", "[path]", "payload")
     elif LESSON == "payloads":

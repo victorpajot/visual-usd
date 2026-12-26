@@ -89,6 +89,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 11. References | l'asset `assets/barrel.usda` et son default prim ; sous Props, `Barrel1` et `Barrel2` le référencent, `Barrel2` avec une couleur écrite dans `shot.usda` |
 | 12. Payloads | l'asset `assets/tree.usda` ; `/Set/Tree1` le reçoit par un payload, placé par une opinion de `shot.usda` ; charger ou non n'écrit rien |
 | 13. Variant sets | dans `assets/tree.usda`, le variant set `season` (`summer`, `autumn`) qui porte la couleur du feuillage ; dans `shot.usda`, le choix `autumn` sur `Tree1` |
+| 14. Inherits | dans `shot.usda`, `Cone` et `Ball` héritent de `/_class_Prop`, qui passe au magenta, et un `over` sur `/_class_Barrel/Body` écrit un gris ; dans `assets/barrel.usda`, la class `_class_Barrel` dont `Barrel` hérite |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
