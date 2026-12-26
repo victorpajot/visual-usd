@@ -5,7 +5,7 @@ import { clearAttribute, getAttribute, getAttributes, setAttribute } from '../sr
 import { drawables } from '../src/engine/imaging';
 import { colorToHex, formatValue, hexToColor, parseValue } from '../src/engine/values';
 import { API_SCHEMAS, SCHEMAS, appliedSchemaAttributes, applyAPI, attributeOwner, hasAPI, isA, isValidSchemaObject, schemaAncestors, schemaAttributes } from '../src/engine/schemas';
-import { ATTRIBUTE_DOCS, attributeDoc } from '../src/lessons/attributeDocs';
+import { attributeDoc } from '../src/lessons/attributeDocs';
 import { computeVisibility, getAttributeAtPath, getChild, getChildren, getParent, hiddenBy, primRange } from '../src/engine/hierarchy';
 import { appendChild, appendProperty, getParentPath, hasPrefix, isPrimPath, isPropertyPath, isValidPath, pathElementCount, pathName } from '../src/engine/path';
 import { BALL, CRATE, POLE, PROPS, SET, buildStage } from '../src/lessons/03-paths';
@@ -17,6 +17,7 @@ import * as sublayers from '../src/lessons/08-sublayers';
 import { composeStage, editAttribute, getLayerStack } from '../src/engine/compose';
 import { computeInstanceTransforms, computeMask, getInstanceCount, visibleCopies } from '../src/engine/pointInstancer';
 import { getTargets } from '../src/engine/relationships';
+import { emission, getLights, isLight, lightsOf, shade } from '../src/engine/lights';
 
 describe('stage', () => {
   test('definePrim crée les parents manquants, sans type', () => {
@@ -164,10 +165,11 @@ describe('modifier un attribut', () => {
 });
 
 test('chaque attribut des schémas a son explication, dans les deux langues', () => {
-  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer'), schemaAttributes('Material'), schemaAttributes('Shader')].flatMap((attributes) => attributes.map((a) => a.name)));
+  const names = new Set([...Object.values(SCHEMAS), ...Object.values(API_SCHEMAS), schemaAttributes('Mesh'), schemaAttributes('PointInstancer'), schemaAttributes('Material'), schemaAttributes('Shader'), schemaAttributes('DistantLight'), schemaAttributes('SphereLight')].flatMap((attributes) => attributes.map((a) => a.name)));
   for (const name of names) {
-    expect(ATTRIBUTE_DOCS[name]?.fr, name).toBeTruthy();
-    expect(ATTRIBUTE_DOCS[name]?.en, name).toBeTruthy();
+    // Les attributs des collections d'une lampe portent le nom de la collection : `attributeDoc` les retrouve.
+    expect(attributeDoc(name)?.fr, name).toBeTruthy();
+    expect(attributeDoc(name)?.en, name).toBeTruthy();
   }
   // Les attributs d'une collection, quel que soit son nom.
   for (const { name } of appliedSchemaAttributes('CollectionAPI:hero')) {
@@ -475,5 +477,43 @@ ${extra}
     expect(computeInstanceTransforms(short)).toEqual([]);
     const scaled = open('    float3[] scales = [(2, 2, 2)]');
     expect(computeInstanceTransforms(scaled).map((matrix) => matrix[0])).toEqual([1, 1, 1, 1]);
+  });
+});
+
+describe('lampes', () => {
+  const open = (fill: string) =>
+    parseUsda(`#usda 1.0\n\ndef Xform "Set"\n{\n    def Cube "Crate"\n    {\n        color3f[] primvars:displayColor = [(1, 0.5, 0.25)]\n    }\n\n    def Sphere "Ball"\n    {\n        color3f[] primvars:displayColor = [(1, 1, 1)]\n    }\n\n    def DistantLight "Key"\n    {\n        float inputs:intensity = 1\n    }\n\n    def SphereLight "Fill"\n    {\n${fill}\n    }\n}\n`);
+
+  test('une lampe porte LightAPI, ses réglages et ses deux collections', () => {
+    const stage = open('');
+    const fill = stage.getPrimAtPath('/Set/Fill')!;
+    expect(getLights(stage).map((light) => light.name)).toEqual(['Key', 'Fill']);
+    expect(isLight(stage.getPrimAtPath('/Set/Crate')!)).toBe(false);
+    expect(getAttribute(fill, 'inputs:intensity')?.value).toBe(1);
+    expect(getAttribute(fill, 'collection:lightLink:includeRoot')?.value).toBe(true);
+    expect(attributeOwner(fill, 'inputs:intensity')).toBe('LightAPI');
+    expect(attributeOwner(fill, 'collection:lightLink:includeRoot')).toBe('CollectionAPI:lightLink');
+    expect(attributeOwner(fill, 'inputs:radius')).toBe('SphereLight');
+    // Un float tient sur 32 bits : le fallback de 0.53 s'écrit 0.53, comme dans un .usda de pxr.
+    const angle = getAttribute(open('').getPrimAtPath('/Set/Key')!, 'inputs:angle')!;
+    expect(formatValue('float', angle.value!)).toBe('0.53');
+  });
+
+  test('intensity compte en proportion, exposure en stops', () => {
+    const fill = open('        color3f inputs:color = (1, 0.5, 0.25)\n        float inputs:exposure = 1\n        float inputs:intensity = 4').getPrimAtPath('/Set/Fill')!;
+    expect(emission(fill)).toEqual([8, 4, 2]);
+    expect(emission(open('').getPrimAtPath('/Set/Fill')!)).toEqual([1, 1, 1]);
+  });
+
+  test('la vue 3D donne à chaque prim la somme des lampes qui l\'éclairent', () => {
+    const stage = open('        prepend rel collection:lightLink:excludes = </Set/Ball>');
+    expect(lightsOf(stage, '/Set/Crate').map((light) => light.name)).toEqual(['Key', 'Fill']);
+    expect(lightsOf(stage, '/Set/Ball').map((light) => light.name)).toEqual(['Key']);
+    const colors = Object.fromEntries(drawables(stage).map((d) => [d.path, d.color]));
+    // Crate reçoit 2 : sa couleur × 2 / 3. Ball reçoit 1 : sa couleur × 1 / 2.
+    expect(colors['/Set/Crate']!.map((c) => Math.round(c * 1000) / 1000)).toEqual([0.667, 0.333, 0.167]);
+    expect(colors['/Set/Ball']).toEqual([0.5, 0.5, 0.5]);
+    // Sans lampe, la vue montre les couleurs telles quelles.
+    expect(shade([1, 0.5, 0.25], undefined)).toEqual([1, 0.5, 0.25]);
   });
 });

@@ -13,7 +13,7 @@
 import { getAttribute } from './attributes';
 import { getParentPath, hasPrefix, isPrimPath } from './path';
 import { addTarget, getTargets } from './relationships';
-import { applyAPI, instanceProperty } from './schemas';
+import { applyAPI, getAppliedSchemas, instanceProperty } from './schemas';
 import type { Prim, Stage } from './stage';
 
 export const COLLECTION_API = 'CollectionAPI';
@@ -34,7 +34,8 @@ export function applyCollection(prim: Prim, name: string): void {
 
 /** Comme `Usd.CollectionAPI.GetAllCollections(prim)` : les noms des collections du prim, dans l'ordre du fichier. */
 export function getAllCollections(prim: Prim): string[] {
-  return prim.apiSchemas.filter((s) => s.startsWith(`${COLLECTION_API}:`)).map((s) => s.slice(COLLECTION_API.length + 1));
+  // Celles que le type du prim porte d'office (`lightLink` et `shadowLink` d'une lampe), puis celles du fichier.
+  return getAppliedSchemas(prim).filter((s) => s.startsWith(`${COLLECTION_API}:`)).map((s) => s.slice(COLLECTION_API.length + 1));
 }
 
 /** Comme `collection.GetCollectionPath()` : `/Set.collection:hero`, le path par lequel on désigne la collection. */

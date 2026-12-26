@@ -223,6 +223,11 @@ export interface LessonModule {
    * (`ComputeBoundMaterial`), et le binding se change sur le prim choisi (`Bind`, `UnbindDirectBinding`).
    */
   showMaterials?: boolean;
+  /**
+   * La leçon montre les lampes : dans le Rendu, l'arbre marque chaque géométrie du nom des lampes qui
+   * l'éclairent (leur collection `lightLink`), et `ExcludePath` se fait sur le prim choisi.
+   */
+  showLights?: boolean;
   /** Le prim choisi à l'ouverture des onglets Rendu et Coulisses. */
   focusPrim?: string;
   /**

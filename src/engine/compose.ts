@@ -16,7 +16,8 @@
  *    vise, plus faibles que les specs locaux, dans l'ordre LIVRPS.
  */
 import { bind, unbind } from './shade';
-import { primSchemaAttributes } from './schemas';
+import { LIGHT_LINK, primSchemaAttributes } from './schemas';
+import { excludePath } from './collections';
 import { Stage, childPath, parentPath, pathNames, type ArcSite, type ArcType, type Attribute, type Prim, type PrimSite } from './stage';
 import { clearAttribute, setAttribute } from './attributes';
 import type { Value } from './values';
@@ -591,6 +592,14 @@ export function editBinding(scene: Scene, path: string, material: string | null)
   const spec = editLayer(scene).layer.overridePrim(path);
   if (material === null) unbind(spec);
   else bind(spec, material);
+}
+
+/**
+ * Retire un path de ce qu'une lampe éclaire, dans l'edit target, comme
+ * `UsdLux.LightAPI(light).GetLightLinkCollectionAPI().ExcludePath(path)`.
+ */
+export function editLightLink(scene: Scene, light: string, path: string): void {
+  excludePath(editLayer(scene).layer.overridePrim(light), LIGHT_LINK, path);
 }
 
 /** Écrit le kind d'un prim dans l'edit target, comme `Usd.ModelAPI(prim).SetKind(kind)` ; `null` efface cette opinion. */

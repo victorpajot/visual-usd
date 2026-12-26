@@ -7,6 +7,7 @@
   import { clearAttribute, getAttribute, setAttribute } from '../engine/attributes';
   import { computeIncludedPaths, computeMembershipQuery, getAllCollections } from '../engine/collections';
   import { computeBoundMaterial, getDirectBinding } from '../engine/shade';
+  import { getLights, illuminates, isLight } from '../engine/lights';
   import { DRAWN_ATTRIBUTES, drawables } from '../engine/imaging';
   import type { Purpose } from '../engine/hierarchy';
   import { formatValue, type Interpolation, type Value } from '../engine/values';
@@ -15,7 +16,7 @@
   import { exportToString } from '../engine/usda';
   import { findEntry } from '../lessons/lexicon';
   import { endStage, otherLayers } from '../lessons/result';
-  import { composeStage, editAttribute, editBinding, editInstanceable, editKind, editLayer, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
+  import { composeStage, editAttribute, editBinding, editInstanceable, editKind, editLayer, editLightLink, editVariantSelection, findLoadable, getLayerStack, isLoaded, sessionName, type Scene } from '../engine/compose';
   import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
   import { getKind, isModel, KINDS } from '../engine/model';
   import { instanceOf, isInstance, isInstanceProxy } from '../engine/instancing';
@@ -62,7 +63,7 @@
    * sur le stage des réglages, l'ajout d'un xformOp (`add`), un changement de type (`typeName`) ou un API schema
    * posé (`api`). Changer un réglage repart du stage de la leçon.
    */
-  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** `instanceable` écrit sur le prim. */ instanceable?: boolean; /** Le binding écrit sur le prim : le path d'un material (`null` : `UnbindDirectBinding`). */ binding?: string | null; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
+  type Edit = { path: string; name: string; value: Value | null; call: string; add?: EditableOpType; typeName?: string; api?: string; /** Le choix d'un variant : le variant set, et le variant (`null` : le choix est effacé). */ variant?: { set: string; name: string | null }; /** Le kind écrit sur le prim (`null` : l'opinion est effacée). */ kind?: string | null; /** `instanceable` écrit sur le prim. */ instanceable?: boolean; /** Le binding écrit sur le prim : le path d'un material (`null` : `UnbindDirectBinding`). */ binding?: string | null; /** Le path d'une lampe qui n'éclaire plus ce prim : `ExcludePath` sur son light linking. */ unlit?: string; /** Le layer où l'opinion s'écrit ; absent : le root layer. */ target?: string };
   let edits = $state.raw<Edit[]>([]);
   /** L'edit target choisi dans le Rendu : le nom d'un layer du layer stack ; absent : le root layer. */
   let target = $state<string>();
@@ -94,6 +95,7 @@
         else if (e.kind !== undefined) editKind(edited.scene, e.path, e.kind);
         else if (e.instanceable !== undefined) editInstanceable(edited.scene, e.path, e.instanceable);
         else if (e.binding !== undefined) editBinding(edited.scene, e.path, e.binding);
+        else if (e.unlit !== undefined) editLightLink(edited.scene, e.unlit, e.path);
         // Un prim devenu instance proxy ne reçoit plus d'opinion : pxr refuse d'y écrire.
         else if (prim.instanceProxy) continue;
         else if (!getAttribute(prim, e.name)) continue;
@@ -148,6 +150,13 @@
     const api = `prim = stage.GetPrimAtPath("${path}")\n`;
     const call = api + (material === null ? 'UsdShade.MaterialBindingAPI(prim)\n.UnbindDirectBinding()' : `material = UsdShade.Material.Get(stage, "${material}")\nUsdShade.MaterialBindingAPI.Apply(prim)\n.Bind(material)`);
     edits = [...edits.filter((e) => e.path !== path || e.binding === undefined || e.target !== target), { path, name: '=binding', value: null, call, binding: material, target }];
+  }
+  /** Retire le prim de ce qu'une lampe éclaire, comme `ExcludePath` sur son light linking ; un second appui annule. */
+  function toggleLightOf(path: string, light: string) {
+    const name = `=lightLink:${light}`;
+    const known = edits.some((e) => e.path === path && e.name === name);
+    const call = `lampe = stage.GetPrimAtPath("${light}")\nlien = UsdLux.LightAPI(lampe)\n.GetLightLinkCollectionAPI()\nlien.ExcludePath("${path}")`;
+    edits = known ? edits.filter((e) => e.path !== path || e.name !== name) : [...edits, { path, name, value: null, call, unlit: light, target }];
   }
   /** Charge ou décharge le payload d'un prim, comme `stage.Load(path)` et `stage.Unload(path)`. */
   function load(path: string, loaded: boolean) {
@@ -219,6 +228,25 @@
   const materials = $derived(lesson.showMaterials ? stage.traverse().filter((p) => p.typeName === 'Material').map((p) => p.path) : []);
   /** Un material ou un prim rangé sous lui : on ne lui donne pas de binding. */
   const inMaterial = (path: string) => materials.some((material) => path === material || path.startsWith(material + '/'));
+
+  // Les lampes dans l'arbre : chaque géométrie porte le nom des lampes qui l'éclairent.
+  const lights = $derived(lesson.showLights ? getLights(stage) : []);
+  const GEOMETRY = new Set(['Sphere', 'Cube', 'Cone', 'Cylinder', 'Mesh']);
+  const lightBadges = $derived(
+    lesson.showLights
+      ? Object.fromEntries(
+          stage
+            .traverse(true)
+            .filter((p) => GEOMETRY.has(p.typeName))
+            .map((p) => {
+              const names = lights.filter((light) => illuminates(light, p.path)).map((light) => light.name);
+              return [p.path, names.length ? { text: names.join(' + '), tone: 'value' as const } : { text: t('noLight'), tone: 'quiet' as const }];
+            }),
+        )
+      : undefined,
+  );
+  /** Vrai si un appui du Rendu a retiré ce prim de ce que la lampe éclaire. */
+  const unlitHere = (path: string, light: string) => edits.some((e) => e.path === path && e.unlit === light);
 
   // Les collections dans l'arbre : chaque membre porte le nom de sa collection.
   const collectionBadges = $derived.by(() => {
@@ -331,7 +359,7 @@
       <div class="split">
         <div class="pane">
           <h4>{t('tree')}</h4>
-          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges ?? collectionBadges ?? materialBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
+          <TreeFigure prims={stage.rootPrims} {locale} showType showDefault defaultPrim={stage.getDefaultPrim()?.path} badges={marks?.badges ?? kindBadges ?? instanceBadges ?? collectionBadges ?? lightBadges ?? materialBadges} dim={marks?.dim ?? proxyPaths} {selected} onselect={(p) => (selected = selected === p ? undefined : p)} />
           {#if lesson.showHierarchy}
             <!-- Sous l'arbre : le prim choisi, situé. La vue 3D et le tableau des attributs restent voisins. -->
             <h4 class="sub">{t('hierOf')} {selectedPrim?.path ?? '…'}</h4>
@@ -458,6 +486,26 @@
             <p class="call"><code>ComputeBoundMaterial() → {computeBoundMaterial(stage, selectedPrim)?.material ?? 'None'}</code></p>
           {:else}
             <p class="pick">{t('pickPrimBinding')}</p>
+          {/if}
+        </div>
+      {/if}
+      {#if lesson.showLights && stage.scene}
+        <!-- Le light linking du prim choisi : pour chaque lampe, s'il est membre de sa collection lightLink. -->
+        <div class="pane">
+          <h4>{t('lightsOf')} {selectedPrim && !isLight(selectedPrim) ? selectedPrim.path : '…'}</h4>
+          {#if selectedPrim && !isLight(selectedPrim)}
+            {#each lights as light (light.path)}
+              <div class="targets">
+                <span class="set">{light.name} : IsPathIncluded → {illuminates(light, selectedPrim.path) ? 'True' : 'False'}</span>
+                {#if unlitHere(selectedPrim.path, light.path)}
+                  <button class="none" onclick={() => toggleLightOf(selectedPrim.path, light.path)}>{t('undo')}</button>
+                {:else if illuminates(light, selectedPrim.path)}
+                  <button onclick={() => toggleLightOf(selectedPrim.path, light.path)}>ExcludePath()</button>
+                {/if}
+              </div>
+            {/each}
+          {:else}
+            <p class="pick">{t('pickPrimLight')}</p>
           {/if}
         </div>
       {/if}
