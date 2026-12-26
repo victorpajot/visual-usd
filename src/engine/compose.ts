@@ -322,14 +322,22 @@ class Composer {
     const { arc, path } = origin;
     let site = from;
     let mapped = path;
+    // Le specialize que la remontée traverse : la class d'un prim de base reste avec lui, parmi les plus faibles.
+    let through: Site | undefined;
     while (site.parent) {
       const [source, to] = site.map ?? ['', ''];
       if (source && (mapped === source || mapped.startsWith(source + '/'))) mapped = to + mapped.slice(source.length);
       const parent = site.parent;
+      if (arc === 'inherit' && site.arc === 'specialize') through ??= site.origin ?? site;
       const same = parent.layers === from.layers && mapped === path;
-      if (!same && !parent.children.some((c) => c.arc === arc && c.layers === parent.layers && c.path === mapped)) {
+      const base = through;
+      const host = (base && parent.children.find((c) => c.arc === 'specialize' && c.layers === parent.layers && c.origin === base)) || parent;
+      if (!same && !host.children.some((c) => c.arc === arc && c.layers === parent.layers && c.path === mapped)) {
         const target = this.index(parent.layers, mapped);
-        if (target) this.graft(target, arc, parent, depth).origin = origin.origin ?? origin;
+        const source = origin.origin ?? origin;
+        if (target) this.graft(target, arc, host, depth).origin = source;
+        // Un prim de base dont ce layer stack ne parle pas garde sa place : sa class peut s'y greffer.
+        else if (arc === 'specialize') parent.children.push({ arc, layers: parent.layers, path: mapped, specs: [], children: [], parent, depth, map: [mapped, parent.path], origin: source });
       }
       site = parent;
     }

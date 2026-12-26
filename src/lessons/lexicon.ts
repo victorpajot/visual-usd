@@ -903,6 +903,22 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'specialize',
+    api: 'prim.GetSpecializes().AddSpecialize(path)',
+    texts: {
+      fr: {
+        term: 'specialize',
+        what: 'Un arc de composition écrit sur un prim : il lui ajoute les opinions d\'un prim de base, nommé par son path. Ces opinions sont les plus faibles : tout ce que le prim écrit ou reçoit par un autre arc passe avant.',
+        prod: 'Un layer plus fort peut écrire sur le prim de base : son opinion vaut pour le prim là où celui-ci ne dit rien.',
+      },
+      en: {
+        term: 'specialize',
+        what: 'A composition arc written on a prim: it adds to it the opinions of a base prim, named by its path. Those opinions are the weakest: everything the prim writes or receives through another arc comes first.',
+        prod: 'A stronger layer can write on the base prim: its opinion holds for the prim wherever the prim says nothing.',
+      },
+    },
+  },
+  {
     id: 'variantSet',
     api: 'prim.GetVariantSets().AddVariantSet(name)',
     texts: {
