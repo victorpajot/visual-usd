@@ -4,6 +4,7 @@ import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import { primStackLayers } from '../engine/compose';
 import { getPrototypes } from '../engine/instancing';
+import { computeIncludedPaths, computeMembershipQuery, getAllCollections, getCollectionPath } from '../engine/collections';
 import { getRelationships } from '../engine/relationships';
 import type { Value } from '../engine/values';
 import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
@@ -67,6 +68,8 @@ export function stageResult(stage: Stage): LessonResult {
       .map((p) => [p.path, p.arcs!.map((a): [string, string, string] => [a.arc, a.layer, a.path])]),
     // Les relationships écrites : [path de la relationship, cibles].
     relationships: stage.traverse().flatMap((p) => getRelationships(p).map((rel): [string, string[]] => [`${p.path}.${rel.name}`, rel.targets])),
+    // Les collections : [path de la collection, paths des prims qu'elle contient].
+    collections: stage.traverse().flatMap((p) => getAllCollections(p).map((name): [string, string[]] => [getCollectionPath(p, name), computeIncludedPaths(stage, computeMembershipQuery(p, name))])),
     // Les instances de chaque prototype, et ce que le stage lit sur chaque instance proxy.
     instances: getPrototypes(stage)
       .map((prototype) => prototype.instances.map((p) => p.path).sort())

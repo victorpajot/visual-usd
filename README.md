@@ -42,6 +42,7 @@ pytest -q          # parité entre l'API USD (pxr) et le mini moteur TypeScript,
   - `primvars.ts` : l'interpolation des primvars, le nombre de valeurs qu'un Mesh attend, les valeurs ramenées aux coins des faces, et `FindPrimvarWithInheritance`.
   - `instancing.ts` : les instances (`instanceable`), leurs prototypes et leurs instance proxies ; `compose.ts` ignore les opinions locales écrites sous une instance.
   - `relationships.ts` : les relationships (`rel`), leurs cibles ; `pointInstancer.ts` : le nombre de copies d'un PointInstancer, leurs matrices, leur masque.
+  - `collections.ts` : les collections (`CollectionAPI`), `includes`, `excludes`, `expansionRule`, la requête d'appartenance et les membres.
   - `usda.ts` : lecture et écriture du format texte `.usda`.
 - `src/lessons/` : une leçon = un dossier `src/lessons/<nn>-<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
   - `plan.ts` : le sommaire (chapitres et leçons, prêtes ou à venir).
@@ -101,6 +102,7 @@ dossier, les scripts de `python/lecons/` reconstruisent la scène pas à pas.
 | 19. Primvars et interpolation | Dans `shot.usda`, le Mesh `Ground` (six points, deux faces, `subdivisionScheme = "none"`) avec `primvars:displayColor` en interpolation `uniform`, et `primvars:wetness = 0.5` sur `Props` |
 | 20. Instances | Dans `shot.usda`, `instanceable = true` sur `Barrel1`, `Barrel2` et `Barrel3` : deux prototypes, et le `over "Body"` vert de `Barrel2` n'est plus lu |
 | 21. PointInstancer | Dans `shot.usda`, le PointInstancer `Rocks` sous `Set` : deux prototypes sous `Rocks/Prototypes` (`Pebble`, `Block`), la relationship `prototypes`, cinq copies (`protoIndices`, `positions`, `scales`), dont une cachée par `invisibleIds` |
+| 22. Collections | Dans `shot.usda`, la collection `hero` sur `Set` (`CollectionAPI:hero`) : `Props` dans `includes`, `Sign` dans `excludes`, `expansionRule` écrit à `expandPrims` |
 
 Dans le mini moteur, une leçon déclare le stage qu'elle ouvre (`start`) et, s'il diffère de celui qu'elle
 montre, celui que son script enregistre (`end`). La CI vérifie le chaînage des deux côtés :
