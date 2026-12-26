@@ -93,7 +93,7 @@ export const lesson: LessonModule = {
       cases: [
         {
           title: 'Un objet Python, pas un prim de plus',
-          text: "`UsdGeom.Cube(caisse)` construit un objet dans le script. Le {{ciel:fichier}} ne change qu'au `Set`.",
+          text: "`UsdGeom.Cube(crate)` construit un objet dans le script. Le {{ciel:fichier}} ne change qu'au `Set`.",
           worked: 'schemaObjectCase',
         },
         {
@@ -131,7 +131,7 @@ export const lesson: LessonModule = {
       cases: [
         {
           title: 'A Python object, not one more prim',
-          text: '`UsdGeom.Cube(caisse)` builds an object in the script. The {{ciel:file}} only changes at `Set`.',
+          text: '`UsdGeom.Cube(crate)` builds an object in the script. The {{ciel:file}} only changes at `Set`.',
           worked: 'schemaObjectCase',
         },
         {

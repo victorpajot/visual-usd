@@ -108,7 +108,7 @@
 
 <div class="worked">
   {#if which === 'translatePrim'}
-    <WorkedLine name={l.newOp} value={`balle = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\nxform = UsdGeom.Xformable(balle)\n\ntranslation = xform.AddTranslateOp()\n\ntranslation.Set({{rose:${vecText([0, xformUi.ballY, 0])}}})`} note={l.changeHeight}>
+    <WorkedLine name={l.newOp} value={`ball = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\nxform = UsdGeom.Xformable(ball)\n\ntranslation = xform.AddTranslateOp()\n\ntranslation.Set({{rose:${vecText([0, xformUi.ballY, 0])}}})`} note={l.changeHeight}>
       <div class="ctl"><span>{l.height}</span><Stepper value={xformUi.ballY} min={0} max={3} label={l.height} onchange={(y) => (xformUi.ballY = y)} /></div>
       <XformSketch stage={moved} ghost={origin} {locale} mark={[BALL, CRATE]} arrows={[{ from: ORIGIN, to: [0, xformUi.ballY, 0] }]} bounds={[-3, -2.5, 3, 4.5]} />
     </WorkedLine>
@@ -116,10 +116,10 @@
       <UsdaSnippet text={exportPrimToString(prim(moved, BALL))} mark="xformOp" wrap />
     </WorkedLine>
   {:else if which === 'stackOps'}
-    <WorkedLine name={l.threeOps} value={`poteau = stage.GetPrimAtPath({{vert:"${POLE}"}})\n\nxform = UsdGeom.Xformable(poteau)\n\nxform.AddTranslateOp().Set({{rose:(4, 0, 0)}})\n\nxform.AddRotateXYZOp().Set({{rose:${vecText([0, 0, choices.angle])}}})\n\nxform.AddScaleOp().Set({{rose:(2, 1, 2)}})`} note={l.eachAdd}>
+    <WorkedLine name={l.threeOps} value={`pole = stage.GetPrimAtPath({{vert:"${POLE}"}})\n\nxform = UsdGeom.Xformable(pole)\n\nxform.AddTranslateOp().Set({{rose:(4, 0, 0)}})\n\nxform.AddRotateXYZOp().Set({{rose:${vecText([0, 0, choices.angle])}}})\n\nxform.AddScaleOp().Set({{rose:(2, 1, 2)}})`} note={l.eachAdd}>
       <XformSketch stage={three} ghost={start} {locale} mark={[POLE]} frames={[{ matrix: local(three, POLE) }]} arrows={[{ from: ORIGIN, to: [4, 0, 0] }]} bounds={WIDE} />
     </WorkedLine>
-    <WorkedLine name={l.rewrite} value={`translation, rotation, echelle = xform.GetOrderedXformOps()\n\nxform.SetXformOpOrder([translation, rotation${xformUi.scaleOrdered ? ', echelle' : ''}])`} note={xformUi.scaleOrdered ? l.inList : l.outOfList}>
+    <WorkedLine name={l.rewrite} value={`translation, rotation, scale = xform.GetOrderedXformOps()\n\nxform.SetXformOpOrder([translation, rotation${xformUi.scaleOrdered ? ', scale' : ''}])`} note={xformUi.scaleOrdered ? l.inList : l.outOfList}>
       <label class="ctl"><span>{l.keepScale}</span><input type="checkbox" checked={xformUi.scaleOrdered} onchange={(e) => (xformUi.scaleOrdered = e.currentTarget.checked)} /></label>
       <XformSketch stage={listed} ghost={three} {locale} mark={[POLE]} bounds={WIDE} />
     </WorkedLine>
@@ -127,22 +127,22 @@
       <UsdaSnippet text={exportPrimToString(prim(listed, POLE))} mark="scale" wrap />
     </WorkedLine>
   {:else if which === 'opOrderCases'}
-    <WorkedLine name={l.translateFirst} value={`xform.SetXformOpOrder([translation, rotation])\n\nlocale = xform.GetLocalTransformation()\n\nlocale.ExtractTranslation() → {{rose:${vecText(position(inPlace))}}}`} note={l.turnsInPlace}>
+    <WorkedLine name={l.translateFirst} value={`xform.SetXformOpOrder([translation, rotation])\n\nlocal = xform.GetLocalTransformation()\n\nlocal.ExtractTranslation() → {{rose:${vecText(position(inPlace))}}}`} note={l.turnsInPlace}>
       <div class="ctl"><span>{l.angle}</span><Stepper value={xformUi.angle} step={45} min={0} max={90} label={l.angle} text={`${xformUi.angle}°`} onchange={(a) => (xformUi.angle = a)} /></div>
       <XformSketch stage={inPlace} {locale} mark={[POLE]} frames={steps(inPlace)} arrows={[{ from: ORIGIN, to: position(inPlace) }]} bounds={[-2.5, -2.5, 6.5, 5]} />
     </WorkedLine>
-    <WorkedLine name={l.rotateFirst} value={`xform.SetXformOpOrder([rotation, translation])\n\nlocale = xform.GetLocalTransformation()\n\nlocale.ExtractTranslation() → {{rose:${vecText(position(around))}}}`} note={l.turnsAround}>
+    <WorkedLine name={l.rotateFirst} value={`xform.SetXformOpOrder([rotation, translation])\n\nlocal = xform.GetLocalTransformation()\n\nlocal.ExtractTranslation() → {{rose:${vecText(position(around))}}}`} note={l.turnsAround}>
       <XformSketch stage={around} {locale} mark={[POLE]} frames={steps(around)} arrows={[{ from: ORIGIN, to: position(around) }]} bounds={[-2.5, -2.5, 6.5, 5]} />
     </WorkedLine>
   {:else}
-    <WorkedLine name={l.moveGroup} value={`groupe = stage.GetPrimAtPath({{vert:"${PROPS}"}})\n\nxform = UsdGeom.Xformable(groupe)\n\nxform.AddTranslateOp().Set({{rose:${vecText([xformUi.propsX, 0, 0])}}})`} note={l.follow}>
+    <WorkedLine name={l.moveGroup} value={`props = stage.GetPrimAtPath({{vert:"${PROPS}"}})\n\nxform = UsdGeom.Xformable(props)\n\nxform.AddTranslateOp().Set({{rose:${vecText([xformUi.propsX, 0, 0])}}})`} note={l.follow}>
       <div class="ctl"><span>{l.shift}</span><Stepper value={xformUi.propsX} min={-3} max={0} label={l.shift} onchange={(x) => (xformUi.propsX = x)} /></div>
       <XformSketch stage={placed} ghost={before} {locale} mark={[BALL, CRATE]} frames={[{ matrix: world(placed, PROPS), label: 'Props' }]} arrows={[{ from: ORIGIN, to: propsAt }]} bounds={[-4.5, -2.5, 6.5, 4.5]} />
     </WorkedLine>
-    <WorkedLine name={l.ballLocal} value={`balle = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\nxform = UsdGeom.Xformable(balle)\n\nlocale = xform.GetLocalTransformation()\n\nlocale.ExtractTranslation() → {{rose:${vecText(extractTranslation(local(placed, BALL)))}}}`} note={l.fromParent}>
+    <WorkedLine name={l.ballLocal} value={`ball = stage.GetPrimAtPath({{vert:"${BALL}"}})\n\nxform = UsdGeom.Xformable(ball)\n\nlocal = xform.GetLocalTransformation()\n\nlocal.ExtractTranslation() → {{rose:${vecText(extractTranslation(local(placed, BALL)))}}}`} note={l.fromParent}>
       <XformSketch stage={placed} {locale} mark={[BALL]} frames={[{ matrix: world(placed, PROPS), label: 'Props' }]} arrows={[{ from: propsAt, to: ballAt, label: vecText(extractTranslation(local(placed, BALL))) }]} bounds={[-4.5, -2.5, 6.5, 4.5]} />
     </WorkedLine>
-    <WorkedLine name={l.ballWorld} value={`temps = Usd.TimeCode.Default()\n\nmonde = xform.\u200bComputeLocalToWorldTransform(temps)\n\nmonde.ExtractTranslation() → {{rose:${vecText(ballAt)}}}`} note={l.timeNote}>
+    <WorkedLine name={l.ballWorld} value={`time = Usd.TimeCode.Default()\n\nworld = xform\u200b.ComputeLocalToWorldTransform(\u200btime)\n\nworld.ExtractTranslation() → {{rose:${vecText(ballAt)}}}`} note={l.timeNote}>
       <XformSketch stage={placed} {locale} mark={[BALL]} frames={[{ matrix: IDENTITY, faint: true }, { matrix: world(placed, BALL), label: 'Ball' }]} arrows={[{ from: ORIGIN, to: propsAt }, { from: propsAt, to: ballAt }]} bounds={[-4.5, -2.5, 6.5, 4.5]} />
     </WorkedLine>
   {/if}

@@ -30,47 +30,47 @@ fill.CreateIntensityAttr(4)
 #en exposure counts in stops: one more doubles the
 #en light. Here, 4 × 2 to the power 1 = 8.
 fill.CreateExposureAttr(1)
-intensite = fill.GetIntensityAttr().Get()
-exposition = fill.GetExposureAttr().Get()
-print(intensite * 2**exposition)  # 8.0
+intensity = fill.GetIntensityAttr().Get()
+exposure = fill.GetExposureAttr().Get()
+print(intensity * 2**exposure)  # 8.0
 
 #fr Une lampe est un prim qui porte LightAPI.
 #en A light is a prim that has LightAPI.
-chemins = ["/Set/Lights/Key", "/Set/Lights/Fill", "/Set/Props/Crate"]
-lampes = []
-for chemin in chemins:
-    prim = stage.GetPrimAtPath(chemin)
-    lampes.append(prim.HasAPI(UsdLux.LightAPI))
-print(lampes)  # [True, True, False]
+paths = ["/Set/Lights/Key", "/Set/Lights/Fill", "/Set/Props/Crate"]
+are_lights = []
+for path in paths:
+    prim = stage.GetPrimAtPath(path)
+    are_lights.append(prim.HasAPI(UsdLux.LightAPI))
+print(are_lights)  # [True, True, False]
 
 #fr Le light linking : une collection portée par la
 #fr lampe. Par défaut, elle contient tout le stage.
 #en Light linking: a collection held by the light.
 #en By default, it contains the whole stage.
-lampe = UsdLux.LightAPI(fill)
-lien = lampe.GetLightLinkCollectionAPI()
-print(lien.GetCollectionPath())
+light_api = UsdLux.LightAPI(fill)
+light_link = light_api.GetLightLinkCollectionAPI()
+print(light_link.GetCollectionPath())
 # /Set/Lights/Fill.collection:lightLink
-print(lien.GetIncludeRootAttr().Get())  # True
+print(light_link.GetIncludeRootAttr().Get())  # True
 
 #fr ExcludePath retire un prim, et ses descendants :
 #fr Fill n'éclaire plus Ground.
 #en ExcludePath removes a prim, and its descendants:
 #en Fill no longer lights Ground.
-lien.ExcludePath("/Set/Ground")
-requete = lien.ComputeMembershipQuery()
-eclaires = [
-    requete.IsPathIncluded("/Set/Props/Crate"),
-    requete.IsPathIncluded("/Set/Ground"),
+light_link.ExcludePath("/Set/Ground")
+query = light_link.ComputeMembershipQuery()
+lit = [
+    query.IsPathIncluded("/Set/Props/Crate"),
+    query.IsPathIncluded("/Set/Ground"),
 ]
-print(eclaires)  # [True, False]
+print(lit)  # [True, False]
 
 results = [
-    lampes,
-    intensite * 2**exposition,
-    str(lien.GetCollectionPath()),
-    lien.GetIncludeRootAttr().Get(),
-    eclaires,
+    are_lights,
+    intensity * 2**exposure,
+    str(light_link.GetCollectionPath()),
+    light_link.GetIncludeRootAttr().Get(),
+    lit,
 ]
 usda = stage.GetRootLayer().ExportToString()
 stage.Save()

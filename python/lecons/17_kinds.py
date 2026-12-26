@@ -4,10 +4,10 @@ from pxr import Kind, Usd
 #fr son kind : component, un asset complet.
 #en In each asset, the default prim is the prim the shot references. Usd.ModelAPI(prim) reads and writes
 #en its kind: component, a complete asset.
-for fichier in ("assets/barrel.usda", "assets/tree.usda"):
-    asset = Usd.Stage.Open(fichier)
-    modele = Usd.ModelAPI(asset.GetDefaultPrim())
-    modele.SetKind(Kind.Tokens.component)
+for file in ("assets/barrel.usda", "assets/tree.usda"):
+    asset = Usd.Stage.Open(file)
+    model_api = Usd.ModelAPI(asset.GetDefaultPrim())
+    model_api.SetKind(Kind.Tokens.component)
     asset.Save()
 
 #fr Open(fichier) rend le stage de shot.usda : la scène que la leçon précédente a laissée.
@@ -18,20 +18,20 @@ stage = Usd.Stage.Open("shot.usda")
 #fr encore un model.
 #en The kind of Barrel1 comes with the reference. But neither Props nor Set has a kind: Barrel1 is not a
 #en model yet.
-tonneau = stage.GetPrimAtPath("/Set/Props/Barrel1")
-avant = [Usd.ModelAPI(tonneau).GetKind(), tonneau.IsModel()]
-print(avant)  # ['component', False]
+barrel1 = stage.GetPrimAtPath("/Set/Props/Barrel1")
+before = [Usd.ModelAPI(barrel1).GetKind(), barrel1.IsModel()]
+print(before)  # ['component', False]
 
 #fr Du root jusqu'à un component, chaque prim porte un kind de groupe : assembly pour le décor entier,
 #fr group pour Props.
 #en From the root down to a component, each prim holds a group kind: assembly for the whole set,
 #en group for Props.
-decor = Usd.ModelAPI(stage.GetPrimAtPath("/Set"))
-decor.SetKind(Kind.Tokens.assembly)
-props = Usd.ModelAPI(stage.GetPrimAtPath("/Set/Props"))
-props.SetKind(Kind.Tokens.group)
-apres = [Usd.ModelAPI(tonneau).GetKind(), tonneau.IsModel()]
-print(apres)  # ['component', True]
+set_model = Usd.ModelAPI(stage.GetPrimAtPath("/Set"))
+set_model.SetKind(Kind.Tokens.assembly)
+props_model = Usd.ModelAPI(stage.GetPrimAtPath("/Set/Props"))
+props_model.SetKind(Kind.Tokens.group)
+after = [Usd.ModelAPI(barrel1).GetKind(), barrel1.IsModel()]
+print(after)  # ['component', True]
 
 #fr Traverse(Usd.PrimIsModel) parcourt la model hierarchy : il s'arrête aux components, sans descendre
 #fr dans leur géométrie.
@@ -52,8 +52,8 @@ for model in models:
 #en ['/Set/Props/Barrel2', 'component']
 #en ['/Set/Props/Barrel3', 'component']
 #en ['/Set/Tree1', 'component']
-tous = len(list(stage.Traverse()))
-print(len(models), tous)  # 6 17
+total = len(list(stage.Traverse()))
+print(len(models), total)  # 6 17
 
 #fr Les assets du plan : les components.
 #en The assets of the shot: the components.
@@ -62,12 +62,12 @@ print(assets)  # ['/Set/Props/Barrel1', '/Set/Props/Barrel2', '/Set/Props/Barrel
 
 #fr Le kind de Tree1 est écrit dans le fichier de son payload : payload non chargé, il n'est plus lisible.
 #en The kind of Tree1 is written in the file of its payload: with the payload unloaded, it can no longer be read.
-arbre = stage.GetPrimAtPath("/Set/Tree1")
+tree1 = stage.GetPrimAtPath("/Set/Tree1")
 stage.Unload("/Set/Tree1")
-non_charge = [Usd.ModelAPI(arbre).GetKind(), arbre.IsModel()]
-print(non_charge)  # ['', False]
+unloaded = [Usd.ModelAPI(tree1).GetKind(), tree1.IsModel()]
+print(unloaded)  # ['', False]
 stage.Load("/Set/Tree1")
 
-results = [avant, apres, models, [len(models), tous], assets, non_charge]
+results = [before, after, models, [len(models), total], assets, unloaded]
 usda = stage.GetRootLayer().ExportToString()
 stage.Save()

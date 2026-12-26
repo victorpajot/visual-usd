@@ -17,44 +17,44 @@ print(hero.GetCollectionPath())  # /Set.collection:hero
 #en IncludePath writes the includes relationship. Including a prim includes its descendants.
 hero.IncludePath("/Set/Props")
 query = hero.ComputeMembershipQuery()
-tous = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
-print(len(tous))  # 8
+included = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
+print(len(included))  # 8
 
 #fr ExcludePath écrit la relationship excludes : une partie de ce qui est inclus en sort.
 #en ExcludePath writes the excludes relationship: a part of what is included leaves.
 hero.ExcludePath("/Set/Props/Sign")
 query = hero.ComputeMembershipQuery()
-dedans = [
+inside = [
     query.IsPathIncluded("/Set/Props/Ball"),
     query.IsPathIncluded("/Set/Props/Sign"),
     query.IsPathIncluded("/Set/Pole"),
 ]
-print(dedans)  # [True, False, False]
+print(inside)  # [True, False, False]
 
 #fr expansionRule dit jusqu'où va une inclusion. Sans valeur écrite : expandPrims, les descendants.
 #fr explicitOnly s'arrête aux prims nommés.
 #en expansionRule says how far an inclusion goes. With no value written: expandPrims, the descendants.
 #en explicitOnly stops at the named prims.
-regle = hero.GetExpansionRuleAttr()
-print(regle.Get())  # expandPrims
-regle.Set(Usd.Tokens.explicitOnly)
+rule = hero.GetExpansionRuleAttr()
+print(rule.Get())  # expandPrims
+rule.Set(Usd.Tokens.explicitOnly)
 query = hero.ComputeMembershipQuery()
-nommes = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
-print([str(path) for path in nommes])  # ['/Set/Props']
+named = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
+print([str(path) for path in named])  # ['/Set/Props']
 
 #fr La scène garde expandPrims : Props et ses descendants, sans Sign.
 #en The scene keeps expandPrims: Props and its descendants, without Sign.
-regle.Set(Usd.Tokens.expandPrims)
+rule.Set(Usd.Tokens.expandPrims)
 query = hero.ComputeMembershipQuery()
-membres = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
+members = Usd.CollectionAPI.ComputeIncludedPaths(query, stage)
 
 results = [
     list(set_prim.GetAppliedSchemas()),
     str(hero.GetCollectionPath()),
-    len(tous),
-    dedans,
-    [str(path) for path in nommes],
-    [str(path) for path in membres],
+    len(included),
+    inside,
+    [str(path) for path in named],
+    [str(path) for path in members],
 ]
 usda = stage.GetRootLayer().ExportToString()
 stage.Save()

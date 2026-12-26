@@ -22,8 +22,8 @@ stage = Usd.Stage.Open("shot.usda")
 
 #fr Dans le plan, le poteau sert de repère : guide.
 #en In the shot, the pole is a marker: guide.
-poteau = UsdGeom.Imageable.Get(stage, "/Set/Pole")
-poteau.CreatePurposeAttr(UsdGeom.Tokens.guide)
+pole = UsdGeom.Imageable.Get(stage, "/Set/Pole")
+pole.CreatePurposeAttr(UsdGeom.Tokens.guide)
 
 #fr GetPurposeAttr().Get() lit l'attribut du prim. ComputePurpose() regarde aussi ses ancêtres :
 #fr Crown n'écrit rien et reçoit le purpose de Tree1.
@@ -47,13 +47,13 @@ for path in ("/Set/Tree1", "/Set/Tree1/Crown", "/Set/Tree1/Proxy", "/Set/Props/B
 #fr un viewport, default et proxy.
 #en The geometry of the shot, sorted by purpose. A renderer draws default and render;
 #en a viewport, default and proxy.
-par_purpose = {"default": [], "render": [], "proxy": [], "guide": []}
+by_purpose = {"default": [], "render": [], "proxy": [], "guide": []}
 for prim in stage.Traverse():
     if prim.IsA(UsdGeom.Gprim):
         purpose = UsdGeom.Imageable(prim).ComputePurpose()
-        par_purpose[purpose].append(prim.GetName())
-for purpose, noms in par_purpose.items():
-    print(purpose, noms)
+        by_purpose[purpose].append(prim.GetName())
+for purpose, names in by_purpose.items():
+    print(purpose, names)
 #fr default ['Ball', 'Crate', 'Cone', 'Body', 'Body', 'Body', 'Sign']
 #fr render ['Crown', 'Trunk']
 #fr proxy ['Proxy']
@@ -65,15 +65,15 @@ for purpose, noms in par_purpose.items():
 
 #fr visibility passe avant le purpose : un prim invisible cache ses descendants, quel que soit leur purpose.
 #en visibility comes before the purpose: an invisible prim hides its descendants, whatever their purpose.
-arbre = UsdGeom.Imageable.Get(stage, "/Set/Tree1")
-arbre.MakeInvisible()
-visibilites = []
+tree1 = UsdGeom.Imageable.Get(stage, "/Set/Tree1")
+tree1.MakeInvisible()
+visibilities = []
 for path in ("/Set/Tree1/Crown", "/Set/Tree1/Proxy"):
     prim = UsdGeom.Imageable.Get(stage, path)
-    visibilites.append([path, prim.ComputeVisibility()])
-print(visibilites)  # [['/Set/Tree1/Crown', 'invisible'], ['/Set/Tree1/Proxy', 'invisible']]
-arbre.MakeVisible()
+    visibilities.append([path, prim.ComputeVisibility()])
+print(visibilities)  # [['/Set/Tree1/Crown', 'invisible'], ['/Set/Tree1/Proxy', 'invisible']]
+tree1.MakeVisible()
 
-results = [purposes, [[purpose, noms] for purpose, noms in par_purpose.items()], visibilites]
+results = [purposes, [[purpose, names] for purpose, names in by_purpose.items()], visibilities]
 usda = stage.GetRootLayer().ExportToString()
 stage.Save()

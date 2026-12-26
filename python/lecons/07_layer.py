@@ -7,54 +7,54 @@ stage = Usd.Stage.Open("shot.usda")
 #fr GetRootLayer() rend le layer que le stage a ouvert : le fichier shot.usda et son contenu.
 #en GetRootLayer() returns the layer the stage opened: the file shot.usda and its content.
 layer = stage.GetRootLayer()
-nom = layer.GetDisplayName()
-print(nom)  # shot.usda
+name = layer.GetDisplayName()
+print(name)  # shot.usda
 
 #fr GetPrimAtPath(path) sur un layer rend un prim spec : ce que ce layer écrit pour ce prim, rien de plus.
 #fr Son specifier (def), son type, et les attributs qui ont une ligne dans le fichier.
 #en GetPrimAtPath(path) on a layer returns a prim spec: what this layer writes for that prim, nothing more.
 #en Its specifier (def), its type, and the attributes that have a line in the file.
 spec = layer.GetPrimAtPath("/Set/Props/Crate")
-est_un_def = spec.specifier == Sdf.SpecifierDef
-ecrits = sorted(spec.attributes.keys())
-taille = spec.attributes["size"].default
-print(est_un_def, spec.typeName, ecrits, taille)  # True Cube ['size'] 2.0
+is_def = spec.specifier == Sdf.SpecifierDef
+authored = sorted(spec.attributes.keys())
+size = spec.attributes["size"].default
+print(is_def, spec.typeName, authored, size)  # True Cube ['size'] 2.0
 
 #fr Le même path sur le stage rend le prim : il ajoute les attributs de son schéma.
 #en The same path on the stage returns the prim: it adds the attributes of its schema.
-caisse = stage.GetPrimAtPath("/Set/Props/Crate")
-nombre = len(caisse.GetAttributes())
-print(nombre)  # 9
+crate = stage.GetPrimAtPath("/Set/Props/Crate")
+count = len(crate.GetAttributes())
+print(count)  # 9
 
 #fr GetResolveInfo().GetSource() dit d'où le stage tire une valeur : d'une opinion du layer
 #fr (valeur par défaut ou time samples), ou du fallback du schéma.
 #en GetResolveInfo().GetSource() tells where the stage takes a value from: an opinion of the layer
 #en (default value or time samples), or the fallback of the schema.
-balle = stage.GetPrimAtPath("/Set/Props/Ball")
-source_taille = caisse.GetAttribute("size").GetResolveInfo().GetSource()
-source_rayon = balle.GetAttribute("radius").GetResolveInfo().GetSource()
-source_translation = balle.GetAttribute("xformOp:translate").GetResolveInfo(4).GetSource()
-print(source_taille)  # Usd.ResolveInfoSourceDefault
-print(source_rayon)  # Usd.ResolveInfoSourceFallback
-print(source_translation)  # Usd.ResolveInfoSourceTimeSamples
+ball = stage.GetPrimAtPath("/Set/Props/Ball")
+size_source = crate.GetAttribute("size").GetResolveInfo().GetSource()
+radius_source = ball.GetAttribute("radius").GetResolveInfo().GetSource()
+translation_source = ball.GetAttribute("xformOp:translate").GetResolveInfo(4).GetSource()
+print(size_source)  # Usd.ResolveInfoSourceDefault
+print(radius_source)  # Usd.ResolveInfoSourceFallback
+print(translation_source)  # Usd.ResolveInfoSourceTimeSamples
 
 #fr Set(valeur) écrit une opinion dans le layer : le prim spec de Crate gagne un attribut.
 #en Set(value) writes an opinion in the layer: the prim spec of Crate gains an attribute.
-caisse.GetAttribute("primvars:displayColor").Set([(0, 0, 1)])
-apres = sorted(spec.attributes.keys())
-print(apres)  # ['primvars:displayColor', 'size']
+crate.GetAttribute("primvars:displayColor").Set([(0, 0, 1)])
+after = sorted(spec.attributes.keys())
+print(after)  # ['primvars:displayColor', 'size']
 
 results = [
-    nom,
-    est_un_def,
+    name,
+    is_def,
     spec.typeName,
-    ecrits,
-    taille,
-    nombre,
-    str(source_taille),
-    str(source_rayon),
-    str(source_translation),
-    apres,
+    authored,
+    size,
+    count,
+    str(size_source),
+    str(radius_source),
+    str(translation_source),
+    after,
 ]
 
 #fr ExportToString() rend le texte du layer : ses opinions, telles que le fichier les écrit.

@@ -90,19 +90,19 @@
     <div class="box">
       <h6>{l.script}</h6>
       <div class="obj">
-        <code>caisse = stage.GetPrimAtPath("{CRATE}")</code>
+        <code>crate = stage.GetPrimAtPath("{CRATE}")</code>
         <span class="is"><b>Usd.Prim</b> {l.anyPrim}</span>
         <span class="fns"><span>GetAttribute</span><span>GetChildren</span><span>IsA</span><span>…</span></span>
         {@render target('Crate', 'Cube')}
       </div>
       <div class="obj">
-        <code>cube = UsdGeom.Cube(caisse)</code>
+        <code>cube = UsdGeom.Cube(crate)</code>
         <span class="is"><b class="violet">UsdGeom.Cube</b> {l.ofSchema}</span>
         <span class="fns"><span>GetSizeAttr</span><span>GetExtentAttr</span><span>GetDisplayColorAttr</span><span>…</span></span>
         {@render target('Crate', 'Cube', l.samePrim)}
       </div>
       <div class="obj off">
-        <code>UsdGeom.Cube(balle)</code>
+        <code>UsdGeom.Cube(ball)</code>
         {@render target('Ball', 'Sphere', l.invalid, true)}
       </div>
     </div>

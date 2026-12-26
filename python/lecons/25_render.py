@@ -23,15 +23,15 @@ print(settings.GetResolutionAttr().Get())  # (2048, 1080)
 #fr resolution est un int2 : Set attend un Gf.Vec2i.
 #en resolution is an int2: Set expects a Gf.Vec2i.
 settings.CreateResolutionAttr(Gf.Vec2i(1280, 720))
-vers_camera = settings.CreateCameraRel()
-vers_camera.SetTargets(["/Set/Camera"])
+camera_rel = settings.CreateCameraRel()
+camera_rel.SetTargets(["/Set/Camera"])
 
 #fr RenderProduct : une image à écrire.
 #en RenderProduct: an image to write.
 product = UsdRender.Product.Define(stage, "/Render/Beauty")
 product.CreateProductNameAttr("beauty.exr")
-vers_images = settings.CreateProductsRel()
-vers_images.SetTargets(["/Render/Beauty"])
+products_rel = settings.CreateProductsRel()
+products_rel.SetTargets(["/Render/Beauty"])
 
 #fr RenderVar : un AOV. sourceName nomme ce que le
 #fr moteur de rendu doit calculer.
@@ -61,18 +61,18 @@ product.CreateOrderedVarsRel().SetTargets(aovs)
 #en The stage tells which RenderSettings to render:
 #en a layer metadata, renderSettingsPrimPath.
 stage.SetMetadata("renderSettingsPrimPath", "/Render/Settings")
-choisi = UsdRender.Settings.GetStageRenderSettings(stage)
-print(choisi.GetPath())  # /Render/Settings
+chosen = UsdRender.Settings.GetStageRenderSettings(stage)
+print(chosen.GetPath())  # /Render/Settings
 
 #fr Du RenderSettings aux AOV, en suivant les
 #fr relationships.
 #en From the RenderSettings to the AOVs, following
 #en the relationships.
-images = choisi.GetProductsRel().GetTargets()
-image = UsdRender.Product.Get(stage, images[0])
+product_paths = chosen.GetProductsRel().GetTargets()
+beauty = UsdRender.Product.Get(stage, product_paths[0])
 sources = []
-for chemin in image.GetOrderedVarsRel().GetTargets():
-    aov = UsdRender.Var.Get(stage, chemin)
+for path in beauty.GetOrderedVarsRel().GetTargets():
+    aov = UsdRender.Var.Get(stage, path)
     sources.append(aov.GetSourceNameAttr().Get())
 print(sources)  # ['Ci', 'C<RD>[<L.>O]']
 
@@ -80,8 +80,8 @@ results = [
     list(settings.GetResolutionAttr().Get()),
     color.GetSourceTypeAttr().Get(),
     color.GetDataTypeAttr().Get(),
-    str(choisi.GetPath()),
-    image.GetProductNameAttr().Get(),
+    str(chosen.GetPath()),
+    beauty.GetProductNameAttr().Get(),
     sources,
 ]
 usda = stage.GetRootLayer().ExportToString()

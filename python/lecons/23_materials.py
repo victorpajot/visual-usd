@@ -16,17 +16,17 @@ shader.CreateIdAttr("UsdPreviewSurface")
 
 #fr Ses réglages sont des attributs inputs: : CreateInput(nom, type de valeur).
 #en Its settings are inputs: attributes: CreateInput(name, value type).
-teinte = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
-teinte.Set((0.75, 0.5, 0.25))
+diffuse_color = shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f)
+diffuse_color.Set((0.75, 0.5, 0.25))
 shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.5)
-print(teinte.GetFullName())  # inputs:diffuseColor
+print(diffuse_color.GetFullName())  # inputs:diffuseColor
 
 #fr Une connexion branche la sortie surface du material sur celle du shader.
 #en A connection plugs the surface output of the material into the one of the shader.
-sortie = material.CreateSurfaceOutput()
-sortie.ConnectToSource(shader.ConnectableAPI(), "surface")
-branches = sortie.GetAttr().GetConnections()
-print(branches[0])  # /Set/Looks/Wood/Surface.outputs:surface
+output = material.CreateSurfaceOutput()
+output.ConnectToSource(shader.ConnectableAPI(), "surface")
+connections = output.GetAttr().GetConnections()
+print(connections[0])  # /Set/Looks/Wood/Surface.outputs:surface
 source = material.ComputeSurfaceSource()[0]
 print(source.GetPath())  # /Set/Looks/Wood/Surface
 
@@ -39,22 +39,22 @@ binding.Bind(material)
 
 #fr ComputeBoundMaterial cherche le binding du prim, puis celui de ses ancêtres.
 #en ComputeBoundMaterial looks for the binding of the prim, then the one of its ancestors.
-def material_de(path):
+def material_of(path):
     prim = stage.GetPrimAtPath(path)
     api = UsdShade.MaterialBindingAPI(prim)
-    trouve = api.ComputeBoundMaterial()[0]
-    return str(trouve.GetPath()) if trouve else None
+    found = api.ComputeBoundMaterial()[0]
+    return str(found.GetPath()) if found else None
 
 
-print(material_de("/Set/Props/Crate"))  # /Set/Looks/Wood
-print(material_de("/Set/Props/Ball"))  # None
+print(material_of("/Set/Props/Crate"))  # /Set/Looks/Wood
+print(material_of("/Set/Props/Ball"))  # None
 
 results = [
-    teinte.GetFullName(),
-    [str(path) for path in branches],
+    diffuse_color.GetFullName(),
+    [str(path) for path in connections],
     str(source.GetPath()),
-    material_de("/Set/Props/Crate"),
-    material_de("/Set/Props/Ball"),
+    material_of("/Set/Props/Crate"),
+    material_of("/Set/Props/Ball"),
 ]
 usda = stage.GetRootLayer().ExportToString()
 stage.Save()

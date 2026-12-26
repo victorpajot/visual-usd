@@ -175,19 +175,19 @@ export const lesson: LessonModule = {
     inAsset: ({ t }) => [
       {
         name: t('Un variant set sur Tree', 'A variant set on Tree'),
-        value: 'saisons = arbre.GetVariantSets()\u200b.AddVariantSet("season")\n\nsaisons.AddVariant("summer")\n\nsaisons.AddVariant("autumn")',
+        value: 'seasons = tree.GetVariantSets()\u200b.AddVariantSet("season")\n\nseasons.AddVariant("summer")\n\nseasons.AddVariant("autumn")',
         note: t('Un nom, et deux variants encore vides. Le fichier les range par ordre alphabétique.', 'A name, and two variants still empty. The file sorts them alphabetically.'),
         blocks: [{ kind: 'usda', file: TREE_FILE, text: treeSpec(buildStage(1)), mark: 'variantSet' }],
       },
       {
         name: t('Écrire dans un variant', 'Writing in a variant'),
-        value: 'saisons.SetVariantSelection("autumn")\n\nwith saisons.GetVariantEditContext():\n\n    UsdGeom.Gprim(feuillage)\u200b.CreateDisplayColorAttr(\u200b{{rose:[(1, 0.5, 0)]}})',
+        value: 'seasons.SetVariantSelection("autumn")\n\nwith seasons.GetVariantEditContext():\n\n    UsdGeom.Gprim(crown)\u200b.CreateDisplayColorAttr(\u200b{{rose:[(1, 0.5, 0)]}})',
         note: t('Dans le bloc `with`, l\'opinion s\'écrit dans le variant choisi, sur un `over` du feuillage.', 'Inside the `with` block, the opinion is written in the selected variant, on an `over` of the crown.'),
         blocks: [{ kind: 'usda', file: TREE_FILE, text: treeSpec(buildStage(2)), mark: 'primvars:displayColor' }],
       },
       {
         name: t('Le choix de l\'asset', 'The choice of the asset'),
-        value: 'saisons.SetVariantSelection("summer")',
+        value: 'seasons.SetVariantSelection("summer")',
         note: t('La variant selection s\'écrit parmi les métadonnées du prim : c\'est le variant d\'un plan qui ne choisit rien.', 'The variant selection is written among the metadata of the prim: it is the variant of a shot that chooses nothing.'),
         blocks: [{ kind: 'usda', file: TREE_FILE, text: treeSpec(buildStage(3)).split('\n').slice(0, 7).join('\n') + '\n…', mark: 'string season' }],
       },
@@ -220,7 +220,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Le variant retenu', 'The selected variant'),
-          value: `saisons_1.GetVariantSelection() → "${getVariantSelection(tree, SET)}"\n\ncouleur.Get() → {{rose:${read(stage, CROWN1, COLOR)}}}`,
+          value: `seasons1.GetVariantSelection() → "${getVariantSelection(tree, SET)}"\n\ncolor.Get() → {{rose:${read(stage, CROWN1, COLOR)}}}`,
           note: selection
             ? t('L\'opinion du plan est plus forte que celle de l\'asset.', 'The opinion of the shot is stronger than the one of the asset.')
             : t('Sans opinion du plan, le choix de l\'asset s\'applique.', 'With no opinion from the shot, the choice of the asset applies.'),
@@ -231,7 +231,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Les prim specs du feuillage', 'The prim specs of the crown'),
-          value: '[str(spec.path) for spec in feuillage_1.GetPrimStack()]',
+          value: '[str(spec.path) for spec in crown1.GetPrimStack()]',
           note: t('Le prim spec du variant retenu s\'ajoute à celui que l\'asset écrit sur le prim. Son path porte le variant entre accolades.', 'The prim spec of the selected variant is added to the one the asset writes on the prim. Its path holds the variant between braces.'),
           blocks: [
             {
@@ -248,14 +248,14 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une couleur écrite par le plan', 'A colour written by the shot'),
-          value: `couleur.Set({{rose:[(1, 0, 0)]}})\n\ncouleur.Get() → {{rose:${read(autumn, CROWN1, COLOR)}}}`,
+          value: `color.Set({{rose:[(1, 0, 0)]}})\n\ncolor.Get() → {{rose:${read(autumn, CROWN1, COLOR)}}}`,
           note: t('Le plan écrit sur le prim. Cette opinion passe avant celle du variant.', 'The shot writes on the prim. That opinion comes before the one of the variant.'),
           blocks: [{ kind: 'layers', layers: colorRows(autumn.getPrimAtPath(CROWN1)!, t) }],
         },
         {
           name: t('Changer de variant', 'Switching variant'),
-          value: `saisons_1.SetVariantSelection(\u200b"summer")\n\ncouleur.Get() → {{rose:${read(summer, CROWN1, COLOR)}}}`,
-          note: t('Le variant change, la couleur non : l\'opinion du plan la cache. `couleur.Clear()` rendrait la main au variant.', 'The variant changes, the colour does not: the opinion of the shot hides it. `couleur.Clear()` would hand it back to the variant.'),
+          value: `seasons1.SetVariantSelection(\u200b"summer")\n\ncolor.Get() → {{rose:${read(summer, CROWN1, COLOR)}}}`,
+          note: t('Le variant change, la couleur non : l\'opinion du plan la cache. `color.Clear()` rendrait la main au variant.', 'The variant changes, the colour does not: the opinion of the shot hides it. `color.Clear()` would hand it back to the variant.'),
           blocks: [
             { kind: 'layers', layers: colorRows(summer.getPrimAtPath(CROWN1)!, t) },
             { kind: 'sketch', stage: summer, mark: [CROWN1], bounds: BOUNDS },

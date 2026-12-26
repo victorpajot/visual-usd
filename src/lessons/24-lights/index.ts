@@ -256,7 +256,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: 'collection:lightLink',
-          value: `lampe = UsdLux.LightAPI(fill)\n\nlien = lampe\u200b.GetLightLinkCollectionAPI()\n\nlien.GetIncludeRootAttr().Get() → {{rose:${pythonText('bool', read(open, FILL, INCLUDE_ROOT).value)}}}`,
+          value: `light_api = UsdLux.LightAPI(fill)\n\nlight_link = light_api\u200b.GetLightLinkCollectionAPI()\n\nlight_link.GetIncludeRootAttr().Get() → {{rose:${pythonText('bool', read(open, FILL, INCLUDE_ROOT).value)}}}`,
           note: t(
             'Chaque lampe porte une collection, `lightLink` : ce qu\'elle éclaire. Son `includeRoot` vaut True : tant que rien n\'est écrit, elle éclaire tout le stage.',
             'Each light holds a collection, `lightLink`: what it lights. Its `includeRoot` is True: as long as nothing is written, it lights the whole stage.',
@@ -265,7 +265,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'ExcludePath',
-          value: `lien.ExcludePath({{vert:"${excluded}"}})`,
+          value: `light_link.ExcludePath({{vert:"${excluded}"}})`,
           note: t('Le prim rejoint `excludes` : Fill ne l\'éclaire plus, ni ses descendants. Choisis le prim retiré.', 'The prim joins `excludes`: Fill no longer lights it, nor its descendants. Choose the removed prim.'),
           blocks: [
             { kind: 'choice', id: 'excluded', label: t('Prim retiré', 'Removed prim'), options: EXCLUDED.map((path) => ({ value: path, label: nameOf(path) })) },
@@ -274,7 +274,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Qui éclaire quoi', 'What lights what'),
-          value: `requete = lien.ComputeMembershipQuery()\n\nrequete.IsPathIncluded(\u200b{{vert:"${CRATE}"}}) → {{rose:${illuminates(fill, CRATE) ? 'True' : 'False'}}}`,
+          value: `query = light_link.ComputeMembershipQuery()\n\nquery.IsPathIncluded(\u200b{{vert:"${CRATE}"}}) → {{rose:${illuminates(fill, CRATE) ? 'True' : 'False'}}}`,
           note: t(
             'Le light linking se lit comme toute collection. Un moteur de rendu pose la même question à chaque lampe, pour chaque géométrie.',
             'Light linking is read like any collection. A renderer asks each light the same question, for each geometry.',

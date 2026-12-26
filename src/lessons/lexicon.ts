@@ -147,7 +147,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'valueType',
     color: 'lime',
-    api: 'attribut.GetTypeName()',
+    api: 'attribute.GetTypeName()',
     texts: {
       fr: {
         term: 'type de valeur',
@@ -163,7 +163,7 @@ export const lexicon: LexiconEntry[] = [
   },
   {
     id: 'token',
-    api: 'attribut.Set("invisible")',
+    api: 'attribute.Set("invisible")',
     texts: {
       fr: {
         term: 'token',
@@ -196,7 +196,7 @@ export const lexicon: LexiconEntry[] = [
   },
   {
     id: 'fallback',
-    api: 'attribut.Get()',
+    api: 'attribute.Get()',
     texts: {
       fr: {
         term: 'fallback',
@@ -213,7 +213,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'authored',
     color: 'ciel',
-    api: 'attribut.HasAuthoredValue()',
+    api: 'attribute.HasAuthoredValue()',
     texts: {
       fr: {
         term: 'valeur écrite (authored)',
@@ -230,7 +230,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'propertyPath',
     color: 'vert',
-    api: 'path.AppendProperty(nom) · stage.GetAttributeAtPath(path)',
+    api: 'path.AppendProperty(name) · stage.GetAttributeAtPath(path)',
     texts: {
       fr: {
         term: "path d'attribut",
@@ -362,7 +362,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'primvar',
     color: 'orange',
-    api: 'UsdGeom.PrimvarsAPI(prim).CreatePrimvar(nom, type)',
+    api: 'UsdGeom.PrimvarsAPI(prim).CreatePrimvar(name, type)',
     texts: {
       fr: {
         term: 'primvar',
@@ -633,7 +633,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'collection',
     color: 'violet',
-    api: 'Usd.CollectionAPI.Apply(prim, nom)',
+    api: 'Usd.CollectionAPI.Apply(prim, name)',
     texts: {
       fr: {
         term: 'collection',
@@ -650,7 +650,7 @@ export const lexicon: LexiconEntry[] = [
   {
     id: 'relationship',
     color: 'orange',
-    api: 'prim.CreateRelationship(nom).SetTargets(paths)',
+    api: 'prim.CreateRelationship(name).SetTargets(paths)',
     texts: {
       fr: {
         term: 'relationship',

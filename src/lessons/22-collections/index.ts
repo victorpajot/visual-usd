@@ -199,7 +199,7 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Sans rien écrire', 'With nothing written'),
-          value: `regle = hero.GetExpansionRuleAttr()\n\nregle.Get() → {{rose:${getExpansionRule(setOf(before), HERO)}}}`,
+          value: `rule = hero.GetExpansionRuleAttr()\n\nrule.Get() → {{rose:${getExpansionRule(setOf(before), HERO)}}}`,
           note: t('Le fallback du schéma. Trois valeurs sont possibles.', 'The fallback of the schema. Three values are possible.'),
           blocks: [
             {
@@ -214,7 +214,7 @@ export const lesson: LessonModule = {
         },
         {
           name: 'expansionRule',
-          value: `regle.Set(Usd.Tokens.${rule})\n\nUsd.CollectionAPI\u200b.ComputeIncludedPaths(\u200bquery, stage)\n\n→ {{rose:${pythonList(membersOf(stage))}}}`,
+          value: `rule.Set(Usd.Tokens.${rule})\n\nUsd.CollectionAPI\u200b.ComputeIncludedPaths(\u200bquery, stage)\n\n→ {{rose:${pythonList(membersOf(stage))}}}`,
           note: t(
             'La règle vaut pour toute la collection. La requête se recalcule après chaque changement : `hero.ComputeMembershipQuery()`.',
             'The rule holds for the whole collection. The query is recomputed after each change: `hero.ComputeMembershipQuery()`.',

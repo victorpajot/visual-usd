@@ -167,7 +167,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('La couleur de Cone', 'The colour of Cone'),
-          value: `couleur_cone.Get() → {{rose:${read(before, CONE, COLOR)}}}\n\ncouleur_cone.Get() → {{rose:${read(stage, CONE, COLOR)}}}`,
+          value: `cone_color.Get() → {{rose:${read(before, CONE, COLOR)}}}\n\ncone_color.Get() → {{rose:${read(stage, CONE, COLOR)}}}`,
           note: t('Avant l\'inherit, puis après : Cone n\'écrit pas de couleur, celle de la class s\'applique.', 'Before the inherit, then after: Cone writes no colour, the one of the class applies.'),
           blocks: [{ kind: 'sketch', stage, mark: [CONE], bounds: BOUNDS }],
         },
@@ -189,13 +189,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Ball hérite de la même class', 'Ball inherits from the same class'),
-          value: `balle.GetInherits()\u200b.AddInherit({{vert:"${CLASS}"}})\n\ncouleur_balle.Get() → {{rose:${read(stage, BALL, COLOR)}}}`,
+          value: `ball.GetInherits()\u200b.AddInherit({{vert:"${CLASS}"}})\n\nball_color.Get() → {{rose:${read(stage, BALL, COLOR)}}}`,
           note: t('Ball écrit sa couleur sur le prim : elle gagne sur celle de la class.', 'Ball writes its colour on the prim: it wins over the one of the class.'),
           blocks: [{ kind: 'layers', layers: colorRows(stage.getPrimAtPath(BALL)!) }],
         },
         {
           name: t('Une opinion sur la class', 'An opinion on the class'),
-          value: `classe.GetAttribute(\u200b"${COLOR}")\u200b.Set({{rose:${pythonText('color3f[]', [CLASS_COLORS[String(ui.classColor)]])}}})`,
+          value: `class_prop.GetAttribute(\u200b"${COLOR}")\u200b.Set({{rose:${pythonText('color3f[]', [CLASS_COLORS[String(ui.classColor)]])}}})`,
           note: t('Change la couleur de la class : une seule opinion, écrite une fois.', 'Change the colour of the class: a single opinion, written once.'),
           blocks: [
             {
@@ -213,7 +213,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Les prims qui en héritent', 'The prims that inherit from it'),
-          value: `couleur_cone.Get() → {{rose:${read(stage, CONE, COLOR)}}}\n\ncouleur_balle.Get() → {{rose:${read(stage, BALL, COLOR)}}}`,
+          value: `cone_color.Get() → {{rose:${read(stage, CONE, COLOR)}}}\n\nball_color.Get() → {{rose:${read(stage, BALL, COLOR)}}}`,
           note: t('Cone suit la class. Ball garde sa couleur.', 'Cone follows the class. Ball keeps its colour.'),
           blocks: [{ kind: 'sketch', stage, mark: [CONE, BALL], bounds: BOUNDS }],
         },
@@ -225,19 +225,19 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Une class dans l\'asset', 'A class in the asset'),
-          value: `asset.CreateClassPrim({{vert:"${BARREL_CLASS}"}})\n\ntonneau.GetInherits()\u200b.AddInherit({{vert:"${BARREL_CLASS}"}})`,
+          value: `asset.CreateClassPrim({{vert:"${BARREL_CLASS}"}})\n\nbarrel.GetInherits()\u200b.AddInherit({{vert:"${BARREL_CLASS}"}})`,
           note: t('Dans barrel.usda, Barrel hérite d\'une class vide : une place prévue pour des opinions à venir.', 'In barrel.usda, Barrel inherits from an empty class: a place set aside for opinions to come.'),
           blocks: [{ kind: 'usda', file: BARREL_FILE, text: `${specText(stage, BARREL_CLASS, BARREL_FILE)}\n${specText(stage, '/Barrel', BARREL_FILE)}`, mark: 'inherits' }],
         },
         {
           name: t('Le plan écrit sur cette class', 'The shot writes on that class'),
-          value: `corps_classe = stage.OverridePrim(\u200b{{vert:"${BARREL_CLASS}/Body"}})\n\nUsdGeom.Gprim(corps_classe)\u200b.CreateDisplayColorAttr(\u200b{{rose:[(0.5, 0.5, 0.5)]}})`,
+          value: `class_body = stage.OverridePrim(\u200b{{vert:"${BARREL_CLASS}/Body"}})\n\nUsdGeom.Gprim(class_body)\u200b.CreateDisplayColorAttr(\u200b{{rose:[(0.5, 0.5, 0.5)]}})`,
           note: t('Un `over` au même path, dans shot.usda. Le plan ne touche ni à l\'asset ni aux tonneaux.', 'An `over` at the same path, in shot.usda. The shot touches neither the asset nor the barrels.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: exportPrimToString({ ...stage.scene!.files[ROOT_LAYER].getPrimAtPath(BARREL_CLASS)!, children: [] }).replace('{\n}', `{\n${specText(stage, `${BARREL_CLASS}/Body`).replace(/^/gm, '    ')}}`), mark: COLOR }],
         },
         {
           name: t('Les tonneaux du plan', 'The barrels of the shot'),
-          value: `couleur_1.Get() → {{rose:${read(stage, BODY1, COLOR)}}}\n\ncouleur_2.Get() → {{rose:${read(stage, BODY2, COLOR)}}}`,
+          value: `color1.Get() → {{rose:${read(stage, BODY1, COLOR)}}}\n\ncolor2.Get() → {{rose:${read(stage, BODY2, COLOR)}}}`,
           note: t('Barrel1 prend la couleur de la class : elle gagne sur celle de l\'asset. Barrel2 garde la couleur que le plan écrit sur lui.', 'Barrel1 takes the colour of the class: it wins over the one of the asset. Barrel2 keeps the colour the shot writes on it.'),
           blocks: [
             { kind: 'layers', layers: colorRows(body) },

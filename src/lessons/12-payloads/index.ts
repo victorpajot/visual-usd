@@ -140,19 +140,19 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un fichier pour l\'asset', 'A file for the asset'),
-          value: `asset = Usd.Stage.CreateNew(\u200b"${TREE_FILE}")\n\nasset.SetDefaultPrim(arbre.GetPrim())`,
+          value: `asset = Usd.Stage.CreateNew(\u200b"${TREE_FILE}")\n\nasset.SetDefaultPrim(tree.GetPrim())`,
           note: t('Un Xform, un tronc et un feuillage. Tree est son default prim.', 'An Xform, a trunk and a crown. Tree is its default prim.'),
           blocks: [{ kind: 'tree', stage: treeLayer() }],
         },
         {
           name: t('Un payload sur un prim du plan', 'A payload on a prim of the shot'),
-          value: `arbre_1 = stage.DefinePrim({{vert:"${TREE1}"}})\n\narbre_1.GetPayloads().\u200bAddPayload("${TREE_FILE}")`,
+          value: `tree1 = stage.DefinePrim({{vert:"${TREE1}"}})\n\ntree1.GetPayloads()\u200b.AddPayload("${TREE_FILE}")`,
           note: t('Il s\'écrit à la place d\'une reference : même fichier visé, même default prim.', 'It is written where a reference would be: same target file, same default prim.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: specText(stage, TREE1), mark: 'payload' }],
         },
         {
           name: t('Ce que le prim reçoit', 'What the prim receives'),
-          value: `arbre_1.IsLoaded() → ${isLoaded(stage, TREE1) ? 'True' : 'False'}\n\narbre_1.GetTypeName() → {{violet:${tree.typeName}}}\n\nlen(arbre_1.GetChildren()) → ${tree.children.length}`,
+          value: `tree1.IsLoaded() → ${isLoaded(stage, TREE1) ? 'True' : 'False'}\n\ntree1.GetTypeName() → {{violet:${tree.typeName}}}\n\nlen(tree1.GetChildren()) → ${tree.children.length}`,
           note: t('Chargé, le payload apporte ce qu\'une reference apporterait.', 'Loaded, the payload brings what a reference would bring.'),
           blocks: [{ kind: 'tree', stage, highlight: [TREE1, TRUNK1, CROWN1] }],
         },
@@ -184,7 +184,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Ce que le prim devient', 'What the prim becomes'),
-          value: `arbre_1.IsLoaded() → ${loaded ? 'True' : 'False'}\n\narbre_1.GetTypeName() → {{violet:${tree.typeName || '""'}}}\n\nlen(arbre_1.GetChildren()) → ${tree.children.length}`,
+          value: `tree1.IsLoaded() → ${loaded ? 'True' : 'False'}\n\ntree1.GetTypeName() → {{violet:${tree.typeName || '""'}}}\n\nlen(tree1.GetChildren()) → ${tree.children.length}`,
           note: loaded
             ? t('Son type et ses enfants viennent du payload.', 'Its type and its children come from the payload.')
             : t('Le prim reste sur le stage, sans type et sans enfant : ils venaient du payload.', 'The prim stays on the stage, with no type and no child: they came from the payload.'),
@@ -192,7 +192,7 @@ export const lesson: LessonModule = {
         },
         {
           name: t('Ce que le plan écrit pour lui', 'What the shot writes for it'),
-          value: `place = arbre_1.GetAttribute(\u200b"${TRANSLATE}")\n\nplace.Get() → {{rose:${read(stage, TREE1, TRANSLATE)}}}\n\narbre_1.HasAuthoredPayloads() → True`,
+          value: `position = tree1.GetAttribute(\u200b"${TRANSLATE}")\n\nposition.Get() → {{rose:${read(stage, TREE1, TRANSLATE)}}}\n\ntree1.HasAuthoredPayloads() → True`,
           note: t('Chargé ou non, shot.usda est le même : sa place et son payload y restent écrits.', 'Loaded or not, shot.usda is the same: its position and its payload stay written there.'),
           blocks: [{ kind: 'usda', file: ROOT_LAYER, text: specText(stage, TREE1), mark: 'payload' }],
         },
@@ -204,13 +204,13 @@ export const lesson: LessonModule = {
       return [
         {
           name: t('Un stage ouvert sans rien charger', 'A stage opened with nothing loaded'),
-          value: `leger = Usd.Stage.Open("shot.usda",\u200b Usd.Stage.LoadNone)\n\nleger.FindLoadable() → {{vert:${findLoadable(light).join(', ')}}}`,
+          value: `unloaded_stage = Usd.Stage.Open("shot.usda",\u200b Usd.Stage.LoadNone)\n\nunloaded_stage.FindLoadable() → {{vert:${findLoadable(light).join(', ')}}}`,
           note: t('tree.usda n\'est pas lu. Les tonneaux sont complets : une reference est chargée dans tous les cas.', 'tree.usda is not read. The barrels are complete: a reference is loaded in every case.'),
           blocks: [{ kind: 'tree', stage: light, highlight: [TREE1] }],
         },
         {
           name: t('Les prims parcourus', 'The prims traversed'),
-          value: `len(list(leger.Traverse())) → ${light.traverse().length}\n\nlen(list(stage.Traverse())) → ${full.traverse().length}`,
+          value: `len(list(unloaded_stage.Traverse())) → ${light.traverse().length}\n\nlen(list(stage.Traverse())) → ${full.traverse().length}`,
           note: t('`Traverse()` passe un prim non chargé : Tree1 et ses deux enfants manquent au compte.', '`Traverse()` skips a prim that is not loaded: Tree1 and its two children are missing from the count.'),
           blocks: [
             {
