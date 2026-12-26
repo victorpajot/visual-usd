@@ -410,6 +410,57 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'instance',
+    color: 'or',
+    api: 'prim.SetInstanceable(True)',
+    texts: {
+      fr: {
+        term: 'instance',
+        what: "Un prim qui porte `instanceable = true` et un arc de composition. Ses descendants ne sont pas composés pour lui : il les lit dans un prototype, partagé avec les instances faites des mêmes arcs.",
+        prod: "Les assets d'un décor posés en nombre : chaque instance garde sa position et sa visibility, la géométrie est composée une fois.",
+      },
+      en: {
+        term: 'instance',
+        what: 'A prim that holds `instanceable = true` and a composition arc. Its descendants are not composed for it: it reads them in a prototype, shared with the instances made of the same arcs.',
+        prod: 'The assets of a set placed in numbers: each instance keeps its position and its visibility, the geometry is composed once.',
+      },
+    },
+  },
+  {
+    id: 'prototype',
+    color: 'or',
+    api: 'stage.GetPrototypes()',
+    texts: {
+      fr: {
+        term: 'prototype',
+        what: "Les descendants que plusieurs instances partagent, composés une seule fois. Le stage le range sous le root, sous un nom comme `/__Prototype_1`, qui peut changer d'une ouverture à l'autre.",
+        prod: "`prim.GetPrototype()` rend le prototype d'une instance. Dans usdview : le menu Show, option Prototype Prims.",
+      },
+      en: {
+        term: 'prototype',
+        what: 'The descendants that several instances share, composed once. The stage stores it under the root, under a name like `/__Prototype_1`, which can change from one opening to the next.',
+        prod: '`prim.GetPrototype()` returns the prototype of an instance. In usdview: the Show menu, option Prototype Prims.',
+      },
+    },
+  },
+  {
+    id: 'instanceProxy',
+    color: 'or',
+    api: 'prim.IsInstanceProxy()',
+    texts: {
+      fr: {
+        term: 'instance proxy',
+        what: "Un descendant d'une instance, tel que le stage le rend à son path sous l'instance. Il se lit comme un prim, mais rien ne s'écrit sur lui : ses valeurs sont celles du prototype.",
+        prod: "`stage.Traverse()` ne les parcourt pas ; `stage.Traverse(Usd.TraverseInstanceProxies())` les ajoute.",
+      },
+      en: {
+        term: 'instance proxy',
+        what: 'A descendant of an instance, as the stage returns it at its path under the instance. It reads like a prim, but nothing is written on it: its values are those of the prototype.',
+        prod: '`stage.Traverse()` does not traverse them; `stage.Traverse(Usd.TraverseInstanceProxies())` adds them.',
+      },
+    },
+  },
+  {
     id: 'purpose',
     color: 'orange',
     api: 'UsdGeom.Imageable(prim).ComputePurpose()',

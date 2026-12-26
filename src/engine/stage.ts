@@ -79,6 +79,19 @@ export interface Prim {
    * Sur un stage composé : celui de l'opinion la plus forte. Absent pour un prim sans kind.
    */
   kind?: string;
+  /**
+   * `instanceable = true`, écrit parmi les métadonnées : le prim demande à partager ses descendants.
+   * Sur un stage composé : la valeur de l'opinion la plus forte.
+   */
+  instanceable?: boolean;
+  /**
+   * Sur un stage composé : le prim est une instance (`prim.IsInstance()`), il est instanceable et porte un arc
+   * de composition. `prototype` nomme le prototype dont il lit ses descendants, comme `prim.GetPrototype()`.
+   */
+  instance?: boolean;
+  prototype?: string;
+  /** Sur un stage composé : le prim est un descendant d'une instance, lu dans son prototype (`prim.IsInstanceProxy()`). */
+  instanceProxy?: boolean;
   /** Sur un stage composé : les prim specs de ce prim, du plus fort au plus faible, comme `prim.GetPrimStack()`. */
   stack?: PrimSite[];
   /**
@@ -290,13 +303,17 @@ export class Stage {
   }
 
   /** Comme `stage.TraverseAll()` : tous les prims, y compris ceux qu'aucun layer ne définit (`over` seuls) et les classes. */
-  traverseAll(): Prim[] {
-    const visit = (prims: Prim[]): Prim[] => prims.flatMap((p) => [p, ...visit(p.children)]);
+  traverseAll(instanceProxies = false): Prim[] {
+    const visit = (prims: Prim[]): Prim[] => prims.flatMap((p) => [p, ...(p.instance && !instanceProxies ? [] : visit(p.children))]);
     return visit(this.rootPrims);
   }
 
-  /** Comme `stage.Traverse()` : tous les prims, le parent avant ses enfants, les enfants dans l'ordre du fichier. */
-  traverse(): Prim[] {
+  /**
+   * Comme `stage.Traverse()` : tous les prims, le parent avant ses enfants, les enfants dans l'ordre du fichier.
+   * Les descendants d'une instance n'en font pas partie, sauf avec `instanceProxies`, comme
+   * `stage.Traverse(Usd.TraverseInstanceProxies())`.
+   */
+  traverse(instanceProxies = false): Prim[] {
     const out: Prim[] = [];
     const unloaded = this.scene?.unloaded ?? [];
     const visit = (prims: Prim[]) => {
@@ -306,7 +323,7 @@ export class Stage {
         // Ni les prims dont le payload n'est pas chargé.
         if (unloaded.some((u) => p.path === u || p.path.startsWith(`${u}/`))) continue;
         out.push(p);
-        visit(p.children);
+        if (!p.instance || instanceProxies) visit(p.children);
       }
     };
     visit(this.rootPrims);

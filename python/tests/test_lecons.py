@@ -140,6 +140,11 @@ def prims_of(stage):
     return [[str(prim.GetPath()), prim.GetTypeName()] for prim in stage.Traverse()]
 
 
+def every_prim_of(stage):
+    """Comme prims_of, instance proxies compris : une instance garde ses descendants, hors du parcours ordinaire."""
+    return [[str(prim.GetPath()), prim.GetTypeName()] for prim in stage.Traverse(Usd.TraverseInstanceProxies())]
+
+
 def authored_of(stage):
     return [
         [str(attribute.GetPath()), str(attribute.GetTypeName()), plain(attribute.Get())]
@@ -216,6 +221,25 @@ def not_traversed_of(stage):
         for prim in stage.TraverseAll()
         if not prim.IsDefined() or prim.IsAbstract()
     ]
+
+
+def instances_of(stage):
+    """Les instances de chaque prototype : leurs paths triés, un groupe par prototype."""
+    return sorted(sorted(str(prim.GetPath()) for prim in prototype.GetInstances()) for prototype in stage.GetPrototypes())
+
+
+def proxies_of(stage):
+    """Chaque instance proxy : [path, type, [nom, valeur] de ses attributs écrits]."""
+    return [
+        [str(prim.GetPath()), prim.GetTypeName(), [[attribute.GetName(), plain(attribute.Get())] for attribute in prim.GetAuthoredAttributes()]]
+        for prim in stage.Traverse(Usd.TraverseInstanceProxies())
+        if prim.IsInstanceProxy()
+    ]
+
+
+def check_instances(stage, ref, context=None):
+    assert instances_of(stage) == ref["instances"], context
+    assert close(plain(proxies_of(stage)), plain(ref["proxies"])), context
 
 
 def default_prim_of(stage):
@@ -375,6 +399,7 @@ def test_script_identique_au_moteur(lesson_id, capsys, tmp_path, monkeypatch):
         stage = Usd.Stage.Open(shown)
     assert prims_of(stage) == ref["default"]["prims"]
     assert not_traversed_of(stage) == ref["default"]["notTraversed"]
+    check_instances(stage, ref["default"])
     assert authored_of(stage) == plain(ref["default"]["authored"])
     assert default_prim_of(stage) == ref["default"]["defaultPrim"]
     assert close(plain(env["results"]), plain(ref["default"]["results"]))
@@ -395,12 +420,12 @@ def test_les_scripts_s_enchainent(tmp_path, monkeypatch):
         assert ("Usd.Stage.CreateNew(\"shot.usda\")" in source) == (lesson_id == ORDERED[0]), lesson_id
         assert ("Usd.Stage.Open(\"shot.usda\")" in source) == (lesson_id != ORDERED[0]), lesson_id
         assert "CreateInMemory" not in source, f"{lesson_id} repart d'un stage vide"
-        before = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda"))) if lesson_id != ORDERED[0] else []
+        before = every_prim_of(Usd.Stage.Open(str(tmp_path / "shot.usda"))) if lesson_id != ORDERED[0] else []
         env = runpy.run_path(str(ROOT / ref["script"]))
         # Libère le fichier : le script suivant le rouvre.
         del env
         check_files(tmp_path, ref["end"], ref["endLayers"], lesson_id)
-        after = prims_of(Usd.Stage.Open(str(tmp_path / "shot.usda")))
+        after = every_prim_of(Usd.Stage.Open(str(tmp_path / "shot.usda")))
         assert all(prim in after for prim in before), lesson_id
 
 
@@ -415,6 +440,7 @@ def test_composition_identique_a_pxr(case, tmp_path):
         assert stage.GetSessionLayer().ExportToString() == case["session"]
     assert prims_of(stage) == case["prims"]
     assert not_traversed_of(stage) == case["notTraversed"]
+    check_instances(stage, case)
     assert authored_of(stage) == plain(case["authored"])
     assert stacks_of(stage, tmp_path) == case["stacks"]
     assert arcs_of(stage, tmp_path) == case["arcs"]
@@ -442,6 +468,7 @@ def test_usda_du_moteur_lu_par_pxr(lesson_id, k, tmp_path):
         stage = Usd.Stage.Open(layer)
     assert prims_of(stage) == variant["prims"], variant["values"]
     assert not_traversed_of(stage) == variant["notTraversed"], variant["values"]
+    check_instances(stage, variant, variant["values"])
     assert authored_of(stage) == plain(variant["authored"]), variant["values"]
     assert default_prim_of(stage) == variant["defaultPrim"], variant["values"]
     assert close(plain(xforms_of(stage)), plain(variant["xforms"])), variant["values"]

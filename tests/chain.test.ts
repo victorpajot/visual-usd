@@ -22,7 +22,8 @@ test.each(ordered.slice(1).map((l) => [l.id, l] as const))('la leçon %s ouvre l
 });
 
 test.each(ordered.slice(1).map((l) => [l.id, l] as const))('la leçon %s garde tous les prims du fichier qu\'elle ouvre', (_id, lesson) => {
-  const before = lesson.start!().traverse().map((p) => `${p.path} ${p.typeName}`);
-  const after = endStage(lesson).traverse().map((p) => `${p.path} ${p.typeName}`);
+  // Instance proxies compris : une instance garde ses descendants, hors du parcours ordinaire.
+  const before = lesson.start!().traverse(true).map((p) => `${p.path} ${p.typeName}`);
+  const after = endStage(lesson).traverse(true).map((p) => `${p.path} ${p.typeName}`);
   for (const prim of before) expect(after).toContain(prim);
 });

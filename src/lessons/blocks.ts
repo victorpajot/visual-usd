@@ -51,7 +51,7 @@ export interface FlowStep {
 
 export type Block =
   | { kind: 'usda'; text: string; /** Le nom du fichier, en titre de l'extrait. */ file?: string; mark?: string; markBlock?: string; wrap?: boolean }
-  | { kind: 'tree'; stage: Stage; showType?: boolean; showPath?: boolean; highlight?: string | string[]; dim?: string[]; ghost?: string[]; badges?: Record<string, { text: string; tone: 'role' | 'value' | 'quiet' }> }
+  | { kind: 'tree'; stage: Stage; /** Le prim dont l'arbre part ; absent : le root. */ root?: string; showType?: boolean; showPath?: boolean; highlight?: string | string[]; dim?: string[]; ghost?: string[]; badges?: Record<string, { text: string; tone: 'role' | 'value' | 'quiet' }> }
   | { kind: 'rows'; rows: Row[]; title?: string }
   | { kind: 'layers'; layers: LayerRow[]; /** Ce que le stage retient, sous la pile. */ result?: string; title?: string }
   | { kind: 'sketch'; stage: Stage; mark?: string[]; ghost?: Stage; bounds?: [number, number, number, number]; time?: number; purposes?: Purpose[] }
