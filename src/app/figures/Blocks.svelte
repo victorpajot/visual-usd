@@ -38,7 +38,7 @@
         {#if b.title}<span class="cap"><Prose text={b.title} inline /></span>{/if}
         <!-- Sans aucune opinion à montrer, la pile seule : les noms des layers, du plus fort au plus faible. -->
         <ol class={['layers', { bare: b.layers.every((l) => l.opinion === undefined) }]}>
-          {#each b.layers as l (l.name)}
+          {#each b.layers as l, k (`${k} ${l.name}`)}
             <li class={{ wins: l.wins, off: l.off, silent: l.opinion === undefined }}>
               <span class="lname"><span>{l.name}{#if l.target}<em>edit target</em>{/if}</span>{#if l.note}<i>{l.note}</i>{/if}</span>
               <span class="op">{#if l.opinion !== undefined}<Prose text={l.opinion} inline />{:else}—{/if}</span>

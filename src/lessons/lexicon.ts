@@ -887,6 +887,22 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'inherit',
+    api: 'prim.GetInherits().AddInherit(path)',
+    texts: {
+      fr: {
+        term: 'inherit',
+        what: 'Un arc de composition écrit sur un prim : il lui ajoute les opinions d\'une class, nommée par son path. Tous les prims qui héritent de la class suivent ce qu\'on y écrit.',
+        prod: 'Un layer plus fort peut écrire sur la class d\'un asset : l\'opinion atteint chaque prim qui référence cet asset.',
+      },
+      en: {
+        term: 'inherit',
+        what: 'A composition arc written on a prim: it adds to it the opinions of a class, named by its path. Every prim that inherits from the class follows what is written there.',
+        prod: 'A stronger layer can write on the class of an asset: the opinion reaches every prim that references that asset.',
+      },
+    },
+  },
+  {
     id: 'variantSet',
     api: 'prim.GetVariantSets().AddVariantSet(name)',
     texts: {
