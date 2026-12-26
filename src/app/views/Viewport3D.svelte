@@ -114,7 +114,8 @@
         for (const d of list) {
           const geometry = geometryOf(d);
           if (!geometry) continue;
-          const on = d.path === sel;
+          // Les copies d'un PointInstancer sont rangées sous `path#rang` : choisir le PointInstancer les éclaire toutes.
+          const on = d.path === sel || (!!sel && d.path.startsWith(`${sel}#`));
           // Sans `primvars:displayColor`, le prim est gris ; le prim choisi a ses arêtes en or.
           const fill = d.color ? new THREE.Color(...d.color) : new THREE.Color(on ? 0xf2c94c : 0xa9acc8);
           const line = on ? new THREE.Color(0xf2c94c) : fill;

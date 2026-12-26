@@ -4,6 +4,7 @@ import type { Stage } from '../engine/stage';
 import { exportToString } from '../engine/usda';
 import { primStackLayers } from '../engine/compose';
 import { getPrototypes } from '../engine/instancing';
+import { getRelationships } from '../engine/relationships';
 import type { Value } from '../engine/values';
 import { ancestors, isAbstract, isDefined, specifierName } from '../engine/hierarchy';
 import { computeLocalToWorldTransform, getLocalTransformation, getXformOps, transformMightBeTimeVarying } from '../engine/xform';
@@ -64,6 +65,8 @@ export function stageResult(stage: Stage): LessonResult {
       .traverse()
       .filter((p) => p.arcs)
       .map((p) => [p.path, p.arcs!.map((a): [string, string, string] => [a.arc, a.layer, a.path])]),
+    // Les relationships écrites : [path de la relationship, cibles].
+    relationships: stage.traverse().flatMap((p) => getRelationships(p).map((rel): [string, string[]] => [`${p.path}.${rel.name}`, rel.targets])),
     // Les instances de chaque prototype, et ce que le stage lit sur chaque instance proxy.
     instances: getPrototypes(stage)
       .map((prototype) => prototype.instances.map((p) => p.path).sort())

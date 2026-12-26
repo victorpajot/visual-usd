@@ -13,6 +13,9 @@ import { formatValue, isKnownType, matchesType, mismatchMessage, parseValue, val
  * D'où vient la valeur lue : des time samples du fichier (samples), de la valeur par défaut qu'il écrit
  * (authored), du fallback du schéma, ou de nulle part.
  */
+/** Le mot qui ouvre une relationship dans un .usda, rangé à la place du type. */
+export const REL = 'rel';
+
 export type ValueSource = 'samples' | 'authored' | 'fallback' | 'none';
 
 /**
@@ -48,7 +51,8 @@ export interface AttributeView {
 function view(prim: Prim, name: string, time?: TimeCode, interpolation?: Interpolation): AttributeView | undefined {
   const schema = primSchemaAttributes(prim).find((a) => a.name === name);
   const written = prim.attributes.find((a) => a.name === name);
-  if (!schema && !written) return undefined;
+  // Une relationship (`rel`) n'est pas un attribut : src/engine/relationships.ts la lit.
+  if ((!schema && !written) || written?.typeName === REL) return undefined;
   const typeName = schema?.typeName ?? written!.typeName;
   let authoredValue: Value | undefined;
   if (written?.value !== undefined && isKnownType(typeName)) {
@@ -98,7 +102,7 @@ export function getAttribute(prim: Prim, name: string, time?: TimeCode, interpol
 
 /** Comme `prim.GetAttributes()` : les attributs du schéma et ceux du fichier, par ordre alphabétique. */
 export function getAttributes(prim: Prim, time?: TimeCode, interpolation?: Interpolation): AttributeView[] {
-  const names = new Set([...primSchemaAttributes(prim).map((a) => a.name), ...prim.attributes.map((a) => a.name)]);
+  const names = new Set([...primSchemaAttributes(prim).map((a) => a.name), ...prim.attributes.filter((a) => a.typeName !== REL).map((a) => a.name)]);
   return [...names].sort().map((name) => view(prim, name, time, interpolation)!);
 }
 

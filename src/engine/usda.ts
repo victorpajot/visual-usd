@@ -11,8 +11,20 @@ import { formatValue, isKnownType, parseValue } from './values';
 
 const INDENT = '    ';
 
+/** Les cibles d'une relationship, lues dans le texte de sa valeur : `</Set/A>` ou `[</Set/A>, </Set/B>]`. */
+export function relTargets(value: string | undefined): string[] {
+  return [...(value ?? '').matchAll(/<([^<>]*)>/g)].map((m) => m[1]);
+}
+
 function writeAttribute(a: Attribute, pad: string): string {
   const head = [...a.qualifiers, a.typeName, a.name].join(' ');
+  if (a.typeName === 'rel') {
+    // Une relationship : une cible sur la ligne, plusieurs en liste, une par ligne, chacune suivie d'une virgule.
+    const targets = relTargets(a.value);
+    if (a.value === undefined) return `${pad}${head}\n`;
+    if (targets.length === 1) return `${pad}${head} = <${targets[0]}>\n`;
+    return `${pad}${head} = [\n${targets.map((t) => `${pad}${INDENT}<${t}>,\n`).join('')}${pad}]\n`;
+  }
   // Les métadonnées de l'attribut suivent sa valeur, entre parenthèses : l'interpolation d'un primvar.
   const meta = a.interpolation ? ` (\n${pad}${INDENT}interpolation = "${a.interpolation}"\n${pad})` : '';
   if (!a.timeSamples?.length) return `${pad}${head}${a.value !== undefined ? ` = ${a.value}` : ''}${meta}\n`;
@@ -413,6 +425,11 @@ export function parseUsda(source: string): Stage {
         if (is('=')) {
           pos++;
           attribute.value = value();
+          // Les cibles d'une relationship se rangent toujours de la même façon, quelle que soit la mise en page du fichier.
+          if (typeName === 'rel') {
+            const targets = relTargets(attribute.value);
+            attribute.value = targets.length === 1 ? `<${targets[0]}>` : `[${targets.map((t) => `<${t}>`).join(', ')}]`;
+          }
           // Une valeur qui ne convient pas à son type est signalée tout de suite, avec sa ligne.
           if (isKnownType(typeName)) {
             try {

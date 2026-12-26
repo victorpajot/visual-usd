@@ -8,8 +8,40 @@ import type { Locale } from './types';
 
 export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
   accelerations: {
-    fr: "L'accélération de chaque point, pour un flou de mouvement courbe entre deux time samples.",
-    en: 'The acceleration of each point, for a curved motion blur between two time samples.',
+    fr: "L'accélération de chaque point d'un mesh, ou de chaque copie d'un PointInstancer, pour un flou de mouvement courbe entre deux time samples.",
+    en: 'The acceleration of each point of a mesh, or of each copy of a PointInstancer, for a curved motion blur between two time samples.',
+  },
+  angularVelocities: {
+    fr: 'La vitesse de rotation de chaque copie, en degrés par seconde autour d\'un axe : le flou de mouvement d\'une copie qui tourne.',
+    en: 'The rotation speed of each copy, in degrees per second around an axis: the motion blur of a spinning copy.',
+  },
+  ids: {
+    fr: "Un numéro stable pour chaque copie, qui la suit d'un time sample à l'autre même si son rang change. Sans `ids`, l'id d'une copie est son rang.",
+    en: 'A stable number for each copy, which follows it from one time sample to the next even if its rank changes. Without `ids`, the id of a copy is its rank.',
+  },
+  invisibleIds: {
+    fr: 'Les ids des copies à ne pas dessiner. Les autres tableaux gardent leur taille : la copie existe toujours, cachée.',
+    en: 'The ids of the copies not to draw. The other arrays keep their size: the copy still exists, hidden.',
+  },
+  orientations: {
+    fr: "La rotation de chaque copie, en quaternion : la partie réelle, puis les trois imaginaires. Même rang que `positions`.",
+    en: 'The rotation of each copy, as a quaternion: the real part, then the three imaginary ones. Same rank as `positions`.',
+  },
+  orientationsf: {
+    fr: 'Comme `orientations`, en précision float au lieu de half. S\'il est écrit, il passe avant `orientations`.',
+    en: 'Like `orientations`, in float precision instead of half. If written, it comes before `orientations`.',
+  },
+  positions: {
+    fr: "La position de chaque copie, dans l'espace local du PointInstancer.",
+    en: 'The position of each copy, in the local space of the PointInstancer.',
+  },
+  protoIndices: {
+    fr: 'Pour chaque copie, le rang du prototype qu\'elle montre dans la liste `prototypes`. Sa longueur est le nombre de copies.',
+    en: 'For each copy, the rank of the prototype it shows in the `prototypes` list. Its length is the number of copies.',
+  },
+  scales: {
+    fr: "L'échelle de chaque copie sur ses trois axes. Même rang que `positions`.",
+    en: 'The scale of each copy on its three axes. Same rank as `positions`.',
   },
   axis: {
     fr: "L'axe le long duquel la forme est dressée : `X`, `Y` ou `Z`.",
@@ -120,8 +152,8 @@ export const ATTRIBUTE_DOCS: Record<string, Record<Locale, string>> = {
     en: 'The rule applied to the triangles of a mesh subdivided with `catmullClark`: `catmullClark` or `smooth`.',
   },
   velocities: {
-    fr: 'La vitesse de chaque point, en unités par seconde : le flou de mouvement s\'en sert quand les points changent de nombre d\'un time sample à l\'autre.',
-    en: 'The velocity of each point, in units per second: motion blur uses it when the point count changes from one time sample to the next.',
+    fr: 'La vitesse de chaque point d\'un mesh, ou de chaque copie d\'un PointInstancer, en unités par seconde : le flou de mouvement s\'en sert quand leur nombre change d\'un time sample à l\'autre.',
+    en: 'The velocity of each point of a mesh, or of each copy of a PointInstancer, in units per second: motion blur uses it when their count changes from one time sample to the next.',
   },
   visibility: {
     fr: "`invisible` masque le prim et tous ses descendants. `inherited` suit le parent : le prim se voit tant qu'aucun de ses ancêtres n'est invisible.",

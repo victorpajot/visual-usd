@@ -17,6 +17,7 @@
   import { getVariantNames, getVariantSelection, getVariantSetNames } from '../engine/variants';
   import { getKind, isModel, KINDS } from '../engine/model';
   import { instanceOf, isInstance, isInstanceProxy } from '../engine/instancing';
+  import { getRelationships } from '../engine/relationships';
   import { Stage, type Prim } from '../engine/stage';
   import { uiText, type UiKey } from './i18n.svelte';
   import { navigate, routeUrl, LEXICON } from './router.svelte';
@@ -445,6 +446,17 @@
             <p class="pick">{t('pickPrim')}</p>
           {/if}
           {#if selectedPrim && isInstanceProxy(selectedPrim)}<p class="pick">{t('proxyReadOnly')}</p>{/if}
+          {#if selectedPrim && getRelationships(selectedPrim).length}
+            <!-- Les relationships du prim : chacune désigne d'autres prims par leur path. -->
+            <ul class="rels">
+              {#each getRelationships(selectedPrim) as rel (rel.name)}
+                <li>
+                  <span class="rel">rel <b>{rel.name}</b></span>
+                  {#each rel.targets as target (target)}<button class="loadable" onclick={() => (selected = target)}>{target}</button>{/each}
+                </li>
+              {/each}
+            </ul>
+          {/if}
           {#if edits.length}<p class="call"><span>{t('lastCall')}{t('colon')}</span> <code>{edits.at(-1)!.call}</code></p>{/if}
         </div>
       {/if}
@@ -515,6 +527,10 @@
   .state { padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; color: var(--turquoise); font-size: 0.75rem; }
   .state.off { color: var(--text-dim); border-style: dashed; }
   .toggle { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 600 0.8rem var(--font-mono); cursor: pointer; }
+  .rels { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rels li { display: grid; gap: 4px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+  .rel { color: var(--text-dim); font: 500 0.85rem var(--font-mono); }
+  .rel b { color: var(--orange); font-weight: 700; }
   .call { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
   .call code { display: block; margin-top: 4px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: 500 0.82rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
 

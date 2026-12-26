@@ -46,7 +46,7 @@
 
   const css = (c?: [number, number, number]) => (c ? colorToHex(c) : 'var(--sourd)');
   const points = (list: [number, number][]) => list.map(([x, y]) => `${x},${-y}`).join(' ');
-  const shapes = $derived(drawables(stage, time, interpolation, purposes).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.includes(d.path) })));
+  const shapes = $derived(drawables(stage, time, interpolation, purposes).map((d) => ({ path: d.path, color: css(d.color), points: points(outline(d)), on: !mark || mark.some((m) => d.path === m || d.path.startsWith(`${m}#`)) })));
   const before = $derived(
     ghost
       ? drawables(ghost, undefined, undefined, purposes)

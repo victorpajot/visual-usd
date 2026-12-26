@@ -461,6 +461,40 @@ export const lexicon: LexiconEntry[] = [
     },
   },
   {
+    id: 'pointInstancer',
+    color: 'violet',
+    api: 'UsdGeom.PointInstancer.Define(stage, path)',
+    texts: {
+      fr: {
+        term: 'PointInstancer',
+        what: "Un prim qui place beaucoup de copies de ses prototypes. Chaque copie est une ligne dans ses tableaux (`protoIndices`, `positions`, `orientations`, `scales`), pas un prim : elle n'a pas de path.",
+        prod: "Les cailloux, les feuilles, les débris d'une simulation : des milliers de copies dans un seul prim.",
+      },
+      en: {
+        term: 'PointInstancer',
+        what: 'A prim that places many copies of its prototypes. Each copy is a row in its arrays (`protoIndices`, `positions`, `orientations`, `scales`), not a prim: it has no path.',
+        prod: 'Rocks, leaves, the debris of a simulation: thousands of copies in a single prim.',
+      },
+    },
+  },
+  {
+    id: 'relationship',
+    color: 'orange',
+    api: 'prim.CreateRelationship(nom).SetTargets(paths)',
+    texts: {
+      fr: {
+        term: 'relationship',
+        what: "Une propriété d'un prim qui désigne d'autres prims par leur path, là où un attribut porte une valeur. Dans le fichier : `rel prototypes = </Set/Rocks/Prototypes/Pebble>`.",
+        prod: "Les prototypes d'un PointInstancer, le material d'une géométrie, les membres d'une collection, les objets qu'une lampe éclaire.",
+      },
+      en: {
+        term: 'relationship',
+        what: 'A property of a prim that points at other prims by their path, where an attribute holds a value. In the file: `rel prototypes = </Set/Rocks/Prototypes/Pebble>`.',
+        prod: 'The prototypes of a PointInstancer, the material of a geometry, the members of a collection, the objects a light illuminates.',
+      },
+    },
+  },
+  {
     id: 'purpose',
     color: 'orange',
     api: 'UsdGeom.Imageable(prim).ComputePurpose()',
