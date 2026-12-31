@@ -274,7 +274,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/26_hydra.py' },
   lexicon: ['hydra', 'renderDelegate', 'storm', 'renderContext', 'purpose'],
-  reference: { label: 'Hydra (documentation OpenUSD)', url: 'https://openusd.org/dev/api/_page__hydra__getting__started__guide.html' },
+  reference: { label: 'Hydra', url: 'https://openusd.org/dev/api/_page__hydra__getting__started__guide.html' },
   texts: {
     fr: {
       title: 'Hydra et les render delegates',

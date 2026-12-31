@@ -278,7 +278,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/25_render.py' },
   lexicon: ['renderSettings', 'renderProduct', 'renderVar', 'lpe', 'relationship'],
-  reference: { label: 'UsdRender (documentation OpenUSD)', url: 'https://openusd.org/release/api/usd_render_page_front.html' },
+  reference: { label: 'UsdRender', url: 'https://openusd.org/release/api/usd_render_page_front.html' },
   texts: {
     fr: {
       title: 'Render settings, AOV et LPE',

@@ -279,7 +279,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/11_references.py' },
   lexicon: ['reference', 'defaultPrim', 'asset', 'primSpec', 'opinion'],
-  reference: { label: 'References (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-references' },
+  reference: { label: 'References', url: 'https://openusd.org/release/glossary.html#usdglossary-references' },
   texts: {
     fr: {
       title: 'References',

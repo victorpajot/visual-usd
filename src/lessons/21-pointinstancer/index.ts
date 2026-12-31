@@ -250,7 +250,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/21_pointinstancer.py' },
   lexicon: ['pointInstancer', 'relationship', 'instance', 'path'],
-  reference: { label: 'UsdGeomPointInstancer (documentation OpenUSD)', url: 'https://openusd.org/release/api/class_usd_geom_point_instancer.html' },
+  reference: { label: 'UsdGeomPointInstancer', url: 'https://openusd.org/release/api/class_usd_geom_point_instancer.html' },
   texts: {
     fr: {
       title: 'PointInstancer',

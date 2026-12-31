@@ -249,7 +249,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/14_inherits.py' },
   lexicon: ['inherit', 'classPrim', 'opinion', 'primSpec', 'asset'],
-  reference: { label: 'Inherits (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-inherits' },
+  reference: { label: 'Inherits', url: 'https://openusd.org/release/glossary.html#usdglossary-inherits' },
   texts: {
     fr: {
       title: 'Inherits',

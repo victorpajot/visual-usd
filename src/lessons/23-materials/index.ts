@@ -246,7 +246,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/23_materials.py' },
   lexicon: ['material', 'shader', 'binding', 'relationship'],
-  reference: { label: 'UsdShade (documentation OpenUSD)', url: 'https://openusd.org/release/api/usd_shade_page_front.html' },
+  reference: { label: 'UsdShade', url: 'https://openusd.org/release/api/usd_shade_page_front.html' },
   texts: {
     fr: {
       title: 'Matériaux et bindings',

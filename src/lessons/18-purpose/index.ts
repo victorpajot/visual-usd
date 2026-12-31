@@ -261,7 +261,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/18_purpose.py' },
   lexicon: ['purpose', 'visibility', 'imageable', 'fallback', 'gprim'],
-  reference: { label: 'Purpose (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-purpose' },
+  reference: { label: 'Purpose', url: 'https://openusd.org/release/glossary.html#usdglossary-purpose' },
   texts: {
     fr: {
       title: 'Purpose et visibilité',

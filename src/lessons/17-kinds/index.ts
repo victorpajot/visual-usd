@@ -217,7 +217,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/17_kinds.py' },
   lexicon: ['kind', 'component', 'modelHierarchy', 'defaultPrim', 'payload'],
-  reference: { label: 'Kind (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-kind' },
+  reference: { label: 'Kind', url: 'https://openusd.org/release/glossary.html#usdglossary-kind' },
   texts: {
     fr: {
       title: 'Structure d\'un asset et kinds',

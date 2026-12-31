@@ -250,7 +250,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/16_livrps.py' },
   lexicon: ['livrps', 'compositionArc', 'opinion', 'layerStack', 'primSpec'],
-  reference: { label: 'LIVRPS Strength Ordering (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#livrps-strength-ordering' },
+  reference: { label: 'LIVRPS Strength Ordering', url: 'https://openusd.org/release/glossary.html#livrps-strength-ordering' },
   texts: {
     fr: {
       title: 'L\'ordre de force : LIVRPS',

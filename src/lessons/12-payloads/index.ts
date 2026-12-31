@@ -227,7 +227,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/12_payloads.py' },
   lexicon: ['payload', 'reference', 'defaultPrim', 'asset'],
-  reference: { label: 'Payload (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-payload' },
+  reference: { label: 'Payload', url: 'https://openusd.org/release/glossary.html#usdglossary-payload' },
   texts: {
     fr: {
       title: 'Payloads',

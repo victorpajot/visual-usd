@@ -232,7 +232,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/08_sublayers.py' },
   lexicon: ['sublayer', 'layerStack', 'over', 'layer', 'rootLayer', 'opinion', 'primSpec'],
-  reference: { label: 'SubLayers (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-sublayers' },
+  reference: { label: 'SubLayers', url: 'https://openusd.org/release/glossary.html#usdglossary-sublayers' },
   texts: {
     fr: {
       title: 'Sublayers et layer stack',

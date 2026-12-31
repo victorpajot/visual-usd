@@ -80,7 +80,7 @@ export const lesson: LessonModule = {
   ],
   python: { source, file: 'python/lecons/04_schemas.py' },
   lexicon: ['schema', 'schemaClass', 'isA', 'typed', 'imageable', 'xformable', 'boundable', 'gprim', 'scope', 'apiSchema', 'hasAPI'],
-  reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-schema' },
+  reference: { label: 'Schema', url: 'https://openusd.org/release/glossary.html#usdglossary-schema' },
   texts: {
     fr: {
       title: 'Schémas et classes Python',

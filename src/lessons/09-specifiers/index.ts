@@ -206,7 +206,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/09_specifiers.py' },
   lexicon: ['specifier', 'def', 'over', 'classPrim', 'primSpec', 'layerStack'],
-  reference: { label: 'Specifier (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-specifier' },
+  reference: { label: 'Specifier', url: 'https://openusd.org/release/glossary.html#usdglossary-specifier' },
   texts: {
     fr: {
       title: 'def, over, class',
