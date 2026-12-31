@@ -6,6 +6,7 @@ const ui = {
   fr: {
     appTitle: 'USD, visuellement',
     tagline: 'Universal Scene Description, leçon par leçon',
+    prev: 'Précédent',
     prevStep: 'Étape précédente',
     nextStep: 'Étape suivante',
     nextLesson: 'Leçon suivante',
@@ -136,6 +137,7 @@ const ui = {
   en: {
     appTitle: 'USD, visually',
     tagline: 'Universal Scene Description, lesson by lesson',
+    prev: 'Previous',
     prevStep: 'Previous step',
     nextStep: 'Next step',
     nextLesson: 'Next lesson',

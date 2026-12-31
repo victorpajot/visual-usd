@@ -658,7 +658,7 @@
     <nav class="nav">
       {#if prevTab || nextTab}
         <div class="steps">
-          {#if prevTab}<button class="step-prev" aria-label="{t('prevStep')}{t('colon')} {t(TAB_KEYS[prevTab])}" onclick={() => onTab(prevTab)}>←&nbsp;{t(TAB_KEYS[prevTab])}</button>{/if}
+          {#if prevTab}<button class="step-prev" aria-label="{t('prevStep')}{t('colon')} {t(TAB_KEYS[prevTab])}" onclick={() => onTab(prevTab)}>←&nbsp;<span class="pfx">{t('prev')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[prevTab])}</button>{/if}
           {#if nextTab}
             <button class="step-next" onclick={() => onTab(nextTab)}>
               <span class="kicker">{t('nextStep')}</span>
@@ -764,21 +764,23 @@
   dd { margin: 0; color: var(--sourd); }
   dd :global(p) { margin: 0; }
 
-  .nav { display: flex; flex-direction: column; gap: 24px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--trait); }
-  .nav :global(.kicker) { color: var(--text-dim); font: 700 0.72rem/1.3 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
-  .nav :global(.name) { font: 700 1.02rem/1.3 var(--font-display); }
-  .steps { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .step-prev { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: none; color: var(--text-dim); font-size: 0.95rem; cursor: pointer; }
-  .step-prev:hover { border-color: var(--accent); color: var(--text); }
-  .step-next { display: flex; flex-direction: column; gap: 2px; min-height: 44px; margin-left: auto; padding: 10px 20px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--encre); text-align: right; cursor: pointer; }
+  .nav { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+  .nav :global(.kicker) { color: var(--text-dim); font: 700 0.72rem/1.3 var(--font); letter-spacing: 0.06em; text-transform: uppercase; }
+  .nav :global(.name) { font: 700 0.95rem/1.3 var(--font-display); text-wrap: balance; }
+  .steps, .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .steps { align-items: center; }
+  .step-prev { grid-column: 1; justify-self: start; min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--accent); font-weight: 600; text-align: left; cursor: pointer; }
+  .step-prev:hover { border-color: var(--accent); }
+  .step-next { grid-column: 2; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-height: 44px; padding: 8px 18px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--encre); text-align: right; cursor: pointer; }
   .step-next .kicker { color: inherit; }
+  .step-next .name { font-size: 1.05rem; }
   .step-next:hover { filter: brightness(1.08); }
   .further { display: flex; flex-direction: column; gap: 8px; }
-  .nav :global(.foot-card) { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 12px 16px; border: 1px dashed color-mix(in srgb, var(--sourd) 45%, transparent); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
-  .nav :global(.foot-card:hover) { border-style: solid; border-color: var(--accent); }
+  .nav :global(.foot-card) { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
+  .nav :global(.foot-card:hover) { border-style: solid; border-color: var(--accent); background: var(--surface); }
   .sum { color: var(--text-dim); font-size: 0.9rem; }
-  .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .lessons :global(.next) { grid-column: 2; text-align: right; }
+  .lessons :global(.prev) { grid-column: 1; justify-self: start; }
+  .lessons :global(.next) { grid-column: 2; justify-self: end; align-items: flex-end; text-align: right; }
 
   @media (max-width: 800px) {
     .lesson { padding: 16px 12px 0; }
@@ -789,8 +791,8 @@
     .split { grid-template-columns: 1fr; }
     .pane.view { min-height: 0; height: 300px; }
     .term { grid-template-columns: 1fr; }
-    .step-next:only-child { width: 100%; }
-    .nav :global(.foot-card) { padding: 12px; }
-    .nav :global(.foot-card .kicker) { letter-spacing: 0.02em; }
+    .pfx { display: none; }
+    .step-prev { padding: 8px 12px; font-size: 0.95rem; }
+    .step-next:only-child { grid-column: 1 / -1; justify-self: stretch; align-items: center; padding: 10px 18px; }
   }
 </style>
