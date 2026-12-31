@@ -84,7 +84,7 @@ export const lesson: LessonModule = {
   ],
   python: { source, file: 'python/lecons/02_attributes.py' },
   lexicon: ['attribute', 'valueType', 'token', 'schema', 'fallback', 'authored'],
-  reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-attribute' },
+  reference: { label: 'Attribute', url: 'https://openusd.org/release/glossary.html#usdglossary-attribute' },
   texts: {
     fr: {
       title: 'Attributs et types de valeurs',

@@ -286,7 +286,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/24_lights.py' },
   lexicon: ['light', 'lightLinking', 'collection', 'fallback'],
-  reference: { label: 'UsdLux (documentation OpenUSD)', url: 'https://openusd.org/release/api/usd_lux_page_front.html' },
+  reference: { label: 'UsdLux', url: 'https://openusd.org/release/api/usd_lux_page_front.html' },
   texts: {
     fr: {
       title: 'Lampes et light linking',

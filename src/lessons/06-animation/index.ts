@@ -101,7 +101,7 @@ export const lesson: LessonModule = {
   ],
   python: { source, file: 'python/lecons/06_animation.py' },
   lexicon: ['timeSample', 'timeCode', 'interpolation', 'defaultValue', 'timeCodeRange', 'timeCodesPerSecond'],
-  reference: { label: 'Time-sampled values (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-timesample' },
+  reference: { label: 'Time-sampled values', url: 'https://openusd.org/release/glossary.html#usdglossary-timesample' },
   texts: {
     fr: {
       title: 'Valeurs animées',

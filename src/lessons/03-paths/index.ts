@@ -82,7 +82,7 @@ export const lesson: LessonModule = {
   ],
   python: { source, file: 'python/lecons/03_paths.py' },
   lexicon: ['path', 'propertyPath', 'parent', 'children', 'descendants'],
-  reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-path' },
+  reference: { label: 'Path', url: 'https://openusd.org/release/glossary.html#usdglossary-path' },
   texts: {
     fr: {
       title: 'Paths et hiérarchie',

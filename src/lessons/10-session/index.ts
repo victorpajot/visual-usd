@@ -255,7 +255,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/10_session.py' },
   lexicon: ['editTarget', 'sessionLayer', 'layerStack', 'opinion', 'sublayer'],
-  reference: { label: 'Edit Target (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-edittarget' },
+  reference: { label: 'Edit Target', url: 'https://openusd.org/release/glossary.html#usdglossary-edittarget' },
   texts: {
     fr: {
       title: 'Session layer et edit target',

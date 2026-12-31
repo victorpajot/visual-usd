@@ -132,8 +132,8 @@
         <LessonView
           {lesson}
           locale={route.locale}
-          onNext={index < lessons.length - 1 ? () => goLesson(lessons[index + 1].id) : undefined}
-          onPrev={index > 0 ? () => goLesson(lessons[index - 1].id) : undefined}
+          next={lessons[index + 1]}
+          prev={lessons[index - 1]}
           onTab={goTab}
         />
       {/key}

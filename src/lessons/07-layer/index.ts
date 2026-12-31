@@ -225,7 +225,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/07_layer.py' },
   lexicon: ['layer', 'rootLayer', 'opinion', 'primSpec', 'sdf', 'authored', 'fallback'],
-  reference: { label: 'Layer (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-layer' },
+  reference: { label: 'Layer', url: 'https://openusd.org/release/glossary.html#usdglossary-layer' },
   texts: {
     fr: {
       title: 'Un layer, des opinions',

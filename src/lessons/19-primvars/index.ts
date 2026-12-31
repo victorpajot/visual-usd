@@ -227,7 +227,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/19_primvars.py' },
   lexicon: ['primvar', 'primvarInterpolation', 'mesh', 'attribute', 'gprim'],
-  reference: { label: 'Primvar (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-primvar' },
+  reference: { label: 'Primvar', url: 'https://openusd.org/release/glossary.html#usdglossary-primvar' },
   texts: {
     fr: {
       title: 'Primvars et interpolation',

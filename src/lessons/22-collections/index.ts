@@ -238,7 +238,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/22_collections.py' },
   lexicon: ['collection', 'relationship', 'apiSchema', 'path'],
-  reference: { label: 'UsdCollectionAPI (documentation OpenUSD)', url: 'https://openusd.org/release/api/class_usd_collection_a_p_i.html' },
+  reference: { label: 'UsdCollectionAPI', url: 'https://openusd.org/release/api/class_usd_collection_a_p_i.html' },
   texts: {
     fr: {
       title: 'Collections',

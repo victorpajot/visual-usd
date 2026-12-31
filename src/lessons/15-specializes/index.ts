@@ -248,7 +248,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/15_specializes.py' },
   lexicon: ['specialize', 'inherit', 'reference', 'opinion', 'primSpec'],
-  reference: { label: 'Specializes (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-specializes' },
+  reference: { label: 'Specializes', url: 'https://openusd.org/release/glossary.html#usdglossary-specializes' },
   texts: {
     fr: {
       title: 'Specializes',

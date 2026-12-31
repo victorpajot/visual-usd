@@ -235,7 +235,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/20_instances.py' },
   lexicon: ['instance', 'prototype', 'instanceProxy', 'reference', 'opinion'],
-  reference: { label: 'Instancing (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-instancing' },
+  reference: { label: 'Instancing', url: 'https://openusd.org/release/glossary.html#usdglossary-instancing' },
   texts: {
     fr: {
       title: 'Instances',

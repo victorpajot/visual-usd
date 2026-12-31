@@ -55,7 +55,7 @@ export const lesson: LessonModule = {
   ],
   python: { source, file: 'python/lecons/01_stage.py' },
   lexicon: ['stage', 'prim', 'path', 'type', 'usda', 'usdview'],
-  reference: { label: 'OpenUSD Glossary', url: 'https://openusd.org/release/glossary.html#usdglossary-stage' },
+  reference: { label: 'Stage', url: 'https://openusd.org/release/glossary.html#usdglossary-stage' },
   texts: {
     fr: {
       title: 'Le stage et ses prims',

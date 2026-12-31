@@ -28,6 +28,8 @@
   import { lessonUi } from './ui.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { figureOf, type FigureDef } from './figures';
+  import PageLink from './PageLink.svelte';
+  import { typo } from './typo';
   import Prose from './Prose.svelte';
   import CaptureFigure from './Capture.svelte';
   import CodeView from './CodeView.svelte';
@@ -47,7 +49,7 @@
   import QuizTab from './quiz/QuizTab.svelte';
   import { noteTab } from './quiz/progress.svelte';
 
-  let { lesson, locale, onNext, onPrev, onTab }: { lesson: LessonModule; locale: Locale; onNext?: () => void; onPrev?: () => void; onTab: (tab: Tab) => void } = $props();
+  let { lesson, locale, prev, next, onTab }: { lesson: LessonModule; locale: Locale; /** Les leçons voisines. */ prev?: LessonModule; next?: LessonModule; onTab: (tab: Tab) => void } = $props();
   const t = (k: UiKey) => uiText(locale, k);
   const tx = $derived(lesson.texts[locale]);
   const tabs = $derived(tabsOf(lesson));
@@ -651,21 +653,43 @@
       <QuizTab lessonId={lesson.id} {locale} />
     {/if}
 
-    <!-- Pied de page, rangé par nature de lien : 1. les onglets de la leçon, 2. les leçons voisines, 3. la documentation. -->
+    <!-- Pied de page, rangé par nature de lien, du plus attendu au plus lointain : 1. les étapes de la leçon, 2. la page annexe,
+         3. les leçons voisines. À gauche ce qui ramène en arrière, à droite ce qui fait avancer ; un seul bouton plein, l'étape suivante. -->
     <nav class="nav">
       {#if prevTab || nextTab}
-        <div class="row tabs">
-          {#if prevTab}<button class="nav-btn left" onclick={() => onTab(prevTab)}>←&nbsp;<span class="pfx">{t('prev')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[prevTab])}</button>{/if}
-          {#if nextTab}<button class="nav-btn right" onclick={() => onTab(nextTab)}><span class="pfx">{t('next')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[nextTab])}&nbsp;→</button>{/if}
+        <div class="steps">
+          {#if prevTab}<button class="step-prev" aria-label="{t('prevStep')}{t('colon')} {t(TAB_KEYS[prevTab])}" onclick={() => onTab(prevTab)}>←&nbsp;<span class="pfx">{t('prev')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[prevTab])}</button>{/if}
+          {#if nextTab}
+            <button class="step-next" onclick={() => onTab(nextTab)}>
+              <span class="kicker">{t('nextStep')}</span>
+              <span class="name">{t(TAB_KEYS[nextTab])}&nbsp;→</span>
+            </button>
+          {/if}
         </div>
       {/if}
-      {#if onPrev || onNext}
-        <div class="row lessons">
-          {#if onPrev}<button class="lesson-link left" onclick={onPrev}>←&nbsp;{t('prevLesson')}</button>{/if}
-          {#if onNext}<button class="lesson-link right" onclick={onNext}>{t('nextLesson')}&nbsp;→</button>{/if}
+      <div class="further">
+        <span class="kicker">{t('reference')}</span>
+        <a class="foot-card" href={lesson.reference.url} target="_blank" rel="noopener">
+          <span class="name">{lesson.reference.label}&nbsp;↗</span>
+          <span class="sum">{t(lesson.reference.url.includes('/glossary.html') ? 'docsGlossary' : 'docsPage')}</span>
+        </a>
+      </div>
+      {#if prev || next}
+        <div class="lessons">
+          {#if prev}
+            <PageLink {locale} to={prev.id} class="foot-card prev">
+              <span class="kicker">←&nbsp;{t('prevLesson')}</span>
+              <span class="name">{prev.order}. {typo(prev.texts[locale].title)}</span>
+            </PageLink>
+          {/if}
+          {#if next}
+            <PageLink {locale} to={next.id} class="foot-card next">
+              <span class="kicker">{t('nextLesson')}&nbsp;→</span>
+              <span class="name">{next.order}. {typo(next.texts[locale].title)}</span>
+            </PageLink>
+          {/if}
         </div>
       {/if}
-      <p class="ref"><a href={lesson.reference.url} target="_blank" rel="noopener">{t('docs')}{t('colon')} {lesson.reference.label}</a></p>
     </nav>
   </div>
 
@@ -740,20 +764,23 @@
   dd { margin: 0; color: var(--sourd); }
   dd :global(p) { margin: 0; }
 
-  .nav { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--trait); }
-  .nav .row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; }
-  .nav .left { grid-column: 1; justify-self: start; text-align: left; }
-  .nav .right { grid-column: 2; justify-self: end; text-align: right; }
-  /* L'onglet suivant est centré : c'est la suite immédiate de la lecture. */
-  .nav .row.tabs { grid-template-columns: 1fr auto 1fr; }
-  .nav .row.tabs .right { grid-column: 2; justify-self: center; text-align: center; }
-  .nav-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; }
-  .nav-btn:hover { border-color: var(--accent); }
-  .lesson-link { background: none; border: 0; padding: 2px 0; cursor: pointer; color: var(--text-dim); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--trait); }
-  .lesson-link:hover { color: var(--accent); }
-  .ref { margin: 0; text-align: center; font-size: 0.85rem; }
-  .ref a { color: var(--text-dim); }
-  .ref a:hover { color: var(--link); }
+  .nav { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+  .nav :global(.kicker) { color: var(--text-dim); font: 700 0.72rem/1.3 var(--font); letter-spacing: 0.06em; text-transform: uppercase; }
+  .nav :global(.name) { font: 700 0.95rem/1.3 var(--font-display); text-wrap: balance; }
+  .steps, .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .steps { align-items: center; }
+  .step-prev { grid-column: 1; justify-self: start; min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--accent); font-weight: 600; text-align: left; cursor: pointer; }
+  .step-prev:hover { border-color: var(--accent); }
+  .step-next { grid-column: 2; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-height: 44px; padding: 8px 18px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--encre); text-align: right; cursor: pointer; }
+  .step-next .kicker { color: inherit; }
+  .step-next .name { font-size: 1.05rem; }
+  .step-next:hover { filter: brightness(1.08); }
+  .further { display: flex; flex-direction: column; gap: 8px; }
+  .nav :global(.foot-card) { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
+  .nav :global(.foot-card:hover) { border-style: solid; border-color: var(--accent); background: var(--surface); }
+  .sum { color: var(--text-dim); font-size: 0.9rem; }
+  .lessons :global(.prev) { grid-column: 1; justify-self: start; }
+  .lessons :global(.next) { grid-column: 2; justify-self: end; align-items: flex-end; text-align: right; }
 
   @media (max-width: 800px) {
     .lesson { padding: 16px 12px 0; }
@@ -765,6 +792,7 @@
     .pane.view { min-height: 0; height: 300px; }
     .term { grid-template-columns: 1fr; }
     .pfx { display: none; }
-    .nav-btn { padding: 8px 12px; font-size: 0.95rem; }
+    .step-prev { padding: 8px 12px; font-size: 0.95rem; }
+    .step-next:only-child { grid-column: 1 / -1; justify-self: stretch; align-items: center; padding: 10px 18px; }
   }
 </style>

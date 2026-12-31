@@ -266,7 +266,7 @@ export const lesson: LessonModule = {
   },
   python: { source, file: 'python/lecons/13_variants.py' },
   lexicon: ['variantSet', 'variant', 'variantSelection', 'opinion', 'primSpec'],
-  reference: { label: 'VariantSet (glossaire OpenUSD)', url: 'https://openusd.org/release/glossary.html#usdglossary-variantset' },
+  reference: { label: 'VariantSet', url: 'https://openusd.org/release/glossary.html#usdglossary-variantset' },
   texts: {
     fr: {
       title: 'Variant sets',
