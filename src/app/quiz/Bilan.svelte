@@ -97,7 +97,7 @@
   h3 { margin: 0; color: var(--text-dim); font: 700 0.8rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
   .verdicts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .verdicts li { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); background: var(--surface); }
-  .verdicts li.good { border-left-color: var(--or); }
+  .verdicts li.good { border-left-color: var(--vert); }
   .verdicts li.bad { border-left-color: var(--rouge); }
   .what { color: var(--text-dim); font-size: 0.85rem; }
   .verdicts strong { font: 700 1.25rem/1.25 var(--font-display); }
@@ -109,7 +109,7 @@
   details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   summary { display: flex; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; line-height: 1.4; }
   summary::-webkit-details-marker { display: none; }
-  .ok { color: var(--or); font-weight: 700; }
+  .ok { color: var(--vert); font-weight: 700; }
   .ko { color: var(--rouge); font-weight: 700; }
   .sum-text { color: var(--text); }
   details[open] { padding-bottom: 12px; }

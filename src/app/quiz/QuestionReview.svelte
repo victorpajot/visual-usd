@@ -123,21 +123,21 @@
   .prompt.why :global(p) { font-size: 1rem; }
   .choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .choices li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-dim); line-height: 1.45; }
-  .choices li.right { border-color: var(--or); color: var(--text); background: color-mix(in srgb, var(--or) 10%, transparent); }
+  .choices li.right { border-color: var(--vert); color: var(--text); background: color-mix(in srgb, var(--vert) 10%, transparent); }
   .choices li.wrong { border-color: var(--rouge); color: var(--text); background: color-mix(in srgb, var(--rouge) 10%, transparent); }
   .mark { flex: none; width: 1.1em; font-weight: 700; }
   .truth { flex: none; align-self: flex-start; margin-top: 3px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); font: 700 0.66rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
   .truth.isFalse { border-color: var(--text-dim); color: var(--text); }
   .prompt :global(.k.rouge) { text-decoration: underline; text-underline-offset: 4px; }
-  .right .mark { color: var(--or); }
+  .right .mark { color: var(--vert); }
   .wrong .mark { color: var(--rouge); }
   .text { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
   .tag { flex: none; font: 700 0.7rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
-  .right .tag { color: var(--or); }
+  .right .tag { color: var(--vert); }
   .wrong .tag { color: var(--rouge); }
   .typed { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .typed div { padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); }
-  .typed .right { border-color: var(--or); }
+  .typed .right { border-color: var(--vert); }
   .typed .wrong { border-color: var(--rouge); }
   .typed dt { font: 700 0.7rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
   .typed dd { margin: 2px 0 0; font: 600 1.15rem var(--font-mono); }
