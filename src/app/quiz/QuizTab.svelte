@@ -3,7 +3,7 @@
    * L'onglet Quiz d'une leçon : l'état de la compétence, puis la séance (obtenir la compétence, passer
    * son rappel ou s'entraîner) et son bilan.
    */
-  import { INTERVALS, lastChanceDay, markQuizOpened, passMark, planLesson, purposeOf, seriesSize, skillStatus, type Report, type Session } from '../../quiz';
+  import { INTERVALS, RECALL_COUNT, fullSize, lastChanceDay, markQuizOpened, passMark, planLesson, purposeOf, seriesSize, skillStatus, type Report, type Session } from '../../quiz';
   import type { Locale } from '../../lessons/types';
   import { navigate, routeUrl, QUIZ } from '../router.svelte';
   import Prose from '../Prose.svelte';
@@ -42,9 +42,16 @@
   });
   const action = $derived(status === 'none' ? tx.start : status === 'lost' ? tx.retake : status === 'held' ? tx.train : tx.recall);
 
-  function start() {
+  /** Compétence détenue : le quiz complet peut se refaire, sans effet sur elle ni sur le rappel (Victor, 2027-01-01). */
+  const fullCount = $derived(fullSize(quiz.questions.length));
+  const canRedo = $derived(!!skill && status !== 'lost' && fullCount > RECALL_COUNT);
+  /** La dernière séance lancée était le quiz complet : « Refaire une séance » relance la même. */
+  let full = $state(false);
+
+  function start(whole = false) {
+    full = whole;
     commit(markQuizOpened(progress.save, lessonId));
-    session = planLesson(quizzes, progress.save, lessonId, today, Math.random);
+    session = planLesson(quizzes, progress.save, lessonId, today, Math.random, { full: whole });
     view = 'run';
   }
   function openQuizPage(ev: MouseEvent) {
@@ -56,14 +63,20 @@
 {#if view === 'run' && session}
   <QuizRunner {session} {locale} onfinish={(r, g) => { report = r; given = g; view = 'bilan'; }} />
 {:else if view === 'bilan' && report}
-  <Bilan {report} {given} {locale} onclose={() => (view = 'intro')} onagain={start} />
+  <Bilan {report} {given} {locale} onclose={() => (view = 'intro')} onagain={() => start(full)} />
 {:else}
   <div class="intro">
     <p class="status"><SkillLine {skill} {today} {locale} />{#if skill && status !== 'lost'}<span class="stage">{tx.stage(skill.stage + 1, INTERVALS.length)}</span>{/if}</p>
     <div class="lead"><Prose text={intro} /></div>
     {#if skill && (status === 'due' || status === 'late')}<p class="quiet">{tx.lastChance(dayPhrase(lastChanceDay(skill), today, locale))}</p>{/if}
-    <button class="qz-btn primary" onclick={start}>{action}&nbsp;→</button>
-    <!-- Compétence détenue, rappel à venir : la date peut s'inscrire dans un agenda. -->
+    <button class="qz-btn primary" onclick={() => start()}>{action}&nbsp;→</button>
+    {#if canRedo}
+      <div class="redo">
+        <button class="qz-btn" onclick={() => start(true)}>{tx.fullQuiz}&nbsp;→</button>
+        <p class="quiet small">{status === 'held' ? tx.fullHint(fullCount) : tx.fullHintDue(fullCount, passMark(fullCount))}</p>
+      </div>
+    {/if}
+    <!-- Compétence détenue, rappel à venir : la date peut s'inscrire dans un agenda (Victor, 2026-12-31). -->
     {#if skill && status === 'held' && skill.dueDay > today}<AgendaLinks reminder={{ day: skill.dueDay, lessons: [lessonId] }} {today} {locale} />{/if}
     {#if skill && status !== 'lost'}<ForgettingCurve {skill} {today} {locale} />{/if}
     {#if wallCount}
@@ -89,9 +102,11 @@
   .quiet { margin: 0; color: var(--text-dim); }
   .small { font-size: 0.85rem; }
   .intro > :global(.qz-btn) { align-self: flex-start; }
+  .redo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   section { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--trait); }
   h3 { margin: 0; color: var(--text-dim); font: 700 0.8rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
   @media (max-width: 800px) {
     .intro > :global(.qz-btn) { align-self: stretch; }
+    .redo { align-items: stretch; }
   }
 </style>

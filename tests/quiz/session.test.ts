@@ -106,6 +106,46 @@ describe('séance lancée depuis une leçon', () => {
     expect(Object.keys(report.save.wall)).toHaveLength(4);
   });
 
+  test('quiz complet refait avant la date du rappel : huit questions, le palier et la date ne bougent pas', () => {
+    const skill = promote(acquire(undefined, J), J + 1);
+    const save: Save = { ...emptySave(), skills: { stage: skill } };
+    const session = planLesson(content, save, 'stage', J + 2, seeded(6), { full: true });
+    expect(session.items).toHaveLength(ACQUIRE_COUNT);
+    expect(session.items.every((i) => i.purpose === 'full')).toBe(true);
+    expect(levels(session)).toEqual([1, 1, 1, 2, 2, 2, 3, 3]);
+    for (const wrong of [0, 8]) {
+      const report = applySession(save, session, answer(session, wrong));
+      expect(report.outcomes[0]).toMatchObject({ purpose: 'full', verdict: 'trained', total: 8, successes: 8 - wrong });
+      expect(report.save.skills.stage).toEqual(skill);
+    }
+  });
+
+  test('quiz complet réussi avec un rappel dû : il vaut le rappel, la compétence passe au palier suivant', () => {
+    const save: Save = { ...emptySave(), skills: { stage: acquire(undefined, J) } };
+    const session = planLesson(content, save, 'stage', J + 1, seeded(6), { full: true });
+    expect(session.items.filter((i) => i.purpose === 'full')).toHaveLength(ACQUIRE_COUNT);
+    const report = applySession(save, session, answer(session, 2));
+    expect(report.outcomes[0]).toMatchObject({ purpose: 'full', verdict: 'kept', successes: 6, mark: 6 });
+    expect(report.save.skills.stage).toEqual({ stage: 1, passedDay: J + 1, dueDay: J + 4, firstDay: J });
+  });
+
+  test('quiz complet raté avec un rappel dû : la compétence reste, et le rappel reste à passer', () => {
+    const skill = acquire(undefined, J);
+    const save: Save = { ...emptySave(), skills: { stage: skill } };
+    const session = planLesson(content, save, 'stage', J + 1, seeded(6), { full: true });
+    const report = applySession(save, session, answer(session, 3));
+    expect(report.outcomes[0]).toMatchObject({ purpose: 'full', verdict: 'trained', successes: 5, mark: 6 });
+    expect(report.save.skills.stage).toEqual(skill);
+    expect(skillStatus(report.save.skills.stage, J + 1)).toBe('due');
+    const recall = planLesson(content, report.save, 'stage', J + 1, seeded(7));
+    expect(recall.items.filter((i) => i.purpose === 'recall')).toHaveLength(RECALL_COUNT);
+  });
+
+  test('quiz complet demandé sans compétence : la série habituelle, qui permet de l’obtenir', () => {
+    const session = planLesson(content, emptySave(), 'stage', J, seeded(6), { full: true });
+    expect(session.items.every((i) => i.purpose === 'acquire')).toBe(true);
+  });
+
   test('les questions les moins posées passent d’abord', () => {
     const first = planLesson(content, emptySave(), 'stage', J, seeded(7));
     const save = applySession(emptySave(), first, answer(first, 8)).save;

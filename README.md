@@ -160,7 +160,9 @@ Chaque leçon a un quiz optionnel, un QCM à répétition espacée : une leçon 
 gagne (8 questions, 6 bonnes réponses), s'entretient par des rappels à J+1, 3, 7, 14, 30, 90 puis 180
 jours (4 questions, 3 bonnes réponses) et se perd sur un rappel raté ou trop en retard. Les questions
 ratées vont sur un mur de révision et reviennent dès le lendemain. La progression est gardée dans le
-navigateur du lecteur (`localStorage`), sans compte ni serveur.
+navigateur du lecteur (`localStorage`), sans compte ni serveur. Une fois la compétence détenue, un second
+bouton repose le quiz complet (8 questions) : réussi alors qu'un rappel est dû, il vaut ce rappel ; raté, ou
+passé avant la date du rappel, il ne change rien.
 
 - **Le moteur** (`src/quiz/`) ne connaît ni Svelte ni le navigateur : le jour courant, le hasard et le
   stockage lui sont passés en argument. `draw.ts` tire un passage (formulation, leurres, ordre, « Aucune

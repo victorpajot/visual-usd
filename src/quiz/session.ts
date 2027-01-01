@@ -21,8 +21,11 @@ export const LESSON_WALL_MAX = 4;
 /** Combien de questions de chaque niveau (1, 2, 3) dans une série. */
 const QUOTAS: Record<number, [number, number, number]> = { [ACQUIRE_COUNT]: [3, 3, 2], [RECALL_COUNT]: [1, 2, 1] };
 
-/** `acquire` obtenir la compétence, `recall` passer son rappel, `train` s'entraîner, `wall` question du mur. */
-export type Purpose = 'acquire' | 'recall' | 'train' | 'wall';
+/**
+ * `acquire` obtenir la compétence, `recall` passer son rappel, `train` s'entraîner, `wall` question du mur,
+ * `full` refaire le quiz complet quand la compétence est détenue.
+ */
+export type Purpose = 'acquire' | 'recall' | 'train' | 'full' | 'wall';
 
 export interface SessionItem {
   questionId: string;
@@ -58,6 +61,11 @@ export function passMark(total: number): number {
 /** Le nombre de questions d'une série d'une leçon, selon ce qu'elle vise. */
 export function seriesSize(purpose: Purpose, available: number): number {
   return Math.min(purpose === 'acquire' ? ACQUIRE_COUNT : RECALL_COUNT, available);
+}
+
+/** Le nombre de questions du quiz complet, refait sans effet sur la compétence : celui du premier passage. */
+export function fullSize(available: number): number {
+  return Math.min(ACQUIRE_COUNT, available);
 }
 
 /**
@@ -122,13 +130,21 @@ function toItems(questions: Question[], lesson: string, purpose: Purpose, save: 
   return questions.map((q) => ({ questionId: q.id, lesson, purpose, presentation: draw(q, save.questions[q.id], rng) }));
 }
 
-/** La séance lancée depuis une leçon : la série de la leçon, puis ses questions du mur qui reviennent aujourd'hui. */
-export function planLesson(content: LessonQuiz[], saved: Save, lesson: string, today: number, rng: Rng): Session {
+/**
+ * La séance lancée depuis une leçon : la série de la leçon, puis ses questions du mur qui reviennent aujourd'hui.
+ *
+ * `full` (demande de Victor, 2027-01-01) : refaire le quiz complet. Quand la compétence est détenue, la
+ * série compte autant de questions que le premier passage. Réussie alors qu'un rappel est dû, elle vaut ce
+ * rappel ; ratée, ou passée avant la date du rappel, elle ne change ni le palier ni la date.
+ */
+export function planLesson(content: LessonQuiz[], saved: Save, lesson: string, today: number, rng: Rng, options: { full?: boolean } = {}): Session {
   const save = settle(saved, today);
   const quiz = content.find((c) => c.lesson === lesson);
   if (!quiz) return { origin: 'lesson', day: today, items: [] };
-  const purpose = purposeOf(skillStatus(save.skills[lesson], today));
-  const series = pickQuestions(quiz, seriesSize(purpose, quiz.questions.length), save, rng);
+  const usual = purposeOf(skillStatus(save.skills[lesson], today));
+  const full = !!options.full && usual !== 'acquire';
+  const purpose = full ? 'full' : usual;
+  const series = pickQuestions(quiz, full ? fullSize(quiz.questions.length) : seriesSize(purpose, quiz.questions.length), save, rng);
   const taken = new Set(series.map((q) => q.id));
   const wall = wallDue(save, today, lesson)
     .filter((id) => !taken.has(id))
@@ -180,7 +196,7 @@ export type Verdict = 'acquired' | 'missed' | 'kept' | 'lost' | 'trained';
 /** Le résultat d'une série : une leçon, ce qu'elle visait, et ce que la compétence devient. */
 export interface Outcome {
   lesson: string;
-  purpose: 'acquire' | 'recall' | 'train';
+  purpose: 'acquire' | 'recall' | 'train' | 'full';
   total: number;
   successes: number;
   /** Le nombre de bonnes réponses à atteindre. */
@@ -230,7 +246,7 @@ export function applySession(saved: Save, session: Session, results: (ItemResult
   });
 
   const outcomes: Outcome[] = [];
-  const series = new Map<string, { lesson: string; purpose: 'acquire' | 'recall' | 'train'; indexes: number[] }>();
+  const series = new Map<string, { lesson: string; purpose: Outcome['purpose']; indexes: number[] }>();
   session.items.forEach((item, n) => {
     if (item.purpose === 'wall') return;
     const id = `${item.lesson}:${item.purpose}`;
@@ -251,6 +267,10 @@ export function applySession(saved: Save, session: Session, results: (ItemResult
     } else if (purpose === 'recall' && before) {
       verdict = passed ? 'kept' : 'lost';
       save.skills[lesson] = passed ? promote(before, today) : lose(before, today, 'failed');
+    } else if (purpose === 'full' && before && passed && skillStatus(before, today) !== 'held') {
+      // Le quiz complet, réussi alors qu'un rappel est dû, vaut ce rappel. Raté, il ne coûte rien.
+      verdict = 'kept';
+      save.skills[lesson] = promote(before, today);
     }
     const after = save.skills[lesson];
     outcomes.push({ lesson, purpose, total, successes, mark, verdict, skill: after && !after.lost ? after : undefined });
