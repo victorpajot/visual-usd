@@ -185,6 +185,8 @@ De 8 à 15 questions par leçon, sur trois niveaux : reconnaître, prédire, dia
   thèmes que le lecteur coche, lus ou non, compétences, mur de révision), la correction après chaque
   réponse (juste en vert, faux en rouge) et le bilan avec la courbe de l'oubli. Une question à l'envers s'annonce en rouge, et sa
   correction étiquette chaque phrase « vraie » ou « fausse ».
+- **Le rappel dans un agenda** (`src/quiz/calendar.ts`) : le bilan d'une séance et l'onglet Quiz d'une compétence
+  détenue proposent un lien Google Agenda pré-rempli et un fichier `.ics`. Le site ne lit aucun agenda.
 - **Essayer les rappels sans attendre** : `?jour=N` dans l'URL avance la date de N jours (`/fr/quiz?jour=1`
   pour le premier rappel). La sauvegarde n'est pas modifiée par ce réglage, seulement par les réponses.
 

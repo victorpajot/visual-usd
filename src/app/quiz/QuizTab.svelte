@@ -7,6 +7,7 @@
   import type { Locale } from '../../lessons/types';
   import { navigate, routeUrl, QUIZ } from '../router.svelte';
   import Prose from '../Prose.svelte';
+  import AgendaLinks from './AgendaLinks.svelte';
   import Bilan from './Bilan.svelte';
   import { dayOffset, today as currentDay } from './clock';
   import { quizOf, quizzes } from './content';
@@ -62,6 +63,8 @@
     <div class="lead"><Prose text={intro} /></div>
     {#if skill && (status === 'due' || status === 'late')}<p class="quiet">{tx.lastChance(dayPhrase(lastChanceDay(skill), today, locale))}</p>{/if}
     <button class="qz-btn primary" onclick={start}>{action}&nbsp;→</button>
+    <!-- Compétence détenue, rappel à venir : la date peut s'inscrire dans un agenda. -->
+    {#if skill && status === 'held' && skill.dueDay > today}<AgendaLinks reminder={{ day: skill.dueDay, lessons: [lessonId] }} {today} {locale} />{/if}
     {#if skill && status !== 'lost'}<ForgettingCurve {skill} {today} {locale} />{/if}
     {#if wallCount}
       <section>
