@@ -98,7 +98,7 @@
   .bar { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--or); transition: width 0.2s; }
   .result { margin: 0; padding: 10px 14px; border-left: 4px solid var(--rouge); border-radius: var(--radius); background: color-mix(in srgb, var(--rouge) 10%, transparent); font: 700 1.2rem/1.25 var(--font-display); }
-  .result.good { border-left-color: var(--or); background: color-mix(in srgb, var(--or) 10%, transparent); }
+  .result.good { border-left-color: var(--vert); background: color-mix(in srgb, var(--vert) 10%, transparent); color: var(--vert); }
   .next { align-self: flex-start; }
   @media (max-width: 800px) {
     .next { align-self: stretch; }
