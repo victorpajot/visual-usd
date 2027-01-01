@@ -25,6 +25,8 @@
 
   const title = (lessonId: string) => findLesson(lessonId)?.texts[locale].title ?? lessonId;
   const VERDICTS = { acquired: 'verdictAcquired', missed: 'verdictMissed', kept: 'verdictKept', lost: 'verdictLost', trained: 'verdictTrained' } as const;
+  /** Le quiz complet refait sans effet sur la compétence : raté, ou passé avant la date du rappel. */
+  const isFull = (o: Outcome) => o.purpose === 'full' && o.verdict === 'trained';
   const good = (o: Outcome) => o.verdict === 'acquired' || o.verdict === 'kept';
   const bad = (o: Outcome) => o.verdict === 'missed' || o.verdict === 'lost';
   function recallText(o: Outcome): string {
@@ -33,6 +35,7 @@
     const when = dayPhrase(o.skill.dueDay, today, locale);
     if (o.verdict === 'acquired') return tx.recallAcquired(when);
     if (o.verdict === 'kept') return tx.recallKept(o.skill.stage + 1, INTERVALS.length, when);
+    if (isFull(o)) return o.skill.dueDay <= today ? tx.recallFullDue(o.mark) : tx.recallFull(when);
     return tx.recallTrained(when);
   }
   /** Le rappel le plus proche, à inscrire dans un agenda. */
@@ -48,7 +51,7 @@
     {#each report.outcomes as o (o.lesson + o.purpose)}
       <li class={{ good: good(o), bad: bad(o) }}>
         <span class="what">{title(o.lesson)}</span>
-        <strong>{tx[VERDICTS[o.verdict]]}</strong>
+        <strong>{isFull(o) ? tx.verdictFull : tx[VERDICTS[o.verdict]]}</strong>
         <span class="score">{tx.score(o.successes, o.total)}{#if o.verdict !== 'trained'}&nbsp;· {tx.needed(o.mark)}{/if}</span>
       </li>
     {/each}
