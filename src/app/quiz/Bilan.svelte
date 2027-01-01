@@ -3,11 +3,12 @@
    * Le bilan d'une séance. Le verdict d'abord, puis le prochain rappel avec la courbe de l'oubli. Chaque
    * question a déjà été corrigée après sa réponse : la liste de la fin permet de rouvrir une correction.
    */
-  import { INTERVALS, type Outcome, type Report } from '../../quiz';
+  import { INTERVALS, nextReminder, type Outcome, type Report } from '../../quiz';
   import type { Locale } from '../../lessons/types';
   import { findLesson } from '../../lessons/registry';
   import { findQuestion } from './content';
   import { today as currentDay } from './clock';
+  import AgendaLinks from './AgendaLinks.svelte';
   import { dayPhrase } from './dates';
   import ForgettingCurve from './ForgettingCurve.svelte';
   import QuestionReview from './QuestionReview.svelte';
@@ -34,6 +35,8 @@
     if (o.verdict === 'kept') return tx.recallKept(o.skill.stage + 1, INTERVALS.length, when);
     return tx.recallTrained(when);
   }
+  /** Le rappel le plus proche, à inscrire dans un agenda. */
+  const reminder = $derived(nextReminder(report, today));
   const wallNote = (wall: string) => (wall === 'added' || wall === 'kept' ? tx.onWall(dayPhrase(today + 1, today, locale)) : undefined);
 </script>
 
@@ -71,6 +74,7 @@
       </div>
     {/each}
     {#if onWall}<p class="quiet">{tx.recallWall(onWall, dayPhrase(today + 1, today, locale))}</p>{/if}
+    {#if reminder}<AgendaLinks {reminder} {today} {locale} />{/if}
   </section>
 
   {#if rows.length}
