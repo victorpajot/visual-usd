@@ -8,6 +8,9 @@ export interface HomeText {
   title: string;
   lead: string;
   start: string;
+  /** Le même bouton quand une leçon a déjà été ouverte, et le lien vers le début du parcours. */
+  resume: string;
+  restart: string;
   /** Le lien du bandeau de la méthode, sous la bannière. */
   methodBand: string;
   lessons: string;
@@ -26,6 +29,8 @@ export const homeText: Record<Locale, HomeText> = {
     title: 'USD, une notion à la fois',
     lead: "Une présentation interactive d'Universal Scene Description pour les graphistes. Chaque leçon explique une notion avec des schémas à manipuler et le code Python de l'API USD.",
     start: 'Commencer la leçon 1',
+    resume: 'Continuer',
+    restart: 'Reprendre au début',
     methodBand: 'Comment lire une leçon',
     lessons: 'leçons',
     outOf: 'sur',
@@ -70,6 +75,8 @@ export const homeText: Record<Locale, HomeText> = {
     title: 'USD, one notion at a time',
     lead: 'An interactive presentation of Universal Scene Description for CG artists. Each lesson explains one notion with diagrams to play with and the Python code of the USD API.',
     start: 'Start lesson 1',
+    resume: 'Continue',
+    restart: 'Start from the beginning',
     methodBand: 'How to read a lesson',
     lessons: 'lessons',
     outOf: 'of',

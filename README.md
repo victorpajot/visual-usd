@@ -131,6 +131,11 @@ Une nouvelle leçon commence donc par `Usd.Stage.Open("shot.usda")` : elle ne re
 Une bannière, le bandeau des onglets, quatre tuiles (trois parties et le quiz) et les crédits. Les parties
 regroupent les chapitres du sommaire (`parts` dans `src/lessons/plan.ts`) ; chacune a sa page, `/fr/partie-1`.
 
+Le bouton de la bannière dit « Commencer la leçon 1 » à la première visite, puis « Continuer » : il rouvre la
+dernière leçon à la dernière étape lue, gardées dans le navigateur (`localStorage`, clé `visual-usd:last`,
+`src/app/lastRead.ts`). L'accueil, les pages de partie, le lexique, la méthode et la page des quiz ne comptent
+pas. Un second bouton apparaît quand des rappels de quiz sont à faire aujourd'hui ; il ouvre la page des quiz.
+
 Les images (`public/home/*.webp`) sont des scènes USD qui partent de `shot.usda`, rendues en path tracing
 avec Cycles. Pour les refaire, dans un environnement Python 3.13 :
 
